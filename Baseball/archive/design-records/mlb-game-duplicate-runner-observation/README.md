@@ -1,10 +1,6 @@
 # H10: two source observations of one aggregate runner episode
 
-Status: **under review; no approval recorded**. This package proposes an explicit
-identity correction for game 824327, PA 13 (**H10A**), and a separately answerable
-analytical use of its already adjudicated single (**H10B**). It does not execute
-a repair or authorize a database rebuild. Either decision may be accepted
-independently; H10B cannot operate on the ambiguous duplicate graph.
+Status: **accepted December 3, 2026**. The user explicitly approved H10A and H10B. This record preserves the reviewed scope; implementation and NiFi execution follow in separate changes.
 
 ## H10A — physical-episode identity to decide
 
@@ -147,7 +143,7 @@ when the internal hit-versus-error distances are not separately represented.
 This supplies positive existence, not a distance, step count or TFS weight.
 
 This is a new analytical clarification for explicit ontologist review. M1's
-[accepted error-step policy](../../archive/design-records/metric-error-step-credit/README.md)
+[accepted error-step policy](../metric-error-step-credit/README.md)
 requires separately credited positive support, not contact membership alone.
 H10B proposes that the independent hit adjudication is sufficient support for
 that existence claim in this bounded complete pattern. It does not silently
@@ -200,8 +196,8 @@ layers; the analytical reader consumes the completed graph after H10A.
 
 ## Existing shape and owning execution
 
-Reuse the accepted [runner episode pattern](../../archive/design-records/runner-continuity-boundary-projection/README.md)
-and [error-step credit policy](../../archive/design-records/metric-error-step-credit/README.md).
+Reuse the accepted [runner episode pattern](../runner-continuity-boundary-projection/README.md)
+and [error-step credit policy](../metric-error-step-credit/README.md).
 
 ```mermaid
 flowchart LR

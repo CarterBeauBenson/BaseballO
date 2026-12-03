@@ -1,9 +1,6 @@
 # H7: verified runner history without an unreliable clock measurement
 
-Status: **under separate review**. This is not part of H6 and records no
-approval. It assesses one further source-selection decision for runner 671056
-in game 822753. No executable context, mapping, SHACL, ontology or runtime
-file is changed by this package.
+Status: **accepted December 3, 2026**. The user explicitly approved H7. This record preserves the reviewed scope; implementation and NiFi execution follow in separate changes.
 
 ## Decision proposed
 

@@ -1,6 +1,6 @@
 # H8: finish three reconciled runner-review selections
 
-Status: **draft; no implementation or execution is authorized**.
+Status: **accepted December 3, 2026**. The user explicitly approved H8A–C. This record preserves the reviewed scope; implementation and NiFi execution follow in separate changes.
 
 Approve three bounded source-selection corrections and targeted additions of
 the **eight missing personal histories** inventoried here. They concern exactly
@@ -19,10 +19,10 @@ replacement or database rebuild is proposed.
 
 These failures do **not** concern a missing original call. The existing helpers
 already select final operative effects without inventing one. They are narrow
-category omissions. [The accepted metric policy](../../serving/METRIC-SUITE.md)
+category omissions. [The accepted metric policy](../../../serving/METRIC-SUITE.md)
 permits a supported final operative outcome for ordinary trajectory scoring;
 it does not infer source admission or populate review-dependent calculations.
-[H4](../../archive/design-records/mlb-game-runner-review-completion/README.md)
+[H4](../mlb-game-runner-review-completion/README.md)
 accepted the specific `O` completion and catcher-out identity correction, not
 these three additional selections. H8 names them explicitly.
 
@@ -90,7 +90,7 @@ review; these selection counts are not yet populated metric results.
 | Personal lifetime keys and episode allocation | Deterministically derived by unchanged accepted C1/C3 identity rules |
 | Original call, “other” review subject and review-eligible opportunity | Unresolved; not inferred or mapped by H8 |
 
-The diagram repeats [H4's existing C1/C3 pattern](../../archive/design-records/mlb-game-runner-review-completion/source-independent-mermaid.md):
+The diagram repeats [H4's existing C1/C3 pattern](../mlb-game-runner-review-completion/source-independent-mermaid.md):
 
 ```mermaid
 flowchart LR

@@ -222,13 +222,13 @@ PA recipient separate from the actual terminal batter and requires supported
 zero batting progress. It does not infer positive histories or clear the
 remaining source-attribution/history gaps.
 
-The next source decisions are collected in the
-[active proposal catalog](proposals/README.md): A3 covers 70 contact-membership
+The source batch explicitly accepted December 3 is recorded in the
+[design archive](archive/design-records/README.md): A3 covers 70 contact-membership
 candidates, with separately bounded A2R/A3R recovery of identified unavailable
 inputs. H6–H10 account for all 18 diagnosed Reach plate appearances with
-missing history support. They remain unapproved. H7 separately asks whether
-complete history membership can survive a missing clock measurement; H10A
-specifies an exact duplicate-episode correction, and H10B separately proposes
+missing history support. Implementation follows this separate approval record.
+H7 permits complete history membership despite a missing clock measurement; H10A
+specifies an exact duplicate-episode correction, and H10B separately accepts
 binary Reach support from an independently adjudicated single. Neither that
 binary decision nor the identity correction assigns hit/error distances.
 

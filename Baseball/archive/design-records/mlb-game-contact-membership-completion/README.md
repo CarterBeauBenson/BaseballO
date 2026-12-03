@@ -1,6 +1,6 @@
 # A3 contact membership and A2R/A3R source recovery
 
-Status: **draft; no execution is authorized by this package**.
+Status: **accepted December 3, 2026**. The user explicitly approved A3, A2R and A3R. This record preserves the reviewed scope; implementation and NiFi execution follow in separate changes.
 
 Approve one discoverable execution scope for existing contact-play membership
 that is missing from already promoted **2026 MLB regular-season games**.
@@ -17,14 +17,14 @@ full-game remapping, RDF replacement or database rebuild.
 
 ## Why this needs a separate execution scope
 
-The accepted [B2 contact-continuation decision](../../archive/design-records/contact-play-continuation-membership/README.md)
+The accepted [B2 contact-continuation decision](../contact-play-continuation-membership/README.md)
 already supplies the meaning and generic source selector. Its examples include
 a runner who safely reaches a base and is subsequently put out during the
 same contact play. The terminal out remains part of the play; an intermediate
 safe result does not become positive credit after that terminal out.
 
 Earlier R1 and EG1 jobs had fixed repair inventories. The three witnesses here
-are outside EG1's inventory. [A2](../../archive/design-records/mlb-game-offensive-attribution-completion/README.md)
+are outside EG1's inventory. [A2](../mlb-game-offensive-attribution-completion/README.md)
 authorizes secondary-error and Walk/HBP award repairs, not this membership
 family. Completed receipts for those jobs must remain unchanged. A3 gives the
 existing additive owner the missing execution scope instead of silently
@@ -123,7 +123,7 @@ with existing entities and source totals before the unchanged A3 selector.
 Conflicting or unsupported evidence remains quarantined. Recovery does not
 authorize full-game RML or a broader retrospective semantic case.
 
-The [September 30 decision](../../archive/design-records/metric-repair-scope-2026-09-30/answers.md)
+The [September 30 decision](../metric-repair-scope-2026-09-30/answers.md)
 establishes the accepted mechanism for specifically identified repair-manifest
 games. It does not populate this new A3 inventory or alter A2's no-acquisition
 boundary. **A3R is left draft for an explicit named scope decision.** A3 may
@@ -160,7 +160,7 @@ per exact request and promotion, actual-byte hashes/manifests, no refetch after
 a valid response, source reconciliation, conflict refusal and exact identity
 preservation described for A3R. After recovery, A2's accepted source selection,
 mapping families, additive dependencies and existing SHACL remain unchanged.
-The [A2 reviewed pattern](../../archive/design-records/mlb-game-offensive-attribution-completion/README.md#existing-meaning-and-field-selection)
+The [A2 reviewed pattern](../mlb-game-offensive-attribution-completion/README.md#existing-meaning-and-field-selection)
 continues to own all attribution meaning. This option only supplies the missing
 observation through the existing NiFi source-recovery mechanism.
 
@@ -182,7 +182,7 @@ exact missing-input requests are recorded; no season-wide fetch is permitted.
 | A2 candidate with missing retained response | Unresolved under A2; separately named A2R may recover the observation without assigning its meaning |
 | Conflicting sequence, unsupported history/review or changed referent | Unresolved; no fallback assertion or selector expansion |
 
-This restates [B2's reviewed shape](../../archive/design-records/contact-play-continuation-membership/README.md).
+This restates [B2's reviewed shape](../contact-play-continuation-membership/README.md).
 Only the first edge is the missing mapping family:
 
 ```mermaid

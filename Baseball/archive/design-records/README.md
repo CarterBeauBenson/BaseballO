@@ -11,6 +11,13 @@ it. Use [`../../ROADMAP.md`](../../ROADMAP.md), the active subsystem READMEs,
 and machine-readable contracts for current behavior. The list below highlights
 important records but is not intended to enumerate every archived package.
 
+- [A3, A2R and A3R](mlb-game-contact-membership-completion/README.md), accepted December 3, 2026: scoped offensive-source completion under the exact retained review.
+- [H6A–D](mlb-game-history-selection-completion/README.md), accepted December 3, 2026: scoped offensive-source completion under the exact retained review.
+- [H7](mlb-game-history-without-clock-measurement/README.md), accepted December 3, 2026: scoped offensive-source completion under the exact retained review.
+- [H8A–C](mlb-game-final-review-effect-completion/README.md), accepted December 3, 2026: scoped offensive-source completion under the exact retained review.
+- [H9A–C](mlb-game-history-anchor-completion/README.md), accepted December 3, 2026: scoped offensive-source completion under the exact retained review.
+- [H10A and H10B](mlb-game-duplicate-runner-observation/README.md), accepted December 3, 2026: scoped offensive-source completion under the exact retained review.
+
 - [Q4L](mlb-game-legacy-batter-act-identity-reuse/README.md), accepted
   December 3, 2026: preserve corroborated Batter Act identities and complete
   matching retained-input count-award/official-credit dependencies.

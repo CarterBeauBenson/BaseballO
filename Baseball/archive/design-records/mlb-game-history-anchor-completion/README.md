@@ -1,8 +1,6 @@
 # H9: complete three explicitly supported runner-history boundaries
 
-Status: **under review; no approval recorded**. This package proposes three
-bounded selection changes to existing C1/C3 histories. It changes no executable
-source, ontology, RML, SHACL or runtime data.
+Status: **accepted December 3, 2026**. The user explicitly approved H9A–C. This record preserves the reviewed scope; implementation and NiFi execution follow in separate changes.
 
 ## Decision requested
 
@@ -115,15 +113,15 @@ explicit runner/base/replacement chain. Reuse the unchanged anchor
 Grichuk's distinct lifetime. Preserve the original bounds and existing episode
 ownership; do not assert strict BFO temporal precedence. Grichuk has no movement
 episode before the third out, so his zero-episode history remains withheld under
-the existing [Q7 isolation decision](../../archive/design-records/mlb-game-zero-episode-history-isolation/README.md).
+the existing [Q7 isolation decision](../mlb-game-zero-episode-history-isolation/README.md).
 It must not inherit Stanton's episodes or acquire an invented one. This branch
 permits the other independently complete histories; it does not declare the
 whole half's history population complete.
 
 ## Existing meanings, identity and field inventory
 
-Reuse [C1 personal histories](../../archive/design-records/runner-continuity-boundary-projection/README.md)
-and [C3 boundary identity](../../archive/design-records/mlb-game-runner-boundary-anchors/mapping-contract.md).
+Reuse [C1 personal histories](../runner-continuity-boundary-projection/README.md)
+and [C3 boundary identity](../mlb-game-runner-boundary-anchors/mapping-contract.md).
 The unchanged whole key is SHA-256 of compact JSON
 `[gamePk, runnerId, entryAnchor, terminationAnchor]`. Existing selected histories
 cannot disappear or change owner/membership during an additive repair.

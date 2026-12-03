@@ -1,0 +1,47 @@
+{
+  "$schema": "../../../governance/proposal-review.schema.json",
+  "artifactType": "baseballo-semantic-proposal-review",
+  "schemaVersion": 1,
+  "proposalId": "mlb-game-history-anchor-completion",
+  "title": "H9: supported walk-entry, catcher home-out and replacement boundary completion",
+  "status": "accepted",
+  "proposedIris": [],
+  "artifacts": {
+    "competencyQuestions": [
+      {
+        "path": "README.md",
+        "sha256": "99e6f392ed0f26304f85a6fbf78155ab9d35567210376ce708f1354692dccd48"
+      }
+    ],
+    "sourceEvidence": [
+      {
+        "path": "source-evidence.json",
+        "sha256": "210a80559a2f193a18dc2a252e35cea7a0ffc9be602bd2c52080dcd305b5dc09"
+      }
+    ],
+    "fieldSelectionInventory": [
+      {
+        "path": "README.md",
+        "sha256": "99e6f392ed0f26304f85a6fbf78155ab9d35567210376ce708f1354692dccd48"
+      }
+    ],
+    "sourceIndependentMermaid": [
+      {
+        "path": "README.md",
+        "sha256": "99e6f392ed0f26304f85a6fbf78155ab9d35567210376ce708f1354692dccd48"
+      }
+    ]
+  },
+  "ontologistDecision": {
+    "disposition": "accepted",
+    "decidedBy": "Carter Beau Benson",
+    "decidedAt": "2026-12-03",
+    "rationale": "User explicitly answered \"Approve A3, A2R/A3R, H6A\u2013D, H8A\u2013C and H9A\u2013C\" in the current conversation on December 3, 2026. Accept H9A\u2013C exactly as documented in this package and its pinned evidence. Includes the generic future selectors and scoped retrospective execution, existing source-owned checks, identity/proof compatibility and context/freeze pins necessary for that scope. H10A authorizes only its exact duplicate-world-fact correction while preserving both records; H10B is a separate binary Reach decision and assigns no distance or TFS. All other accepted packages in this same batch retain their distinct limits. No new ontology terms or object properties, whole-game replacement, season reacquisition or RDF rebuild.",
+    "authorizedArtifacts": [
+      "Baseball/scripts/pipeline/prepare-rml-context.py",
+      "Baseball/sources/mlb-game/mapping/iri-policy.yaml",
+      "Baseball/sources/mlb-game/mapping/mlb-game.rml.ttl",
+      "Baseball/governance/semantic-freeze.json"
+    ]
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "$schema": "../../../governance/proposal-review.schema.json",
+  "artifactType": "baseballo-semantic-proposal-review",
+  "schemaVersion": 1,
+  "proposalId": "mlb-game-history-without-clock-measurement",
+  "title": "H7: verified runner history without unreliable clock measurements",
+  "status": "accepted",
+  "proposedIris": [],
+  "artifacts": {
+    "competencyQuestions": [
+      {
+        "path": "README.md",
+        "sha256": "98750ac34cf09b2bf1a3ab5566addcb3c21dff225d28dd01282a8d9b2062ce17"
+      }
+    ],
+    "sourceEvidence": [
+      {
+        "path": "README.md",
+        "sha256": "98750ac34cf09b2bf1a3ab5566addcb3c21dff225d28dd01282a8d9b2062ce17"
+      },
+      {
+        "path": "pattern.ttl",
+        "sha256": "f0992e5a2d65ae9c5b7a1fc65d5a0cdd36e6522e64733895cf4e2caa592ed9d5"
+      }
+    ],
+    "fieldSelectionInventory": [
+      {
+        "path": "README.md",
+        "sha256": "98750ac34cf09b2bf1a3ab5566addcb3c21dff225d28dd01282a8d9b2062ce17"
+      }
+    ],
+    "sourceIndependentMermaid": [
+      {
+        "path": "README.md",
+        "sha256": "98750ac34cf09b2bf1a3ab5566addcb3c21dff225d28dd01282a8d9b2062ce17"
+      }
+    ]
+  },
+  "ontologistDecision": {
+    "disposition": "accepted",
+    "decidedBy": "Carter Beau Benson",
+    "decidedAt": "2026-12-03",
+    "rationale": "User explicitly answered \"Approve H7\" in the current conversation on December 3, 2026. Accept H7 exactly as documented in this package and its pinned evidence. Includes the generic future selectors and scoped retrospective execution, existing source-owned checks, identity/proof compatibility and context/freeze pins necessary for that scope. H10A authorizes only its exact duplicate-world-fact correction while preserving both records; H10B is a separate binary Reach decision and assigns no distance or TFS. All other accepted packages in this same batch retain their distinct limits. No new ontology terms or object properties, whole-game replacement, season reacquisition or RDF rebuild.",
+    "authorizedArtifacts": [
+      "Baseball/scripts/pipeline/prepare-rml-context.py",
+      "Baseball/sources/mlb-game/mapping/iri-policy.yaml",
+      "Baseball/sources/mlb-game/mapping/mlb-game.rml.ttl",
+      "Baseball/governance/semantic-freeze.json"
+    ]
+  }
+}

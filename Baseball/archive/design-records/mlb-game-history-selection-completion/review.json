@@ -1,0 +1,51 @@
+{
+  "$schema": "../../../governance/proposal-review.schema.json",
+  "artifactType": "baseballo-semantic-proposal-review",
+  "schemaVersion": 1,
+  "proposalId": "mlb-game-history-selection-completion",
+  "title": "H6: independently supported runner-history selections",
+  "status": "accepted",
+  "proposedIris": [],
+  "artifacts": {
+    "competencyQuestions": [
+      {
+        "path": "README.md",
+        "sha256": "7bef10e05c3eaac7742e4e5b1d964ff9c8ad2e8a895743605e04a11dced83afc"
+      }
+    ],
+    "sourceEvidence": [
+      {
+        "path": "source-evidence.json",
+        "sha256": "a088e46d90f9ab53f02d9e2475c2fb82519e43fcb1e36313e5616b4a761b9c2b"
+      },
+      {
+        "path": "selection.patch",
+        "sha256": "139af8bd0da256996253e393083ea25a3fc38361fb9a39d929209b86bd714e60"
+      }
+    ],
+    "fieldSelectionInventory": [
+      {
+        "path": "README.md",
+        "sha256": "7bef10e05c3eaac7742e4e5b1d964ff9c8ad2e8a895743605e04a11dced83afc"
+      }
+    ],
+    "sourceIndependentMermaid": [
+      {
+        "path": "README.md",
+        "sha256": "7bef10e05c3eaac7742e4e5b1d964ff9c8ad2e8a895743605e04a11dced83afc"
+      }
+    ]
+  },
+  "ontologistDecision": {
+    "disposition": "accepted",
+    "decidedBy": "Carter Beau Benson",
+    "decidedAt": "2026-12-03",
+    "rationale": "User explicitly answered \"Approve A3, A2R/A3R, H6A\u2013D, H8A\u2013C and H9A\u2013C\" in the current conversation on December 3, 2026. Accept H6A\u2013D exactly as documented in this package and its pinned evidence. Includes the generic future selectors and scoped retrospective execution, existing source-owned checks, identity/proof compatibility and context/freeze pins necessary for that scope. H10A authorizes only its exact duplicate-world-fact correction while preserving both records; H10B is a separate binary Reach decision and assigns no distance or TFS. All other accepted packages in this same batch retain their distinct limits. No new ontology terms or object properties, whole-game replacement, season reacquisition or RDF rebuild.",
+    "authorizedArtifacts": [
+      "Baseball/scripts/pipeline/prepare-rml-context.py",
+      "Baseball/sources/mlb-game/mapping/iri-policy.yaml",
+      "Baseball/sources/mlb-game/mapping/mlb-game.rml.ttl",
+      "Baseball/governance/semantic-freeze.json"
+    ]
+  }
+}

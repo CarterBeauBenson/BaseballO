@@ -1,10 +1,6 @@
 # H6: complete independently supported runner-history selections
 
-Status: **under review**. This package proposes four separately reviewable
-corrections to the frozen MLB Game history selector, plus additions in exactly
-games 822753, 822805, 824213, 824295 and 824807 from their retained inputs. It records no approval. No ontology
-term, object property, lifetime identity policy, source acquisition, graph
-replacement or new NiFi lane is proposed.
+Status: **accepted December 3, 2026**. The user explicitly approved H6A–D. This record preserves the reviewed scope; implementation and NiFi execution follow in separate changes.
 
 ## Decision requested
 
@@ -57,7 +53,7 @@ was executed to prepare this review.
 
 ## Accepted foundation and exact new selection
 
-[Q8](../../archive/design-records/walkoff-runner-boundary/README.md) says:
+[Q8](../walkoff-runner-boundary/README.md) says:
 “Reconcile the actual outs and final counted runs, and use the supported game
 boundary.” It retains full half/source reconciliation, identities, operative
 outcomes, substitutions, reviews and timestamp support. The current selector
@@ -66,7 +62,7 @@ last event. H6A removes only that extra restriction for the explicit earlier
 score transition described above. Earlier winning runs, unexplained totals,
 missing action clocks and unsupported runner histories remain refused.
 
-[T1](../../archive/design-records/mlb-game-clock-conflict-isolation/README.md)
+[T1](../mlb-game-clock-conflict-isolation/README.md)
 requires omission of both contradictory timestamp measurements and says:
 “Evaluate each existing runner-history and metric admission against its
 actual dependencies.” The current selector withholds every history in the
@@ -74,11 +70,11 @@ half after any bad event clock, including completed histories with independent
 endpoints. H6B selects those specific completed histories. It does not accept
 the inverted interval or certify the half's entire runner population.
 
-[C1/C2](../../archive/design-records/metric-source-c1-operation-2026-09-14/c1-c2-design.md)
+[C1/C2](../metric-source-c1-operation-2026-09-14/c1-c2-design.md)
 already provides the personal Process, its episode membership and supported
 interval. Its diagram expressly adds no precedence between consecutive
 episodes. The accepted
-[overlap decision](../../archive/design-records/metric-repair-scope-2026-09-30/answers.md)
+[overlap decision](../metric-repair-scope-2026-09-30/answers.md)
 preserves clocks and rejects array position as sufficient ordering evidence.
 No H6 correction relaxes source/runner-chain reconciliation or introduces
 strict temporal precedence, a guessed endpoint, a fabricated out or erosion.
@@ -90,9 +86,9 @@ anchors, arbitrary time-order failures, missing PA clocks or active histories
 whose closure is itself unsupported.
 
 H6C is an additional source-selection decision, not an implied expansion of
-[EG6C](../../archive/design-records/mlb-game-empty-game-final-boundaries/README.md),
+[EG6C](../mlb-game-empty-game-final-boundaries/README.md),
 whose called-game resolution census is expressly for Empty Games only.
-[Q6](../../archive/design-records/mlb-game-quarantine-boundaries/README.md)
+[Q6](../mlb-game-quarantine-boundaries/README.md)
 already preserves independently conforming RDF despite these exact source
 issues. H6C requests per-half dependency isolation for the separate history
 selector. The original source status remains `inconsistent`; the original
@@ -187,7 +183,7 @@ and two outs unchanged. The final award has ID
 `08242136-0556-1023-000c-f08cd117d70a` and the explicit intentional walk
 recipient safely reaches first.
 
-The accepted [W3 selector](../../archive/design-records/mlb-game-final-award-selection/README.md)
+The accepted [W3 selector](../mlb-game-final-award-selection/README.md)
 already reconciles that complete no-pitch award suffix. The current overlap
 helper handles only a following delivered pitch, so it refuses this final
 no-pitch award despite valid event clocks and a fully reconciled runner chain.

@@ -1,0 +1,55 @@
+{
+  "$schema": "../../../governance/proposal-review.schema.json",
+  "artifactType": "baseballo-semantic-proposal-review",
+  "schemaVersion": 1,
+  "proposalId": "mlb-game-contact-membership-completion",
+  "title": "A3 contact-membership completion and separate A2R/A3R source recovery",
+  "status": "accepted",
+  "proposedIris": [],
+  "artifacts": {
+    "competencyQuestions": [
+      {
+        "path": "README.md",
+        "sha256": "04aea8129539facd42fb8192122a00552b51fb36697f4be75c855d76e09ae91a"
+      }
+    ],
+    "sourceEvidence": [
+      {
+        "path": "README.md",
+        "sha256": "04aea8129539facd42fb8192122a00552b51fb36697f4be75c855d76e09ae91a"
+      },
+      {
+        "path": "candidate-inventory.json",
+        "sha256": "786665502667508d89be3715700886bf93a4790fedda3d09eba23b370647e00c"
+      }
+    ],
+    "fieldSelectionInventory": [
+      {
+        "path": "README.md",
+        "sha256": "04aea8129539facd42fb8192122a00552b51fb36697f4be75c855d76e09ae91a"
+      },
+      {
+        "path": "candidate-inventory.json",
+        "sha256": "786665502667508d89be3715700886bf93a4790fedda3d09eba23b370647e00c"
+      }
+    ],
+    "sourceIndependentMermaid": [
+      {
+        "path": "README.md",
+        "sha256": "04aea8129539facd42fb8192122a00552b51fb36697f4be75c855d76e09ae91a"
+      }
+    ]
+  },
+  "ontologistDecision": {
+    "disposition": "accepted",
+    "decidedBy": "Carter Beau Benson",
+    "decidedAt": "2026-12-03",
+    "rationale": "User explicitly answered \"Approve A3, A2R/A3R, H6A\u2013D, H8A\u2013C and H9A\u2013C\" in the current conversation on December 3, 2026. Accept A3, A2R and A3R exactly as documented in this package and its pinned evidence. Includes the generic future selectors and scoped retrospective execution, existing source-owned checks, identity/proof compatibility and context/freeze pins necessary for that scope. H10A authorizes only its exact duplicate-world-fact correction while preserving both records; H10B is a separate binary Reach decision and assigns no distance or TFS. All other accepted packages in this same batch retain their distinct limits. No new ontology terms or object properties, whole-game replacement, season reacquisition or RDF rebuild.",
+    "authorizedArtifacts": [
+      "Baseball/scripts/pipeline/prepare-rml-context.py",
+      "Baseball/sources/mlb-game/mapping/iri-policy.yaml",
+      "Baseball/sources/mlb-game/mapping/mlb-game.rml.ttl",
+      "Baseball/governance/semantic-freeze.json"
+    ]
+  }
+}

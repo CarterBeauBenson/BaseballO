@@ -60,27 +60,28 @@ supersede its older open questions; its draft status grants no additional
 semantic approval. The accepted source-independent MLB review remains in
 [FINAL-MLB-RML-REVIEW.md](../archive/design-records/FINAL-MLB-RML-REVIEW.md).
 
-## Active reviews
+## Recently accepted execution batch
 
-[A3 contact membership and A2R/A3R source recovery](mlb-game-contact-membership-completion/README.md)
-are draft execution scopes for current offensive exclusions. A3 reuses the
+[A3 contact membership and A2R/A3R source recovery](../archive/design-records/mlb-game-contact-membership-completion/README.md)
+are accepted execution scopes for current offensive exclusions. A3 reuses the
 unchanged accepted contact-membership selector; A2R and A3R separately cover
 bounded recovery of identified missing inputs. The package inventories 70
 contact candidates, with two verified retained witnesses and explicit limits
-for uninspected cases. It grants no execution or semantic approval.
+for uninspected cases. A3 and A2R/A3R were explicitly accepted December 3,
+2026; their archived scope governs execution.
 
 The companion history review accounts for all eighteen diagnosed Reach
-coalescence PAs with missing history support. These packages remain unapproved;
+coalescence PAs with missing history support. These packages were explicitly accepted December 3, 2026;
 selection candidates are not claims of completed RDF additions or full metric
 population.
 
 | Decision | Review boundary |
 | --- | --- |
-| [H6](mlb-game-history-selection-completion/README.md) | Walk-off scoring, independent valid history endpoints, complete earlier halves of called games, and reconciled intentional-award overlap; 73 supported selection candidates in five games |
-| [H7](mlb-game-history-without-clock-measurement/README.md) | One fully reconciled personal history with an unmeasured interval while its unreliable entry clock remains unavailable |
-| [H8](mlb-game-final-review-effect-completion/README.md) | Three narrowly specified final review effects; eight supported history candidates |
-| [H9](mlb-game-history-anchor-completion/README.md) | Fourth-ball action association, a counted catcher pickoff out at home, and explicit pinch-runner overlap |
-| [H10](mlb-game-duplicate-runner-observation/README.md) | H10A preserves both source records while correcting duplicate movement assertions; H10B separately proposes binary Reach credit from an independently adjudicated single and complete safe history, without assigning hit/error distances |
+| [H6](../archive/design-records/mlb-game-history-selection-completion/README.md) | Walk-off scoring, independent valid history endpoints, complete earlier halves of called games, and reconciled intentional-award overlap; 73 supported selection candidates in five games |
+| [H7](../archive/design-records/mlb-game-history-without-clock-measurement/README.md) | One fully reconciled personal history with an unmeasured interval while its unreliable entry clock remains unavailable |
+| [H8](../archive/design-records/mlb-game-final-review-effect-completion/README.md) | Three narrowly specified final review effects; eight supported history candidates |
+| [H9](../archive/design-records/mlb-game-history-anchor-completion/README.md) | Fourth-ball action association, a counted catcher pickoff out at home, and explicit pinch-runner overlap |
+| [H10](../archive/design-records/mlb-game-duplicate-runner-observation/README.md) | H10A preserves both source records while correcting duplicate movement assertions; H10B separately proposes binary Reach credit from an independently adjudicated single and complete safe history, without assigning hit/error distances |
 
 [K2: compound-result selection completion](../archive/design-records/mlb-game-compound-selection-completion/README.md)
 and [A2: offensive attribution completion](../archive/design-records/mlb-game-offensive-attribution-completion/README.md)
