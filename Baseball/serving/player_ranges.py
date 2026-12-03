@@ -128,6 +128,73 @@ def contribution_positive_players(pa):
         and p.get('creditedDistance',p['end']-p['start'])>0}
 
 
+def aggregate_single_records(rows):
+    """Distinct records of the same aggregate single entry need H10B's proof."""
+    singles={r['entity'] for r in rows if r['kind']=='plate_appearance'
+        and r.get('paResultType')=='https://baseballontology.org/SingleProcess'}
+    groups=defaultdict(list)
+    for r in rows:
+        if r['kind']=='runner_movement' and r.get('plateAppearance') in singles:
+            groups[(r['plateAppearance'],r['resolution'])].append(r)
+    return {pa for (pa,_),bindings in groups.items()
+        if len({r['record'] for r in bindings if r.get('record')})>1
+        and all(r.get('runner')==r.get('batter') and r.get('metricOrigin')=='0'
+            and r.get('destinationCode')=='2B' and r.get('hasSafeType')=='true' for r in bindings)}
+
+
+def adjudicated_single_reach(m, rows):
+    """H10B: an adjudicated single proves one safe batter history is positive.
+
+    Count the existing complete C1 history, never source records or assumed
+    HOME-to-first steps. Different records can annotate the same physical
+    episode differently; retain their evidence while checking its single
+    world-side state. This supplies no distance or other-runner attribution.
+    Official PA and resolution admissions remain the caller's requirements.
+    """
+    if not any(r['kind']=='plate_appearance' and r.get('paResultType')=='https://baseballontology.org/SingleProcess'
+               for r in rows):return {}
+    actors=m.consequence_actors(rows)
+    rows=m.consequence_movements(rows,actors)
+    turns=defaultdict(list);histories=defaultdict(list);groups=defaultdict(list)
+    for row in rows:
+        if row['kind']=='plate_appearance':turns[(row['graph'],row['entity'])].append(row)
+        elif row['kind']=='runner_history':histories[(row['graph'],row['trajectory'])].append(row)
+        elif row['kind']=='runner_movement':groups[(row['graph'],row['plateAppearance'],row['resolution'])].append(row)
+    annotations={'record',*m.ERROR_STEP_FIELDS,'errorContactPlay'}
+    movements=defaultdict(list);whole_rows=defaultdict(list);conflicts=set()
+    for (graph,pa,_),bindings in groups.items():
+        physical={m._json({k:v for k,v in r.items() if k not in annotations}) for r in bindings}
+        if len(physical)!=1 or any(m.error_step(r) is None for r in bindings):
+            conflicts.add((graph,pa))
+        row=bindings[0];movements[(graph,pa)].append(row)
+        if row.get('trajectory'):whole_rows[(graph,row['trajectory'])].append(row)
+    output={}
+    for (graph,pa),observations in turns.items():
+        if (graph,pa) in conflicts:continue
+        recognized=[r for r in observations if r.get('recognizedBattingResult') in ('true','1')]
+        if not recognized or {r.get('paResultType') for r in recognized}!={'https://baseballontology.org/SingleProcess'}:continue
+        judgments={tuple(r.get(k) for k in ('paResult','paResultJudgment','paResultDecision','paResultRecord')) for r in recognized}
+        if len(judgments)!=1 or any(v is None for v in next(iter(judgments))):continue
+        player=actors.get((graph,pa))
+        if not player or {m.officially_credited_player(r) for r in recognized}!={player}:continue
+        own=[r for r in movements[(graph,pa)] if r.get('runner')==player]
+        contacts={r.get('contactPlay') for r in own}
+        if not own or len(contacts)!=1 or None in contacts:continue
+        if any(r.get('contactBatter')!=player or r.get('batter')!=player
+                or (r.get('hasSafeType'),r.get('hasOutType'),r.get('hasRunType'))!=('true','false','false')
+                or any(r.get(k) for k in ('award','awardRule','independentStealAct',*m.INDEPENDENT_RUNNING_FIELDS))
+                for r in own):continue
+        path=m.runner_progress_path(own,histories,whole_rows)
+        if path['status']!='available' or path['start']!=0 or path['positive'] is not True:continue
+        other={r.get('runner') for r in movements[(graph,pa)] if r.get('runner')!=player}
+        if None in other:continue
+        output[pa]=dict(plateAppearance=pa,player=player,trajectory=path['trajectory'],
+            otherRunners=sorted(other),evidence=sorted({v for values in judgments for v in values} |
+                {r[k] for key,bindings in groups.items() if key[:2]==(graph,pa)
+                 for r in bindings if r.get('runner')==player for k in annotations if r.get(k)}))
+    return output
+
+
 def zero_independent_damage_players(rows, contribution, resolution):
     """Isolate uncertainty using the admitted complete runner population.
 
@@ -508,6 +575,21 @@ def project(m, *, graph, scope, rows, proofs, inputs, runs, run_people, metric_i
     exclusions=batting_credit_exclusions(m,rows)
     exclusions.update(inputs.get('battingExclusions',{}))
     for pa,item in exclusions.items():batting_pa.setdefault(pa,item)
+    aggregate_records=inputs.get('aggregateSingleRecords')
+    if aggregate_records is None:aggregate_records=aggregate_single_records(rows)
+    # Ordinary progress lacks H10B's complete-history requirement. An aliased
+    # aggregate entry must satisfy that proof even before its error annotation
+    # is mapped; a plain safe endpoint cannot restore this Reach observation.
+    reach_pa={pa:item for pa,item in batting_pa.items() if pa not in aggregate_records}
+    singles=inputs.get('adjudicatedSingleReach')
+    if singles is None:singles=adjudicated_single_reach(m,rows)
+    for pa,witness in singles.items():
+        known=batting_pa.get(pa)
+        if known and known['player']==witness['player']:
+            reach_pa[pa]=dict(known,batterPositive=True,reach=known['reach']+int(not known['batterPositive']))
+        elif not witness['otherRunners']:
+            reach_pa[pa]=dict(plateAppearance=pa,player=witness['player'],reach=1,
+                batterPositive=True,otherPositivePlayers=[])
     resolved={p['plateAppearance'] for p in (individual.get('paResolutions') or {}).get('plateAppearances',[])
               if p['status']=='admitted'}
     empty_resolved=resolved | {p['plateAppearance'] for p in
@@ -615,6 +697,8 @@ def project(m, *, graph, scope, rows, proofs, inputs, runs, run_people, metric_i
         progress_ok=person is not None and (admitted(proofs['resolution']) or own<=resolved) and len(own_progress)==len(own)
         own_batting=[batting_pa[p] for p in own if p in batting_pa and batting_pa[p]['player']==player]
         batting_ok=person is not None and (admitted(proofs['resolution']) or own<=resolved) and len(own_batting)==len(own)
+        own_reach=[reach_pa[p] for p in own if p in reach_pa and reach_pa[p]['player']==player]
+        reach_ok=person is not None and (admitted(proofs['resolution']) or own<=resolved) and len(own_reach)==len(own)
         own_help={p['plateAppearance']:dict(eligible=not p['batterPositive'],value=int(bool(p['otherPositivePlayers'])))
                   for p in own_batting}
         own_help.update({pa:item for pa,item in help_inputs.items() if pa in own and item['player']==player and pa not in own_help})
@@ -676,7 +760,9 @@ def project(m, *, graph, scope, rows, proofs, inputs, runs, run_people, metric_i
                         aggregate=next((r['aggregate'] for r in scored.get('playerResults',[]) if r['player']==player),zero())
                 elif metric in {'offensive-reach','hidden-help-rate'}:
                     complete=batting_ok;reason='COMPLETE_PA_PROGRESS'
-                    if metric=='offensive-reach':aggregate=mean(m,[Fraction(p['reach']) for p in own_batting])
+                    if metric=='offensive-reach':
+                        complete=reach_ok
+                        aggregate=mean(m,[Fraction(p['reach']) for p in own_reach])
                     else:
                         complete=help_ok
                         aggregate=mean(m,[Fraction(p['value']) for p in own_help.values() if p['eligible']])
@@ -832,7 +918,10 @@ def prepare(m, db, checkpoint=None, player_admissions=None, metric_ids=None, *, 
         needs_channels=admitted(proofs['resolution']) and any(p.get('independentEpisodeGaps') for p in inputs['progress'].get('plateAppearances',[]))
         needs_ambiguity=any(p.get('gaps')==['AMBIGUOUS_BATTING_CONTRIBUTOR']
                             for p in inputs['progress'].get('unresolvedPlateAppearances',[]))
-        if needs_contribution or needs_damage or needs_channels or needs_ambiguity or any(empty_progress.values()) or help_progress['unresolvedPlateAppearances']:
+        needs_single_reach=(metric_ids is None or 'offensive-reach' in metric_ids) and any(
+            r['kind']=='plate_appearance' and r.get('paResultType')=='https://baseballontology.org/SingleProcess'
+            for r in rows)
+        if needs_contribution or needs_damage or needs_channels or needs_ambiguity or needs_single_reach or any(empty_progress.values()) or help_progress['unresolvedPlateAppearances']:
             evidence=[m._blocks.decode(m._block_api(),text,sha) for text,sha in db.execute(
                 'SELECT binding_json,binding_sha256 FROM metric_suite_evidence WHERE graph_iri=?',(graph,))]
             saved_proof=json.loads(db.execute('SELECT proof_json FROM dashboard_checkpoint WHERE graph_iri=?',(graph,)).fetchone()[0])
@@ -840,6 +929,9 @@ def prepare(m, db, checkpoint=None, player_admissions=None, metric_ids=None, *, 
             evidence.sort(key=m._json)
             if metric_ids is None or {'offensive-reach','hidden-help-rate'} & set(metric_ids):
                 inputs['battingExclusions']=batting_credit_exclusions(m,evidence)
+            if needs_single_reach:
+                inputs['adjudicatedSingleReach']=adjudicated_single_reach(m,evidence)
+                inputs['aggregateSingleRecords']=sorted(aggregate_single_records(evidence))
             if help_progress['unresolvedPlateAppearances']:
                 inputs['binaryHelp']=binary_help_inputs(m,evidence,help_progress)
                 inputs['emptyRunningEntries']=empty_running_entries(m,evidence,help_progress)

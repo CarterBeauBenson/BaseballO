@@ -2676,7 +2676,7 @@
 
 <#RunnerOutRecordMap> a rr:TriplesMap ;
   rml:logicalSource <#RunnerOutSource> ;
-  rr:subjectMap [ rr:template "https://baseballontology.org/data/game/{$.gamePk}/runner-record/{_baseballO.atBatIndex}/{_baseballO.runnerIndex}" ; rr:termType rr:IRI ; rr:class base:BaseballEventRecord ] ;
+  rr:subjectMap [ rr:template "https://baseballontology.org/data/game/{$.gamePk}/runner-record/{_baseballO.atBatIndex}/{_baseballO.recordIndex}" ; rr:termType rr:IRI ; rr:class base:BaseballEventRecord ] ;
   rr:predicateObjectMap [
     rr:predicate cco:ont00001808 ;
     rr:objectMap [ rr:template "https://baseballontology.org/data/game/{$.gamePk}/runner-resolution/out/{_baseballO.atBatIndex}/{_baseballO.runnerIndex}" ; rr:termType rr:IRI ]
@@ -2728,7 +2728,7 @@
 
 <#RunnerScoreOriginRecordMap> a rr:TriplesMap ;
   rml:logicalSource <#RunnerScoreOriginSource> ;
-  rr:subjectMap [ rr:template "https://baseballontology.org/data/game/{$.gamePk}/runner-record/{_baseballO.atBatIndex}/{_baseballO.runnerIndex}" ; rr:termType rr:IRI ; rr:class base:BaseballEventRecord ] ;
+  rr:subjectMap [ rr:template "https://baseballontology.org/data/game/{$.gamePk}/runner-record/{_baseballO.atBatIndex}/{_baseballO.recordIndex}" ; rr:termType rr:IRI ; rr:class base:BaseballEventRecord ] ;
   rr:predicateObjectMap [
     rr:predicate cco:ont00001808 ;
     rr:objectMap [ rr:template "https://baseballontology.org/data/game/{$.gamePk}/runner-resolution/score/{_baseballO.atBatIndex}/{_baseballO.runnerIndex}" ; rr:termType rr:IRI ]
@@ -2780,7 +2780,7 @@
 
 <#RunnerScoreBaseRecordMap> a rr:TriplesMap ;
   rml:logicalSource <#RunnerScoreBaseSource> ;
-  rr:subjectMap [ rr:template "https://baseballontology.org/data/game/{$.gamePk}/runner-record/{_baseballO.atBatIndex}/{_baseballO.runnerIndex}" ; rr:termType rr:IRI ; rr:class base:BaseballEventRecord ] ;
+  rr:subjectMap [ rr:template "https://baseballontology.org/data/game/{$.gamePk}/runner-record/{_baseballO.atBatIndex}/{_baseballO.recordIndex}" ; rr:termType rr:IRI ; rr:class base:BaseballEventRecord ] ;
   rr:predicateObjectMap [
     rr:predicate cco:ont00001808 ;
     rr:objectMap [ rr:template "https://baseballontology.org/data/game/{$.gamePk}/runner-resolution/score/{_baseballO.atBatIndex}/{_baseballO.runnerIndex}" ; rr:termType rr:IRI ]
@@ -2832,7 +2832,7 @@
 
 <#RunnerReachRecordMap> a rr:TriplesMap ;
   rml:logicalSource <#RunnerReachSource> ;
-  rr:subjectMap [ rr:template "https://baseballontology.org/data/game/{$.gamePk}/runner-record/{_baseballO.atBatIndex}/{_baseballO.runnerIndex}" ; rr:termType rr:IRI ; rr:class base:BaseballEventRecord ] ;
+  rr:subjectMap [ rr:template "https://baseballontology.org/data/game/{$.gamePk}/runner-record/{_baseballO.atBatIndex}/{_baseballO.recordIndex}" ; rr:termType rr:IRI ; rr:class base:BaseballEventRecord ] ;
   rr:predicateObjectMap [
     rr:predicate cco:ont00001808 ;
     rr:objectMap [ rr:template "https://baseballontology.org/data/game/{$.gamePk}/runner-resolution/reach/{_baseballO.atBatIndex}/{_baseballO.runnerIndex}" ; rr:termType rr:IRI ]
@@ -2884,7 +2884,7 @@
 
 <#RunnerAdvanceRecordMap> a rr:TriplesMap ;
   rml:logicalSource <#RunnerAdvanceSource> ;
-  rr:subjectMap [ rr:template "https://baseballontology.org/data/game/{$.gamePk}/runner-record/{_baseballO.atBatIndex}/{_baseballO.runnerIndex}" ; rr:termType rr:IRI ; rr:class base:BaseballEventRecord ] ;
+  rr:subjectMap [ rr:template "https://baseballontology.org/data/game/{$.gamePk}/runner-record/{_baseballO.atBatIndex}/{_baseballO.recordIndex}" ; rr:termType rr:IRI ; rr:class base:BaseballEventRecord ] ;
   rr:predicateObjectMap [
     rr:predicate cco:ont00001808 ;
     rr:objectMap [ rr:template "https://baseballontology.org/data/game/{$.gamePk}/runner-resolution/advance/{_baseballO.atBatIndex}/{_baseballO.runnerIndex}" ; rr:termType rr:IRI ]
@@ -3314,7 +3314,7 @@
 
 <#RunnerOutRecordAdjudicationMap> a rr:TriplesMap ;
   rml:logicalSource <#RunnerOutSource> ;
-  rr:subjectMap [ rr:template "https://baseballontology.org/data/game/{$.gamePk}/runner-record/{_baseballO.atBatIndex}/{_baseballO.runnerIndex}" ; rr:termType rr:IRI ] ;
+  rr:subjectMap [ rr:template "https://baseballontology.org/data/game/{$.gamePk}/runner-record/{_baseballO.atBatIndex}/{_baseballO.recordIndex}" ; rr:termType rr:IRI ] ;
   rr:predicateObjectMap [ rr:predicate cco:ont00001808 ; rr:objectMap [ rr:template "https://baseballontology.org/data/game/{$.gamePk}/judgment/runner-out/{_baseballO.atBatIndex}/{_baseballO.runnerIndex}" ; rr:termType rr:IRI ] ] ;
   rr:predicateObjectMap [ rr:predicate cco:ont00001808 ; rr:objectMap [ rr:template "https://baseballontology.org/data/game/{$.gamePk}/decision/runner-out/{_baseballO.atBatIndex}/{_baseballO.runnerIndex}" ; rr:termType rr:IRI ] ] .
 
@@ -3337,7 +3337,7 @@
 
 <#RunnerScoreOriginRecordAdjudicationMap> a rr:TriplesMap ;
   rml:logicalSource <#RunnerScoreOriginSource> ;
-  rr:subjectMap [ rr:template "https://baseballontology.org/data/game/{$.gamePk}/runner-record/{_baseballO.atBatIndex}/{_baseballO.runnerIndex}" ; rr:termType rr:IRI ] ;
+  rr:subjectMap [ rr:template "https://baseballontology.org/data/game/{$.gamePk}/runner-record/{_baseballO.atBatIndex}/{_baseballO.recordIndex}" ; rr:termType rr:IRI ] ;
   rr:predicateObjectMap [ rr:predicate cco:ont00001808 ; rr:objectMap [ rr:template "https://baseballontology.org/data/game/{$.gamePk}/judgment/run/{_baseballO.atBatIndex}/{_baseballO.runnerIndex}" ; rr:termType rr:IRI ] ] ;
   rr:predicateObjectMap [ rr:predicate cco:ont00001808 ; rr:objectMap [ rr:template "https://baseballontology.org/data/game/{$.gamePk}/decision/run/{_baseballO.atBatIndex}/{_baseballO.runnerIndex}" ; rr:termType rr:IRI ] ] .
 
@@ -3360,7 +3360,7 @@
 
 <#RunnerScoreBaseRecordAdjudicationMap> a rr:TriplesMap ;
   rml:logicalSource <#RunnerScoreBaseSource> ;
-  rr:subjectMap [ rr:template "https://baseballontology.org/data/game/{$.gamePk}/runner-record/{_baseballO.atBatIndex}/{_baseballO.runnerIndex}" ; rr:termType rr:IRI ] ;
+  rr:subjectMap [ rr:template "https://baseballontology.org/data/game/{$.gamePk}/runner-record/{_baseballO.atBatIndex}/{_baseballO.recordIndex}" ; rr:termType rr:IRI ] ;
   rr:predicateObjectMap [ rr:predicate cco:ont00001808 ; rr:objectMap [ rr:template "https://baseballontology.org/data/game/{$.gamePk}/judgment/run/{_baseballO.atBatIndex}/{_baseballO.runnerIndex}" ; rr:termType rr:IRI ] ] ;
   rr:predicateObjectMap [ rr:predicate cco:ont00001808 ; rr:objectMap [ rr:template "https://baseballontology.org/data/game/{$.gamePk}/decision/run/{_baseballO.atBatIndex}/{_baseballO.runnerIndex}" ; rr:termType rr:IRI ] ] .
 
@@ -3383,7 +3383,7 @@
 
 <#RunnerReachRecordAdjudicationMap> a rr:TriplesMap ;
   rml:logicalSource <#RunnerReachSource> ;
-  rr:subjectMap [ rr:template "https://baseballontology.org/data/game/{$.gamePk}/runner-record/{_baseballO.atBatIndex}/{_baseballO.runnerIndex}" ; rr:termType rr:IRI ] ;
+  rr:subjectMap [ rr:template "https://baseballontology.org/data/game/{$.gamePk}/runner-record/{_baseballO.atBatIndex}/{_baseballO.recordIndex}" ; rr:termType rr:IRI ] ;
   rr:predicateObjectMap [ rr:predicate cco:ont00001808 ; rr:objectMap [ rr:template "https://baseballontology.org/data/game/{$.gamePk}/judgment/safe/{_baseballO.atBatIndex}/{_baseballO.runnerIndex}" ; rr:termType rr:IRI ] ] ;
   rr:predicateObjectMap [ rr:predicate cco:ont00001808 ; rr:objectMap [ rr:template "https://baseballontology.org/data/game/{$.gamePk}/decision/safe/{_baseballO.atBatIndex}/{_baseballO.runnerIndex}" ; rr:termType rr:IRI ] ] .
 
@@ -3406,7 +3406,7 @@
 
 <#RunnerAdvanceRecordAdjudicationMap> a rr:TriplesMap ;
   rml:logicalSource <#RunnerAdvanceSource> ;
-  rr:subjectMap [ rr:template "https://baseballontology.org/data/game/{$.gamePk}/runner-record/{_baseballO.atBatIndex}/{_baseballO.runnerIndex}" ; rr:termType rr:IRI ] ;
+  rr:subjectMap [ rr:template "https://baseballontology.org/data/game/{$.gamePk}/runner-record/{_baseballO.atBatIndex}/{_baseballO.recordIndex}" ; rr:termType rr:IRI ] ;
   rr:predicateObjectMap [ rr:predicate cco:ont00001808 ; rr:objectMap [ rr:template "https://baseballontology.org/data/game/{$.gamePk}/judgment/safe/{_baseballO.atBatIndex}/{_baseballO.runnerIndex}" ; rr:termType rr:IRI ] ] ;
   rr:predicateObjectMap [ rr:predicate cco:ont00001808 ; rr:objectMap [ rr:template "https://baseballontology.org/data/game/{$.gamePk}/decision/safe/{_baseballO.atBatIndex}/{_baseballO.runnerIndex}" ; rr:termType rr:IRI ] ] .
 
@@ -3442,7 +3442,7 @@
 
 <#StolenBaseRecordMap> a rr:TriplesMap ;
   rml:logicalSource <#StolenBaseRunnerSource> ;
-  rr:subjectMap [ rr:template "https://baseballontology.org/data/game/{$.gamePk}/runner-record/{_baseballO.atBatIndex}/{_baseballO.runnerIndex}" ; rr:termType rr:IRI ] ;
+  rr:subjectMap [ rr:template "https://baseballontology.org/data/game/{$.gamePk}/runner-record/{_baseballO.atBatIndex}/{_baseballO.recordIndex}" ; rr:termType rr:IRI ] ;
   rr:predicateObjectMap [ rr:predicate cco:ont00001808 ; rr:objectMap [ rr:template "https://baseballontology.org/data/game/{$.gamePk}/runner-act/movement/{_baseballO.atBatIndex}/{_baseballO.runnerIndex}" ; rr:termType rr:IRI ] ] ;
   rr:predicateObjectMap [ rr:predicate cco:ont00001808 ; rr:objectMap [ rr:template "https://baseballontology.org/data/game/{$.gamePk}/runner-resolution/stolen-base/{_baseballO.atBatIndex}/{_baseballO.runnerIndex}" ; rr:termType rr:IRI ] ] ;
   rr:predicateObjectMap [ rr:predicate cco:ont00001808 ; rr:objectMap [ rr:template "https://baseballontology.org/data/game/{$.gamePk}/judgment/stolen-base/{_baseballO.atBatIndex}/{_baseballO.runnerIndex}" ; rr:termType rr:IRI ] ] ;
@@ -3476,7 +3476,7 @@
 
 <#PassedBallRecordMap> a rr:TriplesMap ;
   rml:logicalSource <#PassedBallRunnerSource> ;
-  rr:subjectMap [ rr:template "https://baseballontology.org/data/game/{$.gamePk}/runner-record/{_baseballO.atBatIndex}/{_baseballO.runnerIndex}" ; rr:termType rr:IRI ] ;
+  rr:subjectMap [ rr:template "https://baseballontology.org/data/game/{$.gamePk}/runner-record/{_baseballO.atBatIndex}/{_baseballO.recordIndex}" ; rr:termType rr:IRI ] ;
   rr:predicateObjectMap [ rr:predicate cco:ont00001808 ; rr:objectMap [ rr:template "https://baseballontology.org/data/game/{$.gamePk}/process/passed-ball/{_baseballO.eventPlayId}" ; rr:termType rr:IRI ] ] ;
   rr:predicateObjectMap [ rr:predicate cco:ont00001808 ; rr:objectMap [ rr:template "https://baseballontology.org/data/game/{$.gamePk}/judgment/passed-ball/{_baseballO.eventPlayId}" ; rr:termType rr:IRI ] ] ;
   rr:predicateObjectMap [ rr:predicate cco:ont00001808 ; rr:objectMap [ rr:template "https://baseballontology.org/data/game/{$.gamePk}/decision/passed-ball/{_baseballO.eventPlayId}" ; rr:termType rr:IRI ] ] .
@@ -3509,7 +3509,7 @@
 
 <#WildPitchRecordMap> a rr:TriplesMap ;
   rml:logicalSource <#WildPitchRunnerSource> ;
-  rr:subjectMap [ rr:template "https://baseballontology.org/data/game/{$.gamePk}/runner-record/{_baseballO.atBatIndex}/{_baseballO.runnerIndex}" ; rr:termType rr:IRI ] ;
+  rr:subjectMap [ rr:template "https://baseballontology.org/data/game/{$.gamePk}/runner-record/{_baseballO.atBatIndex}/{_baseballO.recordIndex}" ; rr:termType rr:IRI ] ;
   rr:predicateObjectMap [ rr:predicate cco:ont00001808 ; rr:objectMap [ rr:template "https://baseballontology.org/data/game/{$.gamePk}/process/wild-pitch/{_baseballO.eventPlayId}" ; rr:termType rr:IRI ] ] ;
   rr:predicateObjectMap [ rr:predicate cco:ont00001808 ; rr:objectMap [ rr:template "https://baseballontology.org/data/game/{$.gamePk}/judgment/wild-pitch/{_baseballO.eventPlayId}" ; rr:termType rr:IRI ] ] ;
   rr:predicateObjectMap [ rr:predicate cco:ont00001808 ; rr:objectMap [ rr:template "https://baseballontology.org/data/game/{$.gamePk}/decision/wild-pitch/{_baseballO.eventPlayId}" ; rr:termType rr:IRI ] ] .
@@ -3554,7 +3554,7 @@
 
 <#UncaughtThirdStrikePlaceholderRecordMap> a rr:TriplesMap ;
   rml:logicalSource <#UncaughtThirdStrikePlaceholderSource> ;
-  rr:subjectMap [ rr:template "https://baseballontology.org/data/game/{$.gamePk}/runner-record/{_baseballO.atBatIndex}/{_baseballO.runnerIndex}" ; rr:termType rr:IRI ; rr:class base:BaseballEventRecord ] ;
+  rr:subjectMap [ rr:template "https://baseballontology.org/data/game/{$.gamePk}/runner-record/{_baseballO.atBatIndex}/{_baseballO.recordIndex}" ; rr:termType rr:IRI ; rr:class base:BaseballEventRecord ] ;
   rr:predicateObjectMap [ rr:predicate cco:ont00001808 ; rr:objectMap [ rr:template "https://baseballontology.org/data/game/{$.gamePk}/plate-appearance/{_baseballO.atBatIndex}/uncaught-third-strike" ; rr:termType rr:IRI ] ] ;
   rr:predicateObjectMap [ rr:predicate cco:ont00001765 ; rr:objectMap [ rml:reference "details.event" ] ] .
 
@@ -3693,9 +3693,11 @@
   rr:subjectMap [ rr:template "https://baseballontology.org/data/game/{$.gamePk}/runner-act/movement/{atBatIndex}/{runnerIndex}" ; rr:termType rr:IRI ] ;
   rr:predicateObjectMap [ rr:predicate cco:ont00001833 ; rr:objectMap [ rr:template "https://baseballontology.org/data/player/{runnerId}" ; rr:termType rr:IRI ] ] .
 
+<#RunnerEpisodeRecordSource> a rml:LogicalSource ; rml:source "game-context.json" ; rml:referenceFormulation ql:JSONPath ; rml:iterator "$.liveData.plays.allPlays[*]._baseballO.runnerEpisodeRecords[*]" .
+
 <#RunnerEpisodeRecordMap> a rr:TriplesMap ;
-  rml:logicalSource <#RunnerEpisodeSource> ;
-  rr:subjectMap [ rr:template "https://baseballontology.org/data/game/{$.gamePk}/runner-record/{atBatIndex}/{runnerIndex}" ; rr:termType rr:IRI ] ;
+  rml:logicalSource <#RunnerEpisodeRecordSource> ;
+  rr:subjectMap [ rr:template "https://baseballontology.org/data/game/{$.gamePk}/runner-record/{atBatIndex}/{recordIndex}" ; rr:termType rr:IRI ] ;
   rr:predicateObjectMap [ rr:predicate cco:ont00001808 ; rr:objectMap [ rr:template "https://baseballontology.org/data/game/{$.gamePk}/runner-episode/{atBatIndex}/{runnerIndex}" ; rr:termType rr:IRI ] ] ;
   rr:predicateObjectMap [ rr:predicate cco:ont00001808 ; rr:objectMap [ rr:template "https://baseballontology.org/data/game/{$.gamePk}/runner-act/movement/{atBatIndex}/{runnerIndex}" ; rr:termType rr:IRI ] ] .
 

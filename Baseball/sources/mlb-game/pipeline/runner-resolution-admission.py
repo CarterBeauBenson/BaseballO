@@ -41,13 +41,26 @@ def census(raw, game_pk):
     doc = json.loads(raw)
     game = B.BASE+'data/game/'+game_pk
     issues = [dict(code='SOURCE_RECONCILIATION', detail=i) for i in source['blockingIssues']]
-    resolutions, nonmovements = [], []
+    resolutions, nonmovements, observations = [], [], []
     histories=CONTEXT.personal_runner_histories(raw)
     for play in doc['liveData']['plays']['allPlays']:
         pa = str(play['atBatIndex'])
         empty_records = nonmovement_strikeout_records(play)
+        aliases = CONTEXT.canonical_runner_observations(play)
+        for canonical in sorted(set(aliases.values())):
+            indices = [canonical, *(i for i,c in aliases.items() if c == canonical)]
+            suffix = pa+'/'+str(canonical)
+            observations.append(dict(pa=game+'/plate-appearance/'+pa,
+                canonicalRunnerIndex=canonical, runnerIndexes=sorted(indices),
+                records=[dict(record=game+'/runner-record/'+pa+'/'+str(i),runnerIndex=i,
+                    sourceRecordSha256=B.sha(json.dumps(play['runners'][i],sort_keys=True,separators=(',',':')).encode()))
+                    for i in sorted(indices)],
+                about=[game+'/runner-act/movement/'+suffix,game+'/runner-episode/'+suffix,
+                    game+'/runner-resolution/reach/'+suffix,game+'/judgment/safe/'+suffix,game+'/decision/safe/'+suffix]))
         independent={r['runnerIndex'] for r in CONTEXT.defensive_indifference_evidence(play,histories)}
         for index, row in enumerate(play['runners']):
+            if index in aliases:
+                continue
             if index in empty_records:
                 nonmovements.append(dict(pa=game+'/plate-appearance/'+pa,runnerIndex=index,
                     companionRunnerIndex=empty_records[index],sourceRecordSha256=B.sha(json.dumps(row,sort_keys=True,separators=(',',':')).encode()),
@@ -72,11 +85,50 @@ def census(raw, game_pk):
                 destination=end if not out and end!='score' else None))
     return dict(gamePk=game_pk,game=game,sourceSha256=B.sha(raw),sourceRevision=source['sourceRevision'],
                 status='withheld' if issues else 'reconciled',issues=issues,resolutions=resolutions,
-                nonMovementRecords=nonmovements)
+                nonMovementRecords=nonmovements,runnerObservationGroups=observations)
+
+
+def project_identity_correction(source, current, indices):
+    """H10A selected-PA expectations; original source provenance stays original."""
+    if any(source.get(k) != current.get(k) for k in ('gamePk','game')):
+        raise ValueError('Runner identity projection belongs to another game')
+    pas = {source['game']+'/plate-appearance/'+str(int(i)) for i in indices}
+    groups = [g for g in current.get('runnerObservationGroups', []) if g['pa'] in pas]
+    if {g['pa'] for g in groups} != pas:
+        raise ValueError('Runner identity projection needs current accepted observation groups')
+    aliases = {}
+    for group in groups:
+        pa = group['pa'].rsplit('/',1)[1]
+        for index in group['runnerIndexes']:
+            aliases[pa+'/'+str(index)] = pa+'/'+str(group['canonicalRunnerIndex'])
+    def normalized(row):
+        result = dict(row)
+        for field in ('resolution','act','episode'):
+            value = row[field];suffix = '/'.join(value.split('/')[-2:])
+            if suffix in aliases:
+                result[field] = value[:-len(suffix)]+aliases[suffix]
+        return result
+    before = [normalized(r) for r in source['resolutions'] if r['pa'] in pas]
+    before = [r for i,r in enumerate(before) if r not in before[:i]]
+    after = [r for r in current['resolutions'] if r['pa'] in pas]
+    encode = lambda rows: sorted(json.dumps(r,sort_keys=True) for r in rows)
+    if encode(before) != encode(after):
+        raise ValueError('Runner identity correction changes a supported outcome or participant')
+    if [r for r in source.get('nonMovementRecords',[]) if r['pa'] in pas] != [
+            r for r in current.get('nonMovementRecords',[]) if r['pa'] in pas]:
+        raise ValueError('Runner identity correction changes nonmovement records')
+    return dict(source,
+        resolutions=[r for r in source['resolutions'] if r['pa'] not in pas]+after,
+        runnerObservationGroups=[g for g in source.get('runnerObservationGroups',[]) if g['pa'] not in pas]+groups)
 
 
 def shape_text(source):
     missing, identities = [], []
+    for group in source.get('runnerObservationGroups', []):
+        for record in group['records']:
+            pattern = B.iri(record['record'])+' a base:BaseballEventRecord ; cco:ont00001808 '+', '.join(
+                B.iri(value) for value in group['about'])+' .'
+            missing.append('{ FILTER NOT EXISTS { '+pattern+' } }')
     for row in source.get('nonMovementRecords', []):
         pa=B.iri(row['pa']); process=B.iri(row['pa']+'/uncaught-third-strike')
         missing.append('''{ FILTER NOT EXISTS {

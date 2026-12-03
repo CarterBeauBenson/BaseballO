@@ -1,8 +1,9 @@
 """NiFi-owned Q7 addition from retained source evidence, never a game remap.
 
-Reuse three existing RML maps and the source's SHACL profiles. The authoritative
-write is an additive Graph Store POST. The existing graph-pair transaction owns
-crash recovery; only the affected game's derived query index is replaced.
+Reuse existing RML maps and the source's SHACL profiles. History additions use
+Graph Store POST. H10's separately approved exact identity correction runs
+first through the shared atomic DELETE/INSERT transaction. The graph-pair owner
+handles crash recovery; only affected derived query indexes are replaced.
 """
 import argparse
 import copy
@@ -126,7 +127,7 @@ def validate_legacy_history(state,promotion,witness,java,classpath):
 def select_history(manifest, case, raw=None):
     original = manifest['runnerHistoryReconciliation']
     inputs={case['inputSha256'],case.get('sourceSha256',case['inputSha256'])}
-    if original['inputSha256'] not in inputs or original['sourceConsistency'] != 'consistent':
+    if original['inputSha256'] not in inputs:
         raise ValueError('Q7 retained history belongs to another or inconsistent input')
     if case.get('selectionRepair') in {'H2','H3'}:
         if raw is None or hashlib.sha256(raw).hexdigest() != case.get('sourceSha256',case['inputSha256']):
@@ -134,6 +135,10 @@ def select_history(manifest, case, raw=None):
         history = H.CONTEXT.personal_runner_histories(raw, previous=original)
     else:
         history = H.CONTEXT.isolate_zero_episode_histories(copy.deepcopy(original))
+    if original['sourceConsistency'] != 'consistent' and not (
+            case.get('selectionRepair') == 'H3' and history.get('sourceIssueIsolationDecision') ==
+            'archive/design-records/mlb-game-history-selection-completion/review.json'):
+        raise ValueError('History repair has no accepted source-issue isolation')
     previous = {h['lifetimeKey'] for h in original['histories']}
     # A later additive promotion may already contain some of this exact named
     # selection. Retain its scope and compare mapped triples with the live base
@@ -268,14 +273,26 @@ def retain_source_binding(proof, marker, field):
     proof['sourceRevalidation'] = dict(receipt)
 
 
-def unchanged_unrelated_resolution_issues(previous, current, selected_histories):
+def unchanged_unrelated_resolution_issues(previous, current, selected_histories, history=None):
     """Route an existing source rejection without turning it into an admission."""
     selected_pas={str(e['atBatIndex']) for h in selected_histories or [] for e in h.get('episodes',[])}
     issues=current.get('issues',[])
-    return bool(selected_pas and previous.get('status')==current.get('status')=='withheld'
+    unchanged = bool(selected_pas and previous.get('status')==current.get('status')=='withheld'
         and previous.get('sourceReconciled') is False and current.get('sourceReconciled') is False
-        and issues and previous.get('issues')==issues
-        and all(i.get('atBatIndex') is not None and str(i['atBatIndex']) not in selected_pas for i in issues))
+        and issues and previous.get('issues')==issues)
+    if not unchanged:return False
+    if all(i.get('atBatIndex') is not None and str(i['atBatIndex']) not in selected_pas for i in issues):
+        return True
+    # H6C's context owner has already reconciled the independently complete
+    # halves. Preserve the unchanged whole-source refusal instead of making
+    # their selected histories depend on the excluded final half.
+    if (history or {}).get('sourceIssueIsolationDecision') != (
+            'archive/design-records/mlb-game-history-selection-completion/review.json'):
+        return False
+    excluded={(str(row['inning']),row['half']) for row in history.get('excludedSourceHalves',[])}
+    return bool(excluded and all(i.get('code')=='SOURCE_RECONCILIATION' for i in issues)
+        and all(h.get('inning') is not None and h.get('half') is not None
+            and (str(h['inning']),h['half']) not in excluded for h in selected_histories))
 
 
 def revalidate(marker, manifest, history, rdf, evidence, java, classpath, delta=None, source_raw=None,
@@ -365,7 +382,7 @@ def revalidate(marker, manifest, history, rdf, evidence, java, classpath, delta=
                 prior=Path(marker.get(field,''))
                 if (field!='runnerResolutionAdmission' or not prior.is_file()
                         or sha(prior)!=marker.get(field+'Sha256')
-                        or not unchanged_unrelated_resolution_issues(read(prior),proof,selected_histories)):
+                        or not unchanged_unrelated_resolution_issues(read(prior),proof,selected_histories,history)):
                     raise ValueError('H2 current source census failed graph conformance: ' + field)
                 # Authoritative and selected-history SHACL passed above. This
                 # unchanged source rejection is outside that selected scope;
@@ -708,7 +725,9 @@ def fingerprint():
         (ROOT / 'scripts/pipeline/prepare-rml-context.py').read_bytes() +
         (HERE/'history-repair-discovery.py').read_bytes() + evidence_code +
         (HERE/'admission-evidence.py').read_bytes() +
-        (HERE/'existing-graph-admissions.py').read_bytes()).hexdigest()
+        (HERE/'existing-graph-admissions.py').read_bytes()+
+        (HERE/'duplicate-runner-correction.py').read_bytes()+
+        (HERE/'duplicate-runner-correction.json').read_bytes()).hexdigest()
 
 
 def next_case(state,skip=()):
@@ -729,7 +748,17 @@ def next_case(state,skip=()):
 def drain(state,java,mapper,classpath,limit=10,seconds=45):
     """One serial, bounded NiFi tick; no waiting loop and no concurrent JVMs."""
     started=time.monotonic();outcomes=[];deferred=set()
+    # H10's separately approved identity correction must precede histories
+    # using that physical episode. It shares this lane, lease and bounded tick.
+    identity=module(HERE/'duplicate-runner-correction.py','history_identity_correction')
+    correction=identity.tick(state,java,mapper,classpath)
+    if correction:
+        outcomes.append(correction)
+        if correction['status'] not in SUCCESS:
+            deferred.add(correction['gamePk'])
+    if identity.pending(state):deferred.add(identity.specification()['gamePk'])
     for _ in range(limit):
+        if len(outcomes)>=limit or time.monotonic()-started>=seconds:break
         pk=next_case(state,deferred)
         if pk is None:break
         try:

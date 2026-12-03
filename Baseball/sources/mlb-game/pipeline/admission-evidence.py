@@ -259,6 +259,22 @@ def prior_versions(kind,current):
     return []
 
 
+def retained_runner_identity_matches(source):
+    """H10 cannot reuse a census asserting two physical HOME-to-second entries.
+
+    This is a mechanical comparison of retained world-side identities, not a
+    new interpretation of raw runner records. A current canonical resolution
+    may retain multiple observation records. Ambiguous old expectations must
+    go back to their owner instead of being blessed by a context-code bridge.
+    """
+    entries={}
+    for row in source.get('resolution',source).get('resolutions',[]):
+        if row.get('outcome')!='SafeProcess' or row.get('origin') is not None or row.get('destination')!='2B':continue
+        key=(row.get('pa'),row.get('player'))
+        entries.setdefault(key,set()).add(tuple(row.get(k) for k in ('resolution','act','episode')))
+    return all(len(identities)==1 for identities in entries.values())
+
+
 def compatible_proof(state,promotion,family,implementation):
     marker=checked_marker(promotion);field=FIELDS[family];path=Path(marker.get(field,''))
     if not path.is_file(): return None
@@ -292,6 +308,7 @@ def compatible_proof(state,promotion,family,implementation):
     if family=='pitch-count':
         count=module(HERE/'pitch-count-admission.py','compatible_count_order')
         if not count.ordered_pitch_endpoints(read(path.with_suffix('.source.json'))):return None
+    if family=='runner-resolution' and not retained_runner_identity_matches(read(path.with_suffix('.source.json'))):return None
     if independent_source:
         census=read(path.with_suffix('.source.json'))
         if (not proof.get('sourceSha256') or census.get('sourceSha256')!=proof['sourceSha256']

@@ -38,7 +38,8 @@ def census(raw, game_pk):
     for play in document['liveData']['plays']['allPlays']:
         if play.get('result', {}).get('eventType') not in CONTEXT.BATTED_RUNNER_RESULT_TYPES:
             continue
-        if not any(r.get('details', {}).get('eventType') in {'other_out','error'} for r in play.get('runners', [])):
+        aliases = CONTEXT.canonical_runner_observations(play)
+        if not aliases and not any(r.get('details', {}).get('eventType') in {'other_out','error'} for r in play.get('runners', [])):
             continue
         pa = str(play['about']['atBatIndex'])
         links = CONTEXT.batted_runner_resolution_links(play, pa, histories)
@@ -48,9 +49,51 @@ def census(raw, game_pk):
         if not isinstance(play_id, str) or not CONTEXT.SAFE_IRI_SEGMENT.fullmatch(play_id):
             plays.append(dict(atBatIndex=pa, status='withheld', links=[], memberships=[]))
             continue
-        plays.append(dict(atBatIndex=pa, playId=play_id, status='admitted' if links else 'withheld', links=links,
-            memberships=[m for m in histories.get('episodeMembership', []) if m['atBatIndex']==pa] if links else []))
+        row = dict(atBatIndex=pa, playId=play_id, status='admitted' if links else 'withheld', links=links,
+            memberships=[m for m in histories.get('episodeMembership', []) if m['atBatIndex']==pa] if links and not aliases else [])
+        if aliases:
+            row['runnerObservationAliases'] = {str(i):str(c) for i,c in aliases.items()}
+        plays.append(row)
     return dict(gamePk=str(game_pk), sourceSha256=sha(raw), plays=plays)
+
+
+def project_identity_correction(source, current, indices):
+    """H10A contact identities only; preserve prior source and history evidence."""
+    if source.get('gamePk') != current.get('gamePk'):
+        raise ValueError('Contact identity projection belongs to another game')
+    selected = {str(int(i)) for i in indices}
+    updates = {p['atBatIndex']:p for p in current['plays'] if p['atBatIndex'] in selected}
+    if set(updates) != selected or any(not p.get('runnerObservationAliases') for p in updates.values()):
+        raise ValueError('Contact identity projection needs current accepted observation groups')
+    output = []
+    for prior in source['plays']:
+        pa = prior['atBatIndex']
+        if pa not in selected:
+            output.append(prior);continue
+        now = updates.pop(pa);aliases = now['runnerObservationAliases']
+        if prior.get('playId') != now.get('playId'):
+            raise ValueError('Contact identity correction changes the contact event')
+        def normalize(rows):
+            result=[]
+            for row in rows:
+                value=dict(row,runnerIndex=aliases.get(row['runnerIndex'],row['runnerIndex']))
+                if value not in result:result.append(value)
+            return result
+        links = normalize(prior['links'])
+        if any(r not in now['links'] for r in links):
+            raise ValueError('Contact identity correction changes its supported consequence')
+        if any(m.get('runnerIndex') in aliases for m in prior.get('memberships',[])):
+            raise ValueError('Contact identity correction would reassign an admitted history episode')
+        row = dict(prior,links=links,runnerObservationAliases=aliases)
+        if 'allowedLinks' in prior:
+            row['allowedLinks']=normalize(prior['allowedLinks'])
+            if any(r not in now['links'] for r in row['allowedLinks']):
+                raise ValueError('Contact identity correction changes allowed consequences')
+        output.append(row)
+    # A previously unconstrained ordinary contact now has this exact grouped
+    # inventory. Its membership check does not depend on adding C1 histories.
+    output.extend(updates.values())
+    return dict(source,plays=output)
 
 
 def shape_text(source):

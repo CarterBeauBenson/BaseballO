@@ -2,12 +2,12 @@
   "artifactType": "baseballo-targeted-history-repair-inventory",
   "scopeDecision": "archive/design-records/metric-repair-scope-2026-09-30/README.md",
   "implementationRecord": "sources/mlb-game/review/rml-selection-repair-2026-10-01.md",
-  "contextBuilderSha256": "bb6d2ff9c74b0d30872f257ad1e24c8c2425c4bf138b3d2cd0044274b4a0067c",
-  "contextAlignmentDecision": "archive/design-records/mlb-game-counted-foul-edge-completion/review.json",
+  "contextBuilderSha256": "77d5cfcf480fff1183de1863c074e5dcc6c558c549080c77c167308e3ca0c0b0",
+  "contextAlignmentDecision": "archive/design-records/mlb-game-history-selection-completion/review.json",
   "historyContextSignature": {
     "method": "personal-runner-histories-transitive-ast-v1",
-    "sourceSha256": "bb6d2ff9c74b0d30872f257ad1e24c8c2425c4bf138b3d2cd0044274b4a0067c",
-    "sha256": "53460357707038c82dc8547aa3fc08939f3c9ae243266c011ac3766748df5683"
+    "sourceSha256": "77d5cfcf480fff1183de1863c074e5dcc6c558c549080c77c167308e3ca0c0b0",
+    "sha256": "3bbb0d936a59240d4ece3a5a9b4cad78c3738e5bd6ec720d025ee9e8b43e4d34"
   },
   "cases": [
     {
@@ -5100,5 +5100,156 @@
     "831799",
     "831855"
   ],
-  "legacyEvidencePolicy": "For these named missing-census cases, use retained source witnesses and existing graph admission checks only. Do not invent the old census or select history RML without it."
+  "legacyEvidencePolicy": "For these named missing-census cases, use retained source witnesses and existing graph admission checks only. Do not invent the old census or select history RML without it.",
+  "boundedSelectionReviews": {
+    "H6": {
+      "decision": "archive/design-records/mlb-game-history-selection-completion/review.json",
+      "games": {
+        "822753": {
+          "sourceSha256": "92b2c49109beae6b7dd6396d1502a36b97cdd149f04dcbb375fda4eddf5c8c44",
+          "historyKeys": [
+            "6e0fddecf1cdd10fa13e84c8ce1c766b7e0b513ef68b38cd186a75ef7518fd27",
+            "9bd12e5ba6959711ee958e52f5044b12168721fabb36e6c85145279c8dc117f4"
+          ]
+        },
+        "822805": {
+          "sourceSha256": "df90eb0abf4db80b26dd1abd3d140f0071b5f7a61c350271053b5ee50f3d4177",
+          "historyKeys": [
+            "5878cca159a34a7c6158614ce87344c7a40e6139f25145d7aa9b5a635ef27d1e",
+            "5ed8a71a225a2d2f1a46b96f190c32369c78f32116cd9e458cfb31099ae96af3",
+            "7c0ce8a2b9c12d355cc5adaeacb6d5dc31ef118059a124af5f5a6044300262fb",
+            "7d56eaff6197619b15babbc5bedb690932b9b32948b703025878b891e3d0b2c0",
+            "7e938e1d11311985abe6e6107e24d952b8ae39caab9f51b441dbf6569d9d9b74"
+          ]
+        },
+        "824295": {
+          "sourceSha256": "6ceddfd7c443fe2e7a0081aca2850858ce572de93592bfaa110e0b7944831a73",
+          "historyKeys": [
+            "0ecd4178d98158889ea30b5bdb75df15478f5d49b9b9e26c30e2d9850bc09d35",
+            "10ebb74626229b3063937681adaec8f1ea5b41f149268163c1d7fa60c8f1fe62",
+            "20ed0ce63aed83b1c7a1724591e2952633cbff4b87e6e3d72bb8cb9fbbcc9bd4",
+            "2ea242015d0fd1ff4fd56416e39b9e446a6e50c3a534254b2f837e31030c8431",
+            "2f11f1fd5ecdb9029e85c1a660968807a9d3dfacbc9cf7cda75f126913bcee39",
+            "3064116fce6f2d145eacfab797aa9e86698393bc2c534de4d172ce14b3ec0ae2",
+            "32a49320c559dbd2fb1bfe22b4d37c8a03face01a753d09e8f757679dc046827",
+            "396ba2d09fc7bcc6e2a6ce6df1b8d30d3612c7a9af9157e21b7d81cf2ef0c444",
+            "43809365ee374e696c467ca54e9f10546b0d37680688db564bdae0b9a6565d6b",
+            "57a6c3e95a37d760bf145bee162d0d1c79db644a39b2c493ff3f4db84a02ee68",
+            "62d7931b7121b66b74c08a07548502023873726df6d5ef5734f32ab741065c55",
+            "65d6319e0e8bd8be80bd08dd983006778befefc6ba508ed15f1e17edceeb39b2",
+            "71daa999a28aabd58647f031b89c55ee2e3b984fbbd74e95152c12a0dd5cd6d4",
+            "7aa64a712e74ffe18ab7413ae4c22681062a0cd8e4437ba63d34f2856076318b",
+            "89f4e315160e9180d0d02ebc23f7addad1bc9baa86166f9d0b59cc76b55bf590",
+            "8bb3c086230db9a30925a6401e1a3f7565a958e4e4ac321c676c47d89d2dcbfb",
+            "9665d49528916e7b1c85e7de05d7b1e453f5fabbd7381d6eec3a2bd5b3f06233",
+            "97f12b8ab54ed2d2e4fa5e19a170594cbe8ce5b4964bda246957d8a1ddd80f57",
+            "9ccf1ff69eccead539019ef427c518e36bc9957e8442b9c89652e6534f8f1a25",
+            "9ded06649fafe459e286a93bb034e130dd85cd141c6aed8af973a7e03b588f96",
+            "a7745d87f775793e9d5225c9615a828cf7ed6c1c3883c8ed5ed98a6a1c1155f2",
+            "abff7bbe124ad4cacc0fabd31292d50ec924467a2308aa7ecc646c237f9a1f9f",
+            "b22a27fdb50e2cce10b94d40c8f174231f3899261d5b83edee6fe703ab8dffbb",
+            "b5de8aeee93fc13553cd23f8ad81107f5b69e7a66bd3757d4e2a7dfe51bc3dac",
+            "c36e799de4ec8f1765fb67051ab43e4a646395f65654cb11cc4b9407d5a1ff59",
+            "c9555f7275ff010e89ea43b3708ab759c1dd13874fdc60bae4a2562f6270f0c2",
+            "c9b030fc48204403c632ac65c4d6d8913e32ea620f0ae46397aaf6c4741da448",
+            "d2e750e605dd9439166026af36a6eb4600e628835eb5e2aa4d662c085230e923",
+            "dd451217fc4ec64324973d1ee2c1e60dd089206cd2e31a140ee6a0b17d207301",
+            "e25339e419649b569ce31d83919f4c0a1d0524a1c33ba89f25e123ed820afb04",
+            "e6f32af32ad02f430d324227f82384a48c52a9801768b3f59402b963492d23d6",
+            "e8200625a39415a8a2e9c12894e3d0f2676e77cd0328439dae33a7db81122780",
+            "f28171a15dfe438ef24e283a7dfe8f60e740caf91c50e61fb47d9336b99c4001",
+            "f93d790c443360a23f0cfdad09adaa9cfd55bd8741dcacb0062a37d51fef3ad9",
+            "fbd980ca93cc789af332f90140a8a0709de88dd4b969ea1438dcf003fe16b327",
+            "fd900f3bd288a96f9b52abb31678580a31d57132a6f98240c6479f2078d1ebba"
+          ]
+        },
+        "824807": {
+          "sourceSha256": "a0cd38aed697474e2952803598f16cba81ed62cefce309a86adc95b1155fac95",
+          "historyKeys": [
+            "05fcff902223a434647330d406cfaa3799a35da98cc8a400a044cbe3744c56fc",
+            "07a460e1a020982caf99a7e0c40e71cabf10b90b2edb20f330e1c59026b4873b",
+            "119c078fd4b1694e7256dab154fa6ee613d5715fcfb342cc383a9dc6c61f39b3",
+            "1c027c03b104a2462e47148a00c7213ea875d7795bfd8d9299261a3d5e40ab33",
+            "26dc2d31f6f3d7f714920790db5d5c2f8a0efa1a86c8e0ecaf67adead5e3798d",
+            "2b616b6c6147f34075fa7807b52d70e92ef8a6f9794cdc03c51dede0257f13ed",
+            "43b7818355116a8e8308c9a98299d4e7e711d6622321ea3b53e10edd1d57bc5c",
+            "45e522f7e98fb71351ccdec3b064cc9a1bdf4873435f58fb3814360005bd4ccd",
+            "695c44c2777fd4423b2b31a1c60900bcd2d10ad4443427252ccf6adbe4df9acd",
+            "6d80ed3aadd1d68f3a4c20a111bfe2b8f898d279841f61d07d7475027aa37076",
+            "7e63cfd8f626e2d097b1fa4255626ee9413b049506e607b1ed1ca5532a060b52",
+            "a8e53e4d6b3afc694d74075236fd1e4ea12e60271b0bed84f31ada30002a848f",
+            "b2ba0e55d31320f5631e704488d437f7ee6b80e75729b1c4deaac39f0062f2df",
+            "be80b7fe12fe7092ff67e2b7ba7cdb529c552056c730bed19ee0bf0effa706f7",
+            "beef74251fbc79fdd98d7472280cbb82558bf09e74c53bc54fe81c0f077cc4df",
+            "cc83835bf3ceab1ee53e194ec12a011d161db92697108cbac1ac00749d7eb8b7",
+            "d44b709082eac693e97862c6883ca150ccffbd7bf41f635de298c09a7d25110f",
+            "e2d60a02cdd49f910b7a763c551cf2d1fbee9096a770649d68210806aeabf8b2",
+            "e7cd33ed78f49db15e81414aafaa87de8b12d7934b8722b30e29c06208f0ea40",
+            "e8af664229799a90d45d4c27ba7b262c2e31484a03ba3572af578c8fc478c9ed",
+            "eaa32f76fdaaaa5e3e6b064dc1e25bd3a37f777d4f660be7850279a39a8e8e7a"
+          ]
+        },
+        "824213": {
+          "sourceSha256": "53ca57840f7be15ce04a1b2325e3ae84d157b02ce9872451ba7c27c5de02f74a",
+          "historyKeys": [
+            "131aa3c8dbcfa323a5c1fcfd48c914b0ab2e11b0153d48e6af3916374fe704e3",
+            "36b66c8d3a7c49ebd44e9d48a18c94cc3fdedd7b5526d8097304c5b5807e3e44",
+            "6b483d4f409d635b749f83d23c6992f08af60be90bd3be66560d75285e0189a5",
+            "951759889947ec9b95c38f577c89d1ba2e3f1fe89b5b4b2f4bf92c98f92d35ed",
+            "a17783ca8ddb9d95ffac1d00b56c812e2d081072b1117928db07e89de48f7eed",
+            "b8efba219279582e4be581c73bdbe3fb71437b322415e4520a7215c9933d5400",
+            "d860317bea1096d6571f34d1fa87bd03f23d8463b5f62afc1a4df75a1553e97b",
+            "db663d086753c1635d670e009c2d35cd493964ad76ccad2478994bdaa0e37654",
+            "ea2b81ba38c357312ae2727ea6e89df8d9ee99ff0bd1ed7157579fa787fc650c"
+          ]
+        }
+      }
+    },
+    "H8": {
+      "decision": "archive/design-records/mlb-game-final-review-effect-completion/review.json",
+      "games": {
+        "823071": {
+          "sourceSha256": "3ff3e002a8ad0d3d8ed3b35720564e32b10ad46fb8ad5f38adb237821a6f5eab",
+          "historyKeys": [
+            "4349e09d01f84c7f0bb457e6b4e4013c4da20ce831208affc445443215c3a0a0",
+            "b299d2ced9591380e7d2f514933d393072fa3e1f5132a380676443786b3e7fe4"
+          ]
+        },
+        "823331": {
+          "sourceSha256": "502b865cd1a7a6299727402710a82447dbb5350ca7044cde1a928ad055ecf6f1",
+          "historyKeys": [
+            "0c2545f99a7eb15f618de6bfb47797ad19fe6342e3f58b411bf5b82cad586e3d",
+            "62d7b7f45d3fe72668eb8293e02828323569c0423d22093e03153c5fb7f63e8f",
+            "8735534436e134be79d69e6818605fbe547dcda1bc5d3d1db7a0e53a32f01e9d",
+            "8e09f7916d01d69feda02c7e7f03a516cc1c9810f4b60c5e22c6af6ab47b5a92"
+          ]
+        },
+        "824507": {
+          "sourceSha256": "179a906d1d8ee38c11f7975b34dd34f413c58b6beac81f710f0dcb6db962335f",
+          "historyKeys": [
+            "ad675c97af1d6fa4f957add48e5db4453582e37225a0d8b6c9f8914badabe273",
+            "f3a99447ce121f087b02395153f49419bd34c6487f8feb00a7e5f7861f8c2da5"
+          ]
+        }
+      }
+    },
+    "H7": {
+      "decision": "archive/design-records/mlb-game-history-without-clock-measurement/review.json",
+      "games": {
+        "822753": {
+          "sourceSha256": "92b2c49109beae6b7dd6396d1502a36b97cdd149f04dcbb375fda4eddf5c8c44",
+          "historyKeys": [
+            "304e6984cb8f0a87411ab3cb3b3ea58d9c32e9169a17faff21ef1379f5a1464a"
+          ]
+        }
+      }
+    }
+  },
+  "contextAlignmentDecisions": [
+    "archive/design-records/mlb-game-history-selection-completion/review.json",
+    "archive/design-records/mlb-game-history-without-clock-measurement/review.json",
+    "archive/design-records/mlb-game-final-review-effect-completion/review.json",
+    "archive/design-records/mlb-game-history-anchor-completion/review.json",
+    "archive/design-records/mlb-game-duplicate-runner-observation/review.json"
+  ]
 }

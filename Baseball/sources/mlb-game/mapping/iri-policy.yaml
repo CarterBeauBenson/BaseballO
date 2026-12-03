@@ -1,6 +1,6 @@
 baseball_iri_policy:
   title: "Baseball Knowledge Graph IRI Policy"
-  version: "1.9"
+  version: "1.10"
   status: "canonical"
   effective_until: "Explicitly revised by the project owner"
 
@@ -761,9 +761,10 @@ baseball_iri_policy:
 # or a response hash. For stranding, terminationPlayId identifies the counted
 # third-out event. Identical anchors survive source revisions and reordered
 # runner rows. Existing episode IRIs retain their own reviewed row grain.
-# Only fully reconciled half innings currently supply this mapping. Unsupported
-# substitutions/reviews, missing stable anchors, unresolved movement chains,
-# inconsistent outs/occupancy and ambiguous time bounds withhold the half.
+# Ordinarily fully reconciled half innings supply this mapping. Accepted Q7,
+# H6 and H7 isolate independently supported histories while retaining the
+# unresolved half/source diagnostics. Unresolved movement or identity still
+# withholds the affected history; a missing clock does not invent a boundary.
 # runner-trajectory/{lifetimeKey}/temporal-interval is the lifetime's interval.
 # Source event timestamps bound its support; they are not emitted as fabricated
 # exact instants for the runner's entry or termination.
@@ -851,3 +852,40 @@ official_scoring_completion:
 # Sacrifice-fly double plays use the existing PA result and counted out identities.
 # Interference force-chain rules use rule/official-baseball/{season}/interference-forced-advance
 # with identifier code 5.06(b)(3)(D); no new predicate or event identity is introduced.
+
+accepted_history_completion:
+  reviews:
+    - archive/design-records/mlb-game-history-selection-completion/review.json
+    - archive/design-records/mlb-game-history-without-clock-measurement/review.json
+    - archive/design-records/mlb-game-final-review-effect-completion/review.json
+    - archive/design-records/mlb-game-history-anchor-completion/review.json
+  walk_entry: >
+    An explicit walk entry observed in a catcher-pickoff record may use the
+    uniquely joined delivered fourth-ball actionPlayId in the existing C3
+    action/{actionPlayId}/walk/{runnerId} token. The pickoff observation does
+    not become a second walk or supply an invented pitch identity.
+  overlapping_bounds: >
+    Verified count and per-person state continuity may reconcile the accepted
+    PB/WP-to-award and PB/WP-to-pinch-runner observations whose measured bounds
+    overlap. Preserve both intervals; assert no strict precedence from them.
+  unmeasured_interval: >
+    H7 preserves the C1 lifetime identity, personal Process, Temporal Interval
+    and episode membership when independent entry/exit event identities and
+    the complete chain are supported but the entry clock pair is unreliable.
+    Omit the unreliable measurement; add no endpoint or replacement timestamp.
+    Timing-dependent consumers retain their missing-clock diagnostic.
+
+canonical_runner_observations:
+  review: archive/design-records/mlb-game-duplicate-runner-observation/review.json
+  record: "{data}game/{gamePk}/runner-record/{atBatIndex}/{recordIndex}"
+  episode: "{data}game/{gamePk}/runner-episode/{atBatIndex}/{runnerIndex}"
+  rule: >
+    In the accepted complete single-to-second observation family, identical
+    physical movement and person/event fields with complementary fielded-ball
+    and fielding-error credits denote one physical act/resolution episode.
+    Retain each source record at its original recordIndex and its distinct
+    credit evidence; use the first verified row's runnerIndex for the common
+    movement act, episode, resolution, judgment and decision. Ordinary rows
+    retain identical recordIndex and runnerIndex. Conflicting movements,
+    participants, event associations or post-state remain unresolved. No
+    additional leg or hit-versus-error distance is inferred.

@@ -28,6 +28,88 @@ def current_implementation(family, entry):
 
 
 class AdmissionEvidence(unittest.TestCase):
+    def test_offensive_history_bridge_keeps_exact_known_producer_chains(self):
+        record=E.read(E.COMPATIBILITY_PATH);bridge=record['offensiveHistoryCompletion']
+        self.assertEqual(bridge['currentContextSha256'],E.sha(ROOT/record['contextPath']))
+        self.assertEqual(bridge['baselineCommit'],'55e0e1768d9a9f65b2cc1eb702ea4419b61b34f0')
+        for family,entry in bridge['families'].items():
+            adapter=E.module(E.HERE/(family+'-admission.py'),'history_bridge_'+family.replace('-','_'))
+            self.assertEqual(entry['currentImplementationSha256'],adapter.fingerprint())
+            self.assertIsNotNone(E.code_equivalence(family,entry['previousImplementationSha256'],adapter.fingerprint()))
+            self.assertIsNone(E.code_equivalence(family,'unknown-producer',adapter.fingerprint()))
+            independent=bridge['independentProofs'][family]
+            self.assertEqual(independent['currentImplementationSha256'],E.EXISTING_GRAPH.fingerprint(E,adapter))
+            retained=bridge['retainedCensusProofs'][family]
+            self.assertEqual(retained['currentImplementationSha256'],E.RETAINED_CENSUS.fingerprint(E,adapter))
+        for kind,adapter,count in [('players',E.PLAYER_PARTICIPATION,42),('pa',E.PLAYER_PARTICIPATION.PA,35),
+                                   ('c2pa',E.PA_RESOLUTION,8),('retained-batting',E.RETAINED_BATTING,14)]:
+            entry=bridge['derivedProofs'][kind]
+            self.assertEqual(entry['currentImplementationSha256'],adapter.fingerprint())
+            self.assertEqual(E.prior_versions(kind,adapter.fingerprint()),entry['previousImplementationSha256s'])
+            self.assertEqual(len(set(entry['previousImplementationSha256s'])),count)
+            self.assertEqual(E.prior_versions(kind,'unknown-producer'),[])
+
+    def test_h10_legacy_duplicate_world_identities_cannot_reuse_runner_proofs(self):
+        bridge=E.read(E.COMPATIBILITY_PATH)['offensiveHistoryCompletion']['families']['runner-resolution']
+        current=bridge['currentImplementationSha256'];previous=bridge['previousImplementationSha256']
+        adapter=E.module(E.HERE/'runner-resolution-admission.py','history_identity_rr')
+        with tempfile.TemporaryDirectory() as temp:
+            state=Path(temp);path=state/'pipeline/evidence/mlb-game/1/run/runner-resolution.json'
+            base='https://baseballontology.org/data/game/1'
+            row=dict(pa=base+'/plate-appearance/13',player='player',outcome='SafeProcess',origin=None,destination='2B',
+                     resolution=base+'/resolution/0',act=base+'/act/0',episode=base+'/episode/0')
+            second=dict(row,resolution=base+'/resolution/1',act=base+'/act/1',episode=base+'/episode/1')
+            source=dict(gamePk='1',game=base,sourceSha256='source',status='reconciled',issues=[],resolutions=[row,second])
+            proof=dict(artifactType='baseballo-runner-resolution-admission',contractVersion=1,gamePk='1',graph='graph',
+                sourceSha256='source',authoritativeRdfSha256='rdf',implementationSha256=previous,
+                status='admitted',sourceReconciled=True,graphConforms=True)
+            marker=state/'promotion.json'
+            def persist():
+                for suffix,key,data in (('.source.json','sourceCensusSha256',source),
+                        ('.shapes.ttl','shapeSha256',{}),('.report.ttl','reportSha256',{})):
+                    E.atomic(path.with_suffix(suffix),data);proof[key]=E.sha(path.with_suffix(suffix))
+                E.atomic(path,proof);E.atomic(marker,dict(runnerResolutionAdmission=str(path),runnerResolutionAdmissionSha256=E.sha(path)))
+                return dict(gamePk='1',rawSha256='source',authoritativeRdfSha256='rdf',authoritativeGraph='graph',
+                    promotionManifest=str(marker),promotionManifestSha256=E.sha(marker))
+            promotion=persist()
+            self.assertFalse(E.retained_runner_identity_matches(dict(resolution=source)))
+            self.assertIsNone(E.compatible_proof(state,promotion,'runner-resolution',current))
+            self.assertIsNone(E.RETAINED_CENSUS.source(E,state,promotion,'runner-resolution',adapter))
+            # Two records of one canonical world identity are not two episodes.
+            source['resolutions']=[row];source['runnerObservationGroups']=[dict(records=['record0','record1'])]
+            promotion=persist();reused=E.compatible_proof(state,promotion,'runner-resolution',current)
+            self.assertEqual(reused['implementationSha256'],previous)
+            self.assertEqual(reused['status'],'admitted')
+            source['resolutions']=[row,dict(second,pa=base+'/plate-appearance/14')]
+            self.assertTrue(E.retained_runner_identity_matches(source))
+
+    def test_history_bridge_preserves_verified_retained_census_wrapper(self):
+        entry=E.read(E.COMPATIBILITY_PATH)['offensiveHistoryCompletion']['retainedCensusProofs']['runner-resolution']['previous'][0]
+        adapter=E.module(E.HERE/'runner-resolution-admission.py','retained_history_rr')
+        with tempfile.TemporaryDirectory() as temp:
+            state=Path(temp);marker=state/'promotion.json';E.atomic(marker,{})
+            promotion=dict(gamePk='1',rawSha256='source',authoritativeRdfSha256='rdf',authoritativeGraph='graph',
+                promotionManifest=str(marker),promotionManifestSha256=E.sha(marker))
+            path=E.RETAINED_CENSUS.path_for(E,state,promotion,'runner-resolution',adapter,entry['previousImplementationSha256'])
+            source=dict(gamePk='1',sourceSha256='source',resolutions=[])
+            proof=dict(gamePk='1',graph='graph',authoritativeRdfSha256='rdf',sourceSha256='source',
+                implementationSha256=entry['previousImplementationSha256'],sourceProducerSha256=entry['previousSourceProducerSha256'],
+                status='admitted',sourceReconciled=True,graphConforms=True)
+            def persist():
+                for suffix,key,data in (('.source.json','sourceCensusSha256',source),
+                        ('.shapes.ttl','shapeSha256',{}),('.report.ttl','reportSha256',{})):
+                    E.atomic(path.with_suffix(suffix),data);proof[key]=E.sha(path.with_suffix(suffix))
+                proof['retainedSourceEvidence']=dict(path=str(path.with_suffix('.source.json')),sha256=proof['sourceCensusSha256'])
+                E.atomic(path,proof);E.atomic(path.with_suffix('.receipt.json'),dict(
+                    promotionManifestSha256=promotion['promotionManifestSha256'],proofSha256=E.sha(path)))
+            persist();before=path.read_bytes()
+            reused=E.RETAINED_CENSUS.load(E,state,promotion,'runner-resolution',adapter)
+            self.assertEqual(reused['implementationSha256'],entry['previousImplementationSha256'])
+            self.assertEqual(path.read_bytes(),before)
+            source['resolutions']=[dict(pa='pa',player='player',outcome='SafeProcess',origin=None,destination='2B',
+                resolution='r'+str(i),act='a'+str(i),episode='e'+str(i)) for i in (0,1)]
+            persist();self.assertIsNone(E.RETAINED_CENSUS.load(E,state,promotion,'runner-resolution',adapter))
+
     def test_count_census_expansion_preserves_old_positive_independent_proof(self):
         adapter=E.module(E.HERE/'pitch-count-admission.py','count_expansion_test')
         current=adapter.fingerprint();prior=adapter.previous_fingerprint()
@@ -667,7 +749,14 @@ class AdmissionEvidence(unittest.TestCase):
             self.assertIsNone(E.code_equivalence(family,'unknown',adapter.fingerprint()))
             clock=record['priorClockIsolation']['families'].get(family)
             if clock:
-                self.assertIsNotNone(E.code_equivalence(family,clock['previousImplementationSha256'],adapter.fingerprint()))
+                reuse=E.code_equivalence(family,clock['previousImplementationSha256'],adapter.fingerprint())
+                if family=='pitch-count' and 'offensiveHistoryCompletion' in record:
+                    # Immutable baseline55e0e176 already rejects this earliest
+                    # count producer. The new bridge must not invent a wider
+                    # chain merely to satisfy this older W1-era expectation.
+                    self.assertEqual(clock['previousImplementationSha256'],'e88b1e35dafcedc6d168eb6093f144fcbab683dcecb0e97391bd4b3aa58b1314')
+                    self.assertIsNone(reuse)
+                else:self.assertIsNotNone(reuse)
             independent=current['independentProofs'][family]
             self.assertEqual(E.EXISTING_GRAPH.fingerprint(E,adapter),independent['currentImplementationSha256'])
             self.assertEqual(walk['independentProofs'][family]['previousSourceProducerSha256'],entry['previousImplementationSha256'])

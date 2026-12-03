@@ -53,6 +53,14 @@ def census(raw, game_pk):
         if current != half:
             active, outs, half = {}, 0, current
         pa = str(play['atBatIndex'])
+        aliases=CONTEXT.canonical_runner_observations(play)
+        if aliases:
+            # H10 identifies one aggregate hit/error episode, not its internal
+            # credited distances. C1 identity and binary Reach may be complete
+            # while this PA's numeric contribution remains unsupported.
+            issues.append(dict(code='UNRESOLVED_AGGREGATE_CONTACT_ATTRIBUTION',atBatIndex=pa,
+                runnerIndexes=sorted(set(aliases)|set(aliases.values())),
+                decision='archive/design-records/mlb-game-duplicate-runner-observation/review.json'))
         if play.get('result',{}).get('eventType') in {'walk','intent_walk','hit_by_pitch'}:
             selected=CONTEXT.runner_metric_evidence(play,pa,str(doc['gameData']['game']['season']),document=doc)['awardAdvances']
             # Check the accepted award selector's coverage independently of

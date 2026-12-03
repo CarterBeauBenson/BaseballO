@@ -19,6 +19,156 @@ SCOPE=dict(gameSet='regular_season',startDate='2026-09-01',endDate='2026-09-02')
 
 
 class PlayerRanges(unittest.TestCase):
+    def h10_rows(self):
+        """824327/13's reviewed shape, after physical identity correction.
+
+        Two source records observe one aggregate HOME-to-second episode;
+        only one records the secondary error. No first-base step or clock is
+        invented. The same runner is out in a separate later consequence.
+        """
+        from rdflib import RDF, URIRef
+        from test_batting_progress_players import fixture, bindings, G1, GAME, P1
+        from runner_pattern_fixture import BASE, BFO, CCO
+        data=fixture();g=data.graph(G1);pa=str(GAME)+'/plate-appearance/0'
+        rr=URIRef(pa+'/resolution');act=URIRef(pa+'/run-act');contact=URIRef(pa+'/contact')
+        decision=URIRef(str(rr)+'/decision')
+        g.remove((decision,CCO.ont00001808,URIRef(str(GAME)+'/base/1')))
+        g.add((decision,CCO.ont00001808,URIRef(str(GAME)+'/base/2')))
+        swing=URIRef(pa+'/swing');impact=URIRef(pa+'/impact')
+        for triple in [(swing,RDF.type,BASE.SwingAct),(swing,BFO.BFO_0000132,URIRef(pa)),
+                (swing,BFO.BFO_0000055,URIRef(str(P1)+'/role/batter')),
+                (swing,BFO.BFO_0000063,impact),(impact,RDF.type,BASE.BatBallContactProcess),
+                (contact,BFO.BFO_0000117,impact)]:g.add(triple)
+        error=URIRef(pa+'/error');judgment=URIRef(pa+'/error-judgment');error_decision=URIRef(pa+'/error-decision')
+        for i in (0,1):
+            record=URIRef(pa+'/runner-record/'+str(i));g.add((record,RDF.type,BASE.BaseballEventRecord))
+            for entity in (rr,act):g.add((record,CCO.ont00001808,entity))
+            if i==0:
+                for entity in (error,judgment,error_decision):g.add((record,CCO.ont00001808,entity))
+        for triple in [(error,RDF.type,BASE.ErrorProcess),(error,BFO.BFO_0000117,judgment),
+                (judgment,RDF.type,BASE.ErrorJudgmentAct),(judgment,CCO.ont00001921,URIRef('https://baseballontology.org/data/rule/error')),
+                (judgment,CCO.ont00001986,error_decision),(error_decision,RDF.type,BASE.ErrorDecisionICE),
+                (error_decision,CCO.ont00001808,error)]:g.add(triple)
+        half=URIRef(str(GAME)+'/half');whole=URIRef(str(GAME)+'/runner-trajectory/1');interval=URIRef(str(whole)+'/interval')
+        for triple in [(half,RDF.type,BASE.HalfInning),(whole,RDF.type,BFO.BFO_0000015),
+                (whole,BFO.BFO_0000057,P1),(whole,BFO.BFO_0000132,half),(whole,BFO.BFO_0000199,interval),
+                (interval,RDF.type,BFO.BFO_0000038)]:g.add(triple)
+        for episode in (URIRef(str(rr)+'/episode'),URIRef(str(GAME)+'/plate-appearance/1/resolution/episode')):
+            g.add((whole,BFO.BFO_0000117,episode))
+        for resolution,_,runner_act in list(g.triples((None,BFO.BFO_0000062,None))):
+            if resolution==rr:continue
+            record=URIRef(str(resolution)+'/source-record');g.add((record,RDF.type,BASE.BaseballEventRecord))
+            for entity in (resolution,runner_act):g.add((record,CCO.ont00001808,entity))
+        return M.normalize_bindings(bindings(data,[G1]),[G1])
+
+    def test_adjudicated_single_counts_one_safe_history_without_crediting_distance(self):
+        from test_batting_progress_players import G1, GAME, P1, PROOF
+        rows=self.h10_rows();pa=str(GAME)+'/plate-appearance/0'
+        progress=M.batting_progress_evidence(rows)
+        self.assertIn(pa,{p['plateAppearance'] for p in progress['unresolvedPlateAppearances']})
+        witness=P.adjudicated_single_reach(M,rows)[pa]
+        self.assertEqual(witness['otherRunners'],[])
+        self.assertEqual(len([v for v in witness['evidence'] if '/runner-record/' in v]),2)
+        for resolution in (PROOF,{}):
+            for prepared in (False,True):
+                inputs=dict(contribution={},progress=progress)
+                if prepared:inputs['adjudicatedSingleReach']={pa:witness}
+                # The prepared player reader normally receives only scope
+                # rows; the owning NiFi preparation supplies its derived
+                # positive-existence witness from retained full bindings.
+                scope_rows=[r for r in rows if r['kind'] in M._blocks.SCOPE_FIELDS] if prepared else rows
+                _,records=P.project(M,graph=G1,scope=SCOPE,rows=scope_rows,
+                    proofs=dict(batting=PROOF,run={},resolution=resolution),inputs=inputs,
+                    runs={},run_people={},metric_ids={'offensive-reach','tfs','hidden-help-rate'})
+                own={r[2]:r for r in records if r[1]==str(P1)}
+                self.assertEqual(own['offensive-reach'][3],int(bool(resolution)))
+                self.assertEqual(own['tfs'][3],0)
+                self.assertEqual(own['hidden-help-rate'][3],0)
+                if resolution:self.assertEqual(json.loads(own['offensive-reach'][4]),P.mean(M,[M.Fraction(1),M.Fraction(1),M.Fraction(0)]))
+
+    def test_single_positive_requires_adjudication_identity_and_complete_safe_contact_history(self):
+        from test_batting_progress_players import G1, GAME, P1, PROOF
+        original=self.h10_rows();pa=str(GAME)+'/plate-appearance/0'
+        for change in ('judgment','error-only','fc','no-history','missing-member','duplicate-episode','terminal-out',
+                       'contact-batter','independent','incomplete-error','conflicting-end','conflicting-result'):
+            rows=copy.deepcopy(original)
+            own=[r for r in rows if r['kind']=='runner_movement' and r['plateAppearance']==pa]
+            turns=[r for r in rows if r['kind']=='plate_appearance' and r['entity']==pa]
+            if change=='judgment':
+                for r in turns:r.pop('paResultJudgment',None)
+            elif change in ('error-only','fc'):
+                for r in turns:
+                    if r.get('recognizedBattingResult')=='true':r['paResultType']='https://baseballontology.org/'+('ErrorProcess' if change=='error-only' else 'FieldersChoiceProcess')
+            elif change=='no-history':rows=[r for r in rows if r['kind']!='runner_history']
+            elif change=='missing-member':rows.append(dict(next(r for r in rows if r['kind']=='runner_history'),episode='missing'))
+            elif change=='duplicate-episode':
+                duplicate=dict(own[0],entity='duplicate',resolution='duplicate',episode='duplicate-episode',act='duplicate-act')
+                rows.append(duplicate);rows.append(dict(next(r for r in rows if r['kind']=='runner_history'),episode='duplicate-episode'))
+            elif change=='terminal-out':
+                for r in own:r.update(hasOutType='true',hasSafeType='false')
+            elif change=='contact-batter':
+                for r in own:r['contactBatter']=U+'other'
+            elif change=='independent':
+                for r in own:r['independentRunningProcess']='unsupported-independent-process'
+            elif change=='incomplete-error':next(r for r in own if r.get('secondaryError')).pop('errorDecision')
+            elif change=='conflicting-end':own[0]['destinationCode']='3B'
+            elif change=='conflicting-result':rows.append(dict(next(r for r in turns if r.get('recognizedBattingResult')=='true'),paResultType='https://baseballontology.org/DoubleProcess'))
+            self.assertNotIn(pa,P.adjudicated_single_reach(M,rows),change)
+        # A proven batter component cannot settle another runner's unknown
+        # contribution; the full PA must remain excluded from Reach.
+        rows=copy.deepcopy(original);own=next(r for r in rows if r['kind']=='runner_movement' and r['plateAppearance']==pa)
+        other=dict(own,runner=U+'other',resolution='other',entity='other',episode='other-episode',act='other-act')
+        for field in ('contactPlay','trajectory','trajectoryHalf','trajectoryInterval'):other.pop(field,None)
+        rows.append(other)
+        witness=P.adjudicated_single_reach(M,rows)[pa]
+        self.assertEqual(witness['otherRunners'],[U+'other'])
+        _,records=P.project(M,graph=G1,scope=SCOPE,rows=rows,
+            proofs=dict(batting=PROOF,run={},resolution=PROOF),
+            inputs=dict(contribution={},progress=M.batting_progress_evidence(rows)),
+            runs={},run_people={},metric_ids={'offensive-reach'})
+        self.assertEqual(next(r for r in records if r[1]==str(P1))[3],0)
+
+    def test_single_reach_is_prepared_once_from_retained_sql_evidence(self):
+        from test_metric_suite_serving import database
+        from test_batting_progress_players import G1, P1, PROOF
+        rows=self.h10_rows();db=database();self.addCleanup(db.close);P.initialize(db)
+        db.execute('CREATE TABLE dashboard_checkpoint(graph_iri TEXT PRIMARY KEY,input_sha256 TEXT,proof_json TEXT)')
+        db.execute('INSERT INTO dashboard_checkpoint VALUES (?,?,?)',(G1,'h10-input',M._json(dict(evidenceRows=len(rows)))))
+        for row in rows:
+            text=M._json(row);db.execute('INSERT INTO metric_suite_evidence VALUES (?,?,?)',(G1,M._hash(text),text))
+        for table in ('metric_suite_admission','metric_suite_runner_resolution_admission'):
+            text=M._json(PROOF);db.execute(f'INSERT INTO {table} VALUES (?,?,?)',(G1,text,M._hash(text)))
+        M._blocks.store_game(M._block_api(),db,G1,rows)
+        M._blocks.store_metric(M._block_api(),db,G1,'tfs',dict(contributionInputs={}))
+        M._blocks.store_metric(M._block_api(),db,G1,'empty-game-rate',dict(progressInputs=M.batting_progress_evidence(rows)))
+        with patch.object(M,'read_results',return_value=[{}]):
+            self.assertEqual(P.prepare(M,db,metric_ids={'offensive-reach'})['preparedGames'],1)
+        record=db.execute('SELECT complete,aggregate_json FROM dashboard_player_metric WHERE graph_iri=? AND player=?',
+            (G1,str(P1))).fetchone()
+        self.assertEqual(record[0],1)
+        self.assertEqual(json.loads(record[1]),P.mean(M,[M.Fraction(1),M.Fraction(1),M.Fraction(0)]))
+        with patch.object(M._blocks,'read_scope',side_effect=AssertionError('unchanged product must be reused')):
+            self.assertEqual(P.prepare(M,db,metric_ids={'offensive-reach'})['preparedGames'],0)
+
+    def test_aggregate_single_cannot_use_ordinary_safe_credit_before_history_admission(self):
+        from test_batting_progress_players import G1, GAME, P1, PROOF
+        rows=self.h10_rows();pa=str(GAME)+'/plate-appearance/0'
+        for r in rows:
+            for field in (*M.ERROR_STEP_FIELDS,'trajectory','trajectoryHalf','trajectoryInterval'):r.pop(field,None)
+        # Before secondary-error mapping, ordinary progress sees a safe
+        # contact. H10B must still require the complete personal history.
+        rows=[r for r in rows if r['kind']!='runner_history']
+        progress=M.batting_progress_evidence(rows)
+        self.assertEqual(next(p for p in progress['plateAppearances'] if p['plateAppearance']==pa)['reach'],1)
+        for prepared in (False,True):
+            inputs=dict(contribution={},progress=progress)
+            if prepared:inputs.update(adjudicatedSingleReach={},aggregateSingleRecords=sorted(P.aggregate_single_records(rows)))
+            scope_rows=[r for r in rows if r['kind'] in M._blocks.SCOPE_FIELDS] if prepared else rows
+            _,records=P.project(M,graph=G1,scope=SCOPE,rows=scope_rows,
+                proofs=dict(batting=PROOF,run={},resolution=PROOF),inputs=inputs,
+                runs={},run_people={},metric_ids={'offensive-reach'})
+            self.assertEqual(next(r for r in records if r[1]==str(P1))[3],0)
+
     def test_batting_exclusions_leave_unrelated_runner_progress_and_conflicts_unresolved(self):
         from test_batting_progress_players import fixture, bindings, G1, GAME, P1, PROOF
         rows=M.normalize_bindings(bindings(fixture(),[G1]),[G1])

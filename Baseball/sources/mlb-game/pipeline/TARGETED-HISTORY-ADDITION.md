@@ -1,5 +1,27 @@
 # Q7 targeted history repair
 
+Current December 3 execution includes the explicitly accepted H6-H10 batch,
+recorded before implementation in `a7a8d298`. The existing NiFi timer runs a
+bounded serial drain under its shared resource lease and per-game locks.
+`history-selection-candidates.json` pins the current context and exact H6/H7/H8
+retrospective history keys and source hashes; future ingestion uses the generic
+selectors. Called-game final-half source issues stay withheld while the
+independently complete selected histories are checked.
+
+H10A is the explicit exception to additive history writes. Before game 824327's
+histories, `duplicate-runner-correction.py` uses three existing record maps and
+the reviewed inventory to remove exactly 30 redundant statements and add five
+record links. Both records survive. Its shared graph-pair transaction checks
+the exact approved baseline and performs one atomic DELETE/INSERT; the current
+runner-resolution and contact shapes check the correction while retaining
+original proof provenance. Its bounded receipt lives at
+`history-addition/824327-identity.json`. Exhausted correction attempts remain a
+dependency for that game's history and offensive-addition work. Other games
+continue independently. H10B grants only the reviewed binary Reach support;
+numeric attribution remains withheld by the existing C2 owner.
+
+The following paragraphs retain the earlier inventories and their outcomes.
+
 The user accepted [Q7](../../../archive/design-records/mlb-game-zero-episode-history-isolation/README.md)
 in commit `400f1ef2fb62`, before implementation. Future ingestion isolates an
 empty personal history when it is the only issue in that half-inning. Complete

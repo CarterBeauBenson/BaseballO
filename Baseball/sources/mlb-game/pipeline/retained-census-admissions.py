@@ -30,6 +30,8 @@ def source(evidence,state,promotion,family,adapter):
     if not path.is_file() or evidence.sha(path)!=proof.get('sourceCensusSha256'):raise ValueError('Retained source census changed')
     census=evidence.read(path)
     if family=='pitch-count' and not adapter.ordered_pitch_endpoints(census):return None
+    if (family=='runner-resolution' and version!=adapter.fingerprint()
+            and not evidence.retained_runner_identity_matches(census)):return None
     if census.get('gamePk')!=promotion['gamePk'] or census.get('sourceSha256')!=promotion['rawSha256']:
         raise ValueError('Retained census belongs to another source')
     # K1 changed the expected compound result type; preserve the old census as
@@ -40,23 +42,39 @@ def source(evidence,state,promotion,family,adapter):
                 censusProducerSha256=version,sourceSha256=census['sourceSha256'])
 
 
-def path_for(evidence,state,promotion,family,adapter):
+def path_for(evidence,state,promotion,family,adapter,implementation=None):
     # One full digest binds both identities. Concatenating two 64-character
     # hashes made the runner-resolution sidecar exceed Windows MAX_PATH.
-    key=evidence.hashlib.sha256((promotion['promotionManifestSha256']+fingerprint(evidence,adapter)).encode()).hexdigest()
+    key=evidence.hashlib.sha256((promotion['promotionManifestSha256']+(implementation or fingerprint(evidence,adapter))).encode()).hexdigest()
     return Path(state)/'pipeline/evidence/mlb-game'/promotion['gamePk']/'admission-refresh'/('census-'+key)/(family+'.json')
 
 
 def load(evidence,state,promotion,family,adapter):
     path=path_for(evidence,state,promotion,family,adapter);receipt=path.with_suffix('.receipt.json')
-    if not receipt.is_file():return None
+    version=fingerprint(evidence,adapter);producer=adapter.fingerprint()
+    if not receipt.is_file():
+        record=evidence.read(evidence.COMPATIBILITY_PATH)
+        context=evidence.sha(evidence.ROOT/record['contextPath'])
+        candidates=[]
+        for repair in reversed(list(record.values())):
+            if not isinstance(repair,dict):continue
+            entry=repair.get('retainedCensusProofs',{}).get(family,{})
+            if entry.get('currentImplementationSha256')==version and context==repair.get('currentContextSha256'):
+                candidates.extend(entry.get('previous',[]))
+        for entry in candidates:
+            candidate=path_for(evidence,state,promotion,family,adapter,entry['previousImplementationSha256'])
+            if not candidate.with_suffix('.receipt.json').is_file():continue
+            if entry.get('requiresOriginalAdmission') and evidence.read(candidate).get('status')!='admitted':continue
+            version=entry['previousImplementationSha256'];producer=entry['previousSourceProducerSha256']
+            path=candidate;receipt=path.with_suffix('.receipt.json');break
+        else:return None
     record=evidence.read(receipt)
     if record.get('promotionManifestSha256')!=promotion['promotionManifestSha256'] or record.get('proofSha256')!=evidence.sha(path):
         raise ValueError('Retained census receipt changed')
     proof=evidence.read(path)
     expected=dict(gamePk=promotion['gamePk'],graph=promotion['authoritativeGraph'],
         authoritativeRdfSha256=promotion['authoritativeRdfSha256'],sourceSha256=promotion['rawSha256'],
-        implementationSha256=fingerprint(evidence,adapter),sourceProducerSha256=adapter.fingerprint())
+        implementationSha256=version,sourceProducerSha256=producer)
     if any(proof.get(k)!=v for k,v in expected.items()):raise ValueError('Retained census admission belongs to another input')
     for suffix,key in (('.source.json','sourceCensusSha256'),('.shapes.ttl','shapeSha256'),('.report.ttl','reportSha256')):
         if key in proof and evidence.sha(path.with_suffix(suffix))!=proof[key]:raise ValueError('Retained census validation artifact changed')
@@ -66,6 +84,8 @@ def load(evidence,state,promotion,family,adapter):
             ('sourceReconciled','graphConforms','sourceCensusSha256','shapeSha256','reportSha256')):
         raise ValueError('Retained census admission lacks conformance evidence')
     if family=='pitch-count' and not adapter.ordered_pitch_endpoints(evidence.read(path.with_suffix('.source.json'))):return None
+    if (family=='runner-resolution' and producer!=adapter.fingerprint()
+            and not evidence.retained_runner_identity_matches(evidence.read(path.with_suffix('.source.json')))):return None
     evidence.checked_marker(promotion)
     return dict(proof,proofSha256=record['proofSha256'])
 

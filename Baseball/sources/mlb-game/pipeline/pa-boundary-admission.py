@@ -79,7 +79,8 @@ def source_issues(source,pa,half):
         if code=='INCOMPLETE_PERSONAL_HISTORIES':
             expected=source['game']+'/inning/'+str(detail.get('inning'))+'/'+str(detail.get('half'))
             if detail.get('inning') is None or detail.get('half') is None or expected==half:issues.append(issue)
-        elif code in {'UNSUPPORTED_PA_START_BOUNDARY','INCOMPLETE_AWARD_ATTRIBUTION','UNRESOLVED_NONAWARD_MOVEMENT'}:
+        elif code in {'UNSUPPORTED_PA_START_BOUNDARY','INCOMPLETE_AWARD_ATTRIBUTION','UNRESOLVED_NONAWARD_MOVEMENT',
+                      'UNRESOLVED_AGGREGATE_CONTACT_ATTRIBUTION'}:
             # Q2: overlapping PA regions do not require disjoint endpoints.
             # All independently reconciled half histories, transitions, outs,
             # reviews, substitutions and graph constraints remain mandatory.

@@ -232,6 +232,21 @@ specifies an exact duplicate-episode correction, and H10B separately accepts
 binary Reach support from an independently adjudicated single. Neither that
 binary decision nor the identity correction assigns hit/error distances.
 
+The batch is implemented in the existing source and serving owners. H6/H7/H8
+retrospective execution is restricted to the reviewed source hashes and history
+keys; H9 and future ingestion use the accepted generic boundary selectors.
+H10's three-map fixture emits exactly its five missing record links, and the
+temporary corrected 33,895-triple graph passes all nine retained admission
+checks without changing their original source identity or status. Its exact
+30-removal correction precedes history additions in the existing NiFi lane.
+The A3 fixtures select two and three missing memberships, and separately
+approved recovery uses retained inputs first with two recorded network attempts
+per identified request. H10B prepares binary Reach from the complete safe
+history and adjudicated single. The existing C2 owner keeps aggregate numeric
+attribution unavailable; no unsupported error annotation or distance is added.
+These are implementation and fixture results. Runtime promotions and the
+next prepared dashboard publication remain NiFi-owned delivery steps.
+
 The offense attempt ending at 19:48 UTC retained the prior publication while
 nine participation checks were pending. Its immutable release was captured at
 19:17:27, before the Q4L reader fix was committed at 19:18:20; the current reader

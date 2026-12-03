@@ -84,6 +84,10 @@ def source(owner,state,promotion,request_path):
         return witness
     evidence=owner.module(owner.HERE/'admission-evidence.py','history_discovery_evidence')
     retained=None if recovery else evidence.retained_raw_witness(state,promotion)
+    isolation = request.get('retainedSourceIssueIsolation')
+    if isolation:
+        if recovery or retained != isolation['sourceWitness']:
+            raise ValueError('H6C requires the exact retained source; acquisition is outside scope')
     if request.get('legacyHistoryEvidence') and retained is None:
         raise FileNotFoundError('Legacy history evidence recovery has no retained source witness')
     url=f'https://statsapi.mlb.com/api/v1.1/game/{pk}/feed/live'
@@ -130,6 +134,26 @@ def history_context_bytes(raw):
     return ast.dump(tree,include_attributes=False).encode()
 
 
+def bounded_repair_histories(contract, game_pk, source_sha, history, original):
+    """Apply accepted retrospective key inventories; future ingestion is separate."""
+    prior = {h['lifetimeKey'] for h in original.get('histories', [])}
+    limits = contract.get('boundedSelectionReviews', {})
+    dependencies = {}
+    for row in history.get('selectionDependencies', []):
+        for key in row['historyKeys']:
+            dependencies.setdefault(key, set()).add(row['decision'])
+    selected, withheld = [], []
+    for row in history['histories']:
+        key = row['lifetimeKey']; reasons = []
+        for decision in dependencies.get(key, set()) if key not in prior else ():
+            scope = limits.get(decision, {}).get('games', {}).get(str(game_pk), {})
+            if source_sha != scope.get('sourceSha256') or key not in scope.get('historyKeys', []):
+                reasons.append(decision)
+        if reasons:withheld.append(dict(lifetimeKey=key, decisions=sorted(reasons)))
+        else:selected.append(row)
+    return selected, withheld
+
+
 def fingerprint(owner):
     """Inspection depends on selection, not reporting or the execution queue."""
     proof_inputs=('admission-evidence.py','runner-boundary-admission.py','batting-admission.py',
@@ -140,6 +164,8 @@ def fingerprint(owner):
         inspect.getsource(retained_history_admission).encode()+
         inspect.getsource(boundary_admission).encode()+
         inspect.getsource(owner.select_history).encode()+
+        inspect.getsource(bounded_repair_histories).encode()+
+        owner.json.dumps(owner.read(owner.SELECTION).get('boundedSelectionReviews',{}),sort_keys=True).encode()+
         owner.json.dumps(owner.read(owner.SELECTION).get('legacyEvidenceGames',[])).encode()+
         b''.join((owner.HERE/name).read_bytes() for name in proof_inputs)+
         (owner.ROOT/'scripts/pipeline/validate-shacl.py').read_bytes()+
@@ -264,12 +290,27 @@ def inspect_record(owner,state,marker_path,contract,previous):
     original=owner.read(manifest_path).get('runnerHistoryReconciliation')
     legacy=not original and pk in contract.get('legacyEvidenceGames',[])
     if not original and not legacy:return dict(record,status='retained-history-census-unavailable')
-    if not legacy and original.get('sourceConsistency')!='consistent':return record
+    source_isolation = None
+    if not legacy and original.get('sourceConsistency') != 'consistent':
+        evidence = owner.module(owner.HERE/'admission-evidence.py', 'history_isolation_evidence')
+        promotion = owner.I.validated_promotion_record(state,marker_path,pk,owner.I.query_index_contract_admission())
+        witness = evidence.retained_raw_witness(state,promotion)
+        if witness is None:
+            return dict(record,reason='incomplete-source-without-retained-witness')
+        raw = Path(witness['path']).read_bytes()
+        if owner.hashlib.sha256(raw).hexdigest() != witness['sha256']:
+            raise ValueError('Retained history-isolation source changed')
+        current = owner.H.CONTEXT.personal_runner_histories(raw, previous=original)
+        if not current.get('sourceIssueIsolationDecision') or not current['histories']:
+            return dict(record,reason='source-inconsistency-still-blocks-histories')
+        source_isolation = dict(decision=current['sourceIssueIsolationDecision'],
+            sourceWitness=witness,excludedSourceHalves=current['excludedSourceHalves'])
     request=dict(gamePk=pk,promotionManifestSha256=record['identity'][0],
         rmlManifestSha256=marker['rmlManifestSha256'],contextBuilderSha256=owner.sha(owner.ROOT/'scripts/pipeline/prepare-rml-context.py'),
         scopeDecision=SCOPE,historyFailures=[dict(inning=r['inning'],half=r['half'],issues=r['issues'])
             for r in (original or {}).get('withheldHistories',[])],boundaryIssues=(original or {}).get('boundaryIssues',[]))
     if legacy:request['legacyHistoryEvidence']=True
+    if source_isolation:request['retainedSourceIssueIsolation']=source_isolation
     request_key=owner.hashlib.sha256(owner.json.dumps(request,sort_keys=True,separators=(',',':')).encode()).hexdigest()
     request_path=inventory_path(state).parent/pk/(request_key+'.json')
     if not request_path.is_file():owner.atomic(request_path,request)
@@ -384,8 +425,15 @@ def discover(owner,state,excluded,limit=25):
                 history=owner.H.CONTEXT.personal_runner_histories(raw)
                 owner.H.CONTEXT.verify_runner_history_correction(history,original)
                 previous={h['lifetimeKey'] for h in original['histories']}
-                absent=missing_graph_histories(owner,promotion,history['histories'])
-                selected=[h for h in history['histories'] if h['lifetimeKey'] not in previous or h['lifetimeKey'] in absent]
+                eligible, outside = bounded_repair_histories(owner.read(owner.SELECTION),pk,witness['sha256'],history,original)
+                if outside:record['outsideRetrospectiveScope']=outside
+                else:record.pop('outsideRetrospectiveScope',None)
+                absent=missing_graph_histories(owner,promotion,eligible)
+                selected=[h for h in eligible if h['lifetimeKey'] not in previous or h['lifetimeKey'] in absent]
+                if outside and not selected:
+                    record.update(status='not-applicable',reason='outside-named-history-repair-scope')
+                    owner.atomic(inventory_path(state),data)
+                    return pk
             case=dict(gamePk=pk,selectionRepair='H3',discovered=True,inputSha256=promotion['rawSha256'] if legacy else original['inputSha256'],
                 sourceSha256=witness['sha256'],sourceWitness=witness,promotionManifestSha256=record['identity'][0],
                 selectedHistoryKeys=sorted(h['lifetimeKey'] for h in selected),

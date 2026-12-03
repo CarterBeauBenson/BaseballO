@@ -74,7 +74,7 @@ def execution_inputs(raw,game_pk,selected,context,mapping):
     if not venue.isdecimal():raise ValueError('W2 source venue identity is invalid')
     atomic(context,dict(gamePk=int(game_pk),gameData=dict(venue=dict(id=int(venue))),
         liveData=dict(plays=dict(allPlays=[{C.CONTEXT.CONTEXT_KEY:{key:p[key] for key in
-            ('awardAdvances','runnerEpisodes','safeDecisionDestinations')}} for p in selected]))))
+            ('awardAdvances','runnerEpisodes','runnerEpisodeRecords','safeDecisionDestinations')}} for p in selected]))))
     A.subset_mapping(game_pk,mapping,MAPS+DEPENDENCY_MAPS)
     # As with the existing gamePk substitution, resolve the unchanged root
     # reference from this exact source before running the sliced JSONPath maps.

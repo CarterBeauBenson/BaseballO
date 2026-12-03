@@ -147,6 +147,7 @@ def retained_source(evidence,state,promotion):
     batting=evidence.PLAYER_PARTICIPATION.retained_source(evidence,state,promotion)
     if batting is None or batting[0].get('sourceSha256')!=promotion['rawSha256']:return None
     source=evidence.read(census)
+    if version!=R.fingerprint() and not evidence.retained_runner_identity_matches(source):return None
     if source.get('gamePk')!=promotion['gamePk'] or source.get('sourceSha256')!=promotion['rawSha256']:
         raise ValueError('Resolution census belongs to another source')
     return dict(resolution=source,batting=batting[0]),[
@@ -181,7 +182,8 @@ def shape_text(source):
         if empty_only:member['emptyGameStatus']='pending'
         elif issues:continue
         selected=dict(resolution,resolutions=[r for r in resolution['resolutions'] if r['pa']==pa],
-            nonMovementRecords=[r for r in resolution.get('nonMovementRecords',[]) if r['pa']==pa])
+            nonMovementRecords=[r for r in resolution.get('nonMovementRecords',[]) if r['pa']==pa],
+            runnerObservationGroups=[r for r in resolution.get('runnerObservationGroups',[]) if r['pa']==pa])
         original=R.SHAPE
         try:
             R.SHAPE=SHAPE
@@ -228,6 +230,7 @@ def load(evidence,state,promotion):
     for suffix,key in (('.source.json','sourceCensusSha256'),('.shapes.ttl','shapeSha256'),('.report.ttl','reportSha256')):
         if evidence.sha(path.with_suffix(suffix))!=proof.get(key):raise ValueError('Scoped resolution artifact changed')
     source=evidence.read(path.with_suffix('.source.json'))
+    if version!=fingerprint() and not evidence.retained_runner_identity_matches(source):return None
     if any(source[k].get('sourceSha256')!=proof.get('sourceSha256') or source[k].get('gamePk')!=promotion['gamePk']
             for k in ('resolution','batting')):raise ValueError('Scoped resolution source identities changed')
     evidence.checked_marker(promotion)

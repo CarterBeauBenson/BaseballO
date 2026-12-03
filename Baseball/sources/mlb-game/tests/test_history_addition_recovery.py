@@ -89,6 +89,19 @@ class HistoryAdditionRecovery(unittest.TestCase):
         self.assertFalse(H.same_attempt(dict(status='failed',implementationSha256=before,attempts=2),{},after))
         self.assertTrue(H.completed_case(dict(status='complete',implementationSha256=before),{}))
 
+    def test_called_final_half_isolation_keeps_whole_source_withheld(self):
+        proof=dict(status='withheld',sourceReconciled=False,
+            issues=[dict(code='SOURCE_RECONCILIATION',detail={'code':'INCOMPLETE_SOURCE_PLAY'})])
+        selected=[dict(inning='4',half='top',episodes=[dict(atBatIndex='12',runnerIndex=0)])]
+        history=dict(sourceIssueIsolationDecision='archive/design-records/mlb-game-history-selection-completion/review.json',
+            excludedSourceHalves=[dict(inning=5,half='bottom')])
+        self.assertTrue(H.unchanged_unrelated_resolution_issues(proof,proof,selected,history))
+        self.assertFalse(H.unchanged_unrelated_resolution_issues(proof,proof,selected,{}))
+        self.assertFalse(H.unchanged_unrelated_resolution_issues(proof,proof,
+            [dict(selected[0],inning='5',half='bottom')],history))
+        self.assertFalse(H.unchanged_unrelated_resolution_issues(proof,
+            dict(proof,issues=[dict(code='NEW_SOURCE_ISSUE')]),selected,history))
+
     def test_unrelated_existing_source_rejection_stays_withheld_without_blocking_history(self):
         with tempfile.TemporaryDirectory() as temp:
             state=Path(temp);prior=state/'prior.json';evidence=state/'repair';evidence.mkdir()

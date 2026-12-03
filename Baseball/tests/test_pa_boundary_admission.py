@@ -1,6 +1,7 @@
 """PA scope preserves complete dependent histories and exact C1/C2 checks."""
 import copy
 import importlib.util
+import json
 from pathlib import Path
 import tempfile
 import unittest
@@ -12,6 +13,29 @@ from runner_pattern_fixture import BASE, BFO, CCO
 
 spec=importlib.util.spec_from_file_location('pa_boundary',A.HERE/'pa-boundary-admission.py')
 P=importlib.util.module_from_spec(spec);spec.loader.exec_module(P)
+
+
+class AggregateContactBoundary(unittest.TestCase):
+    def test_h10_identity_does_not_certify_unknown_numeric_attribution_or_block_other_pas(self):
+        evidence=json.loads((A.ROOT/'archive/design-records/mlb-game-duplicate-runner-observation/source-evidence.json').read_text())
+        play=dict(atBatIndex=13,about=dict(isComplete=True,hasReview=False,inning=1,halfInning='top'),
+            result=evidence['result'],count=evidence['count'],runners=evidence['runners'],
+            matchup=dict(batter=evidence['batter'],postOnSecond=evidence['postOnSecond']),playEvents=[evidence['event']])
+        self.assertEqual(P.B.CONTEXT.canonical_runner_observations(play),{1:0})
+        self.assertEqual(P.B.CONTEXT.scored_error_selections(play),{})
+        ordinary=dict(play,atBatIndex=14,runners=[play['runners'][1]])
+        doc=dict(gamePk=101,gameData=dict(venue=dict(id=1)),liveData=dict(plays=dict(allPlays=[play,ordinary])))
+        history=dict(sourceConsistency='consistent',sourceRevision='fixture',histories=[],halves=[],boundaryIssues=[],sourceIssues=[])
+        with patch.object(P.B.CONTEXT,'personal_runner_histories',return_value=history):
+            source=P.B.census(json.dumps(doc).encode(),'101')
+        self.assertEqual(source['status'],'withheld')
+        self.assertEqual(len(source['issues']),1)
+        issue=source['issues'][0]
+        self.assertEqual(issue['code'],'UNRESOLVED_AGGREGATE_CONTACT_ATTRIBUTION')
+        self.assertEqual(issue['runnerIndexes'],[0,1])
+        half=source['game']+'/inning/1/top'
+        self.assertEqual(P.source_issues(source,source['game']+'/plate-appearance/13',half),[issue])
+        self.assertEqual(P.source_issues(source,source['game']+'/plate-appearance/14',half),[])
 
 
 class PaBoundary(unittest.TestCase):

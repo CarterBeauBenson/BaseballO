@@ -147,7 +147,7 @@ def batted_runner_resolution_links(play: dict, at_bat_index: str, histories: dic
             if any(r.get('details',{}).get('eventType')=='other_out' for r in rows):return []
             mixed=False  # Preserve A1's existing result rows; no new error membership.
     links = []
-    for position, runner in enumerate(play.get("runners", [])):
+    for position, runner in physical_runner_rows(play):
         runner_details = runner.get("details", {})
         movement = runner.get("movement", {})
         runner_event_index = runner_details.get("playIndex")
@@ -278,14 +278,67 @@ def contact_continuation_supported(play, at_bat_index, terminal_index, histories
     return bool(rows)
 
 
+def canonical_runner_observations(play: dict) -> dict[int, int]:
+    """H10A: distinct credit records can observe one complete physical entry.
+
+    Return only positively reconciled alias->canonical row indexes. Raw rows
+    and their credits remain separate; this does not subdivide hit/error distance.
+    """
+    if (play.get('about', {}).get('isComplete') is not True
+            or play.get('result', {}).get('eventType') != 'single'
+            or play.get('result', {}).get('isOut') is not False
+            or play.get('about', {}).get('hasReview') is not False or play.get('reviewDetails')):
+        return {}
+    batter = play.get('matchup', {}).get('batter', {}).get('id')
+    rows = [(i,r) for i,r in enumerate(play.get('runners', []))
+            if r.get('details', {}).get('runner', {}).get('id') == batter]
+    if type(batter) is not int or len(rows) != 2:
+        return {}
+    (first,a),(second,b) = rows
+    expected = dict(originBase=None,start=None,end='2B',outBase=None,isOut=False,outNumber=None)
+    if (a.get('movement') != expected or b.get('movement') != expected
+            or a.get('details') != b.get('details')
+            or a.get('details', {}).get('eventType') != 'single'
+            or a['details'].get('isScoringEvent') is not False
+            or a['details'].get('movementReason') is not None
+            or play.get('matchup', {}).get('postOnSecond', {}).get('id') != batter):
+        return {}
+    credits = [row.get('credits', []) for row in (a,b)]
+    if (any(len(c) != 1 for c in credits)
+            or {c[0].get('credit') for c in credits} != {'f_fielding_error','f_fielded_ball'}
+            or any(type(c[0].get('player', {}).get('id')) is not int for c in credits)
+            or {k:v for k,v in credits[0][0].items() if k != 'credit'}
+                != {k:v for k,v in credits[1][0].items() if k != 'credit'}):
+        return {}
+    events = play.get('playEvents', [])
+    selected = [e for e in events if e.get('index') == a['details'].get('playIndex')]
+    if (len(selected) != 1 or selected[0] is not events[-1]
+            or selected[0].get('isPitch') is not True
+            or selected[0].get('details', {}).get('isInPlay') is not True
+            or selected[0].get('details', {}).get('call', {}).get('code') not in {'X','D','E'}
+            or not SAFE_IRI_SEGMENT.fullmatch(str(selected[0].get('playId') or ''))
+            or sum(e.get('playId') == selected[0]['playId'] for e in events) != 1
+            or any(e.get('reviewDetails') or e.get('details', {}).get('hasReview')
+                   or e.get('isSubstitution') for e in events)
+            or selected[0].get('count', {}).get('outs') != play.get('count', {}).get('outs')):
+        return {}
+    return {second:first}
+
+
+def physical_runner_rows(play):
+    aliases = canonical_runner_observations(play)
+    return [(i,r) for i,r in enumerate(play.get('runners', [])) if i not in aliases]
+
+
 def runner_episode_evidence(play: dict, at_bat_index: str) -> dict[str, list[dict]]:
     """Select the existing act/resolution pair and supported safe decision content.
 
     No directive or immediately preceding stasis is inferred from movement rows.
     The RML/SHACL layer expresses and validates the reviewed structural pattern.
     """
-    products = {"runnerEpisodes": [], "safeDecisionDestinations": []}
+    products = {"runnerEpisodes": [], "safeDecisionDestinations": [], "runnerEpisodeRecords": []}
     complete = play.get("about", {}).get("isComplete") is True
+    aliases = canonical_runner_observations(play)
     for position, row in enumerate(play.get("runners", [])):
         movement = row.get("movement", {})
         runner_id = row.get("details", {}).get("runner", {}).get("id")
@@ -294,8 +347,11 @@ def runner_episode_evidence(play: dict, at_bat_index: str) -> dict[str, list[dic
         kind = ("out" if movement["isOut"] else
                 "score" if movement.get("end") == "score" else
                 "advance" if movement.get("start") in {"1B", "2B", "3B"} else "reach")
-        item = {"atBatIndex": at_bat_index, "runnerIndex": str(position),
+        item = {"atBatIndex": at_bat_index, "runnerIndex": str(aliases.get(position, position)),
                 "resolutionKind": kind, "runnerId": str(runner_id)}
+        products['runnerEpisodeRecords'].append(dict(item, recordIndex=str(position)))
+        if position in aliases:
+            continue
         products["runnerEpisodes"].append(item)
         if complete and not movement["isOut"] and movement.get("end") in {"1B", "2B", "3B"}:
             products["safeDecisionDestinations"].append({**item, "baseCode": movement["end"]})
@@ -544,13 +600,38 @@ def supported_walkoff_boundary(document: dict, last_play: dict) -> dict | None:
     if not events or not scores or home - before_home != len(scores):
         return None
     terminal = events[-1]
-    if (any(r['details']['playIndex'] != terminal['index'] or r['movement'].get('end') != 'score'
+    # H6: an independently counted tying run may precede the winning event
+    # within this PA. The final event must still contain a counted scoring row.
+    terminal_scores = [r for r in scores if r['details']['playIndex'] == terminal['index']]
+    prior_scores = [r for r in scores if r['details']['playIndex'] != terminal['index']]
+    if not terminal_scores:
+        return None
+    if prior_scores:
+        events_by_index = {e['index']: e for e in events}
+        if len(events_by_index) != len(events):
+            return None
+        counted_home = before_home
+        for event in events[:-1]:
+            counted = [r for r in prior_scores if r['details']['playIndex'] == event['index']]
+            if not counted:
+                continue
+            counted_home += len(counted)
+            detail = event.get('details', {})
+            if (event.get('type') != 'action' or clock_pair_conflicted(event)
+                    or not all(clock_pair(event)) or counted_home > away
+                    or detail.get('awayScore') != away or detail.get('homeScore') != counted_home):
+                return None
+        if (any(r['details']['playIndex'] not in events_by_index for r in prior_scores)
+                or counted_home + len(terminal_scores) != home):
+            return None
+    if (any(r['movement'].get('end') != 'score'
             or r['movement'].get('isOut') is not False for r in scores)
             or not SAFE_IRI_SEGMENT.fullmatch(str(terminal.get('playId') or ''))
             or clock_pair_conflicted(terminal) or clock_pair_conflicted(about)
             or terminal.get('endTime') != about.get('endTime')):
         return None
     return dict(eventId=terminal['playId'], endTime=about['endTime'],
+                selectionDecision='H6' if prior_scores else None,
                 gameEndInstantIri=f"https://baseballontology.org/data/game/{document['gamePk']}/temporal-instant/end")
 
 
@@ -709,7 +790,7 @@ def completed_field_review_dispositions(review, description):
         'home-plate collision': {'MP', 'NP'}, 'stadium boundary call': {'MS', 'NS'},
         'slide interference': {'ME', 'NE'}, 'fan interference': {'MN', 'NN'},
         'passing runners': {'MR','NR'}, 'runner placement': {'MY','NY'},
-        'grounds rule': {'MG','NG'}, 'record keeping': {'MK','NK'},
+        'grounds rule': {'MG','NG'}, 'record keeping': {'MK','NK'}, 'other': {'MX','NX'},
     }
     pending = [review]
     while pending:
@@ -719,7 +800,9 @@ def completed_field_review_dispositions(review, description):
                 or type(item.get('isOverturned')) is not bool or not match
                 or item.get('reviewType') not in codes.get(match.group('review_type').lower(), set())
                 or not match.group('status')
-                or (match.group('status').lower() == 'overturned') != item['isOverturned']):
+                or (match.group('status').lower() == 'overturned') != item['isOverturned']
+                or (match.group('review_type').lower() == 'other'
+                    and (item is review or item['isOverturned'] is not False))):
             return False
         extra = item.get('additionalReviews', [])
         if not isinstance(extra, list): return False
@@ -743,15 +826,17 @@ def completed_nonterminal_field_review(play, position):
         if isinstance(substantive,dict) and not substantive.get('additionalReviews'):
             review=substantive
     allowed = {'MO': {'F'}, 'NO': {'F'}, 'NH': {'F'}, 'MH': {'F'},
-               'MN': {'F'}, 'NN': {'F'}, 'MI': {'B','*B','F','L','T','O'},
-               'NI': {'B','*B','F','L','T','O'}, 'MV': {'B','*B','F','T'}, 'NV': {'B','*B','F','T'}}
+               'MN': {'F'}, 'NN': {'F'}, 'MI': {'B','*B','F','L','T','O','S'},
+               'NI': {'B','*B','F','L','T','O','S'}, 'MV': {'B','*B','F','T'}, 'NV': {'B','*B','F','T'}}
     code = detail.get('call',{}).get('code')
     before = events[position-1].get('count', {}) if position else dict(balls=0,strikes=0,outs=event.get('count',{}).get('outs'))
     after = event.get('count',{})
     if (play.get('about',{}).get('isComplete') is True and event.get('type') == 'pickoff'
             and event.get('isPitch') is False and detail.get('isOut') is False
             and detail.get('hasReview') is True and isinstance(review,dict)
-            and review.get('reviewType') in {'MA','NA'} and review.get('inProgress') is False
+            and (review.get('reviewType') in {'MA','NA'} or (review.get('reviewType') in {'MF','NF'}
+                 and detail.get('code')=='1' and review.get('isOverturned') is False))
+            and review.get('inProgress') is False
             and type(review.get('isOverturned')) is bool and not review.get('additionalReviews')
             and not any(r.get('details',{}).get('playIndex') == event.get('index') for r in play.get('runners',[]))
             and ((SAFE_IRI_SEGMENT.fullmatch(str(event.get('playId') or ''))
@@ -764,6 +849,7 @@ def completed_nonterminal_field_review(play, position):
             and all(type(before.get(k)) is int and 0 <= before[k] <= n and before[k] == after.get(k)
                     for k,n in (('balls',3),('strikes',2),('outs',2)))):
         return dict(kind='completed-no-movement-pickoff-review',overturned=review['isOverturned'],
+                    selectionDecision='H8' if review['reviewType'] in {'MF','NF'} else None,
                     scope='no final runner/count effect; no original call or Safe judgment inferred')
     if (play.get('about',{}).get('isComplete') is not True or not isinstance(review,dict)
             or review.get('inProgress') is not False or type(review.get('isOverturned')) is not bool
@@ -787,6 +873,7 @@ def completed_nonterminal_field_review(play, position):
             or detail.get('isBall') is not ball or detail.get('isStrike') is not (not ball)):
         return None
     return dict(kind='completed-field-count',playId=event['playId'],overturned=review['isOverturned'],
+                selectionDecision='H8' if code == 'S' and review['reviewType'] in {'MI','NI'} else None,
                 scope='final operative count only; original call and review RDF not inferred')
 
 
@@ -829,7 +916,8 @@ def catcher_pickoff_boundary_kind(play, event):
     """Reuse C3's association/type/runner token for an evidenced catcher pickoff."""
     events=play.get('playEvents',[]);detail=event.get('details',{})
     kind=play.get('result',{}).get('eventType');base={
-        'pickoff_1b':'1B','pickoff_2b':'2B','pickoff_3b':'3B'}.get(kind)
+        'pickoff_1b':'1B','pickoff_2b':'2B','pickoff_3b':'3B',
+        'pickoff_caught_stealing_home':'3B'}.get(kind)
     if (not events or event is not events[-1] or base is None
             or play.get('about',{}).get('isComplete') is not True
             or event.get('type')!='pickoff' or event.get('isPitch') is not False
@@ -846,12 +934,68 @@ def catcher_pickoff_boundary_kind(play, event):
             or any(after.get(k)!=before[k] for k in ('balls','strikes'))
             or after.get('outs')!=before['outs']+1):return None
     row=rows[0];movement=row.get('movement',{});details=row.get('details',{})
-    if (any(movement.get(k)!=base for k in ('originBase','start','outBase'))
+    out_base = '4B' if kind == 'pickoff_caught_stealing_home' else base
+    if (any(movement.get(k)!=base for k in ('originBase','start'))
+            or movement.get('outBase') != out_base
             or movement.get('isOut') is not True or movement.get('end') is not None
             or movement.get('outNumber')!=after['outs'] or details.get('eventType')!=kind
             or details.get('isScoringEvent') is not False
             or not str(details.get('runner',{}).get('id','')).isdigit()):return None
+    if kind == 'pickoff_caught_stealing_home':
+        name = details.get('runner', {}).get('fullName')
+        if (not name or not play['result'].get('description', '').startswith(
+                name + ' picked off and caught stealing home,')):
+            return None
     return kind
+
+
+def catcher_walk_entry(play, event):
+    """H9A: a walk observation preserves its distinct associated action token."""
+    events = play.get('playEvents', [])
+    detail = event.get('details', {})
+    association = event.get('actionPlayId')
+    if (not events or event is not events[-1] or event.get('playId')
+            or play.get('result', {}).get('eventType') != 'walk'
+            or play.get('about', {}).get('isComplete') is not True
+            or event.get('type') != 'pickoff' or event.get('isPitch') is not False
+            or detail.get('fromCatcher') is not True or detail.get('code') not in {'1','2','3'}
+            or detail.get('isOut') is not False or detail.get('hasReview') is not False
+            or event.get('reviewDetails') or event.get('isSubstitution')
+            or not SAFE_IRI_SEGMENT.fullmatch(str(association or ''))):
+        return None
+    prior = [e for e in events[:-1] if e.get('playId') == association and e.get('isPitch') is True]
+    count = event.get('count', {})
+    if (len(prior) != 1 or prior[0].get('count') != count or play.get('count') != count
+            or count.get('balls') != 4 or type(count.get('strikes')) is not int
+            or not 0 <= count['strikes'] <= 2 or type(count.get('outs')) is not int
+            or not 0 <= count['outs'] <= 2
+            or prior[0].get('details', {}).get('call', {}).get('code') not in {'B','*B'}
+            or prior[0].get('details', {}).get('isBall') is not True
+            or not all(clock_pair(event)) or not all(clock_pair(prior[0]))):
+        return None
+    rows = [(i,r) for i,r in enumerate(play.get('runners', []))
+            if r.get('details', {}).get('playIndex') == event.get('index')]
+    batter = play.get('matchup', {}).get('batter', {}).get('id')
+    entry = [(i,r) for i,r in rows if r.get('details', {}).get('runner', {}).get('id') == batter
+             and r.get('movement', {}).get('start') is None]
+    if len(entry) != 1 or type(batter) is not int:
+        return None
+    destinations = {}
+    for i,row in rows:
+        m,d = row.get('movement', {}),row.get('details', {})
+        runner = d.get('runner', {}).get('id')
+        expected = {None:'1B','1B':'2B','2B':'3B'}.get(m.get('start'))
+        if (d.get('eventType') != 'walk' or d.get('isScoringEvent') is not False
+                or m.get('isOut') is not False or m.get('end') != expected or expected is None
+                or m.get('outBase') is not None or m.get('outNumber') is not None
+                or row.get('credits') or expected in destinations
+                or type(runner) is not int or (m.get('start') is None) != (runner == batter)):
+            return None
+        destinations[expected] = runner
+    if any(play.get('matchup', {}).get({'1B':'postOnFirst','2B':'postOnSecond','3B':'postOnThird'}[base], {}).get('id') != runner
+           for base,runner in destinations.items()):
+        return None
+    return dict(runnerId=str(batter), runnerIndex=entry[0][0], associationId=association)
 
 
 def accounted_runner_history_reviews(play: dict) -> dict:
@@ -924,8 +1068,22 @@ def accounted_runner_history_reviews(play: dict) -> dict:
     if supported:
         result['accountedFieldReview'] = dict(eventIndex=terminal['index'],
             reviewType=review['reviewType'], overturned=review['isOverturned'])
+        pending = list(review.get('additionalReviews', []))
+        while pending:
+            extra = pending.pop()
+            if extra.get('reviewType') in {'MX','NX'}:
+                result['accountedFieldReview']['selectionDecision'] = 'H8'
+            pending.extend(extra.get('additionalReviews', []))
         if terminal.get('playId'):result['accountedFieldReview']['playId']=terminal['playId']
         else:result['accountedFieldReview']['boundaryAssociationId']=terminal['actionPlayId']
+    for event in events:
+        if event['index'] not in result['events']:continue
+        pending = [event.get('reviewDetails', {})]
+        while pending:
+            extra = pending.pop()
+            if extra.get('reviewType') in {'MX','NX'}:
+                result['events'][event['index']]['selectionDecision'] = 'H8'
+            pending.extend(extra.get('additionalReviews', []))
     return result
 
 
@@ -1044,13 +1202,17 @@ def runner_boundary_anchors(document):
             # fallback only for a positively identified non-pitch action.
             association = str(event.get('actionPlayId') or '')
             catcher_kind = catcher_pickoff_boundary_kind(play,event)
+            walk_entry = catcher_walk_entry(play,event)
             if catcher_kind:kind=catcher_kind
+            if walk_entry:kind='walk'
             if (event.get('playId') or event.get('isPitch') is not False
-                    or (event.get('type') != 'action' and not catcher_kind)
+                    or (event.get('type') != 'action' and not catcher_kind and not walk_entry)
                     or not SAFE_IRI_SEGMENT.fullmatch(association)
                     or not isinstance(kind, str) or not SAFE_IRI_SEGMENT.fullmatch(kind)):
                 continue
             terminal = defaultdict(list)
+            if walk_entry:
+                terminal[walk_entry['runnerId']].append(walk_entry['runnerIndex'])
             for i, row in enumerate(play['runners']):
                 if row['details']['playIndex'] == event['index'] and (
                         row['movement'].get('isOut') is True or row['details'].get('isScoringEvent') is True):
@@ -1111,6 +1273,64 @@ def isolate_zero_episode_histories(result):
     return result
 
 
+def isolate_independently_bounded_histories(result, document):
+    """H6/T1: a disputed internal clock is not an endpoint of every history.
+
+    Keep the half and all original issues withheld. Select only already
+    completed, fully reconciled candidates with direct stable entry/exit
+    anchors whose original clock pairs remain independently usable. No
+    episode timestamp or precedence is inferred from its membership.
+    """
+    by_anchor = defaultdict(list)
+    for play in document['liveData']['plays']['allPlays']:
+        for event in play['playEvents']:
+            if event.get('playId'):
+                by_anchor[event['playId']].append(event)
+    known = {h['lifetimeKey'] for h in result['histories']}
+    for half in result['withheldHistories']:
+        if not half['issues'] or any(i['code'] != 'UNSUPPORTED_EVENT_TIME_ORDER'
+                or i.get('isolatedClockConflict') is not True for i in half['issues']):
+            continue
+        selected = []
+        for history in half['completedCandidates']:
+            if (not history['episodes'] or history['terminal'] not in {'score', 'out'}
+                    or history.get('entryWitness') or history.get('terminationWitness')
+                    or history.get('placement')):
+                continue
+            entry = by_anchor.get(history['entryAnchor'], [])
+            terminal = by_anchor.get(history['terminationAnchor'], [])
+            if len(entry) != 1 or len(terminal) != 1:
+                continue
+            start, entry_end = clock_pair(entry[0])
+            terminal_start, end = clock_pair(terminal[0])
+            if (not all((start, entry_end, terminal_start, end))
+                    or start != history['earliestStartBound'] or end != history['latestEndBound']):
+                continue
+            try:
+                first, last = (datetime.fromisoformat(v.replace('Z', '+00:00')) for v in (start, end))
+            except (AttributeError, ValueError):
+                continue
+            if first.tzinfo is None or last.tzinfo is None or first > last:
+                continue
+            selected.append(history)
+            if history['lifetimeKey'] in known:
+                continue
+            result['histories'].append(history)
+            result['episodeMembership'].extend(dict(lifetimeKey=history['lifetimeKey'], **episode)
+                for episode in history['episodes'])
+            known.add(history['lifetimeKey'])
+        if selected:
+            result.setdefault('selectionDependencies', []).append(dict(decision='H6',
+                historyKeys=sorted(h['lifetimeKey'] for h in selected)))
+            half['isolatedHistoryKeys'] = sorted(h['lifetimeKey'] for h in selected)
+            for census in result['halves']:
+                if (census['inning'], census['half']) == (half['inning'], half['half']):
+                    census['personalHistories'] = len(selected)
+            result['clockDependencyIsolationDecision'] = (
+                'archive/design-records/mlb-game-history-selection-completion/review.json')
+    return result
+
+
 def reconciled_action_pitch_overlap(play, earlier, following):
     """A PB/WP effect and the next counted pitch can have overlapping bounds.
 
@@ -1144,6 +1364,111 @@ def reconciled_action_pitch_overlap(play, earlier, following):
         and after['balls'] == before['balls'] + int(ball)
         and after['strikes'] == before['strikes'] + int(strike)
         and after['outs'] == before['outs'])
+
+
+def reconciled_action_award_overlap(play, earlier, following):
+    """H6D: a reconciled PB/WP may overlap W3's subsequent no-pitch award.
+
+    The explicit source pitch association and W3 counter sequence identify
+    distinct effects; their observed bounds are neither adjusted nor ordered
+    by a new BFO assertion. The caller still reconciles every runner effect.
+    """
+    events = play.get('playEvents', [])
+    if (not events or earlier is None or following is not events[-1]
+            or intentional_walk_award_terminal(play) != following.get('index')):
+        return False
+    first = len(events)
+    while first and events[first-1].get('details', {}).get('call', {}).get('code') == 'VB':
+        first -= 1
+    if not first or events[first-1] is not earlier:
+        return False
+    association = earlier.get('actionPlayId')
+    anchors = [e for e in events[:first-1] if e.get('playId') == association and e.get('isPitch') is True]
+    ids = [e.get('playId') for e in events[first:]]
+    detail = earlier.get('details', {})
+    return (earlier.get('type') == 'action' and earlier.get('isPitch') is False
+        and detail.get('eventType') in {'passed_ball', 'wild_pitch'}
+        and detail.get('hasReview') is False and not earlier.get('reviewDetails')
+        and len(anchors) == 1 and SAFE_IRI_SEGMENT.fullmatch(str(association or '')) is not None
+        and anchors[0].get('count') == earlier.get('count')
+        and any(r.get('details', {}).get('playIndex') == earlier.get('index') for r in play.get('runners', []))
+        and len(ids) == len(set(ids)) and association not in ids
+        and all(SAFE_IRI_SEGMENT.fullmatch(str(key or '')) for key in ids)
+        and all(all(clock_pair(e)) for e in [earlier, *events[first:]]))
+
+
+def reconciled_movement_replacement_overlap(play, earlier, replacement, active):
+    """H9C: explicit PB/WP destination and named PR preserve the state chain."""
+    if earlier is None or not any(e is earlier for e in play.get('playEvents', [])):
+        return False
+    outgoing = str(replacement.get('replacedPlayer', {}).get('id', ''))
+    incoming = str(replacement.get('player', {}).get('id', ''))
+    base = str(replacement.get('base')) + 'B'
+    detail = earlier.get('details', {})
+    association = earlier.get('actionPlayId')
+    anchors = [e for e in play['playEvents'] if e.get('playId') == association and e.get('isPitch') is True]
+    rows = [r for r in play.get('runners', [])
+            if str(r.get('details', {}).get('runner', {}).get('id')) == outgoing
+            and r.get('details', {}).get('playIndex') == earlier.get('index')]
+    if (replacement.get('isSubstitution') is not True
+            or replacement.get('position', {}).get('abbreviation') != 'PR'
+            or outgoing not in active or incoming in active or outgoing == incoming
+            or active[outgoing].get('base') != base
+            or earlier.get('type') != 'action' or earlier.get('isPitch') is not False
+            or detail.get('eventType') not in {'passed_ball','wild_pitch'}
+            or detail.get('hasReview') is not False or earlier.get('reviewDetails')
+            or len(anchors) != 1 or not SAFE_IRI_SEGMENT.fullmatch(str(association or ''))
+            or anchors[0].get('count') != earlier.get('count')
+            or replacement.get('count') != earlier.get('count') or len(rows) != 1
+            or not all(clock_pair(earlier)) or not all(clock_pair(replacement))):
+        return False
+    row = rows[0]; movement = row.get('movement', {})
+    return (movement.get('start') in {'1B','2B','3B'} and movement.get('end') == base
+        and movement.get('isOut') is False and row.get('details', {}).get('isScoringEvent') is False
+        and not any(str(r.get('details', {}).get('runner', {}).get('id')) == outgoing
+            and r.get('details', {}).get('playIndex', -1) > replacement['index'] for r in play.get('runners', [])))
+
+
+def isolate_unmeasured_entry_histories(result, document):
+    """H7 retains complete identity/membership, never an invalid numeric bound."""
+    events = defaultdict(list)
+    for play in document['liveData']['plays']['allPlays']:
+        for event in play['playEvents']:
+            if event.get('playId'):
+                events[event['playId']].append(event)
+    known = {h['lifetimeKey'] for h in result['histories']}
+    for half in result['withheldHistories']:
+        if not half['issues'] or any(i['code'] != 'UNSUPPORTED_EVENT_TIME_ORDER'
+                or i.get('isolatedClockConflict') is not True for i in half['issues']):
+            continue
+        selected = []
+        for candidate in half['completedCandidates']:
+            entry = events.get(candidate['entryAnchor'], [])
+            terminal = events.get(candidate['terminationAnchor'], [])
+            if (not candidate['episodes'] or candidate['terminal'] not in {'score','out','stranded'}
+                    or len(entry) != 1 or len(terminal) != 1
+                    or not clock_pair_conflicted(entry[0]) or not all(clock_pair(terminal[0]))
+                    or candidate.get('entryWitness') or candidate.get('placement')
+                    or candidate.get('terminationWitness')):
+                continue
+            history = dict(candidate, earliestStartBound=None,
+                unmeasuredEntryDecision='archive/design-records/mlb-game-history-without-clock-measurement/review.json')
+            selected.append(history)
+            if history['lifetimeKey'] in known:
+                continue
+            result['histories'].append(history)
+            result['episodeMembership'].extend(dict(lifetimeKey=history['lifetimeKey'], **episode)
+                for episode in history['episodes'])
+            known.add(history['lifetimeKey'])
+        if selected:
+            result.setdefault('selectionDependencies', []).append(dict(decision='H7',
+                historyKeys=sorted(h['lifetimeKey'] for h in selected)))
+            half['isolatedHistoryKeys'] = sorted(set(half.get('isolatedHistoryKeys', []))
+                | {h['lifetimeKey'] for h in selected})
+            for census in result['halves']:
+                if (census['inning'],census['half']) == (half['inning'],half['half']):
+                    census['personalHistories'] = len(half['isolatedHistoryKeys'])
+    return result
 
 
 def reconciled_pitch_counter_order(play, earlier, following):
@@ -1222,6 +1547,38 @@ def runner_state_neutral_event(play, event, before):
     return event.get('isBaseRunningPlay') is not True
 
 
+def called_final_half_source_isolation(document, source):
+    """H6C: retain global diagnostics, isolate only their exact called final half."""
+    status = document.get('gameData', {}).get('status', {})
+    if (status.get('abstractGameState') != 'Final' or status.get('codedGameState') != 'F'
+            or status.get('statusCode') != 'FR'):
+        return None
+    plays = document['liveData']['plays']['allPlays']
+    final = plays[-1]['about']
+    excluded = (final['inning'], final['halfInning'])
+    issues = source.get('blockingIssues', [])
+    if not issues:
+        return None
+    for issue in issues:
+        path = issue.get('path', '')
+        match = re.fullmatch(r'/liveData/linescore/innings/(\d+)/(away|home)', path)
+        if issue['code'] == 'INNING_RUN_TOTAL_MISMATCH' and match:
+            inning = document['liveData']['linescore']['innings'][int(match[1])]
+            half = 'top' if match[2] == 'away' else 'bottom'
+            if ((inning['num'], half) != excluded or issue.get('reported') is not None
+                    or issue.get('observedScoringRows') != 0):
+                return None
+            continue
+        match = re.fullmatch(r'/liveData/plays/allPlays/(\d+)/about/isComplete', path)
+        if issue['code'] == 'INCOMPLETE_SOURCE_PLAY' and match:
+            about = plays[int(match[1])]['about']
+            if (about['inning'], about['halfInning']) != excluded:
+                return None
+            continue
+        return None
+    return excluded
+
+
 def personal_runner_histories(raw: bytes, previous=None) -> dict:
     """E1/C1 source reconciliation, independent of mapped-row counts.
 
@@ -1244,10 +1601,16 @@ def personal_runner_histories(raw: bytes, previous=None) -> dict:
                   sourceConsistency=source['status'], clockConflicts=source['clockConflicts'],
                   clockDecision=source['clockDecision'], histories=[], withheldHistories=[], episodeMembership=[], placementAdjudications=[], halves=[], boundaryIssues=[],
                   graphCoverageVerified=False, metricPopulationAdmitted=False)
+    excluded_source_half = None
     if source['status'] != 'consistent':
         result['sourceIssues'] = source['issues']
-        verify_runner_history_correction(result, previous)
-        return result
+        excluded_source_half = called_final_half_source_isolation(document, source)
+        if excluded_source_half is None:
+            verify_runner_history_correction(result, previous)
+            return result
+        result['sourceIssueIsolationDecision'] = (
+            'archive/design-records/mlb-game-history-selection-completion/review.json')
+        result['excludedSourceHalves'] = [dict(inning=excluded_source_half[0], half=excluded_source_half[1])]
     groups = defaultdict(list)
     for play in document['liveData']['plays']['allPlays']:
         groups[(play['about']['inning'], play['about']['halfInning'])].append(play)
@@ -1274,7 +1637,14 @@ def personal_runner_histories(raw: bytes, previous=None) -> dict:
                    'pickoff_caught_stealing_2b', 'pickoff_caught_stealing_3b', 'pickoff_caught_stealing_home',
                    'forced_balk', 'other_out', 'other_advance'}
     for (inning, half), plays in groups.items():
+        if (inning, half) == excluded_source_half:
+            problems = [dict(code='CALLED_FINAL_HALF_SOURCE_INCOMPLETE', sourceIssues=source['blockingIssues'])]
+            result['halves'].append(dict(inning=inning, half=half, status='withheld', issues=problems, personalHistories=0))
+            result['withheldHistories'].append(dict(inning=inning, half=half,
+                completedCandidates=[], activeCandidates=[], issues=problems))
+            continue
         active, histories, memberships, problems = {}, [], [], []
+        selection_decisions = {'H6'} if excluded_source_half else set()
         outs = 0
         previous_pa_end = None
         previous_play = None
@@ -1282,6 +1652,7 @@ def personal_runner_histories(raw: bytes, previous=None) -> dict:
         last_timed_event = None
         last_boundary_end = None
         boundary_overlap_event = None
+        replacement_overlap_event = None
 
         def block(code, pa=None):
             problems.append(dict(code=code, atBatIndex=pa))
@@ -1316,6 +1687,8 @@ def personal_runner_histories(raw: bytes, previous=None) -> dict:
                     previousEndBound=previous_pa_end.isoformat(), startBound=about['startTime']))
             previous_pa_end = pa_end
             reviews = accounted_runner_history_reviews(play)
+            selection_decisions.update(r['selectionDecision'] for r in [
+                *reviews['events'].values(), reviews.get('accountedFieldReview', {})] if r.get('selectionDecision'))
             if reviews['issues']:
                 block('UNRESOLVED_REVIEW_EFFECT', pa)
             # Q4 validates actual batter changes independently of runner
@@ -1332,13 +1705,14 @@ def personal_runner_histories(raw: bytes, previous=None) -> dict:
             event_by_index = {event['index']: event for event in events}
             event_rows = defaultdict(list)
             nonmovements = nonmovement_strikeout_records(play)
+            aliases = canonical_runner_observations(play)
             for row_index, row in enumerate(rows):
-                if row_index not in nonmovements:
+                if row_index not in nonmovements and row_index not in aliases:
                     event_rows[row['details']['playIndex']].append((row_index, row))
             admitted_pairs = {int(item['runnerIndex']): item for item in runner_episode_evidence(play, str(pa))['runnerEpisodes']}
             # Account for every source record without turning the all-null K
             # bookkeeping companion into a second movement or lifetime entry.
-            if set(admitted_pairs) != set(range(len(rows))) - set(nonmovements):
+            if set(admitted_pairs) != set(range(len(rows))) - set(nonmovements) - set(aliases):
                 block('UNSUPPORTED_RUNNER_EPISODE', pa)
             for event_position, event in enumerate(events):
                 index = event['index']; details = event.get('details', {})
@@ -1378,6 +1752,8 @@ def personal_runner_histories(raw: bytes, previous=None) -> dict:
                         and any(str(r.get('details', {}).get('runner', {}).get('id')) == incoming
                             and r.get('movement', {}).get('start') == base
                             and r.get('details', {}).get('playIndex', -1) > index for r in rows))
+                    movement_replacement_overlap = reconciled_movement_replacement_overlap(
+                        play, last_timed_event, event, active)
                     common = (administrative is not None and event.get('type') == 'action'
                         and event.get('isPitch') is False and not selected and incoming in known_people
                         and incoming not in active and base in {'1B', '2B', '3B'}
@@ -1390,7 +1766,7 @@ def personal_runner_histories(raw: bytes, previous=None) -> dict:
                         and (end <= next_start or (start <= next_start and following.get('isPitch') is True
                              and following.get('pitchNumber') == 1 and not any(e.get('isPitch') is True for e in events[:event_position])
                              and SAFE_IRI_SEGMENT.fullmatch(str(following.get('playId') or ''))))
-                        and (last_event_end is None or last_event_end <= start)
+                        and (last_event_end is None or last_event_end <= start or movement_replacement_overlap)
                         and (last_boundary_end is None or last_boundary_end <= start
                              or placement_replacement_overlap))
                     replacement = (common and administrative['form'] == 'replacement'
@@ -1402,6 +1778,12 @@ def personal_runner_histories(raw: bytes, previous=None) -> dict:
                         and base == '2B' and prior_count['balls'] == prior_count['strikes'] == 0)
                     if replacement or placement:
                         if replacement:
+                            if movement_replacement_overlap:
+                                replacement_overlap_event = following
+                                result.setdefault('reconciledAdministrativeOverlaps', []).append(dict(
+                                    atBatIndex=pa, replacementAnchor=administrative_anchor,
+                                    movementEndBound=last_event_end.isoformat(), replacementStartBound=event['startTime']))
+                                result['temporalOverlapDecision'] = 'archive/design-records/mlb-game-history-anchor-completion/review.json'
                             if placement_replacement_overlap:
                                 result.setdefault('reconciledAdministrativeOverlaps', []).append(dict(
                                     atBatIndex=pa, placementAnchor=placed['entryAnchor'],
@@ -1450,13 +1832,20 @@ def personal_runner_histories(raw: bytes, previous=None) -> dict:
                 # Neutral administrative observations need no invented instant.
                 # All pitch/movement boundary events require usable time bounds.
                 if event.get('isPitch') is True or selected:
+                    award_overlap = bool(last_event_end and start and start < last_event_end
+                        and reconciled_action_award_overlap(play, last_timed_event, event))
+                    if award_overlap:selection_decisions.add('H6')
                     if (not start or not end or not pa_start or not pa_end or start > end or (event.get('isPitch') is True and (start < pa_start or end > pa_end))
                             or (last_event_end and start < last_event_end
                                 and not (reconciled_action_pitch_overlap(play, last_timed_event, event)
+                                         or award_overlap
+                                         or event is replacement_overlap_event
                                          or reconciled_pitch_counter_order(play, last_timed_event, event)
                                          or reconciled_pa_boundary_order(previous_play, play, last_timed_event, event)))
                             or (last_boundary_end and start < last_boundary_end and event is not boundary_overlap_event)):
                         block('UNSUPPORTED_EVENT_TIME_ORDER', pa)
+                        problems[-1].update(eventIndex=index, isolatedClockConflict=bool(
+                            clock_pair_conflicted(event) and pa_start and pa_end))
                     if end:
                         last_event_end = end
                     last_timed_event = event
@@ -1480,10 +1869,12 @@ def personal_runner_histories(raw: bytes, previous=None) -> dict:
                         if len(pending_rows) == 1 and pending_rows[0][1]['movement'].get('isOut') is True:
                             out_numbers.append(pending_rows[0][1]['movement'].get('outNumber'))
                             continue
-                        if not stable_anchor:
+                        if not runner_anchor_valid:
                             block('MISSING_STABLE_MOVEMENT_ANCHOR', pa)
                         active[runner] = dict(runnerId=runner, inning=str(inning), half=half,
-                            entryAnchor=event_anchor, earliestStartBound=event.get('startTime'), episodes=[], base=None)
+                            entryAnchor=runner_anchor or '', earliestStartBound=event.get('startTime'), episodes=[], base=None)
+                        if not stable_anchor and runner_anchor in anchor_witnesses:
+                            active[runner]['entryWitness'] = anchor_witnesses[runner_anchor]
                     item = active[runner]
                     remaining = list(pending_rows)
                     while remaining:
@@ -1533,8 +1924,11 @@ def personal_runner_histories(raw: bytes, previous=None) -> dict:
                 block('EVENT_AFTER_HALF_END', pa)
             previous_play = play
         last_play = plays[-1]
+        isolated_clock_problems = bool(problems) and all(
+            i['code'] == 'UNSUPPORTED_EVENT_TIME_ORDER' and i.get('isolatedClockConflict') is True for i in problems)
         boundary = supported_walkoff_boundary(document, last_play) if outs != 3 else None
         if boundary:
+            if boundary.get('selectionDecision'):selection_decisions.add(boundary['selectionDecision'])
             if not problems:
                 for item in active.values():
                     finish(item, boundary['eventId'], 'game-ended', boundary['endTime'])
@@ -1548,9 +1942,12 @@ def personal_runner_histories(raw: bytes, previous=None) -> dict:
                 terminal_event['index'], str(terminal_rows[0]['details']['runner']['id']))) if terminal_event else None)
             if not terminal_anchor or (not terminal_event.get('playId') and terminal_anchor not in anchor_witnesses):
                 block('UNSUPPORTED_THIRD_OUT_ANCHOR')
-            elif not problems:
+            elif not problems or isolated_clock_problems:
                 for item in active.values():
                     finish(item, terminal_anchor, 'stranded', last_play['about']['endTime'])
+        for decision in sorted(selection_decisions):
+            result.setdefault('selectionDependencies', []).append(dict(decision=decision,
+                historyKeys=sorted(h['lifetimeKey'] for h in histories)))
         result['halves'].append(dict(inning=inning, half=half, status='withheld' if problems else 'reconciled',
                                     issues=problems, personalHistories=0 if problems else len(histories)))
         if boundary and not problems:
@@ -1573,6 +1970,8 @@ def personal_runner_histories(raw: bytes, previous=None) -> dict:
                 completedCandidates=[{k:v for k,v in h.items() if k!='base'} for h in histories],
                 activeCandidates=list(active.values()), issues=problems))
     isolate_zero_episode_histories(result)
+    isolate_independently_bounded_histories(result, document)
+    isolate_unmeasured_entry_histories(result, document)
     verify_runner_history_correction(result, previous)
     return result
 
@@ -1806,7 +2205,7 @@ def runner_metric_evidence(play: dict, at_bat_index: str, season: str, *, docume
                 m.get("start"), m.get("end"), m.get("isOut"), d.get("eventType"))
 
     unambiguous = {i: item for i, item in known.items()
-                   if sum(identity(r) == identity(rows[i]) for r in rows) == 1}
+                   if sum(identity(r) == identity(rows[i]) for _,r in physical_runner_rows(play)) == 1}
     for i, item in unambiguous.items():
         start = rows[i].get("movement", {}).get("start")
         if start in {"1B", "2B", "3B"}:
@@ -3625,6 +4024,7 @@ def main() -> None:
         }
         classification_event_ids_by_runner: dict[int, str] = {}
         classification_event_ids: set[str] = set()
+        runner_aliases = canonical_runner_observations(play)
         for runner_position, runner in enumerate(runners):
             event_type = runner.get("details", {}).get("eventType")
             if event_type not in {"passed_ball", "wild_pitch"}:
@@ -3709,7 +4109,8 @@ def main() -> None:
             event_type = runner.get("details", {}).get("eventType")
             runner_context: dict[str, object] = {
                 "atBatIndex": at_bat_index,
-                "runnerIndex": str(runner_position),
+                "runnerIndex": str(runner_aliases.get(runner_position, runner_position)),
+                "recordIndex": str(runner_position),
                 "hasRunnerResolution": isinstance(movement.get("isOut"), bool),
                 "hasSupportedStartBase": movement.get("start") in {"1B", "2B", "3B"},
                 "endsAtScore": movement.get("end") == "score",

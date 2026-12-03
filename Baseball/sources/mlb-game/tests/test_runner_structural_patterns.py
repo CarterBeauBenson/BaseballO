@@ -46,7 +46,7 @@ class RunnerEvidenceTests(unittest.TestCase):
     def test_start_and_award_rows_do_not_manufacture_persistence_or_directives(self):
         for play in self.plays:
             result = CONTEXT.runner_episode_evidence(play, str(play['about']['atBatIndex']))
-            self.assertEqual(set(result), {'runnerEpisodes', 'safeDecisionDestinations'})
+            self.assertEqual(set(result), {'runnerEpisodes', 'safeDecisionDestinations', 'runnerEpisodeRecords'})
 
 
 class RunnerPatternShaclTests(unittest.TestCase):

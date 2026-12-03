@@ -1,8 +1,8 @@
-"""A2: retained-input completion of existing offensive attribution patterns.
+"""A2/A3: complete existing offensive attribution and contact memberships.
 
 NiFi discovers requests from its prepared SQL and executes only the accepted
-secondary-error and Walk/HBP slices through the existing additive transaction.
-This worker has no acquisition path and never supplies source-derived scores.
+secondary-error, Walk/HBP and contact slices through the existing additive
+transaction. Separately accepted A2R/A3R recover only missing scoped witnesses.
 """
 import argparse
 import hashlib
@@ -11,6 +11,7 @@ import json
 from pathlib import Path
 import sqlite3
 import time
+from types import SimpleNamespace
 
 from rdflib import Graph, Literal, Namespace, URIRef
 
@@ -19,7 +20,11 @@ spec = importlib.util.spec_from_file_location('a2_runner_owner', HERE/'targeted-
 R = importlib.util.module_from_spec(spec); spec.loader.exec_module(R)
 W, ROOT, C = R.W, R.ROOT, R.CONTEXT
 SCORING = W.module(HERE/'scoring-admission.py', 'a2_scoring_owner')
+CONTACT = W.module(HERE/'contact-continuation-admission.py', 'a3_contact_owner')
+CONTACT_SLICE = W.module(HERE/'offensive-contact-slice.py', 'a3_contact_slice')
+RECOVERY = W.module(HERE/'offensive-input-recovery.py', 'a23_input_recovery')
 DECISION = 'archive/design-records/mlb-game-offensive-attribution-completion/review.json'
+CONTACT_DECISION = CONTACT_SLICE.DECISION
 ERROR_MAPS = tuple(name for name in SCORING.MAPS if name.startswith('SecondaryError') or name == 'ErrorRuleMap')
 AWARD_MAPS = W.MAPS + W.DEPENDENCY_MAPS
 GAPS = {'UNRESOLVED_PROGRESS_ATTRIBUTION', 'UNRESOLVED_ERROR_ATTRIBUTION', 'COMPLETE_CONSEQUENCE_COALESCENCE'}
@@ -30,6 +35,10 @@ SUCCESS = R.SUCCESS | {'not-applicable', 'no-supported-addition'}
 
 def digest(value):
     return hashlib.sha256(json.dumps(value, sort_keys=True, separators=(',', ':')).encode()).hexdigest()
+
+
+def owner():
+    return SimpleNamespace(W=W, C=C, CONTROL=CONTROL, digest=digest, CONTACT_DECISION=CONTACT_DECISION)
 
 
 def checked_json(text, expected):
@@ -73,15 +82,18 @@ def candidates(connection):
 
 
 def with_movements(connection, case):
-    movements = []
+    movements, contacts = [], []
     for binding, binding_sha in connection.execute('''SELECT binding_json,binding_sha256
             FROM metric_suite_evidence WHERE graph_iri=?''', (case['graph'],)):
         row = checked_json(binding, binding_sha)
         if row.get('kind') == 'runner_movement' and row.get('plateAppearance') in case['plateAppearances']:
             movements.append(row)
+        if row.get('kind') == 'batted_play' and row.get('plateAppearance') in case['plateAppearances']:
+            contacts.append(row)
     movements.sort(key=digest)
-    return dict(case, movements=movements,
-                sqlEvidence=dict(case['sqlEvidence'], movementsSha256=digest(movements)))
+    contacts.sort(key=digest)
+    return dict(case, movements=movements, battedPlays=contacts,
+                sqlEvidence=dict(case['sqlEvidence'], movementsSha256=digest(movements), battedPlaysSha256=digest(contacts)))
 
 
 def latest_promotion(state, game_pk):
@@ -136,10 +148,12 @@ def retained_witnesses(state, game_pk):
         provenance = expected[sha][0]
         found[sha] = dict(kind='retained-response', gamePk=game_pk, path=str(path), sha256=sha,
                           provenance=provenance)
+    for recovered in RECOVERY.retained(owner(), state, game_pk):
+        found.setdefault(recovered['sha256'], recovered)
     return list(found.values())
 
 
-def matching_referent(source, rows):
+def matching_referent(source, rows, records=None):
     expected_type = {'SafeProcess': 'hasSafeType', 'OutProcess': 'hasOutType', 'RunProcess': 'hasRunType'}[source['outcome']]
     matches = [r for r in rows if r.get('resolution') == source['resolution']]
     if not matches: return False
@@ -147,7 +161,7 @@ def matching_referent(source, rows):
     # source's existing referents. Source SHACL then checks the live graph.
     return all(r.get('act') == source['act'] and r.get('runner') == source['player']
         and r.get('plateAppearance') == source['pa'] and r.get(expected_type) == 'true'
-        and r.get('record') == source['act'].replace('/runner-act/movement/', '/runner-record/')
+        and r.get('record') in (records or {source['act'].replace('/runner-act/movement/', '/runner-record/')})
         and r.get('originCode') == source['origin'] and r.get('destinationCode') == source['destination']
         for r in matches)
 
@@ -161,8 +175,17 @@ def select(raw, game_pk, case):
         raise ValueError('A2 retained source is not reconciled')
     census = R.P.R.census(raw, game_pk)
     requested = set(case['plateAppearances']); rows = case['movements']
+    # H10 preserves each original record while canonicalizing only its world
+    # referent. Accept aliases solely from the existing source-owned selector.
+    records = {}
+    for play in document['liveData']['plays']['allPlays']:
+        pa = str(play['atBatIndex'])
+        if census['game']+'/plate-appearance/'+pa not in requested: continue
+        for row in C.runner_episode_evidence(play, pa).get('runnerEpisodeRecords', []):
+            resolution = census['game']+'/runner-resolution/'+row['resolutionKind']+'/'+pa+'/'+row['runnerIndex']
+            records.setdefault(resolution, set()).add(census['game']+'/runner-record/'+pa+'/'+row['recordIndex'])
     referents = {r['resolution']: r for r in census['resolutions']
-                 if r['pa'] in requested and matching_referent(r, rows)}
+                 if r['pa'] in requested and matching_referent(r, rows, records.get(r['resolution']))}
     scoring = SCORING.select(raw, game_pk)
     errors = []
     for row in scoring['secondaryErrors']:
@@ -190,22 +213,33 @@ def select(raw, game_pk, case):
         if selected:
             awards.append(dict(atBatIndex=pa, resultClass=W.C.B.RESULTS[result], awardAdvances=selected,
                                **W.selected_dependencies(play, pa, selected)))
-    if not errors and not awards: return None
+    contact = CONTACT_SLICE.select(owner(), raw, document, case, referents)
+    if not errors and not awards and not contact: return None
     selected_resolutions = {r['resolution'] for r in errors}
     selected_resolutions.update(census['game']+'/runner-resolution/'+r['resolutionKind']+'/'+r['atBatIndex']+'/'+r['runnerIndex']
                                for item in awards for r in item['awardAdvances'])
-    return dict(secondaryErrors=errors, awards=awards,
-                referents=[referents[key] for key in sorted(selected_resolutions)])
+    if contact:
+        selected_resolutions.update(census['game']+'/runner-resolution/'+r['resolutionKind']+'/'+r['atBatIndex']+'/'+r['runnerIndex']
+            for p in contact['census']['plays'] for r in p['links'])
+    result = dict(secondaryErrors=errors, awards=awards,
+                  referents=[referents[key] for key in sorted(selected_resolutions)])
+    if contact: result['contact'] = contact
+    return result
 
 
 def execution_inputs(raw, game_pk, selected, context, mapping):
     venue = str(json.loads(raw)['gameData']['venue']['id'])
     if not venue.isdecimal(): raise ValueError('A2 source venue identity is invalid')
+    plays = [{C.CONTEXT_KEY: {key: item[key] for key in
+        ('awardAdvances', 'runnerEpisodes', 'runnerEpisodeRecords', 'safeDecisionDestinations') if key in item}}
+        for item in selected['awards']]
+    plays += [{C.CONTEXT_KEY: {key: item[key] for key in ('battedRunnerResolutions','runnerEpisodes','runnerEpisodeRecords')}}
+              for item in selected.get('contact', {}).get('context', [])]
     W.atomic(context, dict(gamePk=int(game_pk), gameData=dict(venue=dict(id=int(venue))),
-        liveData=dict(plays=dict(allPlays=[{C.CONTEXT_KEY: {key: item[key] for key in
-            ('awardAdvances', 'runnerEpisodes', 'safeDecisionDestinations')}} for item in selected['awards']])),
+        liveData=dict(plays=dict(allPlays=plays)),
         **{C.CONTEXT_KEY: dict(secondaryErrors=selected['secondaryErrors'])}))
     names = (ERROR_MAPS if selected['secondaryErrors'] else ()) + (AWARD_MAPS if selected['awards'] else ())
+    if selected.get('contact'): names += CONTACT_SLICE.MAPS
     W.A.subset_mapping(game_pk, mapping, names)
     sliced = Graph().parse(mapping); rml = Namespace('http://semweb.mmlab.be/ns/rml#')
     # The only selected RootSource map emits a constant ErrorRule. Its JSON
@@ -219,6 +253,7 @@ def execution_inputs(raw, game_pk, selected, context, mapping):
 
 def shapes(game_pk, selected):
     parts = [SCORING.shapes(dict(secondaryErrors=selected['secondaryErrors']))]
+    if selected.get('contact'): parts.append(CONTACT.shape_text(selected['contact']['census']))
     base = W.C.B.BASE+'data/game/'+game_pk
     for item in selected['awards']:
         pa = base+'/plate-appearance/'+item['atBatIndex']
@@ -240,12 +275,26 @@ def shapes(game_pk, selected):
     return '\n'.join(parts)
 
 
+def decisions(selected):
+    result = dict(decision=DECISION)
+    if selected.get('contact'): result['contactDecision'] = CONTACT_DECISION
+    return result
+
+
+def project_census(field, source, selected):
+    if field == 'contactContinuationAdmission' and selected.get('contact'):
+        return CONTACT_SLICE.project(source, selected['contact'], CONTACT)
+    return None
+
+
 def revalidate(*args):
-    return W.revalidate(*args, shape_text=shapes, decisions=dict(decision=DECISION))
+    return W.revalidate(*args, shape_text=shapes, decisions=decisions(args[6]), project_census=project_census)
 
 
 def fingerprint():
-    paths = [Path(__file__), ROOT/DECISION, Path(SCORING.__file__), SCORING.SHAPE, R.SHAPE]
+    paths = [Path(__file__), ROOT/DECISION, ROOT/CONTACT_DECISION, Path(SCORING.__file__), SCORING.SHAPE,
+             R.SHAPE, Path(CONTACT.__file__), CONTACT.SHAPE, Path(CONTACT_SLICE.__file__), Path(RECOVERY.__file__),
+             HERE/'duplicate-runner-correction.py', HERE/'duplicate-runner-correction.json']
     return digest([W.sha(path) for path in paths]+[W.fingerprint()])
 
 
@@ -254,8 +303,23 @@ def finished(previous, request_sha):
         previous.get('status') in SUCCESS or previous.get('attempts', 0) >= 2)
 
 
+def selection_identity(selected):
+    value = json.loads(json.dumps(selected))
+    if value.get('contact'): value['contact']['census'].pop('sourceSha256', None)
+    return value
+
+
+def identity_pending(state, game_pk):
+    # H10 is bound to its exact old graph. Another otherwise authorized
+    # addition must not invalidate that baseline while its owner is pending.
+    if W.read(HERE/'duplicate-runner-correction.json')['gamePk'] != game_pk: return False
+    correction = W.module(HERE/'duplicate-runner-correction.py', 'a23_identity_dependency')
+    return correction.pending(state)
+
+
 def next_game(state, *, limit=25):
     if W.read(ROOT/DECISION)['status'] != 'accepted': raise ValueError('A2 is not accepted')
+    if W.read(ROOT/CONTACT_DECISION)['status'] != 'accepted': raise ValueError('A3/A2R/A3R is not accepted')
     database = working_database(state)
     if not database.is_file(): return None
     with sqlite3.connect(database.as_uri()+'?mode=ro', uri=True) as connection:
@@ -272,6 +336,7 @@ def discover(state, connection, *, limit):
     for case in pending[:limit]:
         pk = case['gamePk']; W.atomic(cursor, dict(after=pk))
         if not W.A.SCOPE.active(state, pk): continue
+        if identity_pending(state, pk): continue
         request_path = control/(pk+'.request.json'); receipt_path = control/(pk+'.json')
         previous = W.read(receipt_path) if receipt_path.is_file() else {}
         try:
@@ -286,14 +351,21 @@ def discover(state, connection, *, limit):
             request = dict(case=case, promotion=promotion, discoverySha256=discovery_sha, implementationSha256=version)
             selected = None; selection_issues = []
             for witness in witnesses:
-                try: selected = select(Path(witness['path']).read_bytes(), pk, case)
+                try: candidate = select(Path(witness['path']).read_bytes(), pk, case)
                 except (ValueError, KeyError) as error:
                     selection_issues.append(dict(sourceSha256=witness['sha256'], error=str(error))); continue
-                if selected:
-                    request.update(sourceWitness=witness, selected=selected); break
-            if selected:
-                request['requestSha256'] = digest(request)
-                W.atomic(request_path, request)
+                if candidate:
+                    if selected and selection_identity(candidate) != selection_identity(selected):
+                        raise ValueError('Retained witnesses disagree on the selected offensive facts')
+                    if selected is None:
+                        selected = candidate; request.update(sourceWitness=witness, selected=selected)
+            if selected or not witnesses:
+                if not witnesses:
+                    # A missing response licenses only the separately accepted
+                    # recovery choice, never a guessed source interpretation.
+                    request['recoveryScopes'] = ['A2R'] + (['A3R'] if case.get('battedPlays') else [])
+                    request['missingRetainedWitnesses'] = True
+                RECOVERY.save_request(owner(), state, request)
                 return dict(gamePk=pk, requestSha256=request['requestSha256'], family='offensive-attribution')
             W.atomic(receipt_path, dict(gamePk=pk, status='no-supported-addition', discoverySha256=discovery_sha,
                 implementationSha256=version, checkedAtUtc=W.TX.now(), sourceWitnesses=witnesses,
@@ -304,35 +376,80 @@ def discover(state, connection, *, limit):
     return None
 
 
+def reconcile_recovered(state, request, raw, selected):
+    """Reuse B1's original PA/roster/count comparison; emit no new proof."""
+    evidence = W.module(HERE/'admission-evidence.py', 'a23_recovery_evidence')
+    pk = request['case']['gamePk']
+    promotion = W.I.validated_promotion_record(state, Path(request['promotion']['path']), pk,
+                                              W.I.query_index_contract_admission())
+    prior = evidence.PLAYER_PARTICIPATION.retained_source(evidence, state, promotion)
+    if prior is None: raise ValueError('Recovered offensive source lacks its retained B1 count witness')
+    source, witness = prior
+    indices = {int(p['atBatIndex']) for p in selected['awards']}
+    indices.update(int(p['atBatIndex']) for p in selected['secondaryErrors'])
+    indices.update(int(p['atBatIndex']) for p in selected.get('contact', {}).get('census', {}).get('plays', []))
+    batting = evidence.PLAYER_PARTICIPATION.B
+    batting.project_census(source, batting.census(raw, pk), sorted(indices))
+    return dict(retainedSourceEvidence=witness, sourceSha256=hashlib.sha256(raw).hexdigest(),
+                plateAppearances=sorted(indices), mode='existing-b1-scoped-count-comparison')
+
+
 def tick(state, game_pk, java, mapper, classpath):
     control = state/CONTROL; request = W.read(control/(game_pk+'.request.json'))
     receipt = control/(game_pk+'.json'); previous = W.read(receipt) if receipt.is_file() else {}
     request_sha = request['requestSha256']
     result = dict(gamePk=game_pk, decision=DECISION, requestSha256=request_sha,
         discoverySha256=request['discoverySha256'],
-        implementationSha256=request['implementationSha256'], sourceWitness=request['sourceWitness'],
+        implementationSha256=request['implementationSha256'], sourceWitness=request.get('sourceWitness'),
         checkedAtUtc=W.TX.now(), attempts=previous.get('attempts', 0)+1 if previous.get('requestSha256') == request_sha else 1)
     try:
         if W.read(ROOT/DECISION)['status'] != 'accepted': raise ValueError('A2 is not accepted')
         if digest({key: value for key, value in request.items() if key != 'requestSha256'}) != request_sha:
             raise ValueError('A2 request contents changed')
+        if request.get('immutableRequest') and W.read(RECOVERY.request_path(owner(), state, request)) != request:
+            raise ValueError('A2 immutable request changed')
         if request['case']['gamePk'] != game_pk: raise ValueError('A2 request game differs')
-        if finished(previous, request_sha): return previous
+        if finished(previous, request_sha):
+            RECOVERY.retire(owner(), state, previous)
+            return previous
         if not W.A.SCOPE.active(state, game_pk): raise ValueError('Game is outside active scope')
-        if fingerprint() != request['implementationSha256']: raise ValueError('A2 implementation changed; rediscover request')
-        if latest_promotion(state, game_pk) != request['promotion']: raise ValueError('A2 base promotion changed; rediscover request')
-        witness = request['sourceWitness']; provenance = witness['provenance']
+        if identity_pending(state, game_pk):
+            result.update(status='waiting-for-identity-correction', attempts=0)
+            W.atomic(receipt, result); return result
+        if fingerprint() != request['implementationSha256'] or latest_promotion(state, game_pk) != request['promotion']:
+            result.update(status='rediscovery-required', attempts=0, error='Implementation or base promotion changed')
+            W.atomic(receipt, result); return result
+        witness = request.get('sourceWitness')
+        if request.get('recoveryScopes'):
+            if W.read(ROOT/CONTACT_DECISION)['status'] != 'accepted': raise ValueError('A2R/A3R is not accepted')
+            expected = ['A2R'] + (['A3R'] if request['case'].get('battedPlays') else [])
+            if (request['recoveryScopes'] != expected or request.get('missingRetainedWitnesses') is not True
+                    or request.get('recoveryDecision') != CONTACT_DECISION):
+                raise ValueError('Recovery is outside its exact missing-input scope')
+            # Another owner may have retained the response after discovery.
+            existing = retained_witnesses(state, game_pk)
+            witness = existing[0] if existing else RECOVERY.acquire(owner(), state, request)
+        if witness is None: raise ValueError('A2 request lacks its source witness')
+        result['sourceWitness'] = witness
+        provenance = witness['provenance']
         if W.sha(Path(provenance['path'])) != provenance['sha256']: raise ValueError('Retained source provenance changed')
         raw = Path(witness['path']).read_bytes()
         if hashlib.sha256(raw).hexdigest() != witness['sha256']: raise ValueError('Retained response changed')
         selected = select(raw, game_pk, request['case'])
-        if selected != request['selected']: raise ValueError('A2 selected rows changed')
+        if not selected:
+            result.update(status='no-supported-addition', rdfChanged=False)
+            W.atomic(receipt, result); return result
+        if 'selected' in request and selected != request['selected']: raise ValueError('A2 selected rows changed')
+        if witness.get('kind') == 'targeted-reacquisition':
+            result['sourceReconciliation'] = reconcile_recovered(state, request, raw, selected)
         result.update(W.add_game(state, game_pk, witness, java, mapper, classpath, repair=dict(
-            decisions=dict(decision=DECISION), select=lambda raw, pk: select(raw, pk, request['case']),
+            decisions=decisions(selected), select=lambda raw, pk: select(raw, pk, request['case']),
             execution_inputs=execution_inputs, revalidate=revalidate,
-            validation_scope='a2-selected-offensive-attribution-and-retained-admissions')))
+            retain_source_projection=bool(selected.get('contact')),
+            validation_scope='a2-a3-selected-offensive-facts-and-retained-admissions')))
     except Exception as error: result.update(status='failed', error=str(error))
     W.atomic(receipt, result)
+    RECOVERY.retire(owner(), state, result)
     return result
 
 
