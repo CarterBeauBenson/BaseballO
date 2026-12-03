@@ -190,8 +190,15 @@ def select(raw,game_pk,case):
         return {(pa['pa'].rsplit('/',1)[1],e['playId']):e for pa in census['plateAppearances']
             for e in pa['events'] if e.get('kind')=='pitch'}
     original,latest=members(old),members(current)
-    if any(key not in original or original[key]!=latest.get(key) for key in wanted):
-        raise ValueError('Selected count identity, clocks or outcome changed')
+    def counted_effect(event):
+        # These five maps add only the existing strike/adjudication pattern;
+        # none emits an interval or timestamp. A later response's independent
+        # clock measurements cannot change this delta. Keep every other field
+        # exact and retain the original promoted census below for SHACL.
+        return {key:value for key,value in event.items() if key not in {'start','end'}}
+    if any(key not in original or key not in latest
+            or counted_effect(original[key])!=counted_effect(latest[key]) for key in wanted):
+        raise ValueError('Selected count identity or outcome changed')
     with tempfile.TemporaryDirectory(prefix='foul-context-') as temp:
         path=Path(temp);source=path/'input.json';output=path/'context.json';source.write_bytes(raw)
         subprocess.run([sys.executable,str(ROOT/'scripts/pipeline/prepare-rml-context.py'),str(source),str(output)],
@@ -226,8 +233,8 @@ def select(raw,game_pk,case):
     return dict(gamePk=game_pk,venue=str(document['gameData']['venue']['id']),events=selected,
         unresolvedFouls=blocked,
         # The graph retains the promoted response's other pitches. The exact
-        # selected rows matched that census above; a different retained
-        # response must not rewrite unrelated clock expectations for the PA.
+        # selected non-clock effects matched that census above; a different
+        # response must not rewrite any promoted clock expectations for the PA.
         source=dict(old,plateAppearances=[pa for pa in old['plateAppearances'] if pa['pa'].rsplit('/',1)[1] in pas]))
 
 

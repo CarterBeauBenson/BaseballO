@@ -146,20 +146,24 @@ class FoulAddition(unittest.TestCase):
             self.assertEqual(len(graph),14)
             self.assertTrue(all(str(s).endswith('/'+pid) for s in graph.subjects()))
             self.assertIn((URIRef(strike),RDF.type,URIRef('https://baseballontology.org/StrikeProcess')),graph)
-            changed=json.loads(raw);changed['liveData']['plays']['allPlays'][37]['playEvents'][3]['startTime']='2026-07-20T00:00:00Z'
+            changed=json.loads(raw)
+            next(e for e in changed['liveData']['plays']['allPlays'][37]['playEvents']
+                if e.get('playId')==pid)['details']['call']['code']='L'
             with self.assertRaisesRegex(ValueError,'source is unresolved|outcome changed'):
                 F.select(json.dumps(changed).encode(),'824087',case)
 
-    def test_other_pitch_clock_revision_preserves_promoted_census(self):
+    def test_clock_revisions_preserve_promoted_census_and_exact_counted_effect(self):
         raw=(ROOT/'data/raw/samples/2026-07-20/824087.json').read_bytes()
         source=F.C.census(raw,'824087')
         pa=next(p for p in source['plateAppearances'] if p['pa'].endswith('/37'))
         foul=next(e for e in pa['events'] if e.get('call')=='F' and e['strike'] and e['strikesAfter']==2)
         other=next(e for e in pa['events'] if e['playId']!=foul['playId'])
-        # The retained promoted census can have an earlier end for another
-        # pitch; source selection adds only the unchanged, identified foul.
+        # 824862's recorded failure differs only by 1 ms at the selected foul.
+        # The five repair maps emit zero clock facts; neither that measurement
+        # nor another pitch's revision may replace the promoted SHACL census.
         from datetime import datetime,timedelta
         other['end']=(datetime.fromisoformat(other['end'].replace('Z','+00:00'))-timedelta(milliseconds=1)).isoformat().replace('+00:00','Z')
+        foul['start']=(datetime.fromisoformat(foul['start'].replace('Z','+00:00'))+timedelta(milliseconds=1)).isoformat().replace('+00:00','Z')
         with tempfile.TemporaryDirectory() as temp:
             path=Path(temp)/'source.json';F.W.atomic(path,source)
             case=dict(gamePk='824087',sourceCensus=str(path),sourceCensusSha256=F.W.sha(path),
@@ -167,6 +171,14 @@ class FoulAddition(unittest.TestCase):
             selected=F.select(raw,'824087',case)
             self.assertEqual(selected['source']['plateAppearances'],[pa])
             self.assertEqual([e['playId'] for e in selected['events']],[foul['playId']])
+            self.assertEqual(selected['source']['sourceSha256'],source['sourceSha256'])
+            revised=F.C.census(raw,'824087')
+            current=next(e for p in revised['plateAppearances'] for e in p['events']
+                if e.get('playId')==foul['playId'])
+            current['call']='L'
+            with patch.object(F.C,'census',return_value=revised):
+                with self.assertRaisesRegex(ValueError,'outcome changed'):
+                    F.select(raw,'824087',case)
 
     def test_fixed_failure_precedes_bounded_rescan_after_version_change(self):
         with tempfile.TemporaryDirectory() as temp:

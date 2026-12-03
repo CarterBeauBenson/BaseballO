@@ -222,11 +222,41 @@ PA recipient separate from the actual terminal batter and requires supported
 zero batting progress. It does not infer positive histories or clear the
 remaining source-attribution/history gaps.
 
+The next source decisions are collected in the
+[active proposal catalog](proposals/README.md): A3 covers 70 contact-membership
+candidates, with separately bounded A2R/A3R recovery of identified unavailable
+inputs. H6–H10 account for all 18 diagnosed Reach plate appearances with
+missing history support. They remain unapproved. H7 separately asks whether
+complete history membership can survive a missing clock measurement; H10A
+specifies an exact duplicate-episode correction, and H10B separately proposes
+binary Reach support from an independently adjudicated single. Neither that
+binary decision nor the identity correction assigns hit/error distances.
+
+The offense attempt ending at 19:48 UTC retained the prior publication while
+nine participation checks were pending. Its immutable release was captured at
+19:17:27, before the Q4L reader fix was committed at 19:18:20; the current reader
+loads the complete 52-player proof for 822918. The next NiFi launch captures
+that correction. The other diagnosed participation handoffs remain with the
+existing admission queue; current retained censuses reconcile, and recorded
+memory deferrals are execution limits rather than new semantic gaps. This
+attempt is not a new dashboard publication.
+
+The remaining current foul-repair failure in 824862 was an irrelevant clock
+comparison: a recovered response moved one selected pitch start by one
+millisecond, while the five authorized foul maps emit no clock facts. The
+owner now compares every non-clock event field exactly and retains the
+original promoted census, timestamps and source hash for unchanged SHACL.
+Its normal implementation-sensitive retry will execute the existing repair.
+The twelve recorded compound failures predate current K2/K3 selectors; all
+twelve retained cases now select their approved compound parts. These are
+retry-ready source selections, not completed promotions or published scores.
+
 The December 3 full-season API assessment serves 2,429 regular-season games:
 seven of nineteen original leaderboards have qualified players, and only Empty
 Games has a complete population (662 players; 11,757 Empty Games). NiFi's
-discovered history inventory has 855 completed selections and none pending;
-other repair failures and metric coverage gaps remain. Preserve that completed
+earlier scoped history inventory had 855 completed selections and none pending
+at that check; this does not include the newly diagnosed H6–H10 selections.
+Other repair failures and metric coverage gaps remain. Preserve that completed
 Empty Games result while developing both collections. The older execution plan
 below remains the original-suite backlog, subject to this new delivery direction.
 
