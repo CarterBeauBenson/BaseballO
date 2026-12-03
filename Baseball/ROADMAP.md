@@ -132,6 +132,14 @@ census and refresh the selected player checks against existing RDF. This branch
 runs no RML and changes no RDF; it is separate from K2 and A2's retained-input
 limits. Completion still requires the resulting published player rows.
 
+Five additional retained compound-result cases are documented in
+[K3](proposals/mlb-game-terminal-compound-selection/README.md). Four have
+corroborated terminal evidence requiring generic selector corrections; the
+fifth needs an explicit decision about a complete runner chain whose prose
+omits the final out. K3A and K3B are separate, unapproved decisions. Three
+additional sacrifice-fly cases lack retained responses and remain separately
+identified; K3 does not acquire or map them.
+
 The December 3 full-season API assessment serves 2,429 regular-season games:
 seven of nineteen original leaderboards have qualified players, and only Empty
 Games has a complete population (662 players; 11,757 Empty Games). NiFi's
