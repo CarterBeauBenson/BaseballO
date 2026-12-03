@@ -1,0 +1,223 @@
+{
+  "artifactType": "baseballo-h10-review-witness",
+  "scope": "Review-only proposed identity correction; no triples changed",
+  "gamePk": "824327",
+  "atBatIndex": 13,
+  "sourcePath": "C:\\Users\\carte\\AppData\\Local\\BaseballO\\state\\pipeline\\quarantine\\mlb-game\\824327\\targeted-history-b32f56a774df117d\\input.json",
+  "sourceSha256": "975b4caeb152d21a3efcfa9739a28c55cac6c02d3046c22965ca291962ad3e3d",
+  "manifestPath": "C:\\Users\\carte\\AppData\\Local\\BaseballO\\state\\pipeline\\manifests\\game-824327-rml.json",
+  "manifestSha256": "18f25aab54bc9dab3830c95f072e7dd16855b5350161ca188da30a399867bd41",
+  "rdfPath": "C:\\Users\\carte\\AppData\\Local\\BaseballO\\state\\pipeline\\evidence\\mlb-game\\824327\\ebe84bddf336450b96a9925b3cc8a051\\authoritative-with-addition.nt",
+  "rdfSha256": "2818719116ccd1b42314b7066263a0960d18b6690f686285266bd014f4826513",
+  "existingTriples": 33920,
+  "proposedRemoveTriples": 30,
+  "proposedAddTriples": 5,
+  "proposedFinalTriples": 33895,
+  "result": {
+    "type": "atBat",
+    "event": "Single",
+    "eventType": "single",
+    "description": "Kyle Karros singles on a line drive to left fielder Daylen Lile. Kyle Karros to 2nd. Kyle Karros advances to 2nd, on a fielding error by left fielder Daylen Lile.",
+    "rbi": 0,
+    "awayScore": 0,
+    "homeScore": 0,
+    "isOut": false
+  },
+  "count": {
+    "balls": 2,
+    "strikes": 1,
+    "outs": 1
+  },
+  "batter": {
+    "id": 691720,
+    "fullName": "Kyle Karros",
+    "link": "/api/v1/people/691720"
+  },
+  "postOnSecond": {
+    "id": 691720,
+    "fullName": "Kyle Karros",
+    "link": "/api/v1/people/691720"
+  },
+  "event": {
+    "details": {
+      "call": {
+        "code": "D",
+        "description": "In play, no out"
+      },
+      "description": "In play, no out",
+      "code": "D",
+      "ballColor": "rgba(26, 86, 190, 1.0)",
+      "trailColor": "rgba(188, 0, 33, 1.0)",
+      "isInPlay": true,
+      "isStrike": false,
+      "isBall": false,
+      "type": {
+        "code": "FF",
+        "description": "Four-Seam Fastball"
+      },
+      "isOut": false,
+      "hasReview": false
+    },
+    "count": {
+      "balls": 2,
+      "strikes": 1,
+      "outs": 1
+    },
+    "index": 3,
+    "playId": "7e45f0a0-d237-3e46-bf68-739b2863add0",
+    "pitchNumber": 4,
+    "startTime": "2026-07-22T19:39:32.705Z",
+    "endTime": "2026-07-22T19:39:45.606Z",
+    "isPitch": true,
+    "type": "pitch"
+  },
+  "runners": [
+    {
+      "runnerIndex": 0,
+      "movement": {
+        "originBase": null,
+        "start": null,
+        "end": "2B",
+        "outBase": null,
+        "isOut": false,
+        "outNumber": null
+      },
+      "details": {
+        "event": "Single",
+        "eventType": "single",
+        "movementReason": null,
+        "runner": {
+          "id": 691720,
+          "fullName": "Kyle Karros",
+          "link": "/api/v1/people/691720"
+        },
+        "responsiblePitcher": null,
+        "isScoringEvent": false,
+        "rbi": false,
+        "earned": false,
+        "teamUnearned": false,
+        "playIndex": 3
+      },
+      "credits": [
+        {
+          "player": {
+            "id": 695734,
+            "link": "/api/v1/people/695734"
+          },
+          "position": {
+            "code": "7",
+            "name": "Outfielder",
+            "type": "Outfielder",
+            "abbreviation": "LF"
+          },
+          "credit": "f_fielding_error"
+        }
+      ]
+    },
+    {
+      "runnerIndex": 1,
+      "movement": {
+        "originBase": null,
+        "start": null,
+        "end": "2B",
+        "outBase": null,
+        "isOut": false,
+        "outNumber": null
+      },
+      "details": {
+        "event": "Single",
+        "eventType": "single",
+        "movementReason": null,
+        "runner": {
+          "id": 691720,
+          "fullName": "Kyle Karros",
+          "link": "/api/v1/people/691720"
+        },
+        "responsiblePitcher": null,
+        "isScoringEvent": false,
+        "rbi": false,
+        "earned": false,
+        "teamUnearned": false,
+        "playIndex": 3
+      },
+      "credits": [
+        {
+          "player": {
+            "id": 695734,
+            "link": "/api/v1/people/695734"
+          },
+          "position": {
+            "code": "7",
+            "name": "Outfielder",
+            "type": "Outfielder",
+            "abbreviation": "LF"
+          },
+          "credit": "f_fielded_ball"
+        }
+      ]
+    }
+  ],
+  "proposedCanonicalIdentities": [
+    {
+      "retired": "https://baseballontology.org/data/game/824327/runner-act/movement/13/1",
+      "retained": "https://baseballontology.org/data/game/824327/runner-act/movement/13/0"
+    },
+    {
+      "retired": "https://baseballontology.org/data/game/824327/runner-episode/13/1",
+      "retained": "https://baseballontology.org/data/game/824327/runner-episode/13/0"
+    },
+    {
+      "retired": "https://baseballontology.org/data/game/824327/runner-resolution/reach/13/1",
+      "retained": "https://baseballontology.org/data/game/824327/runner-resolution/reach/13/0"
+    },
+    {
+      "retired": "https://baseballontology.org/data/game/824327/judgment/safe/13/1",
+      "retained": "https://baseballontology.org/data/game/824327/judgment/safe/13/0"
+    },
+    {
+      "retired": "https://baseballontology.org/data/game/824327/decision/safe/13/1",
+      "retained": "https://baseballontology.org/data/game/824327/decision/safe/13/0"
+    }
+  ],
+  "preservedRecords": [
+    "https://baseballontology.org/data/game/824327/runner-record/13/0",
+    "https://baseballontology.org/data/game/824327/runner-record/13/1"
+  ],
+  "creditEvidence": {
+    "rawCreditsPreserved": true,
+    "separateErrorOrFieldingCreditGraphFactsPresent": false,
+    "meaning": "Current authoritative RDF does not contain an ErrorProcess or fielding act for this contact; this proposal does not pretend raw credit values are already mapped."
+  },
+  "independentHitAdjudication": {
+    "resultType": "https://baseballontology.org/SingleProcess",
+    "hitJudgment": "https://baseballontology.org/data/game/824327/plate-appearance/13/judgment/result",
+    "hitDecision": "https://baseballontology.org/data/game/824327/plate-appearance/13/decision/result",
+    "resultRecord": "https://baseballontology.org/data/game/824327/plate-appearance/13/event-record/result",
+    "existingTriples": [
+      "<https://baseballontology.org/data/game/824327/plate-appearance/13/decision/result> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://baseballontology.org/BaseballDecisionICE> .",
+      "<https://baseballontology.org/data/game/824327/plate-appearance/13/decision/result> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://baseballontology.org/HitDecisionICE> .",
+      "<https://baseballontology.org/data/game/824327/plate-appearance/13/decision/result> <https://www.commoncoreontologies.org/ont00001808> <https://baseballontology.org/data/game/824327/plate-appearance/13/result> .",
+      "<https://baseballontology.org/data/game/824327/plate-appearance/13/event-record/result> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://baseballontology.org/BaseballEventRecord> .",
+      "<https://baseballontology.org/data/game/824327/plate-appearance/13/event-record/result> <https://www.commoncoreontologies.org/ont00001765> \"Kyle Karros singles on a line drive to left fielder Daylen Lile. Kyle Karros to 2nd. Kyle Karros advances to 2nd, on a fielding error by left fielder Daylen Lile.\" .",
+      "<https://baseballontology.org/data/game/824327/plate-appearance/13/event-record/result> <https://www.commoncoreontologies.org/ont00001808> <https://baseballontology.org/data/game/824327/plate-appearance/13/decision/result> .",
+      "<https://baseballontology.org/data/game/824327/plate-appearance/13/event-record/result> <https://www.commoncoreontologies.org/ont00001808> <https://baseballontology.org/data/game/824327/plate-appearance/13/judgment/result> .",
+      "<https://baseballontology.org/data/game/824327/plate-appearance/13/event-record/result> <https://www.commoncoreontologies.org/ont00001808> <https://baseballontology.org/data/game/824327/plate-appearance/13/result> .",
+      "<https://baseballontology.org/data/game/824327/plate-appearance/13/judgment/result> <http://purl.obolibrary.org/obo/BFO_0000055> <https://baseballontology.org/data/person/431022/role/official-scorer> .",
+      "<https://baseballontology.org/data/game/824327/plate-appearance/13/judgment/result> <http://purl.obolibrary.org/obo/BFO_0000057> <https://baseballontology.org/data/person/431022> .",
+      "<https://baseballontology.org/data/game/824327/plate-appearance/13/judgment/result> <http://purl.obolibrary.org/obo/BFO_0000132> <https://baseballontology.org/data/game/824327/plate-appearance/13/result> .",
+      "<https://baseballontology.org/data/game/824327/plate-appearance/13/judgment/result> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://baseballontology.org/BaseballAdjudicationAct> .",
+      "<https://baseballontology.org/data/game/824327/plate-appearance/13/judgment/result> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://baseballontology.org/HitJudgmentAct> .",
+      "<https://baseballontology.org/data/game/824327/plate-appearance/13/judgment/result> <https://www.commoncoreontologies.org/ont00001918> <https://baseballontology.org/data/venue/19/baseball-field> .",
+      "<https://baseballontology.org/data/game/824327/plate-appearance/13/judgment/result> <https://www.commoncoreontologies.org/ont00001921> <https://baseballontology.org/data/rule/hit> .",
+      "<https://baseballontology.org/data/game/824327/plate-appearance/13/judgment/result> <https://www.commoncoreontologies.org/ont00001986> <https://baseballontology.org/data/game/824327/plate-appearance/13/decision/result> .",
+      "<https://baseballontology.org/data/game/824327/plate-appearance/13/result> <http://purl.obolibrary.org/obo/BFO_0000057> <https://baseballontology.org/data/player/676917> .",
+      "<https://baseballontology.org/data/game/824327/plate-appearance/13/result> <http://purl.obolibrary.org/obo/BFO_0000057> <https://baseballontology.org/data/player/691720> .",
+      "<https://baseballontology.org/data/game/824327/plate-appearance/13/result> <http://purl.obolibrary.org/obo/BFO_0000117> <https://baseballontology.org/data/game/824327/plate-appearance/13/judgment/result> .",
+      "<https://baseballontology.org/data/game/824327/plate-appearance/13/result> <http://purl.obolibrary.org/obo/BFO_0000132> <https://baseballontology.org/data/game/824327/plate-appearance/13> .",
+      "<https://baseballontology.org/data/game/824327/plate-appearance/13/result> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://baseballontology.org/BaseballInstitutionalProcess> .",
+      "<https://baseballontology.org/data/game/824327/plate-appearance/13/result> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://baseballontology.org/SingleProcess> .",
+      "<https://baseballontology.org/data/game/824327/plate-appearance/13/result> <https://www.commoncoreontologies.org/ont00001918> <https://baseballontology.org/data/venue/19/baseball-field> ."
+    ],
+    "status": "Already asserted in the exact graph; proposed H10B changes analytical use only after H10A and complete personal-history admission."
+  }
+}

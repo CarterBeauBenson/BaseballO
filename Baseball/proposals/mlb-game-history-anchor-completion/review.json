@@ -1,0 +1,36 @@
+{
+  "$schema": "../../governance/proposal-review.schema.json",
+  "artifactType": "baseballo-semantic-proposal-review",
+  "schemaVersion": 1,
+  "proposalId": "mlb-game-history-anchor-completion",
+  "title": "H9: supported walk-entry, catcher home-out and replacement boundary completion",
+  "status": "under-review",
+  "proposedIris": [],
+  "artifacts": {
+    "competencyQuestions": [
+      {
+        "path": "README.md",
+        "sha256": "a5df7089fae3aefaa4dd15df80217c4f23076b7c417000c264762cbe95ae07b7"
+      }
+    ],
+    "sourceEvidence": [
+      {
+        "path": "source-evidence.json",
+        "sha256": "210a80559a2f193a18dc2a252e35cea7a0ffc9be602bd2c52080dcd305b5dc09"
+      }
+    ],
+    "fieldSelectionInventory": [
+      {
+        "path": "README.md",
+        "sha256": "a5df7089fae3aefaa4dd15df80217c4f23076b7c417000c264762cbe95ae07b7"
+      }
+    ],
+    "sourceIndependentMermaid": [
+      {
+        "path": "README.md",
+        "sha256": "a5df7089fae3aefaa4dd15df80217c4f23076b7c417000c264762cbe95ae07b7"
+      }
+    ]
+  },
+  "ontologistDecision": null
+}

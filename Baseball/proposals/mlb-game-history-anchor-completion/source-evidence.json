@@ -1,0 +1,906 @@
+{
+  "artifactType": "baseballo-h9-review-witnesses",
+  "scope": "Review-only retained source boundary candidates; no execution or RDF changes",
+  "games": [
+    {
+      "decision": "H9A",
+      "gamePk": "822732",
+      "affectedReachAtBatIndex": 28,
+      "sourcePath": "C:\\Users\\carte\\AppData\\Local\\BaseballO\\state\\pipeline\\quarantine\\mlb-game\\822732\\targeted-history-a2178014540eb429\\input.json",
+      "sourceSha256": "b347ef8ea23757b362cbd08ce6c38b3c87f088ba8432c6b54e6955b89f47d71a",
+      "atBatIndex": 29,
+      "eventIndex": 6,
+      "runnerId": "696285",
+      "candidateKey": [
+        "822732",
+        "696285",
+        "action/be346cb7-24d5-3edb-b15a-a5936a827eb2/walk/696285",
+        "1fec2b14-02b7-3042-b01f-0ad270d2d127"
+      ],
+      "candidateLifetimeSha256": "95b43f456fe1c82a040d91903dbf0b5adf6fa68cff51aace88fa5b2499fc8e72",
+      "about": {
+        "atBatIndex": 29,
+        "halfInning": "bottom",
+        "isTopInning": false,
+        "inning": 3,
+        "startTime": "2026-05-29T23:52:14.966Z",
+        "endTime": "2026-05-29T23:54:04.008Z",
+        "isComplete": true,
+        "isScoringPlay": false,
+        "hasReview": false,
+        "hasOut": false,
+        "captivatingIndex": 0
+      },
+      "result": {
+        "type": "atBat",
+        "event": "Walk",
+        "eventType": "walk",
+        "description": "Jacob Young walks. Daylen Lile to 2nd.",
+        "rbi": 0,
+        "awayScore": 2,
+        "homeScore": 4,
+        "isOut": false
+      },
+      "count": {
+        "balls": 4,
+        "strikes": 1,
+        "outs": 2
+      },
+      "matchup": {
+        "batter": {
+          "id": 696285,
+          "fullName": "Jacob Young",
+          "link": "/api/v1/people/696285"
+        },
+        "postOnFirst": {
+          "id": 696285,
+          "fullName": "Jacob Young",
+          "link": "/api/v1/people/696285"
+        },
+        "postOnSecond": {
+          "id": 695734,
+          "fullName": "Daylen Lile",
+          "link": "/api/v1/people/695734"
+        },
+        "postOnThird": {
+          "id": 686611,
+          "fullName": "Dylan Crews",
+          "link": "/api/v1/people/686611"
+        }
+      },
+      "events": [
+        {
+          "details": {
+            "call": {
+              "code": "B",
+              "description": "Ball"
+            },
+            "description": "Ball",
+            "code": "B",
+            "ballColor": "rgba(39, 161, 39, 1.0)",
+            "trailColor": "rgba(188, 0, 33, 1.0)",
+            "isInPlay": false,
+            "isStrike": false,
+            "isBall": true,
+            "type": {
+              "code": "FF",
+              "description": "Four-Seam Fastball"
+            },
+            "isOut": false,
+            "hasReview": false,
+            "runnerGoing": true
+          },
+          "count": {
+            "balls": 4,
+            "strikes": 1,
+            "outs": 2
+          },
+          "index": 5,
+          "playId": "be346cb7-24d5-3edb-b15a-a5936a827eb2",
+          "pitchNumber": 5,
+          "startTime": "2026-05-29T23:53:44.691Z",
+          "endTime": "2026-05-29T23:53:50.507Z",
+          "isPitch": true,
+          "type": "pitch"
+        },
+        {
+          "details": {
+            "description": "Pickoff Attempt 3B",
+            "code": "3",
+            "isOut": false,
+            "hasReview": false,
+            "fromCatcher": true
+          },
+          "count": {
+            "balls": 4,
+            "strikes": 1,
+            "outs": 2
+          },
+          "index": 6,
+          "actionPlayId": "be346cb7-24d5-3edb-b15a-a5936a827eb2",
+          "startTime": "2026-05-29T23:54:04.007Z",
+          "endTime": "2026-05-29T23:54:04.008Z",
+          "isPitch": false,
+          "type": "pickoff"
+        }
+      ],
+      "runners": [
+        {
+          "runnerIndex": 0,
+          "movement": {
+            "originBase": "1B",
+            "start": "1B",
+            "end": "2B",
+            "outBase": null,
+            "isOut": false,
+            "outNumber": null
+          },
+          "details": {
+            "event": "Walk",
+            "eventType": "walk",
+            "movementReason": "r_adv_force",
+            "runner": {
+              "id": 695734,
+              "fullName": "Daylen Lile",
+              "link": "/api/v1/people/695734"
+            },
+            "responsiblePitcher": null,
+            "isScoringEvent": false,
+            "rbi": false,
+            "earned": false,
+            "teamUnearned": false,
+            "playIndex": 6
+          },
+          "credits": []
+        },
+        {
+          "runnerIndex": 1,
+          "movement": {
+            "originBase": null,
+            "start": null,
+            "end": "1B",
+            "outBase": null,
+            "isOut": false,
+            "outNumber": null
+          },
+          "details": {
+            "event": "Walk",
+            "eventType": "walk",
+            "movementReason": null,
+            "runner": {
+              "id": 696285,
+              "fullName": "Jacob Young",
+              "link": "/api/v1/people/696285"
+            },
+            "responsiblePitcher": null,
+            "isScoringEvent": false,
+            "rbi": false,
+            "earned": false,
+            "teamUnearned": false,
+            "playIndex": 6
+          },
+          "credits": []
+        }
+      ]
+    },
+    {
+      "decision": "H9A",
+      "gamePk": "823144",
+      "affectedReachAtBatIndex": 14,
+      "sourcePath": "C:\\Users\\carte\\AppData\\Local\\BaseballO\\state\\pipeline\\quarantine\\mlb-game\\823144\\targeted-history-12238fe254e6a24f\\input.json",
+      "sourceSha256": "0e4b5ebdc554af223e094c75ee42adf6328cd5e593883ead1e4edb12e1a1bfbf",
+      "atBatIndex": 15,
+      "eventIndex": 8,
+      "runnerId": "660844",
+      "candidateKey": [
+        "823144",
+        "660844",
+        "action/8f207127-26df-388d-88bb-51470cb0306e/walk/660844",
+        "824908cd-4376-340f-a8b5-f77d1be187f7"
+      ],
+      "candidateLifetimeSha256": "3bbd2e3080aea2639e2a482669fbd09aba80603066c035470d17fa4d9b2592c8",
+      "about": {
+        "atBatIndex": 15,
+        "halfInning": "bottom",
+        "isTopInning": false,
+        "inning": 2,
+        "startTime": "2026-05-03T02:25:01.192Z",
+        "endTime": "2026-05-03T02:26:50.485Z",
+        "isComplete": true,
+        "isScoringPlay": false,
+        "hasReview": false,
+        "hasOut": false,
+        "captivatingIndex": 0
+      },
+      "result": {
+        "type": "atBat",
+        "event": "Walk",
+        "eventType": "walk",
+        "description": "Leo Rivas walks. Mitch Garver to 2nd.",
+        "rbi": 0,
+        "awayScore": 0,
+        "homeScore": 1,
+        "isOut": false
+      },
+      "count": {
+        "balls": 4,
+        "strikes": 2,
+        "outs": 2
+      },
+      "matchup": {
+        "batter": {
+          "id": 660844,
+          "fullName": "Leo Rivas",
+          "link": "/api/v1/people/660844"
+        },
+        "postOnFirst": {
+          "id": 660844,
+          "fullName": "Leo Rivas",
+          "link": "/api/v1/people/660844"
+        },
+        "postOnSecond": {
+          "id": 641598,
+          "fullName": "Mitch Garver",
+          "link": "/api/v1/people/641598"
+        },
+        "postOnThird": {
+          "id": 670042,
+          "fullName": "Luke Raley",
+          "link": "/api/v1/people/670042"
+        }
+      },
+      "events": [
+        {
+          "details": {
+            "call": {
+              "code": "B",
+              "description": "Ball"
+            },
+            "description": "Ball",
+            "code": "B",
+            "ballColor": "rgba(39, 161, 39, 1.0)",
+            "trailColor": "rgba(152, 0, 101, 1.0)",
+            "isInPlay": false,
+            "isStrike": false,
+            "isBall": true,
+            "type": {
+              "code": "FC",
+              "description": "Cutter"
+            },
+            "isOut": false,
+            "hasReview": false
+          },
+          "count": {
+            "balls": 4,
+            "strikes": 2,
+            "outs": 2
+          },
+          "index": 7,
+          "playId": "8f207127-26df-388d-88bb-51470cb0306e",
+          "pitchNumber": 6,
+          "startTime": "2026-05-03T02:26:37.765Z",
+          "endTime": "2026-05-03T02:26:45.564Z",
+          "isPitch": true,
+          "type": "pitch"
+        },
+        {
+          "details": {
+            "description": "Pickoff Attempt 1B",
+            "code": "1",
+            "isOut": false,
+            "hasReview": false,
+            "fromCatcher": true
+          },
+          "count": {
+            "balls": 4,
+            "strikes": 2,
+            "outs": 2
+          },
+          "index": 8,
+          "actionPlayId": "8f207127-26df-388d-88bb-51470cb0306e",
+          "startTime": "2026-05-03T02:26:50.484Z",
+          "endTime": "2026-05-03T02:26:50.485Z",
+          "isPitch": false,
+          "type": "pickoff"
+        }
+      ],
+      "runners": [
+        {
+          "runnerIndex": 0,
+          "movement": {
+            "originBase": "1B",
+            "start": "1B",
+            "end": "2B",
+            "outBase": null,
+            "isOut": false,
+            "outNumber": null
+          },
+          "details": {
+            "event": "Walk",
+            "eventType": "walk",
+            "movementReason": "r_adv_force",
+            "runner": {
+              "id": 641598,
+              "fullName": "Mitch Garver",
+              "link": "/api/v1/people/641598"
+            },
+            "responsiblePitcher": null,
+            "isScoringEvent": false,
+            "rbi": false,
+            "earned": false,
+            "teamUnearned": false,
+            "playIndex": 8
+          },
+          "credits": []
+        },
+        {
+          "runnerIndex": 1,
+          "movement": {
+            "originBase": null,
+            "start": null,
+            "end": "1B",
+            "outBase": null,
+            "isOut": false,
+            "outNumber": null
+          },
+          "details": {
+            "event": "Walk",
+            "eventType": "walk",
+            "movementReason": null,
+            "runner": {
+              "id": 660844,
+              "fullName": "Leo Rivas",
+              "link": "/api/v1/people/660844"
+            },
+            "responsiblePitcher": null,
+            "isScoringEvent": false,
+            "rbi": false,
+            "earned": false,
+            "teamUnearned": false,
+            "playIndex": 8
+          },
+          "credits": []
+        }
+      ]
+    },
+    {
+      "decision": "H9B",
+      "gamePk": "824071",
+      "affectedReachAtBatIndex": 17,
+      "sourcePath": "C:\\Users\\carte\\AppData\\Local\\BaseballO\\state\\pipeline\\quarantine\\mlb-game\\824071\\targeted-history-91bcbdc9c3957ac5\\input.json",
+      "sourceSha256": "42771ef2a12edf478d199a5720e2d6b46d26638138aa87a9e6112e998b714089",
+      "atBatIndex": 21,
+      "eventIndex": 4,
+      "runnerId": "677951",
+      "candidateKey": [
+        "824071",
+        "677951",
+        "074b3de7-d17b-325a-b6a8-15e535ee08bf",
+        "action/2f9f5a53-630a-30cf-bdbe-7bf61b98cfa3/pickoff_caught_stealing_home/677951"
+      ],
+      "candidateLifetimeSha256": "fd9dd04546373f22ac339a70e0081526801f3f1d33faab1894055aeec02a9bb8",
+      "about": {
+        "atBatIndex": 21,
+        "halfInning": "bottom",
+        "isTopInning": false,
+        "inning": 2,
+        "startTime": "2026-08-23T18:51:33.215Z",
+        "endTime": "2026-08-23T18:53:55.104Z",
+        "isComplete": true,
+        "isScoringPlay": false,
+        "hasReview": false,
+        "hasOut": true,
+        "captivatingIndex": 0
+      },
+      "result": {
+        "type": "atBat",
+        "event": "Pickoff Caught Stealing Home",
+        "eventType": "pickoff_caught_stealing_home",
+        "description": "Bobby Witt Jr. picked off and caught stealing home, catcher Eduardo Valencia to third baseman Hao-Yu Lee to pitcher Ty Madden.",
+        "rbi": 0,
+        "awayScore": 1,
+        "homeScore": 5,
+        "isOut": true
+      },
+      "count": {
+        "balls": 2,
+        "strikes": 2,
+        "outs": 3
+      },
+      "matchup": {
+        "batter": {
+          "id": 521692,
+          "fullName": "Salvador Perez",
+          "link": "/api/v1/people/521692"
+        }
+      },
+      "events": [
+        {
+          "details": {
+            "call": {
+              "code": "*B",
+              "description": "Ball In Dirt"
+            },
+            "description": "Ball In Dirt",
+            "code": "*B",
+            "ballColor": "rgba(39, 161, 39, 1.0)",
+            "trailColor": "rgba(119, 0, 152, 1.0)",
+            "isInPlay": false,
+            "isStrike": false,
+            "isBall": true,
+            "type": {
+              "code": "FS",
+              "description": "Splitter"
+            },
+            "isOut": false,
+            "hasReview": false
+          },
+          "count": {
+            "balls": 2,
+            "strikes": 2,
+            "outs": 2
+          },
+          "index": 3,
+          "playId": "2f9f5a53-630a-30cf-bdbe-7bf61b98cfa3",
+          "pitchNumber": 4,
+          "startTime": "2026-08-23T18:52:57.637Z",
+          "endTime": "2026-08-23T18:53:10.657Z",
+          "isPitch": true,
+          "type": "pitch"
+        },
+        {
+          "details": {
+            "description": "Pickoff Attempt 3B",
+            "code": "3",
+            "isOut": true,
+            "hasReview": false,
+            "fromCatcher": true
+          },
+          "count": {
+            "balls": 2,
+            "strikes": 2,
+            "outs": 2
+          },
+          "index": 4,
+          "actionPlayId": "2f9f5a53-630a-30cf-bdbe-7bf61b98cfa3",
+          "startTime": "2026-08-23T18:53:55.097Z",
+          "endTime": "2026-08-23T18:53:55.104Z",
+          "isPitch": false,
+          "type": "pickoff"
+        }
+      ],
+      "runners": [
+        {
+          "runnerIndex": 0,
+          "movement": {
+            "originBase": "3B",
+            "start": "3B",
+            "end": null,
+            "outBase": "4B",
+            "isOut": true,
+            "outNumber": 3
+          },
+          "details": {
+            "event": "Pickoff Caught Stealing Home",
+            "eventType": "pickoff_caught_stealing_home",
+            "movementReason": "r_pickoff_caught_stealing_home",
+            "runner": {
+              "id": 677951,
+              "fullName": "Bobby Witt Jr.",
+              "link": "/api/v1/people/677951"
+            },
+            "responsiblePitcher": null,
+            "isScoringEvent": false,
+            "rbi": false,
+            "earned": false,
+            "teamUnearned": false,
+            "playIndex": 4
+          },
+          "credits": [
+            {
+              "player": {
+                "id": 680664,
+                "link": "/api/v1/people/680664"
+              },
+              "position": {
+                "code": "2",
+                "name": "Catcher",
+                "type": "Catcher",
+                "abbreviation": "C"
+              },
+              "credit": "f_assist"
+            },
+            {
+              "player": {
+                "id": 701678,
+                "link": "/api/v1/people/701678"
+              },
+              "position": {
+                "code": "5",
+                "name": "Third Base",
+                "type": "Infielder",
+                "abbreviation": "3B"
+              },
+              "credit": "f_assist"
+            },
+            {
+              "player": {
+                "id": 680744,
+                "link": "/api/v1/people/680744"
+              },
+              "position": {
+                "code": "1",
+                "name": "Pitcher",
+                "type": "Pitcher",
+                "abbreviation": "P"
+              },
+              "credit": "f_putout"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "decision": "H9C",
+      "gamePk": "823569",
+      "affectedReachAtBatIndex": 79,
+      "sourcePath": "C:\\Users\\carte\\AppData\\Local\\BaseballO\\state\\pipeline\\quarantine\\mlb-game\\823569\\targeted-history-d4b857a98d5b5766\\input.json",
+      "sourceSha256": "013b328234b5d9dc0af7630af88cf3f4c96106e1cd4d06840c0a9f3bd22f2177",
+      "atBatIndex": 80,
+      "eventIndex": 2,
+      "runnerId": "519317",
+      "candidateKey": [
+        "823569",
+        "519317",
+        "1ec9fe32-9eb3-3c06-995e-1555f8599c8c",
+        "replacement/8/bottom/519317/545341"
+      ],
+      "candidateLifetimeSha256": "f9b77d51fcee8763986a1cc9f6244fb744e93b9ba74001925029199ec91e3052",
+      "about": {
+        "atBatIndex": 80,
+        "halfInning": "bottom",
+        "isTopInning": false,
+        "inning": 8,
+        "startTime": "2026-04-05T02:38:49.584Z",
+        "endTime": "2026-04-05T02:39:59.810Z",
+        "isComplete": true,
+        "isScoringPlay": false,
+        "hasReview": false,
+        "hasOut": true,
+        "captivatingIndex": 0
+      },
+      "result": {
+        "type": "atBat",
+        "event": "Pop Out",
+        "eventType": "field_out",
+        "description": "Jazz Chisholm Jr. pops out to third baseman Javier Sanoja in foul territory.",
+        "rbi": 0,
+        "awayScore": 6,
+        "homeScore": 9,
+        "isOut": true
+      },
+      "count": {
+        "balls": 1,
+        "strikes": 0,
+        "outs": 3
+      },
+      "matchup": {
+        "batter": {
+          "id": 665862,
+          "fullName": "Jazz Chisholm Jr.",
+          "link": "/api/v1/people/665862"
+        }
+      },
+      "events": [
+        {
+          "details": {
+            "description": "Passed ball by catcher Agustín Ramírez. Ben Rice scores. Giancarlo Stanton to 2nd.",
+            "event": "Passed Ball",
+            "eventType": "passed_ball",
+            "awayScore": 6,
+            "homeScore": 9,
+            "isScoringPlay": true,
+            "isOut": false,
+            "hasReview": false
+          },
+          "count": {
+            "balls": 1,
+            "strikes": 0,
+            "outs": 2
+          },
+          "index": 1,
+          "actionPlayId": "78c0d802-a56c-3d3d-bfc8-0ba4c437c8ea",
+          "startTime": "2026-04-05T02:39:24.068Z",
+          "endTime": "2026-04-05T02:39:54.337Z",
+          "isPitch": false,
+          "isBaseRunningPlay": true,
+          "type": "action",
+          "player": {
+            "id": 700250,
+            "link": "/api/v1/people/700250"
+          }
+        },
+        {
+          "details": {
+            "description": "Offensive Substitution: Pinch-runner Randal Grichuk replaces Giancarlo Stanton.",
+            "event": "Offensive Substitution",
+            "eventType": "offensive_substitution",
+            "awayScore": 6,
+            "homeScore": 9,
+            "isScoringPlay": false,
+            "isOut": false,
+            "hasReview": false
+          },
+          "count": {
+            "balls": 1,
+            "strikes": 0,
+            "outs": 2
+          },
+          "index": 2,
+          "startTime": "2026-04-05T02:39:50.764Z",
+          "endTime": "2026-04-05T02:39:50.765Z",
+          "isPitch": false,
+          "isSubstitution": true,
+          "type": "action",
+          "player": {
+            "id": 545341,
+            "link": "/api/v1/people/545341"
+          },
+          "position": {
+            "code": "12",
+            "name": "Pinch Runner",
+            "type": "Runner",
+            "abbreviation": "PR"
+          },
+          "battingOrder": "501",
+          "replacedPlayer": {
+            "id": 519317,
+            "link": "/api/v1/people/519317"
+          },
+          "base": 2
+        },
+        {
+          "details": {
+            "call": {
+              "code": "X",
+              "description": "In play, out(s)"
+            },
+            "description": "In play, out(s)",
+            "code": "X",
+            "ballColor": "rgba(26, 86, 190, 1.0)",
+            "trailColor": "rgba(188, 0, 33, 1.0)",
+            "isInPlay": true,
+            "isStrike": false,
+            "isBall": false,
+            "type": {
+              "code": "FF",
+              "description": "Four-Seam Fastball"
+            },
+            "isOut": true,
+            "hasReview": false
+          },
+          "count": {
+            "balls": 1,
+            "strikes": 0,
+            "outs": 2
+          },
+          "index": 3,
+          "playId": "2c3f4d49-c285-3c51-8165-53456eb891eb",
+          "pitchNumber": 2,
+          "startTime": "2026-04-05T02:39:50.766Z",
+          "endTime": "2026-04-05T02:39:59.810Z",
+          "isPitch": true,
+          "type": "pitch"
+        }
+      ],
+      "runners": [
+        {
+          "runnerIndex": 0,
+          "movement": {
+            "originBase": "3B",
+            "start": "3B",
+            "end": "score",
+            "outBase": null,
+            "isOut": false,
+            "outNumber": null
+          },
+          "details": {
+            "event": "Passed Ball",
+            "eventType": "passed_ball",
+            "movementReason": "r_adv_play",
+            "runner": {
+              "id": 700250,
+              "fullName": "Ben Rice",
+              "link": "/api/v1/people/700250"
+            },
+            "responsiblePitcher": {
+              "id": 656848,
+              "link": "/api/v1/people/656848"
+            },
+            "isScoringEvent": true,
+            "rbi": false,
+            "earned": false,
+            "teamUnearned": true,
+            "playIndex": 1
+          },
+          "credits": []
+        },
+        {
+          "runnerIndex": 1,
+          "movement": {
+            "originBase": "1B",
+            "start": "1B",
+            "end": "2B",
+            "outBase": null,
+            "isOut": false,
+            "outNumber": null
+          },
+          "details": {
+            "event": "Passed Ball",
+            "eventType": "passed_ball",
+            "movementReason": "r_adv_play",
+            "runner": {
+              "id": 519317,
+              "fullName": "Giancarlo Stanton",
+              "link": "/api/v1/people/519317"
+            },
+            "responsiblePitcher": null,
+            "isScoringEvent": false,
+            "rbi": false,
+            "earned": false,
+            "teamUnearned": false,
+            "playIndex": 1
+          },
+          "credits": []
+        },
+        {
+          "runnerIndex": 2,
+          "movement": {
+            "originBase": null,
+            "start": null,
+            "end": null,
+            "outBase": "1B",
+            "isOut": true,
+            "outNumber": 3
+          },
+          "details": {
+            "event": "Pop Out",
+            "eventType": "field_out",
+            "movementReason": null,
+            "runner": {
+              "id": 665862,
+              "fullName": "Jazz Chisholm Jr.",
+              "link": "/api/v1/people/665862"
+            },
+            "responsiblePitcher": null,
+            "isScoringEvent": false,
+            "rbi": false,
+            "earned": false,
+            "teamUnearned": false,
+            "playIndex": 3
+          },
+          "credits": [
+            {
+              "player": {
+                "id": 691594,
+                "link": "/api/v1/people/691594"
+              },
+              "position": {
+                "code": "5",
+                "name": "Third Base",
+                "type": "Infielder",
+                "abbreviation": "3B"
+              },
+              "credit": "f_putout"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "unresolved": [
+    {
+      "gamePk": "824327",
+      "atBatIndex": 13,
+      "sourcePath": "C:\\Users\\carte\\AppData\\Local\\BaseballO\\state\\pipeline\\quarantine\\mlb-game\\824327\\targeted-history-b32f56a774df117d\\input.json",
+      "sourceSha256": "975b4caeb152d21a3efcfa9739a28c55cac6c02d3046c22965ca291962ad3e3d",
+      "reason": "Two distinct HOME-to-2B runner rows differ in fielding credits; no unique entry or supported sequential intermediate base",
+      "result": {
+        "type": "atBat",
+        "event": "Single",
+        "eventType": "single",
+        "description": "Kyle Karros singles on a line drive to left fielder Daylen Lile. Kyle Karros to 2nd. Kyle Karros advances to 2nd, on a fielding error by left fielder Daylen Lile.",
+        "rbi": 0,
+        "awayScore": 0,
+        "homeScore": 0,
+        "isOut": false
+      },
+      "runners": [
+        {
+          "runnerIndex": 0,
+          "movement": {
+            "originBase": null,
+            "start": null,
+            "end": "2B",
+            "outBase": null,
+            "isOut": false,
+            "outNumber": null
+          },
+          "details": {
+            "event": "Single",
+            "eventType": "single",
+            "movementReason": null,
+            "runner": {
+              "id": 691720,
+              "fullName": "Kyle Karros",
+              "link": "/api/v1/people/691720"
+            },
+            "responsiblePitcher": null,
+            "isScoringEvent": false,
+            "rbi": false,
+            "earned": false,
+            "teamUnearned": false,
+            "playIndex": 3
+          },
+          "credits": [
+            {
+              "player": {
+                "id": 695734,
+                "link": "/api/v1/people/695734"
+              },
+              "position": {
+                "code": "7",
+                "name": "Outfielder",
+                "type": "Outfielder",
+                "abbreviation": "LF"
+              },
+              "credit": "f_fielding_error"
+            }
+          ]
+        },
+        {
+          "runnerIndex": 1,
+          "movement": {
+            "originBase": null,
+            "start": null,
+            "end": "2B",
+            "outBase": null,
+            "isOut": false,
+            "outNumber": null
+          },
+          "details": {
+            "event": "Single",
+            "eventType": "single",
+            "movementReason": null,
+            "runner": {
+              "id": 691720,
+              "fullName": "Kyle Karros",
+              "link": "/api/v1/people/691720"
+            },
+            "responsiblePitcher": null,
+            "isScoringEvent": false,
+            "rbi": false,
+            "earned": false,
+            "teamUnearned": false,
+            "playIndex": 3
+          },
+          "credits": [
+            {
+              "player": {
+                "id": 695734,
+                "link": "/api/v1/people/695734"
+              },
+              "position": {
+                "code": "7",
+                "name": "Outfielder",
+                "type": "Outfielder",
+                "abbreviation": "LF"
+              },
+              "credit": "f_fielded_ball"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

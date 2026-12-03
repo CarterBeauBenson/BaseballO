@@ -1,0 +1,5 @@
+<https://baseballontology.org/data/game/824327/runner-record/13/1> <https://www.commoncoreontologies.org/ont00001808> <https://baseballontology.org/data/game/824327/decision/safe/13/0> .
+<https://baseballontology.org/data/game/824327/runner-record/13/1> <https://www.commoncoreontologies.org/ont00001808> <https://baseballontology.org/data/game/824327/judgment/safe/13/0> .
+<https://baseballontology.org/data/game/824327/runner-record/13/1> <https://www.commoncoreontologies.org/ont00001808> <https://baseballontology.org/data/game/824327/runner-act/movement/13/0> .
+<https://baseballontology.org/data/game/824327/runner-record/13/1> <https://www.commoncoreontologies.org/ont00001808> <https://baseballontology.org/data/game/824327/runner-episode/13/0> .
+<https://baseballontology.org/data/game/824327/runner-record/13/1> <https://www.commoncoreontologies.org/ont00001808> <https://baseballontology.org/data/game/824327/runner-resolution/reach/13/0> .

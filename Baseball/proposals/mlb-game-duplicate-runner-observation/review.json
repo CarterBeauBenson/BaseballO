@@ -1,0 +1,44 @@
+{
+  "$schema": "../../governance/proposal-review.schema.json",
+  "artifactType": "baseballo-semantic-proposal-review",
+  "schemaVersion": 1,
+  "proposalId": "mlb-game-duplicate-runner-observation",
+  "title": "H10A/B: duplicate runner identity correction and adjudicated-hit Reach evidence",
+  "status": "under-review",
+  "proposedIris": [],
+  "artifacts": {
+    "competencyQuestions": [
+      {
+        "path": "README.md",
+        "sha256": "8ab22f51fed47cf75d394ccb3b7c9577bddb94846937a79a30453b3104ab403a"
+      }
+    ],
+    "sourceEvidence": [
+      {
+        "path": "source-evidence.json",
+        "sha256": "fc0960056717b2bc65a70b1e1530ca76233d0372a06a5db37c1ca3d135eca4da"
+      },
+      {
+        "path": "proposed-remove.nt",
+        "sha256": "b2d4b3669bc451072f8ecf9d09621ef1952107c9a956df3fcd68cdf2f67c4498"
+      },
+      {
+        "path": "proposed-add.nt",
+        "sha256": "aee97202132d1ef4baeb1e4e4e6dda2e41349d7c823333bf0c34f1a39afc26b6"
+      }
+    ],
+    "fieldSelectionInventory": [
+      {
+        "path": "README.md",
+        "sha256": "8ab22f51fed47cf75d394ccb3b7c9577bddb94846937a79a30453b3104ab403a"
+      }
+    ],
+    "sourceIndependentMermaid": [
+      {
+        "path": "README.md",
+        "sha256": "8ab22f51fed47cf75d394ccb3b7c9577bddb94846937a79a30453b3104ab403a"
+      }
+    ]
+  },
+  "ontologistDecision": null
+}

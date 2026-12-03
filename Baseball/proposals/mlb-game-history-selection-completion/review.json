@@ -1,0 +1,40 @@
+{
+  "$schema": "../../governance/proposal-review.schema.json",
+  "artifactType": "baseballo-semantic-proposal-review",
+  "schemaVersion": 1,
+  "proposalId": "mlb-game-history-selection-completion",
+  "title": "H6: independently supported runner-history selections",
+  "status": "under-review",
+  "proposedIris": [],
+  "artifacts": {
+    "competencyQuestions": [
+      {
+        "path": "README.md",
+        "sha256": "06ba039d5199d79ec50fd7a890d46f434ea9c83b27fdd68c8776b77c2b205ce8"
+      }
+    ],
+    "sourceEvidence": [
+      {
+        "path": "source-evidence.json",
+        "sha256": "a088e46d90f9ab53f02d9e2475c2fb82519e43fcb1e36313e5616b4a761b9c2b"
+      },
+      {
+        "path": "selection.patch",
+        "sha256": "139af8bd0da256996253e393083ea25a3fc38361fb9a39d929209b86bd714e60"
+      }
+    ],
+    "fieldSelectionInventory": [
+      {
+        "path": "README.md",
+        "sha256": "06ba039d5199d79ec50fd7a890d46f434ea9c83b27fdd68c8776b77c2b205ce8"
+      }
+    ],
+    "sourceIndependentMermaid": [
+      {
+        "path": "README.md",
+        "sha256": "06ba039d5199d79ec50fd7a890d46f434ea9c83b27fdd68c8776b77c2b205ce8"
+      }
+    ]
+  },
+  "ontologistDecision": null
+}

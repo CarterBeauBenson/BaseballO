@@ -1,0 +1,16 @@
+# Review-only H7 candidate additions using existing C1 maps and vocabulary.
+# No timestamp, endpoint coincidence, strict precedence, or runner Out is asserted.
+@prefix obo: <http://purl.obolibrary.org/obo/> .
+@prefix game: <https://baseballontology.org/data/game/822753/> .
+
+<https://baseballontology.org/data/game/822753/runner-trajectory/304e6984cb8f0a87411ab3cb3b3ea58d9c32e9169a17faff21ef1379f5a1464a>
+    a obo:BFO_0000015 ;
+    obo:BFO_0000057 <https://baseballontology.org/data/player/671056> ;
+    obo:BFO_0000132 <https://baseballontology.org/data/game/822753/inning/7/top> ;
+    obo:BFO_0000199 <https://baseballontology.org/data/game/822753/runner-trajectory/304e6984cb8f0a87411ab3cb3b3ea58d9c32e9169a17faff21ef1379f5a1464a/temporal-interval> ;
+    obo:BFO_0000117 <https://baseballontology.org/data/game/822753/runner-episode/49/1>,
+        <https://baseballontology.org/data/game/822753/runner-episode/50/3>,
+        <https://baseballontology.org/data/game/822753/runner-episode/50/4> .
+
+<https://baseballontology.org/data/game/822753/runner-trajectory/304e6984cb8f0a87411ab3cb3b3ea58d9c32e9169a17faff21ef1379f5a1464a/temporal-interval>
+    a obo:BFO_0000038 .

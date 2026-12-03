@@ -1,0 +1,43 @@
+--- a/Baseball/scripts/pipeline/prepare-rml-context.py
++++ b/Baseball/scripts/pipeline/prepare-rml-context.py
+@@ -709,7 +709,7 @@
+         'home-plate collision': {'MP', 'NP'}, 'stadium boundary call': {'MS', 'NS'},
+         'slide interference': {'ME', 'NE'}, 'fan interference': {'MN', 'NN'},
+         'passing runners': {'MR','NR'}, 'runner placement': {'MY','NY'},
+-        'grounds rule': {'MG','NG'}, 'record keeping': {'MK','NK'},
++        'grounds rule': {'MG','NG'}, 'record keeping': {'MK','NK'}, 'other': {'MX','NX'},
+     }
+     pending = [review]
+     while pending:
+@@ -719,7 +719,9 @@
+                 or type(item.get('isOverturned')) is not bool or not match
+                 or item.get('reviewType') not in codes.get(match.group('review_type').lower(), set())
+                 or not match.group('status')
+-                or (match.group('status').lower() == 'overturned') != item['isOverturned']):
++                or (match.group('status').lower() == 'overturned') != item['isOverturned']
++                or (match.group('review_type').lower() == 'other'
++                    and (item is review or item['isOverturned'] is not False))):
+             return False
+         extra = item.get('additionalReviews', [])
+         if not isinstance(extra, list): return False
+@@ -743,15 +745,17 @@
+         if isinstance(substantive,dict) and not substantive.get('additionalReviews'):
+             review=substantive
+     allowed = {'MO': {'F'}, 'NO': {'F'}, 'NH': {'F'}, 'MH': {'F'},
+-               'MN': {'F'}, 'NN': {'F'}, 'MI': {'B','*B','F','L','T','O'},
+-               'NI': {'B','*B','F','L','T','O'}, 'MV': {'B','*B','F','T'}, 'NV': {'B','*B','F','T'}}
++               'MN': {'F'}, 'NN': {'F'}, 'MI': {'B','*B','F','L','T','O','S'},
++               'NI': {'B','*B','F','L','T','O','S'}, 'MV': {'B','*B','F','T'}, 'NV': {'B','*B','F','T'}}
+     code = detail.get('call',{}).get('code')
+     before = events[position-1].get('count', {}) if position else dict(balls=0,strikes=0,outs=event.get('count',{}).get('outs'))
+     after = event.get('count',{})
+     if (play.get('about',{}).get('isComplete') is True and event.get('type') == 'pickoff'
+             and event.get('isPitch') is False and detail.get('isOut') is False
+             and detail.get('hasReview') is True and isinstance(review,dict)
+-            and review.get('reviewType') in {'MA','NA'} and review.get('inProgress') is False
++            and (review.get('reviewType') in {'MA','NA'} or (review.get('reviewType') in {'MF','NF'}
++                 and detail.get('code')=='1' and review.get('isOverturned') is False))
++            and review.get('inProgress') is False
+             and type(review.get('isOverturned')) is bool and not review.get('additionalReviews')
+             and not any(r.get('details',{}).get('playIndex') == event.get('index') for r in play.get('runners',[]))
+             and ((SAFE_IRI_SEGMENT.fullmatch(str(event.get('playId') or ''))

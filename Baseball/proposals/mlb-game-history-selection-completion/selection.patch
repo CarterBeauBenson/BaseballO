@@ -1,0 +1,293 @@
+--- a/Baseball/scripts/pipeline/prepare-rml-context.py
++++ b/Baseball/scripts/pipeline/prepare-rml-context.py
+@@ -544,7 +544,31 @@
+     if not events or not scores or home - before_home != len(scores):
+         return None
+     terminal = events[-1]
+-    if (any(r['details']['playIndex'] != terminal['index'] or r['movement'].get('end') != 'score'
++    # H6: an independently counted tying run may precede the winning event
++    # within this PA. The final event must still contain a counted scoring row.
++    terminal_scores = [r for r in scores if r['details']['playIndex'] == terminal['index']]
++    prior_scores = [r for r in scores if r['details']['playIndex'] != terminal['index']]
++    if not terminal_scores:
++        return None
++    if prior_scores:
++        events_by_index = {e['index']: e for e in events}
++        if len(events_by_index) != len(events):
++            return None
++        counted_home = before_home
++        for event in events[:-1]:
++            counted = [r for r in prior_scores if r['details']['playIndex'] == event['index']]
++            if not counted:
++                continue
++            counted_home += len(counted)
++            detail = event.get('details', {})
++            if (event.get('type') != 'action' or clock_pair_conflicted(event)
++                    or not all(clock_pair(event)) or counted_home > away
++                    or detail.get('awayScore') != away or detail.get('homeScore') != counted_home):
++                return None
++        if (any(r['details']['playIndex'] not in events_by_index for r in prior_scores)
++                or counted_home + len(terminal_scores) != home):
++            return None
++    if (any(r['movement'].get('end') != 'score'
+             or r['movement'].get('isOut') is not False for r in scores)
+             or not SAFE_IRI_SEGMENT.fullmatch(str(terminal.get('playId') or ''))
+             or clock_pair_conflicted(terminal) or clock_pair_conflicted(about)
+@@ -1111,6 +1135,62 @@
+     return result
+
+
++def isolate_independently_bounded_histories(result, document):
++    """H6/T1: a disputed internal clock is not an endpoint of every history.
++
++    Keep the half and all original issues withheld. Select only already
++    completed, fully reconciled candidates with direct stable entry/exit
++    anchors whose original clock pairs remain independently usable. No
++    episode timestamp or precedence is inferred from its membership.
++    """
++    by_anchor = defaultdict(list)
++    for play in document['liveData']['plays']['allPlays']:
++        for event in play['playEvents']:
++            if event.get('playId'):
++                by_anchor[event['playId']].append(event)
++    known = {h['lifetimeKey'] for h in result['histories']}
++    for half in result['withheldHistories']:
++        if not half['issues'] or any(i['code'] != 'UNSUPPORTED_EVENT_TIME_ORDER'
++                or i.get('isolatedClockConflict') is not True for i in half['issues']):
++            continue
++        selected = []
++        for history in half['completedCandidates']:
++            if (not history['episodes'] or history['terminal'] not in {'score', 'out'}
++                    or history.get('entryWitness') or history.get('terminationWitness')
++                    or history.get('placement')):
++                continue
++            entry = by_anchor.get(history['entryAnchor'], [])
++            terminal = by_anchor.get(history['terminationAnchor'], [])
++            if len(entry) != 1 or len(terminal) != 1:
++                continue
++            start, entry_end = clock_pair(entry[0])
++            terminal_start, end = clock_pair(terminal[0])
++            if (not all((start, entry_end, terminal_start, end))
++                    or start != history['earliestStartBound'] or end != history['latestEndBound']):
++                continue
++            try:
++                first, last = (datetime.fromisoformat(v.replace('Z', '+00:00')) for v in (start, end))
++            except (AttributeError, ValueError):
++                continue
++            if first.tzinfo is None or last.tzinfo is None or first > last:
++                continue
++            selected.append(history)
++            if history['lifetimeKey'] in known:
++                continue
++            result['histories'].append(history)
++            result['episodeMembership'].extend(dict(lifetimeKey=history['lifetimeKey'], **episode)
++                for episode in history['episodes'])
++            known.add(history['lifetimeKey'])
++        if selected:
++            half['isolatedHistoryKeys'] = sorted(h['lifetimeKey'] for h in selected)
++            for census in result['halves']:
++                if (census['inning'], census['half']) == (half['inning'], half['half']):
++                    census['personalHistories'] = len(selected)
++            result['clockDependencyIsolationDecision'] = (
++                'archive/design-records/mlb-game-history-selection-completion/review.json')
++    return result
++
++
+ def reconciled_action_pitch_overlap(play, earlier, following):
+     """A PB/WP effect and the next counted pitch can have overlapping bounds.
+
+@@ -1146,6 +1226,37 @@
+         and after['outs'] == before['outs'])
+
+
++def reconciled_action_award_overlap(play, earlier, following):
++    """H6D: a reconciled PB/WP may overlap W3's subsequent no-pitch award.
++
++    The explicit source pitch association and W3 counter sequence identify
++    distinct effects; their observed bounds are neither adjusted nor ordered
++    by a new BFO assertion. The caller still reconciles every runner effect.
++    """
++    events = play.get('playEvents', [])
++    if (earlier is None or following is not events[-1]
++            or intentional_walk_award_terminal(play) != following.get('index')):
++        return False
++    first = len(events)
++    while first and events[first-1].get('details', {}).get('call', {}).get('code') == 'VB':
++        first -= 1
++    if not first or events[first-1] is not earlier:
++        return False
++    association = earlier.get('actionPlayId')
++    anchors = [e for e in events[:first-1] if e.get('playId') == association and e.get('isPitch') is True]
++    ids = [e.get('playId') for e in events[first:]]
++    detail = earlier.get('details', {})
++    return (earlier.get('type') == 'action' and earlier.get('isPitch') is False
++        and detail.get('eventType') in {'passed_ball', 'wild_pitch'}
++        and detail.get('hasReview') is False and not earlier.get('reviewDetails')
++        and len(anchors) == 1 and SAFE_IRI_SEGMENT.fullmatch(str(association or '')) is not None
++        and anchors[0].get('count') == earlier.get('count')
++        and any(r.get('details', {}).get('playIndex') == earlier.get('index') for r in play.get('runners', []))
++        and len(ids) == len(set(ids)) and association not in ids
++        and all(SAFE_IRI_SEGMENT.fullmatch(str(key or '')) for key in ids)
++        and all(all(clock_pair(e)) for e in [earlier, *events[first:]]))
++
++
+ def reconciled_pitch_counter_order(play, earlier, following):
+     """Source pitch ordinals and counters, never array position or clock repair."""
+     events = play.get('playEvents', [])
+@@ -1222,6 +1333,38 @@
+     return event.get('isBaseRunningPlay') is not True
+
+
++def called_final_half_source_isolation(document, source):
++    """H6C: retain global diagnostics, isolate only their exact called final half."""
++    status = document.get('gameData', {}).get('status', {})
++    if (status.get('abstractGameState') != 'Final' or status.get('codedGameState') != 'F'
++            or status.get('statusCode') != 'FR'):
++        return None
++    plays = document['liveData']['plays']['allPlays']
++    final = plays[-1]['about']
++    excluded = (final['inning'], final['halfInning'])
++    issues = source.get('blockingIssues', [])
++    if not issues:
++        return None
++    for issue in issues:
++        path = issue.get('path', '')
++        match = re.fullmatch(r'/liveData/linescore/innings/(\d+)/(away|home)', path)
++        if issue['code'] == 'INNING_RUN_TOTAL_MISMATCH' and match:
++            inning = document['liveData']['linescore']['innings'][int(match[1])]
++            half = 'top' if match[2] == 'away' else 'bottom'
++            if ((inning['num'], half) != excluded or issue.get('reported') is not None
++                    or issue.get('observedScoringRows') != 0):
++                return None
++            continue
++        match = re.fullmatch(r'/liveData/plays/allPlays/(\d+)/about/isComplete', path)
++        if issue['code'] == 'INCOMPLETE_SOURCE_PLAY' and match:
++            about = plays[int(match[1])]['about']
++            if (about['inning'], about['halfInning']) != excluded:
++                return None
++            continue
++        return None
++    return excluded
++
++
+ def personal_runner_histories(raw: bytes, previous=None) -> dict:
+     """E1/C1 source reconciliation, independent of mapped-row counts.
+
+@@ -1244,10 +1387,16 @@
+                   sourceConsistency=source['status'], clockConflicts=source['clockConflicts'],
+                   clockDecision=source['clockDecision'], histories=[], withheldHistories=[], episodeMembership=[], placementAdjudications=[], halves=[], boundaryIssues=[],
+                   graphCoverageVerified=False, metricPopulationAdmitted=False)
++    excluded_source_half = None
+     if source['status'] != 'consistent':
+         result['sourceIssues'] = source['issues']
+-        verify_runner_history_correction(result, previous)
+-        return result
++        excluded_source_half = called_final_half_source_isolation(document, source)
++        if excluded_source_half is None:
++            verify_runner_history_correction(result, previous)
++            return result
++        result['sourceIssueIsolationDecision'] = (
++            'archive/design-records/mlb-game-history-selection-completion/review.json')
++        result['excludedSourceHalves'] = [dict(inning=excluded_source_half[0], half=excluded_source_half[1])]
+     groups = defaultdict(list)
+     for play in document['liveData']['plays']['allPlays']:
+         groups[(play['about']['inning'], play['about']['halfInning'])].append(play)
+@@ -1274,6 +1423,12 @@
+                    'pickoff_caught_stealing_2b', 'pickoff_caught_stealing_3b', 'pickoff_caught_stealing_home',
+                    'forced_balk', 'other_out', 'other_advance'}
+     for (inning, half), plays in groups.items():
++        if (inning, half) == excluded_source_half:
++            problems = [dict(code='CALLED_FINAL_HALF_SOURCE_INCOMPLETE', sourceIssues=source['blockingIssues'])]
++            result['halves'].append(dict(inning=inning, half=half, status='withheld', issues=problems, personalHistories=0))
++            result['withheldHistories'].append(dict(inning=inning, half=half,
++                completedCandidates=[], activeCandidates=[], issues=problems))
++            continue
+         active, histories, memberships, problems = {}, [], [], []
+         outs = 0
+         previous_pa_end = None
+@@ -1453,10 +1608,13 @@
+                     if (not start or not end or not pa_start or not pa_end or start > end or (event.get('isPitch') is True and (start < pa_start or end > pa_end))
+                             or (last_event_end and start < last_event_end
+                                 and not (reconciled_action_pitch_overlap(play, last_timed_event, event)
++                                         or reconciled_action_award_overlap(play, last_timed_event, event)
+                                          or reconciled_pitch_counter_order(play, last_timed_event, event)
+                                          or reconciled_pa_boundary_order(previous_play, play, last_timed_event, event)))
+                             or (last_boundary_end and start < last_boundary_end and event is not boundary_overlap_event)):
+                         block('UNSUPPORTED_EVENT_TIME_ORDER', pa)
++                        problems[-1].update(eventIndex=index, isolatedClockConflict=bool(
++                            clock_pair_conflicted(event) and pa_start and pa_end))
+                     if end:
+                         last_event_end = end
+                     last_timed_event = event
+@@ -1573,6 +1731,7 @@
+                 completedCandidates=[{k:v for k,v in h.items() if k!='base'} for h in histories],
+                 activeCandidates=list(active.values()), issues=problems))
+     isolate_zero_episode_histories(result)
++    isolate_independently_bounded_histories(result, document)
+     verify_runner_history_correction(result, previous)
+     return result
+
+--- a/Baseball/sources/mlb-game/pipeline/history-repair-discovery.py
++++ b/Baseball/sources/mlb-game/pipeline/history-repair-discovery.py
+@@ -84,6 +84,10 @@
+         return witness
+     evidence=owner.module(owner.HERE/'admission-evidence.py','history_discovery_evidence')
+     retained=None if recovery else evidence.retained_raw_witness(state,promotion)
++    isolation = request.get('retainedSourceIssueIsolation')
++    if isolation:
++        if recovery or retained != isolation['sourceWitness']:
++            raise ValueError('H6C requires the exact retained source; acquisition is outside scope')
+     if request.get('legacyHistoryEvidence') and retained is None:
+         raise FileNotFoundError('Legacy history evidence recovery has no retained source witness')
+     url=f'https://statsapi.mlb.com/api/v1.1/game/{pk}/feed/live'
+@@ -264,12 +268,27 @@
+     original=owner.read(manifest_path).get('runnerHistoryReconciliation')
+     legacy=not original and pk in contract.get('legacyEvidenceGames',[])
+     if not original and not legacy:return dict(record,status='retained-history-census-unavailable')
+-    if not legacy and original.get('sourceConsistency')!='consistent':return record
++    source_isolation = None
++    if not legacy and original.get('sourceConsistency') != 'consistent':
++        evidence = owner.module(owner.HERE/'admission-evidence.py', 'history_isolation_evidence')
++        promotion = owner.I.validated_promotion_record(state,marker_path,pk,owner.I.query_index_contract_admission())
++        witness = evidence.retained_raw_witness(state,promotion)
++        if witness is None:
++            return dict(record,reason='incomplete-source-without-retained-witness')
++        raw = Path(witness['path']).read_bytes()
++        if owner.hashlib.sha256(raw).hexdigest() != witness['sha256']:
++            raise ValueError('Retained history-isolation source changed')
++        current = owner.H.CONTEXT.personal_runner_histories(raw, previous=original)
++        if not current.get('sourceIssueIsolationDecision') or not current['histories']:
++            return dict(record,reason='source-inconsistency-still-blocks-histories')
++        source_isolation = dict(decision=current['sourceIssueIsolationDecision'],
++            sourceWitness=witness,excludedSourceHalves=current['excludedSourceHalves'])
+     request=dict(gamePk=pk,promotionManifestSha256=record['identity'][0],
+         rmlManifestSha256=marker['rmlManifestSha256'],contextBuilderSha256=owner.sha(owner.ROOT/'scripts/pipeline/prepare-rml-context.py'),
+         scopeDecision=SCOPE,historyFailures=[dict(inning=r['inning'],half=r['half'],issues=r['issues'])
+             for r in (original or {}).get('withheldHistories',[])],boundaryIssues=(original or {}).get('boundaryIssues',[]))
+     if legacy:request['legacyHistoryEvidence']=True
++    if source_isolation:request['retainedSourceIssueIsolation']=source_isolation
+     request_key=owner.hashlib.sha256(owner.json.dumps(request,sort_keys=True,separators=(',',':')).encode()).hexdigest()
+     request_path=inventory_path(state).parent/pk/(request_key+'.json')
+     if not request_path.is_file():owner.atomic(request_path,request)
+--- a/Baseball/sources/mlb-game/pipeline/targeted-history-addition.py
++++ b/Baseball/sources/mlb-game/pipeline/targeted-history-addition.py
+@@ -126,7 +126,7 @@
+ def select_history(manifest, case, raw=None):
+     original = manifest['runnerHistoryReconciliation']
+     inputs={case['inputSha256'],case.get('sourceSha256',case['inputSha256'])}
+-    if original['inputSha256'] not in inputs or original['sourceConsistency'] != 'consistent':
++    if original['inputSha256'] not in inputs:
+         raise ValueError('Q7 retained history belongs to another or inconsistent input')
+     if case.get('selectionRepair') in {'H2','H3'}:
+         if raw is None or hashlib.sha256(raw).hexdigest() != case.get('sourceSha256',case['inputSha256']):
+@@ -134,6 +134,10 @@
+         history = H.CONTEXT.personal_runner_histories(raw, previous=original)
+     else:
+         history = H.CONTEXT.isolate_zero_episode_histories(copy.deepcopy(original))
++    if original['sourceConsistency'] != 'consistent' and not (
++            case.get('selectionRepair') == 'H3' and history.get('sourceIssueIsolationDecision') ==
++            'archive/design-records/mlb-game-history-selection-completion/review.json'):
++        raise ValueError('History repair has no accepted source-issue isolation')
+     previous = {h['lifetimeKey'] for h in original['histories']}
+     # A later additive promotion may already contain some of this exact named
+     # selection. Retain its scope and compare mapped triples with the live base
