@@ -487,6 +487,42 @@ def finish_selection(state,case,promoted,java,classpath):
     EVENT.emit(state,promoted)
 
 
+def completed_ancestor(state, case, current_path):
+    """Reuse an exact retired fixed repair preserved by later additive commits."""
+    if case.get('discovered') or not case.get('selectedHistoryKeys'):
+        return None
+    expected_source = case.get('sourceSha256', case.get('inputSha256'))
+    expected_decision = ('archive/design-records/metric-source-c1-operation-2026-09-14/review.json'
+        if case.get('selectionRepair') in {'H2','H3'} else DECISION)
+    markers = {sha(p):(p,read(p)) for p in current_path.parent.glob('*.json')}
+    current = read(current_path); seen = set()
+    while True:
+        addition = current.get('targetedAddition', {})
+        # A replacement or deletion breaks this purely additive inheritance.
+        if addition.get('mutation') != 'additive-graph-store-post' or addition.get('removedTriples',0) != 0:
+            return None
+        parent = addition.get('basePromotionSha256')
+        if parent in seen or parent not in markers:return None
+        seen.add(parent); path,current = markers[parent]
+        if current.get('gamePk') != case['gamePk']:return None
+        addition = current.get('targetedAddition', {})
+        if (addition.get('decision') != expected_decision
+                or addition.get('selectedHistoryKeys') != case['selectedHistoryKeys']
+                or addition.get('sourceWitness',{}).get('sha256') != expected_source):
+            continue
+        cleanup = state/'pipeline/evidence/mlb-game'/case['gamePk']/current['pipelineRunId']/'cleanup.json'
+        if not cleanup.is_file():return None
+        retired = read(cleanup)
+        if (retired.get('rawRetiredAfterPromotion') is not True
+                or retired.get('sourceWitness') != addition.get('sourceWitness')
+                or retired.get('promotionEvidence') != str(path)):
+            return None
+        return dict(status='already-complete',rdfChanged=False,addedHistories=0,
+            selectedHistoryKeys=case['selectedHistoryKeys'],promotionEvidence=str(current_path),
+            preservedRepairPromotion=dict(path=str(path),sha256=parent),
+            retirementReceipt=dict(path=str(cleanup),sha256=sha(cleanup)),acquiredInputs=0)
+
+
 def add_game(state, game_pk, java, mapper, classpath):
     if read(ROOT / DECISION)['status'] != 'accepted':
         raise ValueError('Q7 decision is not accepted')
@@ -503,6 +539,8 @@ def add_game(state, game_pk, java, mapper, classpath):
     marker_path = max(marker_root.glob('*.json'), key=lambda p: (read(p)['promotedAtUtc'], p.name))
     marker = read(marker_path)
     promotion=I.validated_promotion_record(state, marker_path, game_pk, I.query_index_contract_admission())
+    preserved = completed_ancestor(state,case,marker_path)
+    if preserved:return preserved
     admission=None
     evidence_only=case.get('discovered') and not case['selectedHistoryKeys']
     if evidence_only:
@@ -733,7 +771,13 @@ def fingerprint():
 def next_case(state,skip=()):
     skip = set(skip) | set(SCOPE.excluded_games(state))
     version = fingerprint()
-    for case in cases(state):
+    owner=SimpleNamespace(**globals());priority=DISCOVERY.priority_games(owner)
+    queued=DISCOVERY.inventory(owner,state)['games']
+    if any(pk in priority and pk not in skip and row.get('status')=='awaiting-source'
+            for pk,row in queued.items()):
+        discovered=DISCOVERY.discover(owner,state,discovery_exclusions(state)|skip,priority_only=True)
+        if discovered is not None:return discovered
+    for case in sorted(cases(state),key=lambda c:c['gamePk'] not in priority):
         if case['gamePk'] in skip:continue
         path = state / 'pipeline/control/mlb-game/history-addition' / (case['gamePk'] + '.json')
         previous = read(path) if path.is_file() else {}

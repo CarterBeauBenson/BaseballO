@@ -14,7 +14,8 @@ import re
 
 HERE=Path(__file__).resolve().parent
 QUEUES=('defensive-addition','history-addition','foul-addition','award-addition',
-        'runner-addition','compound-addition','empty-game-addition','admission-evidence')
+        'runner-addition','compound-addition','empty-game-addition',
+        'offensive-attribution-addition','batting-witness-recovery','admission-evidence')
 
 
 def read(path):

@@ -154,6 +154,17 @@ def bounded_repair_histories(contract, game_pk, source_sha, history, original):
     return selected, withheld
 
 
+def priority_games(owner, contract=None):
+    contract = owner.read(owner.SELECTION) if contract is None else contract
+    games={pk for review in contract.get('boundedSelectionReviews',{}).values()
+        for pk in review.get('games',{})}
+    for relative in contract.get('priorityReviewEvidence',[]):
+        evidence=owner.read(owner.ROOT/relative)
+        games.update(row['gamePk'] for row in evidence.get('games',[]))
+        if evidence.get('gamePk'):games.add(evidence['gamePk'])
+    return games
+
+
 def fingerprint(owner):
     """Inspection depends on selection, not reporting or the execution queue."""
     proof_inputs=('admission-evidence.py','runner-boundary-admission.py','batting-admission.py',
@@ -343,8 +354,9 @@ def inspect_promotions(owner,state,excluded,limit=100):
     data=inventory(owner,state);version=fingerprint(owner);inspected=0
     contract=owner.read(owner.SELECTION)
     checked_context(owner,contract)
+    priority=priority_games(owner,contract)
     directories=sorted((state/'pipeline/evidence/nifi/game-promotion').glob('*'),
-        key=lambda p:(p.name not in contract.get('legacyEvidenceGames',[]),p.name in data['games'],p.name))
+        key=lambda p:(p.name not in priority,p.name not in contract.get('legacyEvidenceGames',[]),p.name in data['games'],p.name))
     for directory in directories:
         pk=directory.name
         if not directory.is_dir() or not pk.isdecimal() or pk in excluded:continue
@@ -363,7 +375,7 @@ def inspect_promotions(owner,state,excluded,limit=100):
     return dict(inspectedGames=inspected,awaitingSource=sum(r.get('status')=='awaiting-source' for r in data['games'].values()))
 
 
-def discover(owner,state,excluded,limit=25):
+def discover(owner,state,excluded,limit=25,priority_only=False):
     """Prepare one queued source; inspection is also called independently."""
     excluded = set(excluded) | set(owner.SCOPE.excluded_games(state))
     inspect_promotions(owner,state,excluded,limit)
@@ -373,9 +385,11 @@ def discover(owner,state,excluded,limit=25):
             and record.get('diagnostics',{}).get('kind')=='retained-history-conflict'
             and record.get('sourceWitness',{}).get('kind')=='retained-response-copy')
     legacy_games=set(owner.read(owner.SELECTION).get('legacyEvidenceGames',[]))
+    priority=priority_games(owner)
     pending=sorted(((pk,r) for pk,r in data['games'].items()
-        if pk not in excluded and (r.get('status')=='awaiting-source' or recoverable(r))),
-        key=lambda item:(not recoverable(item[1]),item[0] not in legacy_games,
+        if pk not in excluded and (not priority_only or pk in priority)
+        and (r.get('status')=='awaiting-source' or recoverable(r))),
+        key=lambda item:(item[0] not in priority,not recoverable(item[1]),item[0] not in legacy_games,
             item[1].get('queuedAtUtc',item[1]['checkedAtUtc']),item[0]))
     version=fingerprint(owner)
     for pk,record in pending:
@@ -433,7 +447,7 @@ def discover(owner,state,excluded,limit=25):
                 if outside and not selected:
                     record.update(status='not-applicable',reason='outside-named-history-repair-scope')
                     owner.atomic(inventory_path(state),data)
-                    return pk
+                    return None
             case=dict(gamePk=pk,selectionRepair='H3',discovered=True,inputSha256=promotion['rawSha256'] if legacy else original['inputSha256'],
                 sourceSha256=witness['sha256'],sourceWitness=witness,promotionManifestSha256=record['identity'][0],
                 selectedHistoryKeys=sorted(h['lifetimeKey'] for h in selected),

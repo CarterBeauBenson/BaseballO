@@ -5251,5 +5251,9 @@
     "archive/design-records/mlb-game-final-review-effect-completion/review.json",
     "archive/design-records/mlb-game-history-anchor-completion/review.json",
     "archive/design-records/mlb-game-duplicate-runner-observation/review.json"
+  ],
+  "priorityReviewEvidence": [
+    "archive/design-records/mlb-game-history-anchor-completion/source-evidence.json",
+    "archive/design-records/mlb-game-duplicate-runner-observation/source-evidence.json"
   ]
 }

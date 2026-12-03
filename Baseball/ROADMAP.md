@@ -235,17 +235,26 @@ binary decision nor the identity correction assigns hit/error distances.
 The batch is implemented in the existing source and serving owners. H6/H7/H8
 retrospective execution is restricted to the reviewed source hashes and history
 keys; H9 and future ingestion use the accepted generic boundary selectors.
-H10's three-map fixture emits exactly its five missing record links, and the
-temporary corrected 33,895-triple graph passes all nine retained admission
-checks without changing their original source identity or status. Its exact
-30-removal correction precedes history additions in the existing NiFi lane.
+NiFi completed H10A at 20:55 UTC on December 3: exactly 30 removed triples and
+five added record links, leaving 33,895 triples before subsequent history
+additions. It acquired no input. The receipt is
+`pipeline/control/mlb-game/history-addition/824327-identity.json` under the
+runtime state root. Its exact correction precedes history additions in the
+existing NiFi lane; it does not establish H10B's complete history or a new
+dashboard population.
 The A3 fixtures select two and three missing memberships, and separately
 approved recovery uses retained inputs first with two recorded network attempts
 per identified request. H10B prepares binary Reach from the complete safe
 history and adjudicated single. The existing C2 owner keeps aggregate numeric
 attribution unavailable; no unsupported error annotation or distance is added.
-These are implementation and fixture results. Runtime promotions and the
-next prepared dashboard publication remain NiFi-owned delivery steps.
+The remaining additions and next prepared dashboard publication remain
+NiFi-owned delivery steps. The continuation repair preserves completed fixed
+history additions through their exact additive promotion ancestry and original
+retirement receipts, so later additions do not trigger requests for retired
+inputs. Newly approved history requests receive a bounded discovery turn ahead
+of older waiting jobs. The existing repair observer also includes the offensive
+attribution and batting-witness owners; their recorded failures cannot disappear
+from the summary merely because they share the runner worker.
 
 The offense attempt ending at 19:48 UTC retained the prior publication while
 nine participation checks were pending. Its immutable release was captured at

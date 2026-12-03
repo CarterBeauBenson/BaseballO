@@ -12,6 +12,51 @@ spec=importlib.util.spec_from_file_location('history_repair',ROOT/'sources/mlb-g
 H=importlib.util.module_from_spec(spec);spec.loader.exec_module(H)
 
 class HistoryAdditionRecovery(unittest.TestCase):
+    def test_retired_fixed_repair_survives_later_additions_without_source_replay(self):
+        with tempfile.TemporaryDirectory() as temp:
+            state=Path(temp);root=state/'pipeline/evidence/nifi/game-promotion/1'
+            done=root/'done.json';current=root/'current.json'
+            witness=dict(sha256='source',path='retired-input.json')
+            addition=dict(decision='archive/design-records/metric-source-c1-operation-2026-09-14/review.json',
+                selectedHistoryKeys=['one'],sourceWitness=witness)
+            H.atomic(done,dict(gamePk='1',pipelineRunId='done',targetedAddition=addition))
+            parent=H.sha(done)
+            H.atomic(current,dict(gamePk='1',targetedAddition=dict(basePromotionSha256=parent,
+                mutation='additive-graph-store-post',removedTriples=0)))
+            cleanup=state/'pipeline/evidence/mlb-game/1/done/cleanup.json'
+            receipt=dict(rawRetiredAfterPromotion=True,sourceWitness=witness,promotionEvidence=str(done))
+            H.atomic(cleanup,receipt)
+            case=dict(gamePk='1',selectionRepair='H3',selectedHistoryKeys=['one'],sourceSha256='source')
+            result=H.completed_ancestor(state,case,current)
+            self.assertEqual(result['status'],'already-complete');self.assertEqual(result['acquiredInputs'],0)
+            self.assertFalse(result['rdfChanged']);self.assertEqual(result['preservedRepairPromotion']['sha256'],parent)
+            for changed in (dict(case,sourceSha256='different'),dict(case,selectedHistoryKeys=['other']),dict(case,discovered=True)):
+                self.assertIsNone(H.completed_ancestor(state,changed,current))
+            H.atomic(cleanup,dict(receipt,sourceWitness=dict(witness,sha256='different')))
+            self.assertIsNone(H.completed_ancestor(state,case,current))
+            H.atomic(cleanup,receipt)
+            changed=H.read(current);changed['targetedAddition']['removedTriples']=1;H.atomic(current,changed)
+            self.assertIsNone(H.completed_ancestor(state,case,current))
+
+    def test_named_discovery_progresses_before_older_memory_waits(self):
+        with tempfile.TemporaryDirectory() as temp:
+            state=Path(temp)
+            H.atomic(H.DISCOVERY.inventory_path(state),dict(games={'2':dict(status='awaiting-source')}))
+            with patch.object(H.DISCOVERY,'priority_games',return_value={'2'}), \
+                    patch.object(H,'cases',return_value=[dict(gamePk='1')]), \
+                    patch.object(H,'discovery_exclusions',return_value=set()), \
+                    patch.object(H.DISCOVERY,'discover',return_value='2') as discover:
+                self.assertEqual(H.next_case(state),'2')
+                self.assertTrue(discover.call_args.kwargs['priority_only'])
+            H.atomic(H.DISCOVERY.inventory_path(state),dict(games={}))
+            with patch.object(H.DISCOVERY,'priority_games',return_value={'2'}), \
+                    patch.object(H,'cases',return_value=[dict(gamePk='1'),dict(gamePk='2')]):
+                self.assertEqual(H.next_case(state),'2')
+                self.assertEqual(H.next_case(state,skip={'2'}),'1')
+                H.atomic(state/'pipeline/control/mlb-game/history-addition/2.json',
+                    dict(status='failed',implementationSha256=H.fingerprint(),attempts=2))
+                self.assertEqual(H.next_case(state),'1')
+
     def test_history_delta_includes_existing_independent_running_dependency_only(self):
         witness=H.read(ROOT/'archive/design-records/mlb-game-defensive-indifference-running/evidence.json')['witnesses'][0]
         source=dict(gamePk=1,liveData=dict(plays=dict(allPlays=[witness['play']])))
