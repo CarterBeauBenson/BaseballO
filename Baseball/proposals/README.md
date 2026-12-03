@@ -62,6 +62,13 @@ semantic approval. The accepted source-independent MLB review remains in
 
 ## Active reviews
 
+[K2: compound-result selection completion](mlb-game-compound-selection-completion/README.md)
+requests two generic selector repairs and 17 targeted result additions using
+retained inputs. [A2: offensive attribution completion](mlb-game-offensive-attribution-completion/README.md)
+requests one pattern-level execution scope for existing secondary-error and
+Walk/HBP award mappings across retained-input regular-season rate exclusions.
+Both remain under review; neither authorizes execution before acceptance.
+
 [EG6A/B/C](../archive/design-records/mlb-game-empty-game-final-boundaries/README.md)
 were accepted together on October 12 and moved to the design-record archive.
 

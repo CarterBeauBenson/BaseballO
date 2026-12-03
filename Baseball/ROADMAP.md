@@ -88,6 +88,17 @@ same repaired inputs to the other original metrics under their own contracts.
    NiFi publication. A fixed reader, successful test, queued source repair or
    complete working database is not the delivered result.
 
+The EG4 owner correction is published in `6d1cdccb`: complete Empty Games no
+longer hides the six already-approved games still needing exact PA credit.
+It selects only existing official-credit mappings for those substituted turns.
+Two remaining source execution scopes are prepared for review:
+[K2](proposals/mlb-game-compound-selection-completion/README.md) covers 17
+compound-result turns and its generic review/foul-tip selector fixes;
+[A2](proposals/mlb-game-offensive-attribution-completion/README.md) covers
+retained-input discovery and targeted completion of existing secondary-error
+and Walk/HBP award patterns across the regular-season offensive exclusions.
+These are pending decisions, not submitted repairs or completed populations.
+
 The December 3 full-season API assessment serves 2,429 regular-season games:
 seven of nineteen original leaderboards have qualified players, and only Empty
 Games has a complete population (662 players; 11,757 Empty Games). NiFi's

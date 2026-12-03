@@ -1,0 +1,36 @@
+{
+  "$schema": "../../governance/proposal-review.schema.json",
+  "artifactType": "baseballo-semantic-proposal-review",
+  "schemaVersion": 1,
+  "proposalId": "mlb-game-offensive-attribution-completion",
+  "title": "A2 retained-input completion of existing offensive attribution patterns",
+  "status": "under-review",
+  "proposedIris": [],
+  "artifacts": {
+    "competencyQuestions": [
+      {
+        "path": "README.md",
+        "sha256": "395017fe1db22b0d63956c8a47f38322d61aadc2e48de25a72b5383a5f0f178c"
+      }
+    ],
+    "sourceEvidence": [
+      {
+        "path": "README.md",
+        "sha256": "395017fe1db22b0d63956c8a47f38322d61aadc2e48de25a72b5383a5f0f178c"
+      }
+    ],
+    "fieldSelectionInventory": [
+      {
+        "path": "README.md",
+        "sha256": "395017fe1db22b0d63956c8a47f38322d61aadc2e48de25a72b5383a5f0f178c"
+      }
+    ],
+    "sourceIndependentMermaid": [
+      {
+        "path": "README.md",
+        "sha256": "395017fe1db22b0d63956c8a47f38322d61aadc2e48de25a72b5383a5f0f178c"
+      }
+    ]
+  },
+  "ontologistDecision": null
+}
