@@ -1,0 +1,909 @@
+{
+  "artifactType": "baseballo-d3-retained-execution-scope-evidence",
+  "inspectedGames": 1,
+  "inspectedPlateAppearances": 1,
+  "sourceSupportedMissingTypes": 1,
+  "broaderCandidateCount": "not-inspected",
+  "gamePk": "822711",
+  "atBatIndex": 75,
+  "runnerIndex": 0,
+  "runner": "695578",
+  "affectedBatter": "671277",
+  "sourceWitness": {
+    "kind": "retained-response",
+    "gamePk": "822711",
+    "path": "C:\\Users\\carte\\AppData\\Local\\BaseballO\\state\\pipeline\\quarantine\\mlb-game\\822711\\targeted-history-acaa6d5515e24481\\input.json",
+    "sha256": "d945d413f0d76d9a6f0f22ebc62212fc7bd7bd2f131f6255c322fe970bbf0219",
+    "provenance": {
+      "path": "C:\\Users\\carte\\AppData\\Local\\BaseballO\\state\\pipeline\\control\\mlb-game\\defensive-addition\\822711.json",
+      "sha256": "505ffdb21fd75ac11ec1f8fa9017b75340a0ef5160c338ae3dfab9f883fc4a84",
+      "sourcePath": "C:\\Users\\carte\\AppData\\Local\\BaseballO\\state\\pipeline\\quarantine\\mlb-game\\822711\\targeted-history-acaa6d5515e24481\\input.json"
+    }
+  },
+  "promotion": {
+    "path": "C:\\Users\\carte\\AppData\\Local\\BaseballO\\state\\pipeline\\evidence\\nifi\\game-promotion\\822711\\88e525fe609d43bc80ebcb696bb1854a.json",
+    "sha256": "acaa6d5515e244811443dbb560827f6bcc67bfc5abe62ebd7203c42881c8b251",
+    "authoritativeRdfSha256": "0a28e5582c6a392b3432bad46a36d0587d91a06653def96c94d8c74f41a99719"
+  },
+  "mappingManifest": {
+    "path": "C:\\Users\\carte\\AppData\\Local\\BaseballO\\state\\pipeline\\evidence\\nifi\\game-promotion\\822711\\artifacts\\9fdb2c11d3a12fa8212e4901e9961201d13b47a30bf8db6f10839ae55ecf43d4.json",
+    "sha256": "9fdb2c11d3a12fa8212e4901e9961201d13b47a30bf8db6f10839ae55ecf43d4"
+  },
+  "retainedRdf": {
+    "path": "C:\\Users\\carte\\AppData\\Local\\BaseballO\\state\\pipeline\\evidence\\mlb-game\\822711\\88e525fe609d43bc80ebcb696bb1854a\\authoritative-with-addition.nt",
+    "sha256": "0a28e5582c6a392b3432bad46a36d0587d91a06653def96c94d8c74f41a99719"
+  },
+  "sqlEvidence": {
+    "stateSha256": "989fde533fe16f91576b7bcbd2b32e379dc1cbdede52625e2d00d634d98eae6e",
+    "admissionSha256": "f7b96db9ba61b23b260e85612432f9d918ad4c90790fef97973016a699435641",
+    "inputSha256": "fc3f675c8f2f7490f0e8be390a6ca9b5914b727e6512d21798591dfb7498cae2",
+    "movementsSha256": "8742e39af311a54a18e64563b200ef89561dcb8a2b4779dc093ab800fac4b940",
+    "battedPlaysSha256": "8381c8be769539d9ab05da3afd6af1dd18a01ba1cb0e34a15126c98a3973e55d"
+  },
+  "unresolved": [
+    {
+      "confirmedPositivePlayers": [],
+      "game": "https://baseballontology.org/data/game/822711",
+      "gaps": [
+        "UNRESOLVED_PROGRESS_ATTRIBUTION"
+      ],
+      "graph": "https://w3id.org/baseball/graph/game/822711",
+      "officialResult": true,
+      "plateAppearance": "https://baseballontology.org/data/game/822711/plate-appearance/75",
+      "player": "https://baseballontology.org/data/player/671277",
+      "possiblePositivePlayers": [
+        "https://baseballontology.org/data/player/671277",
+        "https://baseballontology.org/data/player/695578"
+      ]
+    }
+  ],
+  "movements": [
+    {
+      "act": "https://baseballontology.org/data/game/822711/runner-act/movement/75/0",
+      "batter": "https://baseballontology.org/data/player/671277",
+      "destinationBase": "https://baseballontology.org/data/venue/3309/artifact/base/2B",
+      "destinationCode": "2B",
+      "entity": "https://baseballontology.org/data/game/822711/runner-resolution/advance/75/0",
+      "episode": "https://baseballontology.org/data/game/822711/runner-episode/75/0",
+      "game": "https://baseballontology.org/data/game/822711",
+      "graph": "https://w3id.org/baseball/graph/game/822711",
+      "hasOutType": "false",
+      "hasRunType": "false",
+      "hasSafeType": "true",
+      "kind": "runner_movement",
+      "metricOrigin": "1",
+      "originBase": "https://baseballontology.org/data/venue/3309/artifact/base/1B",
+      "originCode": "1B",
+      "originDesignation": "https://baseballontology.org/data/game/822711/runner-record/75/0/origin-designation",
+      "originRecord": "https://baseballontology.org/data/game/822711/runner-record/75/0",
+      "plateAppearance": "https://baseballontology.org/data/game/822711/plate-appearance/75",
+      "record": "https://baseballontology.org/data/game/822711/runner-record/75/0",
+      "resolution": "https://baseballontology.org/data/game/822711/runner-resolution/advance/75/0",
+      "runner": "https://baseballontology.org/data/player/695578",
+      "safeDecision": "https://baseballontology.org/data/game/822711/decision/safe/75/0",
+      "safeJudgment": "https://baseballontology.org/data/game/822711/judgment/safe/75/0",
+      "trajectory": "https://baseballontology.org/data/game/822711/runner-trajectory/4fd152d9d8c3e7a4afbc66a6230cc00d805dd05914e79d1f14d1c84545004c74",
+      "trajectoryHalf": "https://baseballontology.org/data/game/822711/inning/9/bottom",
+      "trajectoryInterval": "https://baseballontology.org/data/game/822711/runner-trajectory/4fd152d9d8c3e7a4afbc66a6230cc00d805dd05914e79d1f14d1c84545004c74/temporal-interval"
+    },
+    {
+      "act": "https://baseballontology.org/data/game/822711/runner-act/movement/75/1",
+      "batter": "https://baseballontology.org/data/player/671277",
+      "contactPlay": "https://baseballontology.org/data/game/822711/process/batted-ball-play/dbf608bd-50f5-37ba-a2fe-b8fe3e036ee8",
+      "entity": "https://baseballontology.org/data/game/822711/runner-resolution/out/75/1",
+      "episode": "https://baseballontology.org/data/game/822711/runner-episode/75/1",
+      "game": "https://baseballontology.org/data/game/822711",
+      "graph": "https://w3id.org/baseball/graph/game/822711",
+      "hasOutType": "true",
+      "hasRunType": "false",
+      "hasSafeType": "false",
+      "kind": "runner_movement",
+      "metricOrigin": "0",
+      "plateAppearance": "https://baseballontology.org/data/game/822711/plate-appearance/75",
+      "record": "https://baseballontology.org/data/game/822711/runner-record/75/1",
+      "resolution": "https://baseballontology.org/data/game/822711/runner-resolution/out/75/1",
+      "runner": "https://baseballontology.org/data/player/671277"
+    }
+  ],
+  "selection": [
+    {
+      "atBatIndex": "75",
+      "runnerIndex": "0",
+      "runnerId": "695578"
+    }
+  ],
+  "sourcePlay": {
+    "result": {
+      "type": "atBat",
+      "event": "Groundout",
+      "eventType": "field_out",
+      "description": "Luis García Jr. grounds out, shortstop Anthony Volpe to first baseman Paul Goldschmidt.",
+      "rbi": 0,
+      "awayScore": 4,
+      "homeScore": 2,
+      "isOut": true
+    },
+    "about": {
+      "atBatIndex": 75,
+      "halfInning": "bottom",
+      "isTopInning": false,
+      "inning": 9,
+      "startTime": "2026-07-11T23:02:04.081Z",
+      "endTime": "2026-07-11T23:03:07.522Z",
+      "isComplete": true,
+      "isScoringPlay": false,
+      "hasReview": false,
+      "hasOut": true,
+      "captivatingIndex": 0
+    },
+    "count": {
+      "balls": 1,
+      "strikes": 1,
+      "outs": 3
+    },
+    "matchup": {
+      "batter": {
+        "id": 671277,
+        "fullName": "Luis García Jr.",
+        "link": "/api/v1/people/671277"
+      },
+      "batSide": {
+        "code": "L",
+        "description": "Left"
+      },
+      "pitcher": {
+        "id": 670280,
+        "fullName": "David Bednar",
+        "link": "/api/v1/people/670280"
+      },
+      "pitchHand": {
+        "code": "R",
+        "description": "Right"
+      },
+      "batterHotColdZoneStats": {
+        "stats": [
+          {
+            "type": {
+              "displayName": "hotColdZones"
+            },
+            "group": {
+              "displayName": "hitting"
+            },
+            "exemptions": [],
+            "splits": [
+              {
+                "stat": {
+                  "name": "exitVelocity",
+                  "zones": [
+                    {
+                      "zone": "01",
+                      "color": "rgba(214, 41, 52, .55)",
+                      "temp": "hot",
+                      "value": "95.92"
+                    },
+                    {
+                      "zone": "02",
+                      "color": "rgba(214, 41, 52, .55)",
+                      "temp": "hot",
+                      "value": "97.69"
+                    },
+                    {
+                      "zone": "03",
+                      "color": "rgba(150, 188, 255, .55)",
+                      "temp": "cool",
+                      "value": "87.08"
+                    },
+                    {
+                      "zone": "04",
+                      "color": "rgba(234, 147, 153, .55)",
+                      "temp": "warm",
+                      "value": "89.91"
+                    },
+                    {
+                      "zone": "05",
+                      "color": "rgba(214, 41, 52, .55)",
+                      "temp": "hot",
+                      "value": "94.86"
+                    },
+                    {
+                      "zone": "06",
+                      "color": "rgba(214, 41, 52, .55)",
+                      "temp": "hot",
+                      "value": "97.40"
+                    },
+                    {
+                      "zone": "07",
+                      "color": "rgba(255, 255, 255, 0.55)",
+                      "temp": "lukewarm",
+                      "value": "88.69"
+                    },
+                    {
+                      "zone": "08",
+                      "color": "rgba(214, 41, 52, .55)",
+                      "temp": "hot",
+                      "value": "93.80"
+                    },
+                    {
+                      "zone": "09",
+                      "color": "rgba(214, 41, 52, .55)",
+                      "temp": "hot",
+                      "value": "95.13"
+                    },
+                    {
+                      "zone": "11",
+                      "color": "rgba(150, 188, 255, .55)",
+                      "temp": "cool",
+                      "value": "86.65"
+                    },
+                    {
+                      "zone": "12",
+                      "color": "rgba(234, 147, 153, .55)",
+                      "temp": "warm",
+                      "value": "90.21"
+                    },
+                    {
+                      "zone": "13",
+                      "color": "rgba(6, 90, 238, .55)",
+                      "temp": "cold",
+                      "value": "77.07"
+                    },
+                    {
+                      "zone": "14",
+                      "color": "rgba(255, 255, 255, 0.55)",
+                      "temp": "lukewarm",
+                      "value": "89.37"
+                    }
+                  ]
+                }
+              },
+              {
+                "stat": {
+                  "name": "onBasePlusSlugging",
+                  "zones": [
+                    {
+                      "zone": "01",
+                      "color": "rgba(255, 255, 255, 0.55)",
+                      "temp": "lukewarm",
+                      "value": ".767"
+                    },
+                    {
+                      "zone": "02",
+                      "color": "rgba(214, 41, 52, .55)",
+                      "temp": "hot",
+                      "value": "1.447"
+                    },
+                    {
+                      "zone": "03",
+                      "color": "rgba(6, 90, 238, .55)",
+                      "temp": "cold",
+                      "value": ".529"
+                    },
+                    {
+                      "zone": "04",
+                      "color": "rgba(234, 147, 153, .55)",
+                      "temp": "warm",
+                      "value": ".804"
+                    },
+                    {
+                      "zone": "05",
+                      "color": "rgba(214, 41, 52, .55)",
+                      "temp": "hot",
+                      "value": "1.227"
+                    },
+                    {
+                      "zone": "06",
+                      "color": "rgba(214, 41, 52, .55)",
+                      "temp": "hot",
+                      "value": "1.500"
+                    },
+                    {
+                      "zone": "07",
+                      "color": "rgba(6, 90, 238, .55)",
+                      "temp": "cold",
+                      "value": ".309"
+                    },
+                    {
+                      "zone": "08",
+                      "color": "rgba(214, 41, 52, .55)",
+                      "temp": "hot",
+                      "value": "1.143"
+                    },
+                    {
+                      "zone": "09",
+                      "color": "rgba(6, 90, 238, .55)",
+                      "temp": "cold",
+                      "value": ".280"
+                    },
+                    {
+                      "zone": "11",
+                      "color": "rgba(255, 255, 255, 0.55)",
+                      "temp": "lukewarm",
+                      "value": ".700"
+                    },
+                    {
+                      "zone": "12",
+                      "color": "rgba(234, 147, 153, .55)",
+                      "temp": "warm",
+                      "value": ".781"
+                    },
+                    {
+                      "zone": "13",
+                      "color": "rgba(6, 90, 238, .55)",
+                      "temp": "cold",
+                      "value": ".435"
+                    },
+                    {
+                      "zone": "14",
+                      "color": "rgba(6, 90, 238, .55)",
+                      "temp": "cold",
+                      "value": ".583"
+                    }
+                  ]
+                }
+              },
+              {
+                "stat": {
+                  "name": "battingAverage",
+                  "zones": [
+                    {
+                      "zone": "01",
+                      "color": "rgba(214, 41, 52, .55)",
+                      "temp": "hot",
+                      "value": ".300"
+                    },
+                    {
+                      "zone": "02",
+                      "color": "rgba(214, 41, 52, .55)",
+                      "temp": "hot",
+                      "value": ".421"
+                    },
+                    {
+                      "zone": "03",
+                      "color": "rgba(255, 255, 255, 0.55)",
+                      "temp": "lukewarm",
+                      "value": ".235"
+                    },
+                    {
+                      "zone": "04",
+                      "color": "rgba(214, 41, 52, .55)",
+                      "temp": "hot",
+                      "value": ".326"
+                    },
+                    {
+                      "zone": "05",
+                      "color": "rgba(214, 41, 52, .55)",
+                      "temp": "hot",
+                      "value": ".409"
+                    },
+                    {
+                      "zone": "06",
+                      "color": "rgba(214, 41, 52, .55)",
+                      "temp": "hot",
+                      "value": ".414"
+                    },
+                    {
+                      "zone": "07",
+                      "color": "rgba(6, 90, 238, .55)",
+                      "temp": "cold",
+                      "value": ".148"
+                    },
+                    {
+                      "zone": "08",
+                      "color": "rgba(214, 41, 52, .55)",
+                      "temp": "hot",
+                      "value": ".390"
+                    },
+                    {
+                      "zone": "09",
+                      "color": "rgba(6, 90, 238, .55)",
+                      "temp": "cold",
+                      "value": ".080"
+                    },
+                    {
+                      "zone": "11",
+                      "color": "rgba(255, 255, 255, 0.55)",
+                      "temp": "lukewarm",
+                      "value": ".257"
+                    },
+                    {
+                      "zone": "12",
+                      "color": "rgba(255, 255, 255, 0.55)",
+                      "temp": "lukewarm",
+                      "value": ".233"
+                    },
+                    {
+                      "zone": "13",
+                      "color": "rgba(6, 90, 238, .55)",
+                      "temp": "cold",
+                      "value": ".140"
+                    },
+                    {
+                      "zone": "14",
+                      "color": "rgba(150, 188, 255, .55)",
+                      "temp": "cool",
+                      "value": ".200"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "batterHotColdZones": [
+        {
+          "zone": "01",
+          "color": "rgba(255, 255, 255, 0.55)",
+          "temp": "lukewarm",
+          "value": ".767"
+        },
+        {
+          "zone": "02",
+          "color": "rgba(214, 41, 52, .55)",
+          "temp": "hot",
+          "value": "1.447"
+        },
+        {
+          "zone": "03",
+          "color": "rgba(6, 90, 238, .55)",
+          "temp": "cold",
+          "value": ".529"
+        },
+        {
+          "zone": "04",
+          "color": "rgba(234, 147, 153, .55)",
+          "temp": "warm",
+          "value": ".804"
+        },
+        {
+          "zone": "05",
+          "color": "rgba(214, 41, 52, .55)",
+          "temp": "hot",
+          "value": "1.227"
+        },
+        {
+          "zone": "06",
+          "color": "rgba(214, 41, 52, .55)",
+          "temp": "hot",
+          "value": "1.500"
+        },
+        {
+          "zone": "07",
+          "color": "rgba(6, 90, 238, .55)",
+          "temp": "cold",
+          "value": ".309"
+        },
+        {
+          "zone": "08",
+          "color": "rgba(214, 41, 52, .55)",
+          "temp": "hot",
+          "value": "1.143"
+        },
+        {
+          "zone": "09",
+          "color": "rgba(6, 90, 238, .55)",
+          "temp": "cold",
+          "value": ".280"
+        },
+        {
+          "zone": "11",
+          "color": "rgba(255, 255, 255, 0.55)",
+          "temp": "lukewarm",
+          "value": ".700"
+        },
+        {
+          "zone": "12",
+          "color": "rgba(234, 147, 153, .55)",
+          "temp": "warm",
+          "value": ".781"
+        },
+        {
+          "zone": "13",
+          "color": "rgba(6, 90, 238, .55)",
+          "temp": "cold",
+          "value": ".435"
+        },
+        {
+          "zone": "14",
+          "color": "rgba(6, 90, 238, .55)",
+          "temp": "cold",
+          "value": ".583"
+        }
+      ],
+      "pitcherHotColdZones": [],
+      "splits": {
+        "batter": "vs_RHP",
+        "pitcher": "vs_LHB",
+        "menOnBase": "Empty"
+      }
+    },
+    "pitchIndex": [
+      0,
+      2,
+      3
+    ],
+    "actionIndex": [
+      1
+    ],
+    "runnerIndex": [
+      0,
+      1
+    ],
+    "runners": [
+      {
+        "movement": {
+          "originBase": "1B",
+          "start": "1B",
+          "end": "2B",
+          "outBase": null,
+          "isOut": false,
+          "outNumber": null
+        },
+        "details": {
+          "event": "Defensive Indiff",
+          "eventType": "defensive_indiff",
+          "movementReason": "r_defensive_indiff",
+          "runner": {
+            "id": 695578,
+            "fullName": "James Wood",
+            "link": "/api/v1/people/695578"
+          },
+          "responsiblePitcher": null,
+          "isScoringEvent": false,
+          "rbi": false,
+          "earned": false,
+          "teamUnearned": false,
+          "playIndex": 1
+        },
+        "credits": []
+      },
+      {
+        "movement": {
+          "originBase": null,
+          "start": null,
+          "end": null,
+          "outBase": "1B",
+          "isOut": true,
+          "outNumber": 3
+        },
+        "details": {
+          "event": "Groundout",
+          "eventType": "field_out",
+          "movementReason": null,
+          "runner": {
+            "id": 671277,
+            "fullName": "Luis García Jr.",
+            "link": "/api/v1/people/671277"
+          },
+          "responsiblePitcher": null,
+          "isScoringEvent": false,
+          "rbi": false,
+          "earned": false,
+          "teamUnearned": false,
+          "playIndex": 3
+        },
+        "credits": [
+          {
+            "player": {
+              "id": 683011,
+              "link": "/api/v1/people/683011"
+            },
+            "position": {
+              "code": "6",
+              "name": "Shortstop",
+              "type": "Infielder",
+              "abbreviation": "SS"
+            },
+            "credit": "f_assist"
+          },
+          {
+            "player": {
+              "id": 502671,
+              "link": "/api/v1/people/502671"
+            },
+            "position": {
+              "code": "3",
+              "name": "First Base",
+              "type": "Infielder",
+              "abbreviation": "1B"
+            },
+            "credit": "f_putout"
+          }
+        ]
+      }
+    ],
+    "playEvents": [
+      {
+        "details": {
+          "call": {
+            "code": "B",
+            "description": "Ball"
+          },
+          "description": "Ball",
+          "code": "B",
+          "ballColor": "rgba(39, 161, 39, 1.0)",
+          "trailColor": "rgba(119, 0, 152, 1.0)",
+          "isInPlay": false,
+          "isStrike": false,
+          "isBall": true,
+          "type": {
+            "code": "FS",
+            "description": "Splitter"
+          },
+          "isOut": false,
+          "hasReview": false,
+          "runnerGoing": true
+        },
+        "count": {
+          "balls": 1,
+          "strikes": 0,
+          "outs": 2
+        },
+        "pitchData": {
+          "startSpeed": 91.9,
+          "endSpeed": 86.1,
+          "strikeZoneTop": 3.248,
+          "strikeZoneBottom": 1.639,
+          "strikeZoneWidth": 17.0,
+          "strikeZoneDepth": 8.5,
+          "coordinates": {
+            "aY": 23.653780519768823,
+            "aZ": -29.5726572462417,
+            "pfxX": -5.420402265847865,
+            "pfxZ": 1.4094260093776336,
+            "pX": -0.07055273429393143,
+            "pZ": 0.9343448099310403,
+            "vX0": 6.185836068116648,
+            "vY0": -133.74464641737572,
+            "vZ0": -7.270439608821883,
+            "x": 119.69,
+            "y": 213.55,
+            "x0": -1.6884478406744057,
+            "y0": 50.003632950213415,
+            "z0": 5.753937666987982,
+            "aX": -10.009122205975409
+          },
+          "breaks": {
+            "breakAngle": 16.8,
+            "breakLength": 7.2,
+            "breakY": 24.0,
+            "breakVertical": -30.5,
+            "breakVerticalInduced": 1.4,
+            "breakHorizontal": 8.8,
+            "spinRate": 1901,
+            "spinDirection": 221
+          },
+          "zone": 13,
+          "typeConfidence": 0.9,
+          "plateTime": 0.4065703418152702,
+          "extension": 6.640830671823825
+        },
+        "index": 0,
+        "playId": "2741d530-4b44-3e72-904e-9a5fe49953b9",
+        "pitchNumber": 1,
+        "startTime": "2026-07-11T23:02:21.082Z",
+        "endTime": "2026-07-11T23:02:27.035Z",
+        "isPitch": true,
+        "type": "pitch"
+      },
+      {
+        "details": {
+          "description": "James Wood advances to 2nd on defensive indifference.",
+          "event": "Defensive Indiff",
+          "eventType": "defensive_indiff",
+          "awayScore": 4,
+          "homeScore": 2,
+          "isScoringPlay": false,
+          "isOut": false,
+          "hasReview": false
+        },
+        "count": {
+          "balls": 1,
+          "strikes": 0,
+          "outs": 2
+        },
+        "index": 1,
+        "actionPlayId": "2741d530-4b44-3e72-904e-9a5fe49953b9",
+        "startTime": "2026-07-11T23:02:30.535Z",
+        "endTime": "2026-07-11T23:02:38.100Z",
+        "isPitch": false,
+        "isBaseRunningPlay": true,
+        "type": "action",
+        "player": {
+          "id": 695578,
+          "link": "/api/v1/people/695578"
+        }
+      },
+      {
+        "details": {
+          "call": {
+            "code": "F",
+            "description": "Foul"
+          },
+          "description": "Foul",
+          "code": "F",
+          "ballColor": "rgba(170, 21, 11, 1.0)",
+          "trailColor": "rgba(119, 0, 152, 1.0)",
+          "isInPlay": false,
+          "isStrike": true,
+          "isBall": false,
+          "type": {
+            "code": "FS",
+            "description": "Splitter"
+          },
+          "isOut": false,
+          "hasReview": false
+        },
+        "count": {
+          "balls": 1,
+          "strikes": 1,
+          "outs": 2
+        },
+        "pitchData": {
+          "startSpeed": 90.6,
+          "endSpeed": 84.9,
+          "strikeZoneTop": 3.248,
+          "strikeZoneBottom": 1.639,
+          "strikeZoneWidth": 17.0,
+          "strikeZoneDepth": 8.5,
+          "coordinates": {
+            "aY": 21.860092294919248,
+            "aZ": -29.836199947919628,
+            "pfxX": -6.082821685441187,
+            "pfxZ": 1.2920899608880472,
+            "pX": -0.6106762587926419,
+            "pZ": 2.756673041108503,
+            "vX0": 4.834394070949445,
+            "vY0": -132.05113998149298,
+            "vZ0": -2.847186874619159,
+            "x": 140.28,
+            "y": 164.35,
+            "x0": -1.653721792249317,
+            "y0": 50.003191626092274,
+            "z0": 5.990979931228628,
+            "aX": -10.997988142970001
+          },
+          "breaks": {
+            "breakAngle": 19.2,
+            "breakLength": 7.2,
+            "breakY": 24.0,
+            "breakVertical": -30.6,
+            "breakVerticalInduced": 2.0,
+            "breakHorizontal": 10.3,
+            "spinRate": 1767,
+            "spinDirection": 196
+          },
+          "zone": 4,
+          "typeConfidence": 0.9,
+          "plateTime": 0.4110925635841336,
+          "extension": 6.288435776431856
+        },
+        "index": 2,
+        "playId": "cf1d3cee-292f-3bf1-ac86-687a11f7c41c",
+        "pitchNumber": 2,
+        "startTime": "2026-07-11T23:02:38.100Z",
+        "endTime": "2026-07-11T23:02:44.423Z",
+        "isPitch": true,
+        "type": "pitch"
+      },
+      {
+        "details": {
+          "call": {
+            "code": "X",
+            "description": "In play, out(s)"
+          },
+          "description": "In play, out(s)",
+          "code": "X",
+          "ballColor": "rgba(26, 86, 190, 1.0)",
+          "trailColor": "rgba(119, 0, 152, 1.0)",
+          "isInPlay": true,
+          "isStrike": false,
+          "isBall": false,
+          "type": {
+            "code": "FS",
+            "description": "Splitter"
+          },
+          "isOut": true,
+          "hasReview": false
+        },
+        "count": {
+          "balls": 1,
+          "strikes": 1,
+          "outs": 2
+        },
+        "pitchData": {
+          "startSpeed": 91.1,
+          "endSpeed": 85.2,
+          "strikeZoneTop": 3.248,
+          "strikeZoneBottom": 1.639,
+          "strikeZoneWidth": 17.0,
+          "strikeZoneDepth": 8.5,
+          "coordinates": {
+            "aY": 23.229384738140414,
+            "aZ": -29.315415741290767,
+            "pfxX": -5.491249255317063,
+            "pfxZ": 1.5701645077538249,
+            "pX": -0.6729407576883212,
+            "pZ": 2.1908878367885785,
+            "vX0": 4.479103054287069,
+            "vY0": -132.76404148237006,
+            "vZ0": -4.1654516584014045,
+            "x": 142.65,
+            "y": 179.63,
+            "x0": -1.6524902371603314,
+            "y0": 50.00125777740741,
+            "z0": 5.8669215849173995,
+            "aX": -9.99299492187027
+          },
+          "breaks": {
+            "breakAngle": 16.8,
+            "breakLength": 7.2,
+            "breakY": 24.0,
+            "breakVertical": -30.1,
+            "breakVerticalInduced": 2.3,
+            "breakHorizontal": 9.2,
+            "spinRate": 1827,
+            "spinDirection": 212
+          },
+          "zone": 7,
+          "typeConfidence": 0.9,
+          "plateTime": 0.40952504739304496,
+          "extension": 6.5231016596118305
+        },
+        "hitData": {
+          "launchSpeed": 92.9,
+          "launchAngle": -2.0,
+          "totalDistance": 34.0,
+          "trajectory": "ground_ball",
+          "hardness": "medium",
+          "location": "6",
+          "coordinates": {
+            "coordX": 115.1,
+            "coordY": 144.08
+          }
+        },
+        "index": 3,
+        "playId": "dbf608bd-50f5-37ba-a2fe-b8fe3e036ee8",
+        "pitchNumber": 3,
+        "startTime": "2026-07-11T23:02:59.441Z",
+        "endTime": "2026-07-11T23:03:07.522Z",
+        "isPitch": true,
+        "type": "pitch"
+      }
+    ],
+    "playEndTime": "2026-07-11T23:03:07.522Z",
+    "atBatIndex": 75
+  },
+  "existingTriples": [
+    "<https://baseballontology.org/data/game/822711/runner-act/movement/75/0> <http://purl.obolibrary.org/obo/BFO_0000055> <https://baseballontology.org/data/player/695578/role/baserunner> .",
+    "<https://baseballontology.org/data/game/822711/runner-act/movement/75/0> <http://purl.obolibrary.org/obo/BFO_0000057> <https://baseballontology.org/data/player/695578> .",
+    "<https://baseballontology.org/data/game/822711/runner-act/movement/75/0> <http://purl.obolibrary.org/obo/BFO_0000132> <https://baseballontology.org/data/game/822711/plate-appearance/75> .",
+    "<https://baseballontology.org/data/game/822711/runner-act/movement/75/0> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://baseballontology.org/BaserunningAct> .",
+    "<https://baseballontology.org/data/game/822711/runner-act/movement/75/0> <https://www.commoncoreontologies.org/ont00001833> <https://baseballontology.org/data/player/695578> .",
+    "<https://baseballontology.org/data/game/822711/runner-act/movement/75/0> <https://www.commoncoreontologies.org/ont00001918> <https://baseballontology.org/data/venue/3309/baseball-field> .",
+    "<https://baseballontology.org/data/game/822711/runner-episode/75/0> <http://purl.obolibrary.org/obo/BFO_0000117> <https://baseballontology.org/data/game/822711/runner-act/movement/75/0> .",
+    "<https://baseballontology.org/data/game/822711/runner-episode/75/0> <http://purl.obolibrary.org/obo/BFO_0000117> <https://baseballontology.org/data/game/822711/runner-resolution/advance/75/0> .",
+    "<https://baseballontology.org/data/game/822711/runner-episode/75/0> <http://purl.obolibrary.org/obo/BFO_0000132> <https://baseballontology.org/data/game/822711/plate-appearance/75> .",
+    "<https://baseballontology.org/data/game/822711/runner-episode/75/0> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://baseballontology.org/RunnerResolutionEpisode> .",
+    "<https://baseballontology.org/data/game/822711/runner-resolution/advance/75/0> <http://purl.obolibrary.org/obo/BFO_0000057> <https://baseballontology.org/data/player/695578> .",
+    "<https://baseballontology.org/data/game/822711/runner-resolution/advance/75/0> <http://purl.obolibrary.org/obo/BFO_0000062> <https://baseballontology.org/data/game/822711/runner-act/movement/75/0> .",
+    "<https://baseballontology.org/data/game/822711/runner-resolution/advance/75/0> <http://purl.obolibrary.org/obo/BFO_0000117> <https://baseballontology.org/data/game/822711/judgment/safe/75/0> .",
+    "<https://baseballontology.org/data/game/822711/runner-resolution/advance/75/0> <http://purl.obolibrary.org/obo/BFO_0000132> <https://baseballontology.org/data/game/822711/plate-appearance/75> .",
+    "<https://baseballontology.org/data/game/822711/runner-resolution/advance/75/0> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://baseballontology.org/RunnerResolutionProcess> .",
+    "<https://baseballontology.org/data/game/822711/runner-resolution/advance/75/0> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://baseballontology.org/SafeProcess> .",
+    "<https://baseballontology.org/data/game/822711/runner-resolution/advance/75/0> <https://www.commoncoreontologies.org/ont00001918> <https://baseballontology.org/data/venue/3309/baseball-field> .",
+    "<https://baseballontology.org/data/player/695578/role/baserunner> <http://purl.obolibrary.org/obo/BFO_0000056> <https://baseballontology.org/data/player/695578/role/baserunner/stasis> .",
+    "<https://baseballontology.org/data/player/695578/role/baserunner> <http://purl.obolibrary.org/obo/BFO_0000197> <https://baseballontology.org/data/player/695578> .",
+    "<https://baseballontology.org/data/player/695578/role/baserunner> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://baseballontology.org/BaserunnerRole> ."
+  ],
+  "missingTriple": "<https://baseballontology.org/data/game/822711/runner-act/movement/75/0> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://baseballontology.org/StealAttemptAct> .",
+  "existingOwners": {
+    "selector": "scripts/pipeline/prepare-rml-context.py#defensive_indifference_evidence",
+    "adapter": "sources/mlb-game/pipeline/defensive-indifference-running.py",
+    "mapNames": [
+      "DefensiveIndifferenceAttemptOverlayMap"
+    ],
+    "shape": "sources/mlb-game/shacl/defensive-indifference-running.ttl"
+  },
+  "sourceConsistency": "consistent"
+}

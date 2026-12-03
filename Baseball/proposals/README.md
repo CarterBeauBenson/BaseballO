@@ -60,6 +60,15 @@ supersede its older open questions; its draft status grants no additional
 semantic approval. The accepted source-independent MLB review remains in
 [FINAL-MLB-RML-REVIEW.md](../archive/design-records/FINAL-MLB-RML-REVIEW.md).
 
+## Current execution-scope review
+
+[D3: defensive-indifference completion](mlb-game-defensive-indifference-completion/README.md)
+requests retained-input execution of the already accepted D2 mapping outside
+EG1's fixed repair inventory. The verified 822711/75 witness lacks one existing
+act classification; its movement and outcome are already present. No new
+meaning, selector, acquisition or database rebuild is proposed. D3 remains
+under review and has no executable effect.
+
 ## Recently accepted execution batch
 
 [A3 contact membership and A2R/A3R source recovery](../archive/design-records/mlb-game-contact-membership-completion/README.md)

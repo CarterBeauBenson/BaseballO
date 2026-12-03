@@ -256,6 +256,13 @@ of older waiting jobs. The existing repair observer also includes the offensive
 attribution and batting-witness owners; their recorded failures cannot disappear
 from the summary merely because they share the runner worker.
 
+The next source-scope gap is [D3](proposals/mlb-game-defensive-indifference-completion/README.md):
+the existing D2 selector recognizes a defensive-indifference advance in
+822711/75, but its accepted retrospective execution was limited to EG1's old
+inventory. The prepared review requests retained-only completion for matching
+current offensive exclusions. It introduces no meaning or mapping change;
+execution outside the earlier inventory remains pending named acceptance.
+
 The offense attempt ending at 19:48 UTC retained the prior publication while
 nine participation checks were pending. Its immutable release was captured at
 19:17:27, before the Q4L reader fix was committed at 19:18:20; the current reader
