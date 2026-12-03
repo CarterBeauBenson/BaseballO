@@ -256,12 +256,20 @@ of older waiting jobs. The existing repair observer also includes the offensive
 attribution and batting-witness owners; their recorded failures cannot disappear
 from the summary merely because they share the runner worker.
 
-The next source-scope gap is [D3](proposals/mlb-game-defensive-indifference-completion/README.md):
+The existing A2/A3 owner now prioritizes near-complete player records with known
+participation meeting the accepted 40% full-team schedule rule, while rotating
+through the remaining jobs. Named B1 witness recovery can also proceed from its
+exact recorded source issue when the player proof is absent. NiFi execution
+and resulting player-population gains remain pending; scheduling changes do
+not establish completed metric coverage.
+
+[D3](archive/design-records/mlb-game-defensive-indifference-completion/README.md)
+was explicitly accepted December 3, 2026:
 the existing D2 selector recognizes a defensive-indifference advance in
 822711/75, but its accepted retrospective execution was limited to EG1's old
-inventory. The prepared review requests retained-only completion for matching
+inventory. The accepted scope permits retained-only completion for matching
 current offensive exclusions. It introduces no meaning or mapping change;
-execution outside the earlier inventory remains pending named acceptance.
+implementation follows the separate acceptance commit, through the existing NiFi owner.
 
 The offense attempt ending at 19:48 UTC retained the prior publication while
 nine participation checks were pending. Its immutable release was captured at

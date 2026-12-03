@@ -1,0 +1,48 @@
+{
+  "$schema": "../../../governance/proposal-review.schema.json",
+  "artifactType": "baseballo-semantic-proposal-review",
+  "schemaVersion": 1,
+  "proposalId": "mlb-game-defensive-indifference-completion",
+  "title": "D3 retained completion of existing defensive-indifference attribution",
+  "status": "accepted",
+  "proposedIris": [],
+  "artifacts": {
+    "competencyQuestions": [
+      {
+        "path": "README.md",
+        "sha256": "14ef6de19c9c953d22f540bbabdb2d403ddd6bc38cef15844890599efedc3793"
+      }
+    ],
+    "sourceEvidence": [
+      {
+        "path": "README.md",
+        "sha256": "14ef6de19c9c953d22f540bbabdb2d403ddd6bc38cef15844890599efedc3793"
+      },
+      {
+        "path": "source-evidence.json",
+        "sha256": "b38dc6da278c904c776b7a788a8bc4f92fda337f8666b0355a763b6ee555a1cf"
+      }
+    ],
+    "fieldSelectionInventory": [
+      {
+        "path": "README.md",
+        "sha256": "14ef6de19c9c953d22f540bbabdb2d403ddd6bc38cef15844890599efedc3793"
+      }
+    ],
+    "sourceIndependentMermaid": [
+      {
+        "path": "README.md",
+        "sha256": "14ef6de19c9c953d22f540bbabdb2d403ddd6bc38cef15844890599efedc3793"
+      }
+    ]
+  },
+  "ontologistDecision": {
+    "disposition": "accepted",
+    "decidedBy": "Carter Beau Benson",
+    "decidedAt": "2026-12-03",
+    "rationale": "User explicitly replied \"Approve D3 retained-input completion\" in the current conversation. Accept the exact retained-input execution scope documented in this package: current prepared offensive exclusions in promoted 2026 MLB regular-season games, unchanged accepted D2 selector and one existing type-overlay map, existing referents and source-owned checks, and additive NiFi execution. No acquisition, new mapping semantics, new ontology terms or object properties, dependency-family expansion, whole-game replacement or RDF rebuild. Record and publish this acceptance before implementation.",
+    "authorizedArtifacts": [
+      "Baseball/sources/mlb-game/pipeline/targeted-offensive-attribution-addition.py"
+    ]
+  }
+}

@@ -1,16 +1,17 @@
 # D3: complete existing defensive-indifference attribution
 
-Status: **draft; not approved or executable**.
+Status: **accepted December 3, 2026**. Carter Beau Benson explicitly answered
+**"Approve D3 retained-input completion"**. This record precedes implementation.
 
-Approve a retained-input execution scope for missing D2 classifications in
+The accepted retained-input execution scope covers missing D2 classifications in
 already promoted **2026 MLB regular-season games** with current prepared
 offensive exclusions. This reuses the accepted
-[D2 meaning and selector](../../archive/design-records/mlb-game-defensive-indifference-running/README.md):
+[D2 meaning and selector](../mlb-game-defensive-indifference-running/README.md):
 positively reconciled independent running during defensive indifference is a
 `StealAttemptAct`. It does not award a statistical stolen base or batting credit.
 
 D2's retrospective authorization was limited to the EG1 inventory. The verified
-game below is outside that inventory. D3 requests permission to complete this
+game below is outside that inventory. D3 authorizes completion of this
 existing pattern where current offensive evidence identifies the missing type;
 it does not amend D2's selector or silently reopen EG1's completed jobs.
 
@@ -46,7 +47,7 @@ This is not a corpus census or a promise of one newly qualified season player:
 other unresolved games may still exclude the same player. Additional matches
 must independently satisfy the unchanged selector and execution boundary.
 
-## Requested execution boundary
+## Accepted execution boundary
 
 1. Discover exact game/PA/runner candidates from prepared offensive exclusions
    in the promoted population above. Bind each request to its current
@@ -96,6 +97,6 @@ flowchart LR
 
 The competency answers remain D2's: independent positive running belongs to
 the runner, not the batter; a later terminal out cannot be ignored; defensive
-indifference does not establish an official stolen-base award. The single new
-decision is whether to execute this accepted pattern outside EG1's old fixed
-inventory under the bounded retained-input scope above.
+indifference does not establish an official stolen-base award. This decision
+authorizes execution of that accepted pattern outside EG1's old fixed inventory
+under the bounded retained-input scope above.
