@@ -7,7 +7,49 @@ The [previous roadmap](archive/operational-history/2026-09-23/ROADMAP.md) is
 retained as history; its completed setup tasks and superseded design questions
 are not instructions to repeat that work.
 
-## October 13 handoff: history batch complete; development paused
+## December 3 direction: Jimmy's metrics and BaseballO's metrics
+
+The user requested a fresh assessment, restarted the local services, and chose
+to adopt Jimmy O'Brien's metrics as their own attributed collection while
+continuing BaseballO's original work. These are two collections within the
+existing serving architecture. Jimmy's definitions retain their identity;
+BaseballO's nineteen public metrics retain their accepted meanings and delivery
+requirements. The original suite is not an implementation of Jimmy's formulas.
+
+The immediate work is to reproduce Jimmy's published scorecard faithfully from
+existing RDF, then make its player results usable alongside the original suite.
+Use his [scorecard](https://docs.google.com/spreadsheets/d/1lLaSNr0QLMFnHk5purOTr0GSOLM_rCDFCp3c-TbzdYI/edit?gid=582354462)
+and [explanatory episode](https://www.youtube.com/watch?v=0JiQMywjFRA) as the
+primary references. His Quality At Bats discussions are a related candidate;
+their exact current definition still needs to be established.
+
+- Record the source version, formula, attribution rules and worked examples
+  for each Jimmy metric before presenting results under his name. Unspecified
+  cases stay identified rather than silently borrowing BaseballO's rules.
+- Keep each collection's names, explanations and results distinct. Credit the
+  creators and historical inspiration; label any BaseballO adaptations as ours.
+- Treat [Ninety Feet](https://ninetyfeet.org/about/) as an independent comparison.
+  Its BG+, Net BG and detailed allocation rules are that site's implementation,
+  not established Jimmy definitions or an endorsement from Jomboy Media.
+- Start with a small set of explainable plays and games, then deliver full
+  selected-period player results. Share existing evidence and engineering where
+  useful without making one collection wait for all of the other collection.
+- The next concrete deliverable is a sourced calculation specification and
+  worked comparison for the scorecard. This direction does not settle missing
+  formula details or authorize new source facts, ontology terms or an RDF rebuild.
+
+The December 3 full-season API assessment serves 2,429 regular-season games:
+seven of nineteen original leaderboards have qualified players, and only Empty
+Games has a complete population (662 players; 11,757 Empty Games). NiFi's
+discovered history inventory has 855 completed selections and none pending;
+other repair failures and metric coverage gaps remain. Preserve that completed
+Empty Games result while developing both collections. The older execution plan
+below remains the original-suite backlog, subject to this new delivery direction.
+
+## Historical October 13 handoff: history batch complete; development paused
+
+This section records the October handoff. Services resumed on December 3;
+the direction above supersedes the development pause.
 
 The user asked to unblock the five remaining discovered history repairs, then
 set this project aside. Do not start another metric expansion or repository
