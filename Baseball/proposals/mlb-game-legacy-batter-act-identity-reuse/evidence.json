@@ -1,0 +1,200 @@
+{
+  "artifactType": "baseballo-review-source-excerpt",
+  "purpose": "Read-only Q4L review evidence, not an ingestion input or admission proof.",
+  "recordedOn": "2026-12-03",
+  "gamePk": "822918",
+  "atBatIndex": 48,
+  "retainedInput": {
+    "stateRelativePath": "pipeline/quarantine/mlb-game/822918/ebb2346d63f34dc1bd590b52a352bded/input.json",
+    "sha256": "c139ec36753fb8d41974ef3106f3d629e7abf2ed14d79cfa74252a4d35971756"
+  },
+  "promotion": {
+    "stateRelativePath": "pipeline/evidence/nifi/game-promotion/822918/706e447bc64a416a97d9d904b4f58eda.json",
+    "sha256": "67a2726496d63a90611ed32db39aec2b3b7dbdde72b0ee9bbb3491981f8d7008",
+    "rawSourceSha256": "ba4810231a70934705d1d96ccc02fdc5e28f0a37ade9b6c9bccf0030916150cf"
+  },
+  "retainedRmlManifest": {
+    "stateRelativePath": "pipeline/manifests/game-822918-rml.json",
+    "sha256": "871b8b3f9dd21fdc67499ccec4d564bca263763e8f8837386cce6979ad5deb79"
+  },
+  "authoritativeRdf": {
+    "stateRelativePath": "pipeline/evidence/mlb-game/822918/706e447bc64a416a97d9d904b4f58eda/authoritative-with-addition.nt",
+    "sha256": "e71c0ec6bfb4a709c3ce88ed0aaf0a5e58557605db8b995830b445c7e155daa4",
+    "matchesManifestOutput": true,
+    "selectedExistingTriples": [
+      "<https://baseballontology.org/data/game/822918/act/swing/d4d0838f-35d9-378d-aa9e-b4389a950485> <http://purl.obolibrary.org/obo/BFO_0000055> <https://baseballontology.org/data/player/641487/role/batter> .",
+      "<https://baseballontology.org/data/game/822918/act/swing/336a9690-5345-310e-ba4d-5252902c8d09> <http://purl.obolibrary.org/obo/BFO_0000055> <https://baseballontology.org/data/player/641487/role/batter> .",
+      "<https://baseballontology.org/data/game/822918/act/swing/336a9690-5345-310e-ba4d-5252902c8d09> <http://purl.obolibrary.org/obo/BFO_0000057> <https://baseballontology.org/data/game/822918/artifact/baseball-bat/336a9690-5345-310e-ba4d-5252902c8d09> .",
+      "<https://baseballontology.org/data/player/641487/role/batter> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://baseballontology.org/BatterRole> .",
+      "<https://baseballontology.org/data/player/641487/role/batter> <http://purl.obolibrary.org/obo/BFO_0000197> <https://baseballontology.org/data/player/641487> .",
+      "<https://baseballontology.org/data/game/822918/plate-appearance/48/batter-act> <http://purl.obolibrary.org/obo/BFO_0000055> <https://baseballontology.org/data/player/641487/role/batter> .",
+      "<https://baseballontology.org/data/player/641487> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://www.commoncoreontologies.org/ont00001262> .",
+      "<https://baseballontology.org/data/game/822918/plate-appearance/48/batter-act> <http://purl.obolibrary.org/obo/BFO_0000132> <https://baseballontology.org/data/game/822918/plate-appearance/48> .",
+      "<https://baseballontology.org/data/game/822918/act/swing/d4d0838f-35d9-378d-aa9e-b4389a950485> <http://purl.obolibrary.org/obo/BFO_0000132> <https://baseballontology.org/data/game/822918/plate-appearance/48> .",
+      "<https://baseballontology.org/data/venue/5325/baseball-field> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://baseballontology.org/BaseballFieldSite> .",
+      "<https://baseballontology.org/data/game/822918/plate-appearance/48/batter-act> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://baseballontology.org/BatterAct> .",
+      "<https://baseballontology.org/data/game/822918/plate-appearance/48> <http://purl.obolibrary.org/obo/BFO_0000117> <https://baseballontology.org/data/game/822918/plate-appearance/48/batter-act> .",
+      "<https://baseballontology.org/data/game/822918/act/swing/d4d0838f-35d9-378d-aa9e-b4389a950485> <http://purl.obolibrary.org/obo/BFO_0000057> <https://baseballontology.org/data/game/822918/artifact/baseball-bat/d4d0838f-35d9-378d-aa9e-b4389a950485> .",
+      "<https://baseballontology.org/data/game/822918/act/swing/336a9690-5345-310e-ba4d-5252902c8d09> <http://purl.obolibrary.org/obo/BFO_0000132> <https://baseballontology.org/data/game/822918/plate-appearance/48> .",
+      "<https://baseballontology.org/data/game/822918/act/swing/d4d0838f-35d9-378d-aa9e-b4389a950485> <http://purl.obolibrary.org/obo/BFO_0000057> <https://baseballontology.org/data/player/641487> .",
+      "<https://baseballontology.org/data/game/822918/act/swing/d4d0838f-35d9-378d-aa9e-b4389a950485> <http://purl.obolibrary.org/obo/BFO_0000132> <https://baseballontology.org/data/game/822918/plate-appearance/48/batter-act> .",
+      "<https://baseballontology.org/data/game/822918/act/swing/336a9690-5345-310e-ba4d-5252902c8d09> <http://purl.obolibrary.org/obo/BFO_0000132> <https://baseballontology.org/data/game/822918/plate-appearance/48/batter-act> .",
+      "<https://baseballontology.org/data/game/822918/act/swing/d4d0838f-35d9-378d-aa9e-b4389a950485> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://baseballontology.org/SwingAct> .",
+      "<https://baseballontology.org/data/game/822918/plate-appearance/48/batter-act> <http://purl.obolibrary.org/obo/BFO_0000057> <https://baseballontology.org/data/player/641487> .",
+      "<https://baseballontology.org/data/game/822918/act/swing/336a9690-5345-310e-ba4d-5252902c8d09> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://baseballontology.org/SwingAct> .",
+      "<https://baseballontology.org/data/game/822918/act/swing/336a9690-5345-310e-ba4d-5252902c8d09> <http://purl.obolibrary.org/obo/BFO_0000057> <https://baseballontology.org/data/player/641487> .",
+      "<https://baseballontology.org/data/player/645302> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://www.commoncoreontologies.org/ont00001262> .",
+      "<https://baseballontology.org/data/game/822918/plate-appearance/48/batter-act> <https://www.commoncoreontologies.org/ont00001918> <https://baseballontology.org/data/venue/5325/baseball-field> ."
+    ],
+    "absentIdentifiers": [
+      {
+        "iri": "https://baseballontology.org/data/game/822918/plate-appearance/48/batter-act/645302",
+        "occurrences": 0
+      },
+      {
+        "iri": "https://baseballontology.org/data/game/822918/plate-appearance/48/batter-act/641487",
+        "occurrences": 0
+      },
+      {
+        "iri": "https://baseballontology.org/data/player/645302/role/batter",
+        "occurrences": 0
+      },
+      {
+        "iri": "https://baseballontology.org/data/game/822918/process/strike/ba29a802-6edc-41ba-95cd-99ff5c48a55d",
+        "occurrences": 0
+      },
+      {
+        "iri": "https://baseballontology.org/data/rule/official-pa-assignment",
+        "occurrences": 0
+      }
+    ]
+  },
+  "selectedSourceEvents": [
+    {
+      "index": 0,
+      "playId": null,
+      "isPitch": false,
+      "type": "action",
+      "player": {
+        "id": 645302,
+        "link": "/api/v1/people/645302"
+      },
+      "replacedPlayer": {
+        "id": 686527,
+        "link": "/api/v1/people/686527"
+      },
+      "count": {
+        "balls": 0,
+        "strikes": 0,
+        "outs": 2
+      },
+      "details": {
+        "description": "Offensive Substitution: Pinch-hitter Victor Robles replaces Dominic Canzone.",
+        "event": "Offensive Substitution",
+        "eventType": "offensive_substitution",
+        "awayScore": 1,
+        "homeScore": 2,
+        "isScoringPlay": false,
+        "isOut": false,
+        "hasReview": false
+      }
+    },
+    {
+      "index": 1,
+      "playId": "ba29a802-6edc-41ba-95cd-99ff5c48a55d",
+      "isPitch": false,
+      "type": "no_pitch",
+      "player": null,
+      "replacedPlayer": null,
+      "count": {
+        "balls": 0,
+        "strikes": 1,
+        "outs": 2
+      },
+      "details": {
+        "call": {
+          "code": "AC",
+          "description": "Automatic Strike - Batter Pitch Timer Violation"
+        },
+        "description": "Automatic Strike - Batter Pitch Timer Violation",
+        "code": "AC",
+        "isInPlay": false,
+        "isStrike": true,
+        "isBall": false,
+        "isOut": false,
+        "hasReview": false,
+        "violation": {
+          "type": "batter_pitch_timer",
+          "description": "Batter Pitch Timer Violation",
+          "player": {
+            "id": 645302,
+            "fullName": "Victor Robles"
+          }
+        }
+      }
+    },
+    {
+      "index": 4,
+      "playId": null,
+      "isPitch": false,
+      "type": "action",
+      "player": {
+        "id": 641487,
+        "link": "/api/v1/people/641487"
+      },
+      "replacedPlayer": {
+        "id": 645302,
+        "link": "/api/v1/people/645302"
+      },
+      "count": {
+        "balls": 0,
+        "strikes": 1,
+        "outs": 2
+      },
+      "details": {
+        "description": "Offensive Substitution: Pinch-hitter J.P. Crawford replaces Victor Robles.",
+        "event": "Offensive Substitution",
+        "eventType": "offensive_substitution",
+        "awayScore": 1,
+        "homeScore": 2,
+        "isScoringPlay": false,
+        "isOut": false,
+        "hasReview": false
+      }
+    }
+  ],
+  "proposedIdentityReuse": {
+    "status": "under-review",
+    "existingAct": "https://baseballontology.org/data/game/822918/plate-appearance/48/batter-act",
+    "person": "https://baseballontology.org/data/player/641487",
+    "role": "https://baseballontology.org/data/player/641487/role/batter",
+    "plateAppearance": "https://baseballontology.org/data/game/822918/plate-appearance/48",
+    "doNotCreate": "https://baseballontology.org/data/game/822918/plate-appearance/48/batter-act/641487",
+    "missingOtherAct": "https://baseballontology.org/data/game/822918/plate-appearance/48/batter-act/645302"
+  },
+  "currentOwnerLimitation": "officialCreditOnly maps scoring facts only. B1 actual-participation expectations need missing Robles role/act and an accepted stable identity for the surviving Crawford act. Credit-only conformance is insufficient.",
+  "unsupportedDependencies": [
+    "No adjudicator identity or precise act/judgment timestamps supplied.",
+    "A conflicting existing act, source assignment or dependency is not authorized for rename, deletion, merging or action reassignment."
+  ],
+  "proposedRetrospectiveScope": {
+    "status": "under-review",
+    "population": "Existing prepared 2026 regular-season offensive exclusions",
+    "workedWitness": {
+      "gamePk": "822918",
+      "atBatIndex": 48
+    },
+    "requiredPattern": [
+      "Unique legacy actual act belongs to terminal batter; exact PA/person/role and existing action membership corroborate.",
+      "Additional actual batter has supported Q5 count-award participation and no delivered pitches.",
+      "Exactly the accepted official-credit replacement chain and independent official totals reconcile.",
+      "Hash-matched complete retained input and verified current promotion; no conflicting or reassigned old child actions."
+    ],
+    "exclusions": [
+      "No API acquisition.",
+      "No delivered-pitch earlier-batter cases, competing acts, repeated stints or other nonmatching legacy identities.",
+      "No whole-game remap, graph replacement or corpus rebuild."
+    ],
+    "requestScope": "Existing NiFi owner records exact PA/person/event/source/promotion identities and selected existing maps before additive execution."
+  }
+}

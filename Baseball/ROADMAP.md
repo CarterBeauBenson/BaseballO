@@ -177,6 +177,13 @@ and lacks Robles's Batter Role/Act and automatic-strike pattern. Current Q4
 would also choose a different Crawford Act IRI. Credit alone cannot complete
 this game's exact B1 inventory. Preserve that explicit gap; do not duplicate
 Crawford's act, reassign its children, or weaken the graph check.
+The complete additive repair is prepared as
+[Q4L](proposals/mlb-game-legacy-batter-act-identity-reuse/README.md), currently
+under review. It preserves established act identities and covers all matching
+2026 regular-season offensive exclusions with verified retained input, a unique
+terminal-batter legacy act and a missing count-award participant with no
+delivered pitches. Nonmatching legacy cases stay separate. The identity choice
+must persist through later admission refreshes, not only the initial repair.
 Successful rate repairs now receive one prompt offense build before normal
 family rotation resumes; a failed build consumes that priority too.
 

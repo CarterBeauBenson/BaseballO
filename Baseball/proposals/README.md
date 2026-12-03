@@ -83,6 +83,14 @@ between actual batters, separated by an automatic strike. The package proposes
 generic normalization and one targeted official-credit addition, with no new
 ontology terms or attribution rule. Implementation follows the published decision.
 
+[Q4L: preserve established Batter Act identities](mlb-game-legacy-batter-act-identity-reuse/README.md)
+is under review. It covers a bounded family of retained-input offensive repairs:
+preserve a uniquely corroborated terminal batter's legacy act and its children,
+add a missing count-award participant and accepted dependencies, and complete
+official credit. The exact 822918/48 witness exposes why four credit maps alone
+cannot complete B1. Matching cases would share one authorization; conflicting
+or other legacy-act patterns remain excluded.
+
 [EG6A/B/C](../archive/design-records/mlb-game-empty-game-final-boundaries/README.md)
 were accepted together on October 12 and moved to the design-record archive.
 
