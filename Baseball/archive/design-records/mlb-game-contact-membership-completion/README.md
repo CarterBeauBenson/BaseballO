@@ -126,12 +126,13 @@ authorize full-game RML or a broader retrospective semantic case.
 The [September 30 decision](../metric-repair-scope-2026-09-30/answers.md)
 establishes the accepted mechanism for specifically identified repair-manifest
 games. It does not populate this new A3 inventory or alter A2's no-acquisition
-boundary. **A3R is left draft for an explicit named scope decision.** A3 may
-proceed independently with retained inputs if A3R is not accepted.
+boundary. **A3R was explicitly accepted December 3, 2026.** A3 still uses
+retained inputs first; only the bounded missing-input cases enter A3R.
 
 ## A2R: separate recovery for existing A2 attribution gaps
 
-**A2R is also draft, not an amendment to A2's accepted no-acquisition scope.**
+**A2R was explicitly accepted December 3, 2026 as this bounded exception to
+A2's retained-input execution scope.**
 If explicitly approved, it would authorize the same bounded recovery mechanics
 for an exact, currently prepared A2 candidate whose required verified retained
 response is absent. Its population remains already promoted **2026 MLB
@@ -196,6 +197,6 @@ flowchart LR
 ```
 
 No proposed classes, properties, identity rules or source-semantic changes.
-The decisions sought are **A3 targeted membership completion**, **A3R bounded
+The decisions accepted are **A3 targeted membership completion**, **A3R bounded
 contact-input recovery**, and **A2R bounded attribution-input recovery**,
 each under its separate limits above.

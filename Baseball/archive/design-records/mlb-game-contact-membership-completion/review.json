@@ -10,13 +10,13 @@
     "competencyQuestions": [
       {
         "path": "README.md",
-        "sha256": "04aea8129539facd42fb8192122a00552b51fb36697f4be75c855d76e09ae91a"
+        "sha256": "e3ac8af0f5a81a004701bd58b1a0604197b84c47bf5d8e3d2ab64bde0279df55"
       }
     ],
     "sourceEvidence": [
       {
         "path": "README.md",
-        "sha256": "04aea8129539facd42fb8192122a00552b51fb36697f4be75c855d76e09ae91a"
+        "sha256": "e3ac8af0f5a81a004701bd58b1a0604197b84c47bf5d8e3d2ab64bde0279df55"
       },
       {
         "path": "candidate-inventory.json",
@@ -26,7 +26,7 @@
     "fieldSelectionInventory": [
       {
         "path": "README.md",
-        "sha256": "04aea8129539facd42fb8192122a00552b51fb36697f4be75c855d76e09ae91a"
+        "sha256": "e3ac8af0f5a81a004701bd58b1a0604197b84c47bf5d8e3d2ab64bde0279df55"
       },
       {
         "path": "candidate-inventory.json",
@@ -36,7 +36,7 @@
     "sourceIndependentMermaid": [
       {
         "path": "README.md",
-        "sha256": "04aea8129539facd42fb8192122a00552b51fb36697f4be75c855d76e09ae91a"
+        "sha256": "e3ac8af0f5a81a004701bd58b1a0604197b84c47bf5d8e3d2ab64bde0279df55"
       }
     ]
   },
