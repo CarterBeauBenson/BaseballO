@@ -15,6 +15,21 @@ spec.loader.exec_module(Q)
 
 
 class DeferredEvidenceQueue(unittest.TestCase):
+    def test_waiting_candidate_participation_is_visible_before_publication(self):
+        with tempfile.TemporaryDirectory() as directory:
+            state = Path(directory)
+            progress = state/'serving/dashboard/progress-offense.json'
+            candidate = dict(status='waiting-for-source', pendingParticipationGames=[
+                'https://w3id.org/baseball/graph/game/824865',
+                'https://w3id.org/baseball/graph/game/824873',
+                'https://w3id.org/baseball/graph/game/824998',
+                'https://other.example/game/123',
+            ])
+            Q.E.atomic(progress, candidate)
+            self.assertEqual(Q.missing_player_games(state), {'824865', '824873', '824998'})
+            Q.E.atomic(progress, dict(candidate, status='published'))
+            self.assertEqual(Q.missing_player_games(state), set())
+
     def test_direct_handoff_finishes_its_stages_without_servicing_older_backlog(self):
         with tempfile.TemporaryDirectory() as directory:
             state=Path(directory);control=state/'pipeline/control/mlb-game/admission-evidence'

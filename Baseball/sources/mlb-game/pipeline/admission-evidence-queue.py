@@ -22,18 +22,32 @@ spec.loader.exec_module(E)
 
 def missing_player_games(state):
     """Published exclusions select work; the source owner still decides it."""
+    # A candidate can be waiting on a repaired game's new promotion while
+    # the retained publication still contains its old, complete player proof.
+    # Consume the SQL owner's explicit dependency list as well as exclusions
+    # in published SQL. It selects work only; the existing source checks and
+    # same-input retry limits below still determine the outcome.
+    missing = set()
+    progress = Path(state)/'serving/dashboard/progress-offense.json'
+    if progress.is_file():
+        candidate = E.read(progress)
+        if candidate.get('status') == 'waiting-for-source':
+            prefix = 'https://w3id.org/baseball/graph/game/'
+            missing.update(graph[len(prefix):] for graph in candidate.get('pendingParticipationGames', [])
+                           if isinstance(graph, str) and graph.startswith(prefix)
+                           and graph[len(prefix):].isdigit())
     pointer = Path(state)/'serving/dashboard-current.json'
     if not pointer.is_file():
-        return set()
+        return missing
     database = Path(E.read(pointer)['databasePath']).resolve()
     if not database.is_relative_to((Path(state)/'serving/dashboard/builds').resolve()):
         raise ValueError('Dashboard priority database escaped its owner')
     with closing(sqlite3.connect(database.as_uri()+'?mode=ro', uri=True)) as db:
-        missing={row[0] for row in db.execute('''SELECT g.game_pk FROM game_dimension g
+        missing.update(row[0] for row in db.execute('''SELECT g.game_pk FROM game_dimension g
             JOIN metric_suite_admission b USING(graph_iri)
             LEFT JOIN dashboard_player_admission a USING(graph_iri)
             WHERE g.game_set IN ('regular_season','all_star')
-              AND json_extract(b.proof_json,'$.status')!='admitted' AND a.graph_iri IS NULL''')}
+              AND json_extract(b.proof_json,'$.status')!='admitted' AND a.graph_iri IS NULL'''))
         implementation=E.PLAYER_PARTICIPATION.fingerprint()
         missing.update(game for game,text in db.execute('''SELECT g.game_pk,a.proof_json
             FROM dashboard_player_admission a JOIN game_dimension g USING(graph_iri)

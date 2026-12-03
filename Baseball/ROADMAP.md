@@ -38,12 +38,14 @@ their exact current definition still needs to be established.
   reproduce all ten named players and 35 entered rows from the published
   current-weight example, with source-cell explanations and a disclosed footer
   correction. This is a source-example tool, not a populated season metric.
-- The next production deliverable is Jimmy's independently calculated collection
-  across the complete selected season, with every applicable player, date
-  filtering, declared rate qualification and play-level explanations. First
-  settle the source's remaining FC/error allocation, extra advancement, base-state
-  timing and running-only rules. Do not borrow another implementation's rules
-  and present them as Jimmy's. No new source facts, ontology terms or RDF rebuild
+- The user then chose to keep Jimmy's collection faithful and finish the existing
+  BaseballO metrics while seeking his missing rules. Resume full-population
+  delivery with Offensive Reach. Its measured December 3 baseline remains
+  210 scored players, 23 qualified, and 452 rostered players excluded for incomplete
+  records. Jimmy's automated season collection remains pending its FC/error,
+  extra-advancement, base-state timing and running-attachment rules; no BaseballO
+  adaptation has been chosen. Do not borrow another implementation's rules and
+  present them as Jimmy's. No new source facts, ontology terms or RDF rebuild
   are authorized by this delivery direction.
 
 The user clarified that marginal completion does not count as success. A source
