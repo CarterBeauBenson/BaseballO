@@ -1,11 +1,12 @@
 # Q4L: preserve an existing Batter Act when completing its PA's participants
 
-Status: **under review**. No executable change or repair is authorized by this
-draft. No ontology terms or properties are proposed.
+Status: **accepted**, December 3, 2026. The user explicitly answered
+**Approve Q4L**. This decision is published separately before implementation.
+No ontology terms or properties are introduced.
 
-## One proposed decision
+## Accepted decision
 
-**Approve Q4L:** preserve a previously promoted Batter Act's IRI when its exact
+**Accepted Q4L:** preserve a previously promoted Batter Act's IRI when its exact
 PA, person, persistent role and actual-action membership establish that it is
 the same uninterrupted participation now described by the reconciled source.
 Adding another actual batter must not rename or duplicate that existing act.
@@ -18,7 +19,7 @@ and EG4N official-PA credit. Identical supported cases do not need another
 per-game approval. Use the same identity rule for future independently
 authorized targeted additions.
 
-This is an **identity-policy clarification**. [Q4](../../archive/design-records/substituted-batter-participation/README.md)
+This is an **identity-policy clarification**. [Q4](../../../archive/design-records/substituted-batter-participation/README.md)
 currently chooses a generic act IRI for one actual batter and person-suffixed
 IRIs for multiple actual batters. Its current serialization therefore changes
 Crawford's expected IRI when Robles's previously omitted participation is
@@ -56,7 +57,7 @@ For brevity, `PA` below is
 The retained source establishes Robles's automatic strike at event 1, followed
 by the actual-batter replacement at event 4 and Crawford's three delivered
 pitches. The initial event-0 lineup replacement supplies no Canzone Batter Act.
-[EG4N](../../archive/design-records/mlb-game-initial-batter-credit-normalization/README.md)
+[EG4N](../../../archive/design-records/mlb-game-initial-batter-credit-normalization/README.md)
 already accepts that distinction and Crawford's official credit. Robles still
 has zero official PAs; actual participation does not change that count.
 
@@ -138,7 +139,7 @@ accepted; this diagram shows their relationship to the preserved act identity.
 | --- | --- | --- |
 | Existing act/PA/person/role and action membership | Already authoritative; identity/join-only | Select the same existing act; not a new source assertion |
 | Complete retained substitution/event identities and count award | Already supplied; mapping coverage debt | Reuse Q4/Q5/EG4N source selection |
-| Reused act IRI for a selected uninterrupted participant | Identity policy under review | Override only cardinality-driven renaming of an established identity |
+| Reused act IRI for a selected uninterrupted participant | Accepted Q4L identity policy | Override only cardinality-driven renaming of an established identity |
 | PA credit and original individual/team totals | Already supplied/accepted | Existing scoring assignment and independent B1 constraints |
 | New timestamps, unobserved actions or an unknown adjudicator | Unsupported/outside scope | Assert none |
 
@@ -168,7 +169,7 @@ stops this repair and remains explicitly recorded. No full-game RML run,
 graph replacement, API acquisition, RDF rebuild, new timestamp, object
 property, `owl:sameAs`, action reassignment or duplicate Crawford act is allowed.
 
-Acceptance would also authorize only the matching context/identity and proof
+Acceptance also authorizes only the matching context/identity and proof
 compatibility pins needed to preserve these exact outcomes. Publish the named
 decision before implementation. Completion means every matching selected PA
 and its players pass their existing owning checks and their prepared rate rows

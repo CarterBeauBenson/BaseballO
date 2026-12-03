@@ -1,0 +1,46 @@
+{
+  "$schema": "../../../governance/proposal-review.schema.json",
+  "artifactType": "baseballo-semantic-proposal-review",
+  "schemaVersion": 1,
+  "proposalId": "mlb-game-legacy-batter-act-identity-reuse",
+  "title": "Q4L preserve corroborated Batter Act identity during targeted participant completion",
+  "status": "accepted",
+  "proposedIris": [],
+  "artifacts": {
+    "competencyQuestions": [
+      {
+        "path": "README.md",
+        "sha256": "92392e925bda631479733adbe5fba3397cec84dbda37bad8b30937f863a2718f"
+      }
+    ],
+    "sourceEvidence": [
+      {
+        "path": "evidence.json",
+        "sha256": "b849c735833db230f98d66e95858932faeca4c162a52ee34da574044fecc5a03"
+      }
+    ],
+    "fieldSelectionInventory": [
+      {
+        "path": "README.md",
+        "sha256": "92392e925bda631479733adbe5fba3397cec84dbda37bad8b30937f863a2718f"
+      }
+    ],
+    "sourceIndependentMermaid": [
+      {
+        "path": "README.md",
+        "sha256": "92392e925bda631479733adbe5fba3397cec84dbda37bad8b30937f863a2718f"
+      }
+    ]
+  },
+  "ontologistDecision": {
+    "disposition": "accepted",
+    "decidedBy": "Carter Beau Benson",
+    "decidedAt": "2026-12-03",
+    "rationale": "User explicitly answered \"Approve Q4L\" on December 3, 2026. Preserve verified existing Batter Act identities and pitch/swing links; complete the documented matching family of 2026 regular-season offensive exclusions with missing count-award participant, role, automatic-award and official-credit facts using verified retained inputs. Persist established identities through later checks. No duplicate acts, reassignment, new ontology terms, acquisition or rebuild. Includes scoped context/identity and proof compatibility pins.",
+    "authorizedArtifacts": [
+      "Baseball/scripts/pipeline/prepare-rml-context.py",
+      "Baseball/sources/mlb-game/mapping/iri-policy.yaml",
+      "Baseball/governance/semantic-freeze.json"
+    ]
+  }
+}

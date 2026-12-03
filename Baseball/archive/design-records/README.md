@@ -11,6 +11,9 @@ it. Use [`../../ROADMAP.md`](../../ROADMAP.md), the active subsystem READMEs,
 and machine-readable contracts for current behavior. The list below highlights
 important records but is not intended to enumerate every archived package.
 
+- [Q4L](mlb-game-legacy-batter-act-identity-reuse/README.md), accepted
+  December 3, 2026: preserve corroborated Batter Act identities and complete
+  matching retained-input count-award/official-credit dependencies.
 - [EG4N](mlb-game-initial-batter-credit-normalization/README.md), accepted
   December 3, 2026: initial lineup-prefix normalization before one actual-batter
   replacement, with one targeted official-PA-credit addition.
