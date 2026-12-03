@@ -141,7 +141,8 @@ class CompoundAddition(unittest.TestCase):
 
     def test_compound_proof_bridge_keeps_exact_original_producers(self):
         evidence=K.W.C.B.module(K.HERE/'admission-evidence.py','k2_proof_compatibility')
-        bridge=evidence.read(evidence.COMPATIBILITY_PATH)['terminalCompoundSelection']
+        compatibility=evidence.read(evidence.COMPATIBILITY_PATH)
+        bridge=evidence.selection_repairs(compatibility)[0]
         self.assertEqual(evidence.sha(ROOT/'scripts/pipeline/prepare-rml-context.py'),bridge['currentContextSha256'])
         for family,entry in bridge['families'].items():
             adapter=evidence.module(K.HERE/(family+'-admission.py'),'k2_'+family.replace('-','_'))
@@ -153,6 +154,11 @@ class CompoundAddition(unittest.TestCase):
         for kind,entry in bridge['derivedProofs'].items():
             self.assertEqual(evidence.prior_versions(kind,entry['currentImplementationSha256']),
                 entry['previousImplementationSha256s'])
+            previous=compatibility[bridge['previousRepair']].get('derivedProofs',{}).get(kind)
+            if previous:
+                self.assertIn(previous['currentImplementationSha256'],entry['previousImplementationSha256s'])
+                self.assertTrue(set(previous['previousImplementationSha256s']).issubset(
+                    entry['previousImplementationSha256s']))
 
     def test_k2_missing_or_changed_retained_input_cannot_trigger_acquisition(self):
         with tempfile.TemporaryDirectory() as directory,patch.object(K.urllib.request,'urlopen',

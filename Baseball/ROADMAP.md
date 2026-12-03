@@ -170,7 +170,13 @@ Its [EG4N decision](archive/design-records/mlb-game-initial-batter-credit-normal
 was explicitly accepted December 3: EG4's repeated-chain exclusion ignores a proven untouched
 initial lineup change before the one actual-batter replacement. The supported
 0-1 flyout would credit Crawford under the unchanged ordinary-result rule.
-Implement its source selection and targeted addition after the separate decision is published.
+Acceptance was published in `e3d8f204`. Its generic source selector and exact
+retained-input four-map credit job are implemented. The source census assigns
+Crawford the PA, but the existing RDF has only his legacy generic Batter Act
+and lacks Robles's Batter Role/Act and automatic-strike pattern. Current Q4
+would also choose a different Crawford Act IRI. Credit alone cannot complete
+this game's exact B1 inventory. Preserve that explicit gap; do not duplicate
+Crawford's act, reassign its children, or weaken the graph check.
 Successful rate repairs now receive one prompt offense build before normal
 family rotation resumes; a failed build consumes that priority too.
 

@@ -237,6 +237,49 @@ class EmptyGameAddition(unittest.TestCase):
         damaged['battingCensus']['roster']=[r for r in damaged['battingCensus']['roster'] if r['player']!=player]
         with self.assertRaisesRegex(ValueError,'roster/counts'):E.project_census('battingAdmission',old,damaged)
 
+    def test_initial_credit_job_survives_resolved_source_warning_without_broadening_scope(self):
+        player='https://baseballontology.org/data/player/641487'
+        case=E.approved_case('822918')
+        proof=dict(players=[dict(player=player,status='withheld',issues=[dict(code='PLAYER_GRAPH_CONFORMANCE')])])
+        with closing(sqlite3.connect(':memory:')) as db,db:
+            db.execute('CREATE TABLE dashboard_player_metric(graph_iri,player,metric_id,complete,reason)')
+            db.execute('INSERT INTO dashboard_player_metric VALUES (?,?,?,?,?)',
+                (case['graph'],player,'offensive-reach',0,'OFFICIAL_PA_POPULATION'))
+            self.assertEqual(E.official_credit_turns(Path('.'),case,db,individual=proof,counts={player:None}),{player:['48']})
+            self.assertEqual(E.official_credit_turns(Path('.'),case,db,individual=proof,counts={player:1}),{})
+            other=dict(case,gamePk='824169')
+            self.assertEqual(E.official_credit_turns(Path('.'),other,db,individual=proof,counts={player:None}),{})
+
+    def test_initial_credit_uses_only_exact_retained_bytes_and_four_existing_maps(self):
+        initial=E.initial_credit_case('822918');raw=b'{"gamePk":822918}'
+        initial['retainedInput']['sha256']=hashlib.sha256(raw).hexdigest()
+        player='https://baseballontology.org/data/player/641487';pa='https://baseballontology.org/data/game/822918/plate-appearance/48'
+        source=dict(status='reconciled',members=[dict(pa=pa,atBatIndex=48,player=player,officialCredit=True,
+            actualBatters=[dict(playerId='645302'),dict(playerId='641487')])])
+        with tempfile.TemporaryDirectory() as directory,patch.object(E,'initial_credit_case',return_value=initial),\
+                patch.object(E.urllib.request,'urlopen',side_effect=AssertionError('EG4N cannot acquire')):
+            state=Path(directory);path=state/initial['retainedInput']['stateRelativePath']
+            path.parent.mkdir(parents=True);path.write_bytes(raw)
+            witness=E.acquire(state,'822918',initial_credit=True)
+            self.assertEqual(witness['sha256'],hashlib.sha256(raw).hexdigest())
+            with patch.object(E.SCORING.B,'census',return_value=source),\
+                    patch.object(E,'prepare',side_effect=AssertionError('Unrelated context must not run')):
+                selected=E.select(raw,'822918',[player],credit_turns={player:['48']})
+                self.assertEqual(selected['initialBatterCreditDecision'],E.INITIAL_CREDIT_DECISION)
+                self.assertEqual(selected['unresolvedDependencies'][0]['code'],'RETAINED_ACT_IDENTITY_AND_COUNT_AWARD')
+                for content,turns in ((raw+b' ',{player:['48']}),(raw,{player:['47']}),(raw,{player:['48','48']})):
+                    with self.assertRaisesRegex(ValueError,'exact retained source'):
+                        E.select_official_credit(content,'822918',[player],turns)
+            with patch.object(E.W.A,'subset_mapping') as mapping:
+                E.execution_inputs(raw,'822918',selected,state/'game-context.json',state/'selected.ttl')
+            self.assertEqual(set(mapping.call_args.args[2]),
+                {'OfficialPAJudgmentMap','OfficialPADecisionMap','OfficialPARecordMap','OfficialPARuleMap'})
+            path.write_bytes(raw+b' ')
+            with self.assertRaisesRegex(ValueError,'retained source changed'):E.acquire(state,'822918',initial_credit=True)
+            path.unlink()
+            with patch.object(E.E,'retained_raw_witness',return_value=None):
+                with self.assertRaisesRegex(ValueError,'acquisition is outside'):E.acquire(state,'822918',initial_credit=True)
+
     def test_contact_retry_requires_new_complete_links_for_a_still_excluded_player(self):
         from test_empty_game_selections import RemainingSelections
         witness,=RemainingSelections().witnesses('EG2a')

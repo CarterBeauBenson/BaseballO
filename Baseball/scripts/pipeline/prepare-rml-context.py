@@ -3188,11 +3188,55 @@ SCORING_ERROR_EVENTS = {'error', 'field_error', 'pickoff_error_1b', 'pickoff_err
 
 
 def official_pa_assignment(play, participants):
-    """One explicit replacement; Q4 separately proves the actual act chain."""
+    """One actual-batter replacement; Q4 separately proves the act chain.
+
+    EG4N excludes an untouched initial PH prefix whose outgoing players never
+    participated. It does not collapse repeated transitions between actual
+    batters or treat a count award as a delivered pitch.
+    """
     changes = [e for e in play.get('playEvents', [])
                if e.get('details', {}).get('eventType') == 'offensive_substitution'
                and e.get('position', {}).get('abbreviation') != 'PR']
-    if len(changes) != 1 or len(participants) != 2 or play.get('about', {}).get('isComplete') is not True:
+    if len(participants) != 2 or play.get('about', {}).get('isComplete') is not True:
+        return None
+    if len(changes) > 1:
+        events = play.get('playEvents', [])
+        actual = {p['playerId'] for p in participants}
+        first = next((i for i,e in enumerate(events) if e.get('isPitch') is True
+                      or e.get('type') == 'no_pitch'), None)
+        if (len(actual) != 2 or first is None or first == 0
+                or [e.get('index') for e in events] != list(range(len(events)))):
+            return None
+        prefix = events[:first]
+        removed = [e for e in changes if e['index'] < first]
+        before = dict(balls=0, strikes=0, outs=prefix[0].get('count', {}).get('outs'))
+        if (not removed or type(before['outs']) is not int or not 0 <= before['outs'] < 3
+                or any(r.get('details', {}).get('playIndex') in range(first) for r in play.get('runners', []))):
+            return None
+        current = str(removed[0].get('replacedPlayer', {}).get('id', ''))
+        seen = {current}
+        for event in prefix:
+            if event not in removed:
+                if not runner_state_neutral_event(play, event, before):return None
+                continue
+            detail = event.get('details', {})
+            outgoing = str(event.get('replacedPlayer', {}).get('id', ''))
+            incoming = str(event.get('player', {}).get('id', ''))
+            if (event.get('type') != 'action' or event.get('isPitch') is not False
+                    or event.get('isSubstitution') is not True
+                    or event.get('position', {}).get('abbreviation') != 'PH'
+                    or event.get('count') != before or event.get('reviewDetails')
+                    or any(type(event.get('count', {}).get(k)) is not int for k in before)
+                    or any(detail.get(k) is not False for k in ('isOut','isScoringPlay','hasReview'))
+                    or any(detail.get(k) is True for k in ('isBall','isStrike','isInPlay'))
+                    or not outgoing.isdecimal() or not incoming.isdecimal() or int(outgoing) <= 0 or int(incoming) <= 0
+                    or outgoing != current or outgoing in actual or incoming in seen):
+                return None
+            current = incoming;seen.add(current)
+        if current not in actual:return None
+        changes = [e for e in changes if e not in removed]
+        if not changes or str(changes[0].get('replacedPlayer', {}).get('id', '')) != current:return None
+    if len(changes) != 1:
         return None
     change = changes[0]
     old, new = (str(change.get(k, {}).get('id', '')) for k in ('replacedPlayer', 'player'))

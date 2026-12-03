@@ -96,6 +96,34 @@ class OfficialScoring(unittest.TestCase):
         primary=self.document['liveData']['plays']['allPlays'][31]
         self.assertEqual(S.S.secondary_errors(primary,'824169',True),[])  # existing PA Error, not a second error
 
+    def test_initial_untouched_ph_prefix_preserves_one_actual_replacement(self):
+        witness=json.loads((ROOT/'archive/design-records/mlb-game-initial-batter-credit-normalization/evidence.json').read_text())
+        play=copy.deepcopy(witness['play']);play['playEvents']=copy.deepcopy(witness['events']);play['runners']=[]
+        actual=copy.deepcopy(witness['observedDiagnosis']['actualBatters'])
+        self.assertEqual(S.S.pa_assignment(play,actual),'641487')
+        self.assertEqual(actual[0]['pitchIds'],[])  # Robles' awarded strike is not a pitch.
+        self.assertEqual([p['officialPA'] for p in witness['officialTotals']],[0,1,2])
+        # Genuine repeated participation, re-entry, a changed count or movement
+        # before participation remain outside EG4N's untouched prefix.
+        for kind in ('third-actual','count','outgoing-actual','review','runner','unknown-administration','missing-id'):
+            changed=copy.deepcopy(play);participants=copy.deepcopy(actual)
+            if kind=='third-actual':participants.append(dict(playerId='686527',pitchIds=['earlier']))
+            elif kind=='count':changed['playEvents'][0]['count']['strikes']=1
+            elif kind=='outgoing-actual':changed['playEvents'][0]['replacedPlayer']['id']=641487
+            elif kind=='review':changed['playEvents'][0]['details']['hasReview']=True
+            elif kind=='runner':changed['runners']=[dict(details=dict(playIndex=0))]
+            elif kind=='missing-id':changed['playEvents'][0].pop('replacedPlayer')
+            else:
+                admin=copy.deepcopy(changed['playEvents'][0]);admin['details']['eventType']='unknown'
+                changed['playEvents'].insert(0,admin)
+                for index,event in enumerate(changed['playEvents']):event['index']=index
+            with self.subTest(kind=kind):self.assertIsNone(S.S.pa_assignment(changed,participants))
+        # The original two-strike assignment rule survives prefix normalization.
+        play['playEvents'][1]['count']['strikes']=2
+        play['playEvents'][4]['count']['strikes']=2
+        play['result']['eventType']='strikeout'
+        self.assertEqual(S.S.pa_assignment(play,actual),'645302')
+
     def test_rbi_requires_explicit_flags_and_matching_official_totals(self):
         census=S.B.census(self.raw,'824169')
         rows=S.S.rbi_rows(self.document,census,lambda p:True)

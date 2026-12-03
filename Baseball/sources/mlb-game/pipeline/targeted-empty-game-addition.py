@@ -29,6 +29,8 @@ INDEPENDENT_DECISION='archive/design-records/mlb-game-defensive-indifference-run
 REVIEW_WALK_DECISION='archive/design-records/mlb-game-walk-after-reconciled-review/review.json'
 SELECTION_DECISION='archive/design-records/mlb-game-empty-game-remaining-selections/review.json'
 PA_CREDIT_DECISION='archive/design-records/mlb-game-official-pa-credit/review.json'
+INITIAL_CREDIT_DECISION='archive/design-records/mlb-game-initial-batter-credit-normalization/review.json'
+INITIAL_CREDIT_EVIDENCE=ROOT/Path(INITIAL_CREDIT_DECISION).parent/'evidence.json'
 ERROR_DECISION='archive/design-records/mlb-game-secondary-error-attribution/review.json'
 FINAL_DECISION='archive/design-records/mlb-game-empty-game-final-boundaries/review.json'
 INVENTORY=ROOT/Path(DECISION).parent/'candidate-inventory.json'
@@ -56,6 +58,14 @@ def approved_case(game_pk):
     return case
 
 
+def initial_credit_case(game_pk):
+    """EG4N's single retrospective witness; future ingestion uses the selector."""
+    if game_pk!='822918':return None
+    if W.read(ROOT/INITIAL_CREDIT_DECISION)['status']!='accepted':
+        raise ValueError('EG4N initial credit normalization is not accepted')
+    return W.read(INITIAL_CREDIT_EVIDENCE)
+
+
 def official_credit_turns(state,case,connection=None,*,individual=None,counts=None):
     """Find approved substituted turns still blocking published exact PA rates.
 
@@ -79,6 +89,7 @@ def official_credit_turns(state,case,connection=None,*,individual=None,counts=No
         counts=dict(connection.execute('SELECT player,plate_appearances FROM dashboard_player_game WHERE graph_iri=?',
             (case['graph'],)).fetchall())
     approved={p['player'] for p in case['excludedPlayerGames']}
+    initial=initial_credit_case(case.get('gamePk'))
     turns={}
     for person in individual.get('players',[]):
         player=person.get('player');issues=person.get('issues',[])
@@ -86,6 +97,11 @@ def official_credit_turns(state,case,connection=None,*,individual=None,counts=No
                 or not any(i.get('code')=='PLAYER_GRAPH_CONFORMANCE' for i in issues)):continue
         indices={str(i['atBatIndex']) for i in issues
                  if i.get('code')=='OFFENSIVE_REPLACEMENT_WITHIN_TURN' and 'atBatIndex' in i}
+        # The current source reader can already clear the initial PH warning.
+        # The named credit repair remains outstanding until its graph exists;
+        # generic graph-only failures elsewhere do not become source repairs.
+        if initial and player==SCORING.B.BASE+'data/player/'+str(initial['play']['matchup']['batter']['id']):
+            indices.add(str(initial['atBatIndex']))
         if indices:turns[player]=sorted(indices)
     if not turns:return {}
     rates={r[0] for r in connection.execute('''SELECT DISTINCT player FROM dashboard_player_metric
@@ -141,6 +157,12 @@ def select_official_credit(raw,game_pk,players,turns):
     if not set(players)<={p['player'] for p in case['excludedPlayerGames']} or not set(turns)<=set(players):
         raise ValueError('EG4 selection exceeds approved player-games')
     if str(json.loads(raw).get('gamePk'))!=game_pk:raise ValueError('EG4 source game differs')
+    initial=initial_credit_case(game_pk)
+    if initial:
+        player=SCORING.B.BASE+'data/player/'+str(initial['play']['matchup']['batter']['id'])
+        if (players!=[player] or turns!={player:[str(initial['atBatIndex'])]}
+                or hashlib.sha256(raw).hexdigest()!=initial['retainedInput']['sha256']):
+            raise ValueError('EG4N requires its exact retained source and approved player/turn')
     census=SCORING.B.census(raw,game_pk)
     requested=[(player,str(i)) for player in players for i in turns.get(player,[])]
     if len(requested)!=len(set(requested)):raise ValueError('EG4 duplicate requested turn')
@@ -155,9 +177,16 @@ def select_official_credit(raw,game_pk,players,turns):
     if not pas or len(credits)!=len(pas) or {r['atBatIndex'] for r in credits}!=pas:
         raise ValueError('EG4 requested credit is not independently reconciled')
     scoring=dict(officialPACredits=credits,rbiCredits=[],secondaryErrors=[])
-    return dict(gamePk=game_pk,officialCreditOnly=True,players=players,plateAppearances=sorted(pas),
+    selected=dict(gamePk=game_pk,officialCreditOnly=True,players=players,plateAppearances=sorted(pas),
         scoring=scoring,battingCensus=census,unresolved=[],
         context=dict(gamePk=int(game_pk),**{C.CONTEXT_KEY:scoring}))
+    if initial:
+        selected['initialBatterCreditDecision']=INITIAL_CREDIT_DECISION
+        selected['unresolvedDependencies']=[dict(atBatIndex=initial['atBatIndex'],
+            code='RETAINED_ACT_IDENTITY_AND_COUNT_AWARD',
+            observedAuthoritativeRdfSha256='e71c0ec6bfb4a709c3ce88ed0aaf0a5e58557605db8b995830b445c7e155daa4',
+            detail='This baseline has the generic Crawford act and lacks the Robles act/count award. Their separate Q4/Q5 repair is outside this official-credit addition.')]
+    return selected
 
 
 def select(raw,game_pk,players,*,credit_turns=None):
@@ -282,6 +311,8 @@ def project_census(field,source,selected):
     updated=copy.deepcopy(source)
     provenance=dict(decision=DECISION,sourceWitness=selected['sourceWitness'],
         projectionImplementationSha256=W.sha(Path(__file__)))
+    if selected.get('initialBatterCreditDecision'):
+        provenance['initialBatterCreditDecision']=selected['initialBatterCreditDecision']
     if field=='battingAdmission':
         current=selected.get('battingCensus',{})
         selected_pas={r['subject'] for r in selected.get('scoring',{}).get('officialPACredits',[])}
@@ -382,15 +413,29 @@ def project_census(field,source,selected):
 
 
 def revalidate(*args):
-    return W.revalidate(*args,shape_text=shapes,decisions=dict(decision=DECISION,balkDecision=BALK_DECISION,
+    decisions=dict(decision=DECISION,balkDecision=BALK_DECISION,
         automaticWalkDecision=WALK_DECISION,independentRunningDecision=INDEPENDENT_DECISION,
         reviewedWalkDecision=REVIEW_WALK_DECISION,emptySelectionDecision=SELECTION_DECISION,
-        officialPACreditDecision=PA_CREDIT_DECISION,secondaryErrorDecision=ERROR_DECISION,finalEmptyGameDecision=FINAL_DECISION),
-        project_census=project_census)
+        officialPACreditDecision=PA_CREDIT_DECISION,secondaryErrorDecision=ERROR_DECISION,finalEmptyGameDecision=FINAL_DECISION)
+    if args[6].get('initialBatterCreditDecision'):
+        decisions['initialBatterCreditDecision']=args[6]['initialBatterCreditDecision']
+    return W.revalidate(*args,shape_text=shapes,decisions=decisions,project_census=project_census)
 
 
-def acquire(state,game_pk,*,reopen=False):
+def acquire(state,game_pk,*,reopen=False,initial_credit=False):
     approved_case(game_pk)
+    if initial_credit:
+        case=initial_credit_case(game_pk)
+        if case is None:raise ValueError('Game is outside EG4N retained credit scope')
+        source=state/case['retainedInput']['stateRelativePath'];expected=case['retainedInput']['sha256']
+        if source.is_file():
+            if W.sha(source)!=expected:raise ValueError('EG4N retained source changed')
+            return dict(kind='retained-source-response',path=str(source),sha256=expected,
+                gamePk=game_pk,decision=INITIAL_CREDIT_DECISION)
+        witness=E.retained_raw_witness(state,dict(gamePk=game_pk,rawSha256=expected))
+        if witness and witness['sha256']==expected:
+            return dict(witness,gamePk=game_pk,decision=INITIAL_CREDIT_DECISION)
+        raise ValueError('EG4N pinned retained source is unavailable; acquisition is outside this selection')
     directory=state/'pipeline/quarantine/mlb-game'/game_pk/'targeted-eg1'
     source=directory/'input.json';manifest=directory/'acquisition.json'
     if manifest.is_file() and source.is_file():
@@ -447,7 +492,8 @@ def fingerprint():
         +(ROOT/'sparql/query-index/components/20-plate-appearance-results.rq').read_bytes()
         +(ROOT/'scripts/pipeline/test-query-index.ps1').read_bytes()
         +SCORING.B.fingerprint().encode()
-        +R.fingerprint().encode()+INVENTORY.read_bytes()).hexdigest()
+        +R.fingerprint().encode()+INVENTORY.read_bytes()+INITIAL_CREDIT_EVIDENCE.read_bytes()
+        +(ROOT/INITIAL_CREDIT_DECISION).read_bytes()).hexdigest()
 
 
 def automatic_walk_retry(state,case,previous):
@@ -725,18 +771,24 @@ def tick(state,game_pk,java,mapper,classpath):
         if not players:result.update(status='resolved-by-reader')
         else:
             credit_turns=official_credit_turns(state,case)
-            credit_only=bool(credit_turns) and outstanding(state,case,include_credit=False)==[]
-            witness=acquire(state,game_pk,reopen=reopening)
+            initial_credit=bool(credit_turns) and initial_credit_case(game_pk) is not None
+            credit_only=bool(credit_turns) and (initial_credit or outstanding(state,case,include_credit=False)==[])
+            witness=acquire(state,game_pk,reopen=reopening,initial_credit=initial_credit)
             selected=select(Path(witness['path']).read_bytes(),game_pk,players,
                 credit_turns=credit_turns if credit_only else None)
             if selected is None or selected.get('noSupportedAddition'):
                 result.update(status='no-supported-addition',selected=selected,sourceWitness=witness)
             else:
                 selected['sourceWitness']=witness
+                decisions=dict(decision=DECISION,balkDecision=BALK_DECISION,automaticWalkDecision=WALK_DECISION,
+                    independentRunningDecision=INDEPENDENT_DECISION,reviewedWalkDecision=REVIEW_WALK_DECISION,emptySelectionDecision=SELECTION_DECISION,
+                    officialPACreditDecision=PA_CREDIT_DECISION,secondaryErrorDecision=ERROR_DECISION,finalEmptyGameDecision=FINAL_DECISION)
+                if selected.get('initialBatterCreditDecision'):
+                    decisions['initialBatterCreditDecision']=selected['initialBatterCreditDecision']
+                    result.update(initialBatterCreditDecision=selected['initialBatterCreditDecision'],
+                        unresolvedDependencies=selected['unresolvedDependencies'])
                 result.update(W.add_game(state,game_pk,witness,java,mapper,classpath,repair=dict(
-                    decisions=dict(decision=DECISION,balkDecision=BALK_DECISION,automaticWalkDecision=WALK_DECISION,
-                        independentRunningDecision=INDEPENDENT_DECISION,reviewedWalkDecision=REVIEW_WALK_DECISION,emptySelectionDecision=SELECTION_DECISION,
-                        officialPACreditDecision=PA_CREDIT_DECISION,secondaryErrorDecision=ERROR_DECISION,finalEmptyGameDecision=FINAL_DECISION),select=lambda raw,pk:selected,
+                    decisions=decisions,select=lambda raw,pk:selected,
                     execution_inputs=execution_inputs,revalidate=revalidate,
                     validation_scope=('eg4-selected-official-pa-credit-and-retained-admissions' if credit_only
                         else 'eg1-selected-pa-runner-patterns-and-retained-admissions'))))
