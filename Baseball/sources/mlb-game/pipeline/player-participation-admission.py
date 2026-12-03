@@ -27,6 +27,7 @@ PREVIOUS_IMPLEMENTATION='b0ac0af0b8cea1673fdb7bc4bfd1df624b387e7004b5aa495fcbebb
 PREVIOUS_RUN_SCOPE_IMPLEMENTATION='fe9cfe7f2defc663fc065fb567bee78c15d5e3a2be41e4e156b6107f8a6c2bc7'
 PREVIOUS_ADMINISTRATIVE_IMPLEMENTATION='9503a9efedaae32a7234d9635d511af30c0f06824376029fe99a4f302d243bfa'
 PREVIOUS_ELIGIBILITY_IMPLEMENTATION='8cb765a70f37e8dc2570cafd8ccd86a5b5cd0ab14761593d29469d7301fafe6c'
+PREVIOUS_TRIPLE_PLAY_IMPLEMENTATION='9f58d035a0d434e5bfe76349175ab08d3a7fb0ecf6d0ac637303f509aee07fb3'
 RUN_TOTAL_ISSUES={'INNING_RUN_TOTAL_MISMATCH','TEAM_RUN_TOTAL_MISMATCH'}
 ADMINISTRATIVE_DECISION='archive/design-records/mlb-game-edge-case-recovery/review.json'
 
@@ -187,7 +188,7 @@ def proof_path(evidence,state,promotion):
 
 
 def compound_expectations(source):
-    """Apply accepted K1 to retained provider codes, keeping the source census.
+    """Align retained compound codes with their existing mapped result types.
 
     The original roster, PA identities and totals are not replaced by another
     response. This derives a validation expectation, never a domain triple or
@@ -195,17 +196,45 @@ def compound_expectations(source):
     """
     selected=[r for r in source.get('members',[]) if r.get('eventType')=='strikeout_double_play'
               and r.get('resultType')!=B.BASE+'DoublePlayProcess']
-    if not selected:return source
+    triples=[r for r in source.get('members',[]) if r.get('eventType')=='triple_play'
+             and r.get('resultType') is None]
+    if not selected and not triples:return source
     decision='archive/design-records/mlb-game-strikeout-double-play/review.json'
-    if json.loads((ROOT/decision).read_text(encoding='utf-8'))['status']!='accepted':
+    if selected and json.loads((ROOT/decision).read_text(encoding='utf-8'))['status']!='accepted':
         raise ValueError('Compound expectation requires accepted K1')
     if any(r.get('resultType')!=B.BASE+'StrikeoutProcess' for r in selected):
         raise ValueError('Unexpected retained compound result type')
     projected=copy.deepcopy(source)
-    projected['expectationProjection']=dict(decision=decision,kind='accepted-compound-result-classification',
-        plateAppearances=[r['pa'] for r in selected],originalProducerSha256=source.get('implementationSha256'))
+    if selected:
+        projected['expectationProjection']=dict(decision=decision,kind='accepted-compound-result-classification',
+            plateAppearances=[r['pa'] for r in selected],originalProducerSha256=source.get('implementationSha256'))
     for row in projected['members']:
         if row.get('eventType')=='strikeout_double_play':row['resultType']=B.BASE+'DoublePlayProcess'
+        elif row.get('eventType')=='triple_play' and row.get('resultType') is None:
+            row['resultType']=B.BASE+'BattedBallOutProcess'
+    if triples:
+        # RML already maps triple_play to BattedBallOutProcess. Complete the
+        # retained expectation only; unchanged SHACL must find that precise
+        # result, its adjudication, the batter and the official full PA count.
+        indices={r['atBatIndex'] for r in triples};players={r['player'] for r in triples}
+        def obsolete(issue):
+            return ((issue.get('code')=='UNRESOLVED_COMPLETED_RESULT'
+                     and issue.get('eventType')=='triple_play' and issue.get('atBatIndex') in indices)
+                    or (issue.get('code')=='PLAYER_PA_MISMATCH' and issue.get('player') in players))
+        projected['issues']=[i for i in source.get('issues',[]) if not obsolete(i)]
+        for person in projected['roster']:
+            if person['player'] not in players:continue
+            observed=sum(r['player']==person['player'] and bool(r.get('resultType'))
+                         for r in projected['members'])
+            if person.get('officialPA')!=observed:
+                projected['issues'].append(dict(code='PLAYER_PA_MISMATCH',player=person['player'],
+                    reported=person.get('officialPA'),observed=observed))
+        projected['status']='withheld' if projected['issues'] else 'reconciled'
+        projected['retainedResultProjection']=dict(kind='existing-mapped-result-classification',
+            mappingPath='sources/mlb-game/mapping/mlb-game.rml.ttl',
+            plateAppearances=[r['pa'] for r in triples],
+            originalProducerSha256=source.get('implementationSha256'),
+            priorIssues=[i for i in source.get('issues',[]) if obsolete(i)])
     return projected
 
 
@@ -217,7 +246,7 @@ def needs_compound_refresh(proof, *, implementation=None):
         or (proof.get('rosterComplete') is False
         and proof.get('retainedSourceEvidence',{}).get('kind')=='retained-source-response')
         or any((i.get('code')=='SOURCE_RECONCILIATION' and i.get('detail',{}).get('code') in RUN_TOTAL_ISSUES)
-               or (i.get('code')=='UNRESOLVED_COMPLETED_RESULT' and i.get('eventType') in {'game_advisory','other_out'})
+               or (i.get('code')=='UNRESOLVED_COMPLETED_RESULT' and i.get('eventType') in {'game_advisory','other_out','triple_play'})
                for p in proof.get('players',[]) for i in p.get('issues',[])))
 
 
@@ -302,7 +331,7 @@ def retained_source(evidence,state,promotion):
     # Prefer original bytes; otherwise retain the later response's distinct hash.
     candidates.sort(key=lambda p:(evidence.sha(p)!=promotion['rawSha256'],str(p)))
     path=candidates[0];raw=path.read_bytes();source=B.census(raw,promotion['gamePk'])
-    return source,dict(kind='retained-source-response',path=str(path),sha256=B.sha(raw))
+    return compound_expectations(source),dict(kind='retained-source-response',path=str(path),sha256=B.sha(raw))
 
 
 def load(evidence,state,promotion):

@@ -19,6 +19,130 @@ SCOPE=dict(gameSet='regular_season',startDate='2026-09-01',endDate='2026-09-02')
 
 
 class PlayerRanges(unittest.TestCase):
+    def test_batting_exclusions_leave_unrelated_runner_progress_and_conflicts_unresolved(self):
+        from test_batting_progress_players import fixture, bindings, G1, GAME, P1, PROOF
+        rows=M.normalize_bindings(bindings(fixture(),[G1]),[G1])
+        pa=str(GAME)+'/plate-appearance/2'
+        template=next(r for r in rows if r['kind']=='runner_movement' and r['plateAppearance']==pa and r['runner']!=str(P1))
+        unknown=dict(template,act=pa+'/unknown-act',episode=pa+'/unknown-episode',
+            entity=pa+'/unknown-safe',resolution=pa+'/unknown-safe',metricOrigin='2',originCode='2B',destinationCode='3B')
+        unknown.pop('independentStealAct');rows.append(unknown)
+        progress=M.batting_progress_evidence(rows)
+        held=next(p for p in progress['unresolvedPlateAppearances'] if p['plateAppearance']==pa)
+        self.assertIn(str(P1),held['possiblePositivePlayers'])
+        self.assertEqual(P.batting_credit_exclusions(M,rows)[pa]['reach'],0)
+        for resolution in (PROOF,{}):
+            _,records=P.project(M,graph=G1,scope=SCOPE,rows=rows,
+                proofs=dict(batting=PROOF,run={},resolution=resolution),
+                inputs=dict(contribution={},progress=progress),runs={},run_people={},
+                metric_ids={'offensive-reach','hidden-help-rate','contribution-path-diversity'})
+            own={r[2]:r for r in records if r[1]==str(P1)}
+            self.assertEqual(own['offensive-reach'][3],int(bool(resolution)))
+            self.assertEqual(own['hidden-help-rate'][3],int(bool(resolution)))
+            self.assertEqual(own['contribution-path-diversity'][3],0)
+            if resolution:
+                self.assertEqual(json.loads(own['offensive-reach'][4]),P.mean(M,[M.Fraction(1),M.Fraction(1),M.Fraction(0)]))
+        for field in ('contactPlay','contactBatter','award','awardRule','rbiPlayer','rbiJudgment','rbiDecision','rbiRecord'):
+            changed=copy.deepcopy(rows);changed[-1][field]='conflicting-positive-evidence'
+            self.assertNotIn(pa,P.batting_credit_exclusions(M,changed),field)
+        for field in ('hasOutType','hasSafeType','hasRunType'):
+            changed=copy.deepcopy(rows)
+            for row in changed:
+                if row['kind']=='runner_movement' and row['plateAppearance']==pa and row['runner']==str(P1):
+                    row[field]='false' if row[field]=='true' else 'true'
+            self.assertNotIn(pa,P.batting_credit_exclusions(M,changed),field)
+        missing=[r for r in rows if not (r['kind']=='runner_movement' and r['plateAppearance']==pa and r['runner']==str(P1))]
+        self.assertNotIn(pa,P.batting_credit_exclusions(M,missing))
+        # An actual out is required for this strikeout projection. A dropped
+        # third-strike safe entry is not converted to an out by its result type.
+        for kind in ('ErrorProcess','FieldersChoiceProcess','InterferenceProcess','SingleProcess'):
+            changed=copy.deepcopy(rows)
+            for row in changed:
+                if row['kind']=='plate_appearance' and row['entity']==pa and row.get('recognizedBattingResult') in ('true','1'):
+                    row['paResultType']='https://baseballontology.org/'+kind
+            self.assertEqual(pa in P.batting_credit_exclusions(M,changed),kind!='SingleProcess')
+
+    def test_reach_zero_uses_explicit_running_only_bound_not_a_strikeout_label(self):
+        from rdflib import RDF, URIRef
+        from test_batting_progress_players import fixture, bindings, G1, GAME, P1, P2, PROOF
+        from runner_pattern_fixture import movement, BASE
+        data=fixture();graph=data.graph(G1);pa=URIRef(str(GAME)+'/plate-appearance/2')
+        result=URIRef(str(pa)+'/result')
+        graph.remove((result,RDF.type,BASE.StrikeoutProcess))
+        graph.add((result,RDF.type,BASE.BattedBallOutProcess))
+        out=URIRef(str(pa)+'/later-out')
+        movement(graph,out,URIRef(str(out)+'/act'),pa,P2,origin=URIRef(str(GAME)+'/base/2'))
+        graph.add((out,RDF.type,BASE.OutProcess))
+        for unknown_advance in (False,True):
+            if unknown_advance:
+                safe=URIRef(str(pa)+'/unknown-safe')
+                movement(graph,safe,URIRef(str(safe)+'/act'),pa,P2,
+                    origin=URIRef(str(GAME)+'/base/2'),destination=URIRef(str(GAME)+'/base/3'))
+            rows=M.normalize_bindings(bindings(data,[G1]),[G1])
+            progress=M.batting_progress_evidence(rows)
+            held=next(p for p in progress['unresolvedPlateAppearances'] if p['plateAppearance']==str(pa))
+            self.assertEqual(str(P1) in held['possiblePositivePlayers'],unknown_advance)
+            for resolution in (PROOF,{}):
+                _,records=P.project(M,graph=G1,scope=SCOPE,rows=rows,
+                    proofs=dict(batting=PROOF,run={},resolution=resolution),
+                    inputs=dict(contribution={},progress=progress),runs={},run_people={},
+                    metric_ids={'offensive-reach','hidden-help-rate','contribution-path-diversity'})
+                own={r[2]:r for r in records if r[1]==str(P1)}
+                expected=bool(resolution) and not unknown_advance
+                self.assertEqual(own['offensive-reach'][3],int(expected))
+                self.assertEqual(own['hidden-help-rate'][3],int(expected))
+                self.assertEqual(own['contribution-path-diversity'][3],0)
+                if expected:
+                    self.assertEqual(json.loads(own['offensive-reach'][4]),P.mean(M,[M.Fraction(1),M.Fraction(1),M.Fraction(0)]))
+                    self.assertEqual(json.loads(own['hidden-help-rate'][4]),P.mean(M,[M.Fraction(1),M.Fraction(0)]))
+            if not unknown_advance:
+                _,records=P.project(M,graph=G1,scope=SCOPE,rows=rows,
+                    proofs=dict(batting=PROOF,run={},resolution=PROOF),
+                    inputs=dict(contribution={},progress=progress,emptyScoring={str(pa):dict(
+                        positivePlayers=[str(P1)],possiblePositivePlayers=[str(P2)])}),
+                    runs={},run_people={},metric_ids={'offensive-reach'})
+                self.assertEqual(next(r for r in records if r[1]==str(P1))[3],0)
+
+    def test_reach_reuses_complete_contribution_without_claiming_running_completeness(self):
+        from test_contribution_players import fixture, inputs, BATTER, RUNNER, PROOF, G1, GAME, BASE
+        rows=fixture(outs=1,runner_base=1);pa=rows[0]['entity']
+        rows[0].update(act=pa+'/batter-act',paResult=pa+'/result',paResultJudgment=pa+'/judgment',
+            paResultDecision=pa+'/decision',paResultRecord=pa+'/record',paResultType=BASE+'WalkProcess')
+        batter=rows[-1]
+        batter.update(hasOutType='false',hasSafeType='true',destinationBase=GAME+'/base/1',
+            destinationCode='1B',safeJudgment='batter-safe',safeDecision='batter-decision',
+            award=pa+'/result',awardRule='walk-rule')
+        runner=dict(batter,runner=RUNNER,act='runner-act',episode='runner-episode',
+            resolution='runner-safe',entity='runner-safe',originDesignation='origin',
+            originBase=GAME+'/base/1',originCode='1B',destinationBase=GAME+'/base/2',destinationCode='2B')
+        for key in ('award','awardRule'):runner.pop(key)
+        rows.append(runner)
+        rows.extend(dict(kind='player_team_game',graph=G1,game=GAME,player=player,team='team',teamRole='role')
+            for player in (BATTER,RUNNER))
+        progress=M.batting_progress_evidence(rows)
+        before=copy.deepcopy(progress)
+        self.assertEqual(progress['unresolvedPlateAppearances'][0]['gaps'],['UNRESOLVED_PROGRESS_ATTRIBUTION'])
+        contribution=inputs(rows,runner_boundary_admission=dict(PROOF,awardAttributionComplete=True))
+        self.assertTrue(contribution['complete'])
+        self.assertIsNone(contribution['plateAppearances'][0]['comparisonState'])
+        for batting,resolution,score,expected in (
+                (PROOF,PROOF,contribution,1),
+                (PROOF,{},contribution,0),
+                ({},PROOF,contribution,0),
+                (PROOF,PROOF,inputs(rows),0)):
+            _,records=P.project(M,graph=G1,scope=SCOPE,rows=rows,
+                proofs=dict(batting=batting,run={},resolution=resolution),
+                inputs=dict(contribution=score,progress=progress),runs={},run_people={},
+                metric_ids={'offensive-reach','hidden-help-rate','contribution-path-diversity'})
+            own={r[2]:r for r in records if r[1]==BATTER}
+            self.assertEqual(own['offensive-reach'][3],expected)
+            self.assertEqual(own['hidden-help-rate'][3],expected)
+            self.assertEqual(own['contribution-path-diversity'][3],0)
+            if expected:
+                self.assertEqual(json.loads(own['offensive-reach'][4]),P.mean(M,[M.Fraction(1)]))
+                self.assertEqual(json.loads(own['hidden-help-rate'][4]),P.zero())
+        self.assertEqual(progress,before)
+
     def test_batter_out_and_safe_advance_reach_the_rate_projection_as_zero_runner_loss(self):
         from test_contribution_players import fixture, inputs, BATTER, RUNNER, PROOF, G1, GAME
         evidence=fixture(outs=1,runner_base=2);pa=evidence[0]['entity']

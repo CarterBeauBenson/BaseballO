@@ -47,6 +47,60 @@ class PlayerParticipation(unittest.TestCase):
         self.assertTrue(result['rosterComplete'])
         self.assertTrue(all(p['status']=='admitted' for p in result['players']))
 
+    def test_triple_play_expectation_requires_mapped_result_and_preserves_other_failures(self):
+        source,graph=fixture();row=source['members'][0];pa=row['pa'];player=row['player']
+        row.update(atBatIndex=0,eventType='triple_play',resultType=None)
+        source.update(implementationSha256='original-producer',status='withheld',issues=[
+            dict(code='UNRESOLVED_COMPLETED_RESULT',eventType='triple_play',atBatIndex=0),
+            dict(code='PLAYER_PA_MISMATCH',player=player,reported=1,observed=0)])
+        projected=P.compound_expectations(source)
+        self.assertIsNone(source['members'][0]['resultType'])
+        self.assertEqual(len(source['issues']),2)
+        self.assertEqual(projected['roster'],source['roster'])
+        self.assertEqual(projected['implementationSha256'],'original-producer')
+        self.assertEqual(projected['retainedResultProjection']['priorIssues'],source['issues'])
+        self.assertEqual(projected['members'][0]['resultType'],str(BASE.BattedBallOutProcess))
+        self.assertEqual(projected['issues'],[])
+        # An expectation is not evidence: a different (or missing) graph result fails.
+        self.assertEqual(self.check(projected,graph)['players'][0]['status'],'withheld')
+        graph.remove((URIRef(pa+'/result'),RDF.type,BASE.WalkProcess))
+        graph.add((URIRef(pa+'/result'),RDF.type,BASE.BattedBallOutProcess))
+        self.assertEqual(self.check(projected,graph)['players'][0]['status'],'admitted')
+        graph.remove((URIRef(pa+'/decision/result'),CCO.ont00001808,URIRef(pa+'/result')))
+        self.assertEqual(self.check(projected,graph)['players'][0]['status'],'withheld')
+        unrelated=dict(code='OFFENSIVE_REPLACEMENT_WITHIN_TURN',atBatIndex=0)
+        source['issues'].append(unrelated);source['roster'][0]['officialPA']=2
+        projected=P.compound_expectations(source)
+        self.assertEqual(projected['status'],'withheld')
+        self.assertIn(unrelated,projected['issues'])
+        self.assertIn(dict(code='PLAYER_PA_MISMATCH',player=player,reported=2,observed=1),projected['issues'])
+
+    def test_triple_play_refresh_preserves_prior_proofs_and_other_negative_outcomes(self):
+        prior=P.PREVIOUS_TRIPLE_PLAY_IMPLEMENTATION
+        self.assertIn(prior,E.prior_versions('players',P.fingerprint()))
+        self.assertIn(P.PREVIOUS_RUN_SCOPE_IMPLEMENTATION,E.prior_versions('players',P.fingerprint()))
+        with tempfile.TemporaryDirectory() as temporary:
+            state=Path(temporary);marker=state/'marker.json';E.atomic(marker,{'gamePk':'1'})
+            promotion=dict(gamePk='1',promotionManifest=str(marker),promotionManifestSha256=E.sha(marker),
+                authoritativeGraph='graph',authoritativeRdfSha256='rdf')
+            path=E.refresh_path(state,promotion,'players',prior)
+            proof=dict(artifactType='baseballo-player-participation-admission',contractVersion=1,
+                gamePk='1',graph='graph',authoritativeRdfSha256='rdf',implementationSha256=prior,
+                eligiblePlayers=[],rosterComplete=True,
+                players=[dict(status='withheld',issues=[dict(code='PLAYER_GRAPH_CONFORMANCE')])])
+            for suffix,key in (('.source.json','sourceCensusSha256'),('.shapes.ttl','shapeSha256'),('.report.ttl','reportSha256')):
+                E.atomic(path.with_suffix(suffix),dict(artifact=key));proof[key]=E.sha(path.with_suffix(suffix))
+            E.atomic(path,proof);E.atomic(path.with_suffix('.receipt.json'),dict(
+                promotionManifestSha256=promotion['promotionManifestSha256'],proofSha256=E.sha(path)))
+            retained=P.load(E,state,promotion)
+            self.assertEqual(retained['implementationSha256'],prior)
+            self.assertEqual(retained['players'],proof['players'])
+            self.assertFalse(P.needs_compound_refresh(retained))
+            retained['players'][0]['issues'].append(dict(code='UNRESOLVED_COMPLETED_RESULT',eventType='triple_play'))
+            self.assertTrue(P.needs_compound_refresh(retained))
+            retained['implementationSha256']=P.fingerprint()
+            self.assertFalse(P.needs_compound_refresh(retained))
+
     def test_unexpected_turn_or_missing_roster_cannot_be_dropped(self):
         source,graph=fixture();extra=URIRef(source['game']+'/plate-appearance/extra')
         graph.add((extra,RDF.type,BASE.PlateAppearance))

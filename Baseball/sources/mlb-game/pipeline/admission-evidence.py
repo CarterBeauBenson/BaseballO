@@ -218,9 +218,10 @@ def prior_versions(kind,current):
                 and sha(ROOT/record['contextPath'])==selection.get('currentContextSha256')):
             return entry['previousImplementationSha256s']
     if kind=='players' and current==PLAYER_PARTICIPATION.fingerprint():
-        # Source-witness preference changes no roster, PA or history checks.
+        # Triple-play expectation completion changes no graph constraints.
+        # Refresh its unresolved proofs only; retain other original outcomes.
         # Preserve the full existing compatibility chain, not just its head.
-        previous='3329578061027f412565a856a9adb24a0ab67f546b024d5afa3b9d34deb268a6'
+        previous=PLAYER_PARTICIPATION.PREVIOUS_TRIPLE_PLAY_IMPLEMENTATION
         return [previous,*prior_versions(kind,previous)]
     if kind=='pa' and current==PLAYER_PARTICIPATION.PA.fingerprint():
         previous='e7f06c09b92049d3cfd07414963cf70850d5885610d41ec9c6334462a9789f76'

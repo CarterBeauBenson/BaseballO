@@ -73,6 +73,59 @@ def mean(m, values):
     return dict(kind='mean',sum=m.exact(sum(values,Fraction())),count=len(values))
 
 
+def batting_credit_exclusions(m, rows):
+    """Known zero batting progress, without deciding independent running.
+
+    Error/FC/interference use the existing positive-credit exclusion policy.
+    A recognized strikeout with its batter's actual Out and no contradictory
+    contact, award or RBI binding supplies no positive batting consequence.
+    Other runners' uncertain safe advances cannot turn that Out into batting
+    progress. A strikeout label alone, an uncaught safe entry, or ambiguous
+    batter identity is insufficient here. This is not a running classifier.
+
+    The caller must still admit official PA credit and the complete runner
+    resolution census. No missing observation or proof becomes a zero.
+    """
+    turns=defaultdict(list);movements=defaultdict(list)
+    for row in rows:
+        if row['kind']=='plate_appearance':turns[row['entity']].append(row)
+        elif row['kind']=='runner_movement':movements[row['plateAppearance']].append(row)
+    excluded=set(m.policies()['batterProgressExcludedResultTypes']);output={}
+    for pa,observations in turns.items():
+        recognized=[r for r in observations if r.get('recognizedBattingResult') in ('true','1')]
+        types={r.get('paResultType') for r in recognized}
+        credited={m.officially_credited_player(r) for r in recognized}
+        if len(types)!=1 or len(credited)!=1 or None in credited:continue
+        player=next(iter(credited))
+        if not types<=excluded:
+            if types!={'https://baseballontology.org/StrikeoutProcess'}:continue
+            actors={r.get('player') for r in observations}
+            if actors!={player}:continue
+            moves=movements[pa]
+            own=[r for r in moves if r.get('runner')==player]
+            if not own or any((r.get('hasSafeType'),r.get('hasOutType'),r.get('hasRunType'))
+                    !=('false','true','false') for r in own):continue
+            if any(any(r.get(k) for k in ('contactPlay','contactBatter','award','awardRule',
+                    'rbiPlayer','rbiJudgment','rbiDecision','rbiRecord')) for r in moves):continue
+        output[pa]=dict(plateAppearance=pa,player=player,reach=0,
+            batterPositive=False,otherPositivePlayers=[])
+    return output
+
+
+def contribution_positive_players(pa):
+    """Positive participants in an already complete attributed consequence.
+
+    The predicate matches metric_suite.contribution_players for Reach/Help.
+    Keeping this projection here preserves the game-calculation fingerprint.
+    Running uncertainty and an unavailable immediate comparison state do not
+    erase a complete batting contribution. Callers retain their PA census and
+    qualification requirements; this helper grants no admission.
+    """
+    return {p['participant'] for p in pa['participants']
+        if p['creditProgress'] and p['terminal'] in {'safe','scored'}
+        and p.get('creditedDistance',p['end']-p['start'])>0}
+
+
 def zero_independent_damage_players(rows, contribution, resolution):
     """Isolate uncertainty using the admitted complete runner population.
 
@@ -426,6 +479,33 @@ def project(m, *, graph, scope, rows, proofs, inputs, runs, run_people, metric_i
     out_by_pa={p['plateAppearance']:p for p in contrib.get('runnerOutPlateAppearances',[])}
     out_by_pa.update(by_pa)
     progress_pa={p['plateAppearance']:p for p in progress.get('plateAppearances',[]) if p['officialResult']}
+    # Reach/Help need the exact batting positives, not a complete independent
+    # running/channel account. Reuse the already accepted numeric consequence
+    # when the broader progress reader remains unresolved. Keep that reader's
+    # gaps and products intact for Empty Games and Contribution Mix.
+    batting_pa=dict(progress_pa)
+    for pa,item in by_pa.items():
+        if pa in batting_pa or item.get('score',{}).get('status')!='available':continue
+        helped=contribution_positive_players(item)
+        batting_pa[pa]=dict(plateAppearance=pa,player=item['player'],reach=len(helped),
+            batterPositive=item['player'] in helped,otherPositivePlayers=sorted(helped-{item['player']}))
+    for item in progress.get('unresolvedPlateAppearances',[]):
+        # The existing reducer explicitly bounds a running-only coalescence
+        # gap away from the batter. Its finite negative bound can establish
+        # zero batting reach while the runner's positive/negative outcome is
+        # still unknown. Missing bounds and any known batter positive cannot.
+        player=item.get('player');possible=item.get('possiblePositivePlayers')
+        confirmed=item.get('confirmedPositivePlayers')
+        if (item.get('officialResult') is True and player
+                and item.get('gaps')==['COMPLETE_CONSEQUENCE_COALESCENCE']
+                and isinstance(possible,list) and isinstance(confirmed,list)
+                and player not in possible and player not in confirmed
+                and player not in inputs.get('emptyScoring',{}).get(item['plateAppearance'],{}).get('positivePlayers',[])):
+            batting_pa.setdefault(item['plateAppearance'],dict(plateAppearance=item['plateAppearance'],
+                player=player,reach=0,batterPositive=False,otherPositivePlayers=[]))
+    exclusions=batting_credit_exclusions(m,rows)
+    exclusions.update(inputs.get('battingExclusions',{}))
+    for pa,item in exclusions.items():batting_pa.setdefault(pa,item)
     resolved={p['plateAppearance'] for p in (individual.get('paResolutions') or {}).get('plateAppearances',[])
               if p['status']=='admitted'}
     empty_resolved=resolved | {p['plateAppearance'] for p in
@@ -531,9 +611,11 @@ def project(m, *, graph, scope, rows, proofs, inputs, runs, run_people, metric_i
         # game. Unrelated running uncertainty cannot turn that known absence
         # into a missing batting record. Unknown official PA counts stay blocked.
         progress_ok=person is not None and (admitted(proofs['resolution']) or own<=resolved) and len(own_progress)==len(own)
+        own_batting=[batting_pa[p] for p in own if p in batting_pa and batting_pa[p]['player']==player]
+        batting_ok=person is not None and (admitted(proofs['resolution']) or own<=resolved) and len(own_batting)==len(own)
         own_help={p['plateAppearance']:dict(eligible=not p['batterPositive'],value=int(bool(p['otherPositivePlayers'])))
-                  for p in own_progress}
-        own_help.update({pa:item for pa,item in help_inputs.items() if pa in own and item['player']==player})
+                  for p in own_batting}
+        own_help.update({pa:item for pa,item in help_inputs.items() if pa in own and item['player']==player and pa not in own_help})
         help_ok=person is not None and (admitted(proofs['resolution']) or own<=resolved) and set(own_help)==own
         empty_eligible=(bool(pa_count) if person is not None else
                         True if player in individual.get('eligiblePlayers',[]) else None)
@@ -586,8 +668,8 @@ def project(m, *, graph, scope, rows, proofs, inputs, runs, run_people, metric_i
                         complete=scored.get('playerPopulationComplete') is True
                         aggregate=next((r['aggregate'] for r in scored.get('playerResults',[]) if r['player']==player),zero())
                 elif metric in {'offensive-reach','hidden-help-rate'}:
-                    complete=progress_ok;reason='COMPLETE_PA_PROGRESS'
-                    if metric=='offensive-reach':aggregate=mean(m,[Fraction(p['reach']) for p in own_progress])
+                    complete=batting_ok;reason='COMPLETE_PA_PROGRESS'
+                    if metric=='offensive-reach':aggregate=mean(m,[Fraction(p['reach']) for p in own_batting])
                     else:
                         complete=help_ok
                         aggregate=mean(m,[Fraction(p['value']) for p in own_help.values() if p['eligible']])
@@ -749,6 +831,8 @@ def prepare(m, db, checkpoint=None, player_admissions=None, metric_ids=None, *, 
             saved_proof=json.loads(db.execute('SELECT proof_json FROM dashboard_checkpoint WHERE graph_iri=?',(graph,)).fetchone()[0])
             if len(evidence)!=saved_proof['evidenceRows']:raise m.EvidenceError('Stored dashboard evidence is incomplete')
             evidence.sort(key=m._json)
+            if metric_ids is None or {'offensive-reach','hidden-help-rate'} & set(metric_ids):
+                inputs['battingExclusions']=batting_credit_exclusions(m,evidence)
             if help_progress['unresolvedPlateAppearances']:
                 inputs['binaryHelp']=binary_help_inputs(m,evidence,help_progress)
                 inputs['emptyRunningEntries']=empty_running_entries(m,evidence,help_progress)
