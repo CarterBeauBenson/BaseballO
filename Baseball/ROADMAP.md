@@ -110,6 +110,14 @@ keeps its original producer; these changes do not request corpus regeneration.
 Source promotion and the resulting published player population remain NiFi's
 delivery stages, not outcomes established by the focused developer checks.
 
+A2 is implemented in the existing runner repair worker after the finite
+official-PA backlog. It reads the SQL owner's retained offensive evidence,
+records exact promotion/row/source identities, and uses only retained responses
+for the two approved mapping families. Each request retains bounded retries;
+successful additions hand their affected games to the existing admission owner.
+The three reviewed witnesses select exactly their documented missing patterns.
+Other discovered exclusions may have no supported A2 addition and remain gaps.
+
 The December 3 full-season API assessment serves 2,429 regular-season games:
 seven of nineteen original leaderboards have qualified players, and only Empty
 Games has a complete population (662 players; 11,757 Empty Games). NiFi's

@@ -14,6 +14,12 @@ Invoke-MlbRepairBudget -StateRoot $script:StateRoot -Worker 'targeted-runner-add
     if ($LASTEXITCODE -ne 0) { throw 'Empty Games repair inventory failed.' }
     $candidate = $selection | ConvertFrom-Json
     if ($null -eq $candidate) {
+        $worker = Join-Path $PSScriptRoot 'targeted-offensive-attribution-addition.py'
+        $selection = & python -B $worker --state-root $script:StateRoot --next
+        if ($LASTEXITCODE -ne 0) { throw 'Offensive attribution repair inventory failed.' }
+        $candidate = $selection | ConvertFrom-Json
+    }
+    if ($null -eq $candidate) {
         $worker = Join-Path $PSScriptRoot 'targeted-clock-correction.py'
         $selection = & python -B $worker --state-root $script:StateRoot --next
         if ($LASTEXITCODE -ne 0) { throw 'Clock retained-input inventory failed.' }
@@ -32,7 +38,8 @@ Invoke-MlbRepairBudget -StateRoot $script:StateRoot -Worker 'targeted-runner-add
         $candidate = $selection | ConvertFrom-Json
     }
     if ($null -eq $candidate) { return }
-    $emptyGames = [System.IO.Path]::GetFileName($worker) -eq 'targeted-empty-game-addition.py'
+    $managedRepair = [System.IO.Path]::GetFileName($worker) -in @(
+        'targeted-empty-game-addition.py', 'targeted-offensive-attribution-addition.py')
     $batch = [Diagnostics.Stopwatch]::StartNew()
     $processed = 0
     # Keep the existing single-worker lease for a bounded batch. Otherwise a
@@ -40,7 +47,7 @@ Invoke-MlbRepairBudget -StateRoot $script:StateRoot -Worker 'targeted-runner-add
     do {
         $lock = Enter-MlbGameLock -StateRoot $script:StateRoot -GamePk $candidate.gamePk -TimeoutSeconds 60
         try {
-            if ($emptyGames) {
+            if ($managedRepair) {
                 & python -B $worker --state-root $script:StateRoot --game-pk $candidate.gamePk `
                     --java (Get-JavaExecutable) --mapper (Get-RMLMapperJar) `
                     --jena-classpath (Join-Path $script:FusekiHome 'fuseki-server.jar')
@@ -52,10 +59,10 @@ Invoke-MlbRepairBudget -StateRoot $script:StateRoot -Worker 'targeted-runner-add
                     --jena-classpath (Join-Path $script:FusekiHome 'fuseki-server.jar')
             }
             if ($LASTEXITCODE -ne 0) {
-                if (-not $emptyGames) { throw 'Targeted repair failed; terminal evidence records the bounded retry.' }
-                Write-Warning 'Empty Games repair failed; its owner records and limits retries before selecting the next game.'
+                if (-not $managedRepair) { throw 'Targeted repair failed; terminal evidence records the bounded retry.' }
+                Write-Warning 'Targeted repair failed; its owner records and limits retries before selecting the next game.'
             }
-            elseif ($emptyGames) {
+            elseif ($managedRepair) {
                 # Finish this game's dependent checks before the next repair,
                 # with both the game lock and heavy-worker lease still held.
                 $admissionJson = & python -B $admissionWorker --state-root $script:StateRoot --game-pk $candidate.gamePk `
@@ -71,9 +78,9 @@ Invoke-MlbRepairBudget -StateRoot $script:StateRoot -Worker 'targeted-runner-add
         }
         finally { $lock.Dispose() }
         $processed++
-        if (-not $emptyGames -or $processed -ge 20 -or $batch.Elapsed.TotalSeconds -ge 600) { break }
+        if (-not $managedRepair -or $processed -ge 20 -or $batch.Elapsed.TotalSeconds -ge 600) { break }
         $selection = & python -B $worker --state-root $script:StateRoot --next
-        if ($LASTEXITCODE -ne 0) { throw 'Empty Games repair inventory failed.' }
+        if ($LASTEXITCODE -ne 0) { throw 'Targeted repair inventory failed.' }
         $candidate = $selection | ConvertFrom-Json
     }
     while ($null -ne $candidate)
