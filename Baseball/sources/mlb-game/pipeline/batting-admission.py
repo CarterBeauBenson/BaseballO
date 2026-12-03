@@ -237,6 +237,58 @@ def census(raw, game_pk):
                 teamTotals=team_totals, implementationSha256=fingerprint())
 
 
+def preserve_batter_identities(source, current, indices=None):
+    """Carry verified prior Q4L identities through a source-only refresh.
+
+    Callers must load the prior census through its owning hash-bound proof.
+    Only the targeted RDF selection introduces these records. This function
+    preserves them; it cannot establish an alias from a new source response.
+    """
+    key='retainedBatterActIdentities'
+    prior=source.get(key)
+    if current.get(key) is not None and current[key]!=prior:
+        raise ValueError('B1 source refresh cannot introduce Batter Act identity aliases')
+    if not prior:return current
+    if (prior.get('decision')!='archive/design-records/mlb-game-legacy-batter-act-identity-reuse/review.json'
+            or any(source.get(k)!=current.get(k) for k in ('game','gamePk'))):
+        raise ValueError('B1 retained Batter Act identity belongs to another decision or game')
+    result=copy.deepcopy(current)
+    rows={r['atBatIndex']:r for r in result['members']}
+    old={r['atBatIndex']:r for r in source['members']}
+    selected=None if indices is None else set(indices)
+    seen=set()
+    for identity in prior['identities']:
+        index=identity['atBatIndex'];person=identity['player'].rsplit('/',1)[-1]
+        if (index,person) in seen:raise ValueError('B1 retained Batter Act identity is duplicated')
+        seen.add((index,person))
+        if selected is not None and index not in selected:continue
+        previous,row=old.get(index),rows.get(index)
+        if not previous or not row or any(previous.get(k)!=row.get(k) for k in ('pa','player')):
+            raise ValueError('B1 retained Batter Act PA or credited player changed')
+        before=previous.get('actualBatters',[]);after=row.get('actualBatters',[])
+        without_iri=lambda actual:{k:v for k,v in actual.items() if k!='actIri'}
+        if [without_iri(a) for a in before]!=[without_iri(a) for a in after]:
+            raise ValueError('B1 retained Batter Act actual participation changed')
+        original=[a for a in before if a['playerId']==person]
+        matching=[a for a in after if a['playerId']==person]
+        if (len(original)!=1 or len(matching)!=1
+                or identity['plateAppearance']!=row['pa']
+                or identity['player']!=BASE+'data/player/'+person
+                or identity['role']!=identity['player']+'/role/batter'
+                or identity['canonicalAct']!=row['pa']+'/batter-act/'+person
+                or identity['retainedAct']!=row['pa']+'/batter-act'
+                or original[0]['actIri']!=identity['retainedAct']
+                or original[0].get('pitchIds')!=identity['pitchIds']
+                or matching[0]['actIri'] not in {identity['canonicalAct'],identity['retainedAct']}):
+            raise ValueError('B1 retained Batter Act identity differs from its verified census')
+        matching[0]['actIri']=identity['retainedAct']
+    if any(rows[index]['actualBatters']!=old[index]['actualBatters'] for index,_ in seen
+            if selected is None or index in selected):
+        raise ValueError('B1 source refresh would change another retained Batter Act identity')
+    result[key]=copy.deepcopy(prior)
+    return result
+
+
 def project_census(source, current, indices):
     """Reuse current B1 decisions for exact rows, retaining original evidence.
 
@@ -249,6 +301,7 @@ def project_census(source, current, indices):
             or any(source.get(k)!=current.get(k) for k in ('game','gamePk'))
             or current.get('sourceConsistency')!='consistent'):
         raise ValueError('B1 selected census witness is not reconciled for this game')
+    current=preserve_batter_identities(source,current,selected)
     old_rows={r['atBatIndex']:r for r in source['members'] if r['atBatIndex'] in selected}
     new_rows={r['atBatIndex']:r for r in current['members'] if r['atBatIndex'] in selected}
     if (set(old_rows)!=selected or set(new_rows)!=selected

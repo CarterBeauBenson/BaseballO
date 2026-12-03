@@ -11,6 +11,7 @@ import subprocess
 import sqlite3
 import unittest
 from unittest.mock import patch
+from types import SimpleNamespace
 from rdflib import Graph, RDF, Namespace, URIRef
 from pyshacl import validate
 
@@ -250,6 +251,27 @@ class EmptyGameAddition(unittest.TestCase):
             other=dict(case,gamePk='824169')
             self.assertEqual(E.official_credit_turns(Path('.'),other,db,individual=proof,counts={player:None}),{})
 
+    def test_later_official_credit_projection_preserves_prior_verified_batter_identity(self):
+        raw=(ROOT/'data/raw/samples/2026-07-18/824169.json').read_bytes()
+        player='https://baseballontology.org/data/player/664774'
+        selected=E.select_official_credit(raw,'824169',[player],{player:['31']})
+        selected['sourceWitness']=dict(path='independent-source',sha256='retained-source')
+        prior=copy.deepcopy(selected['battingCensus'])
+        row=next(r for r in prior['members'] if r['atBatIndex']==31)
+        actual=next(r for r in row['actualBatters'] if r['playerId']=='664774')
+        identity=dict(atBatIndex=31,plateAppearance=row['pa'],player=player,role=player+'/role/batter',
+            canonicalAct=actual['actIri'],retainedAct=row['pa']+'/batter-act',pitchIds=actual['pitchIds'],
+            provenance=dict(path='immutable-q4l-request',sha256='original-request'))
+        actual['actIri']=identity['retainedAct']
+        prior['retainedBatterActIdentities']=dict(decision=E.LEGACY_DECISION,identities=[identity])
+        updated,_,_=E.project_census('battingAdmission',prior,selected)
+        self.assertEqual(updated['retainedBatterActIdentities'],prior['retainedBatterActIdentities'])
+        self.assertEqual(next(r for r in updated['members'] if r['atBatIndex']==31)['actualBatters'],row['actualBatters'])
+        # A new response with changed participation cannot inherit the choice.
+        selected['battingCensus']['members'][31]['actualBatters'][0]['pitchIds'].append('another-pitch')
+        with self.assertRaisesRegex(ValueError,'actual participation changed'):
+            E.project_census('battingAdmission',prior,selected)
+
     def test_initial_credit_uses_only_exact_retained_bytes_and_four_existing_maps(self):
         initial=E.initial_credit_case('822918');raw=b'{"gamePk":822918}'
         initial['retainedInput']['sha256']=hashlib.sha256(raw).hexdigest()
@@ -324,6 +346,105 @@ class EmptyGameAddition(unittest.TestCase):
             source.unlink()
             prior['selected']['context']=dict(liveData=dict(plays=dict(allPlays=[play])))
             self.assertEqual(E.selection_repair_families(state,case,prior,players=[player]),[])
+
+    def test_legacy_discovery_uses_prepared_scope_and_immutable_retained_requests(self):
+        with tempfile.TemporaryDirectory() as directory,closing(sqlite3.connect(':memory:')) as db:
+            state=Path(directory);raw=b'{"gamePk":9001}';source=state/'input.json';source.write_bytes(raw)
+            marker=state/'promotion.json';E.W.atomic(marker,{})
+            rdf=state/'graph.ttl';rdf.write_text('<urn:old-act> <urn:preserved> <urn:child> .',encoding='utf-8')
+            promotion=dict(path=str(marker),sha256=E.W.sha(marker),rdfPath=str(rdf),
+                authoritativeRdfSha256=E.W.sha(rdf),graph='urn:g:9001')
+            witness=dict(path=str(source),sha256=E.W.sha(source),provenance=dict(path=str(marker),sha256=E.W.sha(marker)))
+            selection=dict(plateAppearances=['48'],players=['urn:player'],context={},mapNames=['BatterActMap'],
+                battingCensus=dict(members=[dict(atBatIndex=48,player='urn:player')]),
+                identityReuses=[dict(atBatIndex=48,canonicalAct='urn:new',retainedAct='urn:old',sourceSha256=witness['sha256'])])
+            db.executescript('CREATE TABLE game_dimension(game_pk,graph_iri,season,game_set);'
+                'CREATE TABLE dashboard_player_metric(graph_iri,player,metric_id,complete,reason);')
+            for pk,season,game_set,metric in [('9001',2026,'regular_season','offensive-reach'),
+                    ('9002',2026,'spring_training','offensive-reach'),('9003',2025,'regular_season','offensive-reach'),
+                    ('9004',2026,'regular_season','defensive-difficulty')]:
+                db.execute('INSERT INTO game_dimension VALUES (?,?,?,?)',(pk,'urn:g:'+pk,season,game_set))
+                db.execute('INSERT INTO dashboard_player_metric VALUES (?,?,?,?,?)',
+                    ('urn:g:'+pk,'urn:player',metric,0,'OFFICIAL_PA_POPULATION'))
+            utility=SimpleNamespace(retained_witnesses=lambda state,pk:[witness])
+            helper=SimpleNamespace(select=lambda raw,pk,graph,indices=None:copy.deepcopy(selection))
+            with patch.object(E,'legacy_promotion',return_value=promotion) as promoted,\
+                    patch.object(E,'legacy_helper',return_value=helper),patch.object(E.W,'module',return_value=utility),\
+                    patch.object(E.urllib.request,'urlopen',side_effect=AssertionError('No Q4L acquisition')):
+                requests,held=E.legacy_requests(state,dict(buildId='first'),db,'version',{})
+                self.assertEqual(held,[]);self.assertEqual([r['gamePk'] for r in requests],['9001'])
+                path=Path(requests[0]['requestPath']);saved=path.read_bytes()
+                repeated,_=E.legacy_requests(state,dict(buildId='later'),db,'version',{})
+                self.assertEqual(repeated,requests);self.assertEqual(path.read_bytes(),saved)
+                self.assertEqual({call.args[1] for call in promoted.call_args_list},{'9001'})
+                excluded,_=E.legacy_requests(state,dict(buildId='later'),db,'version',{'9001':{}})
+                self.assertEqual(excluded,[])
+                path.write_bytes(saved+b' ')
+                requests,held=E.legacy_requests(state,dict(buildId='later'),db,'version',{})
+                self.assertEqual(requests,[]);self.assertIn('immutable request changed',held[0]['error'])
+
+    def test_legacy_tick_binds_source_promotion_and_limits_exact_request_retries(self):
+        with tempfile.TemporaryDirectory() as directory:
+            state=Path(directory);pk='9001';source=state/'input.json';source.write_bytes(b'{"gamePk":9001}')
+            marker=state/'promotion.json';E.W.atomic(marker,{})
+            rdf=state/'graph.ttl';rdf.write_text('<urn:old> <urn:p> <urn:child> .',encoding='utf-8')
+            promotion=dict(path=str(marker),sha256=E.W.sha(marker),rdfPath=str(rdf),authoritativeRdfSha256=E.W.sha(rdf))
+            witness=dict(path=str(source),sha256=E.W.sha(source),provenance=dict(path=str(marker),sha256=E.W.sha(marker)))
+            selected=dict(plateAppearances=['48'],unresolved=[])
+            request=dict(gamePk=pk,decision=E.LEGACY_DECISION,implementationSha256='version',
+                promotion=promotion,sourceWitness=witness,selected=selected)
+            path=state/'pipeline/control/mlb-game/empty-game-addition'/pk/'requests/request.json';E.W.atomic(path,request)
+            item=dict(gamePk=pk,requestPath=str(path),requestSha256=E.W.sha(path))
+            helper=SimpleNamespace(select=lambda raw,pk,graph,indices=None:copy.deepcopy(selected))
+            with patch.object(E,'fingerprint',return_value='version'),patch.object(E.W.A.SCOPE,'active',return_value=True),\
+                    patch.object(E,'legacy_promotion',return_value=promotion),patch.object(E,'legacy_helper',return_value=helper),\
+                    patch.object(E.W,'add_game',side_effect=ValueError('owning SHACL failed')) as add,\
+                    patch.object(E.urllib.request,'urlopen',side_effect=AssertionError('No Q4L acquisition')):
+                first=E.legacy_tick(state,item,None,None,None)
+                second=E.legacy_tick(state,item,None,None,None)
+                third=E.legacy_tick(state,item,None,None,None)
+                self.assertEqual((first['attempts'],second['attempts'],third['attempts']),(1,2,2))
+                self.assertEqual(add.call_count,2)
+                repair=add.call_args.kwargs['repair']
+                self.assertEqual(repair['decisions'],dict(decision=E.LEGACY_DECISION))
+                chosen=repair['select'](source.read_bytes(),pk)
+                self.assertEqual(chosen['identityRequest']['sha256'],item['requestSha256'])
+                self.assertEqual(chosen['identityRequest']['promotion'],promotion)
+
+    def test_changed_legacy_promotion_invalidates_cached_request_without_spending_retry(self):
+        with tempfile.TemporaryDirectory() as directory:
+            state=Path(directory);pk='9001';control=state/'pipeline/control/mlb-game'
+            source=state/'input.json';source.write_bytes(b'{}')
+            marker=state/'pipeline/evidence/nifi/game-promotion'/pk/'prior.json'
+            E.W.atomic(marker,dict(promotedAtUtc='first'))
+            promotion=dict(path=str(marker),sha256=E.W.sha(marker))
+            witness=dict(path=str(source),sha256=E.W.sha(source),provenance=dict(path=str(marker),sha256=E.W.sha(marker)))
+            request=dict(gamePk=pk,decision=E.LEGACY_DECISION,implementationSha256='version',
+                promotion=promotion,sourceWitness=witness,selected=dict(plateAppearances=['48']))
+            path=control/'empty-game-addition'/pk/'requests/request.json';E.W.atomic(path,request)
+            item=dict(gamePk=pk,players=['p'],firstRoute=False,requestPath=str(path),requestSha256=E.W.sha(path))
+            scope=hashlib.sha256(json.dumps({},sort_keys=True).encode()).hexdigest()
+            plan=dict(publicationId='20261010',implementationSha256='version',activeScopeSha256=scope,
+                families=[dict(family='Q4L-legacy-batter-identity',games=[item])])
+            E.W.atomic(control/'empty-game-repair-plan.json',plan)
+            E.W.atomic(state/'serving/dashboard-current.json',dict(buildId='20261010',databasePath='unused'))
+            with patch.object(E,'fingerprint',return_value='version'),patch.object(E.W.A.SCOPE,'active',return_value=True),\
+                    patch.object(E,'legacy_promotion',return_value=dict(promotion,sha256='new-promotion')),\
+                    patch.object(E.W.A.SCOPE,'excluded_games',return_value={}),patch.object(E.W,'add_game') as add:
+                result=E.legacy_tick(state,item,None,None,None)
+                self.assertEqual((result['status'],result['attempts']),('stale-request',0));add.assert_not_called()
+                self.assertTrue(E.W.read(control/'empty-game-repair-plan.json')['requiresRediscovery'])
+                replacement=dict(plan,families=[])
+                with patch.object(E,'repair_plan',return_value=replacement) as rebuild:
+                    self.assertIsNone(E.next_game(state));rebuild.assert_called_once()
+                # Even an older exhausted receipt must reopen discovery when a
+                # different owner publishes, without waiting for SQL publication.
+                E.W.atomic(control/'empty-game-repair-plan.json',plan)
+                E.W.atomic(control/'empty-game-addition'/(pk+'.json'),dict(status='failed',attempts=2,
+                    requestSha256=item['requestSha256'],implementationSha256='version'))
+                E.W.atomic(marker.with_name('new.json'),dict(promotedAtUtc='newer'))
+                with patch.object(E,'repair_plan',return_value=replacement) as rebuild:
+                    self.assertIsNone(E.next_game(state));rebuild.assert_called_once()
 
     def test_scoring_balk_uses_existing_run_process_and_rejects_wrong_result_type(self):
         row=dict(atBatIndex='37',runnerIndex='0',runnerId='702332',resolutionKind='score',actionId='fixture-balk')

@@ -5,13 +5,40 @@ import tempfile
 import unittest
 from unittest.mock import patch
 from rdflib import RDF,URIRef
-from test_batting_admission import B,BASE,fixture
+from test_batting_admission import B,BASE,fixture,retained_identity_fixture
 
 E=B.module(B.HERE/'admission-evidence.py','existing_graph_test_evidence')
 X=E.EXISTING_GRAPH
 
 
 class ExistingGraphAdmissions(unittest.TestCase):
+    def test_raw_refresh_preserves_verified_identity_without_forgiving_missing_participation(self):
+        for missing in (False,True):
+            with self.subTest(missing=missing),tempfile.TemporaryDirectory() as temporary:
+                state=Path(temporary);retained,graph=retained_identity_fixture();current=copy.deepcopy(retained)
+                current.pop('retainedBatterActIdentities')
+                current['members'][0]['actualBatters'][1]['actIri']+='/1'
+                raw=b'{"later":"source"}'
+                current.update(sourceSha256=B.sha(raw),sourceRevision='later')
+                if missing:
+                    graph.remove((URIRef(retained['members'][0]['pa']+'/batter-act/2'),RDF.type,BASE.BatterAct))
+                rdf=state/'existing.ttl';graph.serialize(destination=rdf,format='turtle')
+                response=state/'input.json';response.write_bytes(raw)
+                promotion=dict(gamePk='1',rawSha256='original-response',authoritativeRdfSha256='original-graph',
+                    promotionManifestSha256='promotion')
+                witness=dict(kind='retained-source-response',path=str(response),sha256=B.sha(raw))
+                with patch.object(X,'SHORT',{'batting':'b1'}),patch.object(E,'module',return_value=B), \
+                     patch.object(E,'load',return_value=dict(status='withheld')), \
+                     patch.object(E.PLAYER_PARTICIPATION,'retained_source',return_value=(retained,{})), \
+                     patch.object(B,'census',return_value=current) as original:
+                    results=X.validate(E,state,promotion,witness,rdf,None,None,None)
+                    self.assertIs(B.census,original)
+                proof=E.read(results[0][0]);saved=E.read(results[0][0].with_suffix('.source.json'))
+                self.assertEqual(proof['status'],'withheld' if missing else 'admitted')
+                self.assertEqual(saved['retainedBatterActIdentities'],retained['retainedBatterActIdentities'])
+                self.assertEqual(saved['members'],retained['members'])
+                self.assertEqual(saved['sourceSha256'],B.sha(raw))
+
     def test_unchanged_shacl_distinguishes_matching_and_missing_graph_facts(self):
         for missing in (False,True):
             with self.subTest(missing=missing),tempfile.TemporaryDirectory() as temporary:

@@ -254,6 +254,39 @@ def add_game(state,game_pk,witness,java,mapper,classpath,*,repair=None):
     removed=repair['removals'](base,delta,game_pk,selected) if 'removals' in repair else Graph()
     missing=delta-base
     if not len(missing) and not len(removed):
+        if repair.get('retain_source_projection'):
+            # A verified identity choice can change the owning source census
+            # even when its existing mapping emits no new graph facts. Publish
+            # only the checked proof references; retain both graph products,
+            # build manifests, source hashes and their original counts.
+            previous=marker.get('retainedSourceProjection',{})
+            if (all(previous.get(k)==v for k,v in decisions.items())
+                    and previous.get('selectionSha256')==selection_sha
+                    and previous.get('sourceWitness')==witness):
+                EVENT.emit(state,marker_path)
+                return dict(status='already-complete',promotionEvidence=str(marker_path),**previous)
+            exact=I.retained_artifact(state,game_pk,manifest['outputSha256'],prior_rdf)
+            if (not exact.is_file() or sha(exact)!=manifest['outputSha256']
+                    or not isomorphic(base,Graph().parse(exact))):
+                raise ValueError('Retained source projection requires exact unchanged promoted RDF')
+            marker_sha=sha(marker_path)
+            fields=repair['revalidate'](marker,manifest,exact,evidence,java,classpath,selected,game_pk,delta)
+            if not fields:raise ValueError('Retained source projection produced no owning proof')
+            projection=dict(**decisions,selectionSha256=selection_sha,sourceWitness=witness,
+                basePromotionSha256=marker_sha,baseRdfSha256=manifest['outputSha256'],
+                rdfChanged=False,addedTriples=0,removedTriples=0,
+                mutation='retained-source-proof-projection',deltaPath=str(delta_path),deltaSha256=sha(delta_path),
+                effectiveMappingSha256=sha(mapping),executionContextSha256=sha(context))
+            latest=max(marker_root.glob('*.json'),key=lambda p:(read(p)['promotedAtUtc'],p.name))
+            if latest!=marker_path or sha(marker_path)!=marker_sha or sha(source_path)!=witness['sha256']:
+                raise ValueError('Retained source projection witness or promotion changed')
+            next_marker=dict(marker,pipelineRunId=run,promotedAtUtc=TX.now(),
+                retainedSourceProjection=projection,**fields)
+            candidate=evidence/'promotion.json';atomic(candidate,next_marker)
+            I.validated_promotion_record(state,candidate,game_pk,I.query_index_contract_admission())
+            promoted=marker_root/(run+'.json');atomic(promoted,next_marker)
+            EVENT.emit(state,promoted)
+            return dict(status='complete',promotionEvidence=str(promoted),**projection)
         # A matching source selection is not a receipt for the current mapping.
         # Confirm its actual triples against the current promoted graph before
         # resuming event delivery, without another graph write or transaction.

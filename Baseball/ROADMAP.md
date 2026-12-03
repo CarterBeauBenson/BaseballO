@@ -177,15 +177,27 @@ and lacks Robles's Batter Role/Act and automatic-strike pattern. Current Q4
 would also choose a different Crawford Act IRI. Credit alone cannot complete
 this game's exact B1 inventory. Preserve that explicit gap; do not duplicate
 Crawford's act, reassign its children, or weaken the graph check.
-The complete additive repair is prepared as
+The complete additive repair is accepted as
 [Q4L](archive/design-records/mlb-game-legacy-batter-act-identity-reuse/README.md),
 explicitly accepted December 3. It preserves established act identities and covers all matching
 2026 regular-season offensive exclusions with verified retained input, a unique
 terminal-batter legacy act and a missing count-award participant with no
 delivered pitches. Nonmatching legacy cases stay separate. The identity choice
 must persist through later admission refreshes, not only the initial repair.
+Q4L is implemented in the existing Empty Games repair owner. It discovers the
+approved family from prepared offensive exclusions, binds each request to its
+retained response and current promoted RDF, and selects only the missing
+participant, count-award and official-credit maps. The retained B1 census carries
+the verified existing act identity through subsequent source-only refreshes.
+The retained 822918/48 developer fixture produces 44 new triples and conforms to
+the composed owning SHACL, preserving all old triples and both Crawford swings.
+The implementation does not establish runtime completion: NiFi still owns
+addition, admission and publication of the affected rate rows.
 Successful rate repairs now receive one prompt offense build before normal
 family rotation resumes; a failed build consumes that priority too.
+An offense build waiting for participation evidence now yields until its inputs
+change instead of repeating the same blocked build. Actual admission receipts
+wake the existing SQL owner; independent metric families can continue meanwhile.
 
 The December 3 full-season API assessment serves 2,429 regular-season games:
 seven of nineteen original leaderboards have qualified players, and only Empty

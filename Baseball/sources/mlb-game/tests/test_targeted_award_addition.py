@@ -225,6 +225,56 @@ class AdditionCensusRevalidation(unittest.TestCase):
 
 
 class AdditionOutputCompletion(unittest.TestCase):
+    def test_noop_identity_projection_publishes_proofs_without_mutating_graphs_or_manifests(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            state=Path(temporary);source=state/'input.json';source.write_bytes(b'{}')
+            witness=dict(path=str(source),sha256=W.sha(source));selected=dict(identity='retained-act')
+            rdf=state/'authoritative.nt';rdf.write_text('<urn:act> <urn:has-child> <urn:swing> .\n',encoding='utf-8')
+            base=Graph().parse(rdf);original=rdf.read_bytes()
+            manifest=state/'rml.json';W.atomic(manifest,dict(mappingBaseIri='urn:mapping',outputPath=str(rdf),outputSha256=W.sha(rdf)))
+            manifest_bytes=manifest.read_bytes();old_proof=state/'old-proof.json';W.atomic(old_proof,dict(status='withheld'))
+            marker=state/'pipeline/evidence/nifi/game-promotion/1/prior.json'
+            value=dict(gamePk='1',promotedAtUtc='2026-10-01T00:00:00Z',authoritativeGraph='urn:game',
+                authoritativeTripleCount=1,queryIndexTripleCount=9,queryIndexManifestSha256='unchanged-index',
+                rmlManifest=str(manifest),rmlManifestSha256=W.sha(manifest),
+                battingAdmission=str(old_proof),battingAdmissionSha256=W.sha(old_proof))
+            W.atomic(marker,value)
+            def inputs(raw,pk,selection,context,mapping):
+                W.atomic(context,selection);mapping.write_text('existing mappings',encoding='utf-8')
+            def render(args,*unused):base.serialize(destination=args[args.index('-o')+1],format='turtle')
+            def projected(marker,manifest,exact,evidence,*unused):
+                self.assertEqual(exact,rdf)
+                proof=evidence/'batting.json';W.atomic(proof,dict(status='withheld',retainedIdentity='urn:act'))
+                return dict(battingAdmission=str(proof),battingAdmissionSha256=W.sha(proof))
+            check=Mock(side_effect=ValueError('projection SHACL failed'))
+            repair=dict(decisions=dict(decision=W.DECISION),select=lambda raw,pk:selected,
+                execution_inputs=inputs,revalidate=check,retain_source_projection=True)
+            def retained(state,pk,digest,fallback):return rdf if digest==W.sha(rdf) else manifest
+            with patch.object(W.TX,'HttpGraphStore') as store,patch.object(W.TX,'recover'),\
+                    patch.object(W.EVENT,'emit') as emit,patch.object(W.I,'retain_game_artifacts'),\
+                    patch.object(W.I,'validated_promotion_record',return_value={}),\
+                    patch.object(W.I,'retained_artifact',side_effect=retained),\
+                    patch.object(W.A,'command',side_effect=render) as command,\
+                    patch.object(W.TX,'prepare') as prepare,patch.object(W,'apply_delta') as mutation:
+                store.return_value.get.return_value=original
+                with self.assertRaisesRegex(ValueError,'projection SHACL failed'):
+                    W.add_game(state,'1',witness,None,None,None,repair=repair)
+                self.assertEqual(list(marker.parent.glob('*.json')),[marker]);emit.assert_not_called()
+                check.side_effect=projected
+                result=W.add_game(state,'1',witness,None,None,None,repair=repair)
+                self.assertEqual(result['status'],'complete');self.assertFalse(result['rdfChanged'])
+                updated=W.read(Path(result['promotionEvidence']))
+                for field in ('authoritativeTripleCount','queryIndexTripleCount','rmlManifestSha256','queryIndexManifestSha256'):
+                    self.assertEqual(updated[field],value[field])
+                self.assertEqual(W.read(Path(updated['battingAdmission']))['retainedIdentity'],'urn:act')
+                self.assertEqual(W.read(Path(updated['battingAdmission']))['status'],'withheld')
+                self.assertEqual(rdf.read_bytes(),original);self.assertEqual(manifest.read_bytes(),manifest_bytes)
+                self.assertEqual(W.read(old_proof),dict(status='withheld'))
+                repeated=W.add_game(state,'1',witness,None,None,None,repair=repair)
+                self.assertEqual(repeated['status'],'already-complete');self.assertEqual(check.call_count,2)
+                self.assertEqual(command.call_count,3)  # Existing mapping only; no query-index build.
+                prepare.assert_not_called();mutation.assert_not_called()
+
     def test_empty_output_is_failure_and_same_selection_still_checks_current_triples(self):
         with tempfile.TemporaryDirectory() as temp:
             state=Path(temp);source=state/'input.json';source.write_bytes(b'{}')

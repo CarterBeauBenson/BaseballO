@@ -85,11 +85,19 @@ def validate(evidence,state,promotion,witness,rdf,session,java,classpath):
         if existing.get('status')=='admitted' or load(evidence,state,promotion,family,adapter) is not None:continue
         version=fingerprint(evidence,adapter);output=path_for(evidence,state,promotion,family,adapter)
         owner=getattr(adapter,'B',adapter);original=owner.module
+        original_census=adapter.census
+        if family=='batting':
+            retained=evidence.PLAYER_PARTICIPATION.retained_source(evidence,state,promotion)
+            if retained and retained[0].get('retainedBatterActIdentities'):
+                adapter.census=lambda data,game:adapter.preserve_batter_identities(
+                    retained[0],original_census(data,game))
         owner.module=lambda path,name,loader=original: session if Path(path).name=='validate-shacl.py' else loader(path,name)
         try:
             proof=adapter.prove(raw=raw,game_pk=promotion['gamePk'],rdf_path=rdf,
                 output=output,java=java,classpath=classpath)
-        finally:owner.module=original
+        finally:
+            owner.module=original
+            adapter.census=original_census
         if fingerprint(evidence,adapter)!=version or evidence.sha(source_path)!=witness['sha256']:
             raise ValueError('Existing graph validation inputs changed')
         # Preserve the original graph identity and this export's separate byte

@@ -38,10 +38,14 @@ The qualification rule remains a PA in at least 40% of selected team games;
 Empty Games has no participation minimum.
 
 The [active delivery work](../ROADMAP.md#offensive-reach-delivery-work-december-3)
-tracks reader corrections, approved K2/A2/K3 source additions, official-PA
+tracks reader corrections, approved K2/A2/K3/Q4L source additions, official-PA
 checks and the SQL publication repair. Those changes do not establish a new
 population until NiFi publishes it. Its existing owner is processing the work;
 the prior complete Empty Games result remains available during that process.
+Q4L preserves verified existing Batter Act identities while filling the bounded
+count-award participation gap. Its retained identity evidence survives later
+admission checks. SQL now yields a blocked offense build until its source or
+admission inputs change; neither change establishes a new served population.
 
 The separate [Jimmy reference scorecard](JIMMY-SCORECARD.md) is available at
 `http://127.0.0.1:4173/jimmy-scorecard`: ten named players and 35 entered source

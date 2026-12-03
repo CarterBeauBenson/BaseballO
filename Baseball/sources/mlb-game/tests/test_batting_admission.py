@@ -57,7 +57,55 @@ def fixture():
     return source,graph
 
 
+def retained_identity_fixture():
+    source,graph=fixture();row=source['members'][0];pa=row['pa'];person=row['player']
+    source.update(gamePk='1',sourceConsistency='consistent',status='reconciled',issues=[],interrupted=[],
+        sourceSha256='original-source',implementationSha256=B.fingerprint())
+    row.update(atBatIndex=0,eventType='walk',officialCredit=True,actualBatters=[
+        dict(atBatIndex='0',playerId='2',actIri=pa+'/batter-act/2',pitchIds=[]),
+        dict(atBatIndex='0',playerId='1',actIri=pa+'/batter-act',pitchIds=['pitch-1'])])
+    source['retainedBatterActIdentities']=dict(
+        decision='archive/design-records/mlb-game-legacy-batter-act-identity-reuse/review.json',
+        identities=[dict(atBatIndex=0,plateAppearance=pa,player=person,role=person+'/role/batter',
+            canonicalAct=pa+'/batter-act/1',retainedAct=pa+'/batter-act',pitchIds=['pitch-1'],
+            sourceSha256='verified-witness',provenance=dict(requestSha256='verified-request'))])
+    def add(s,p,o):graph.add((URIRef(s),p,URIRef(o)))
+    other=B.BASE+'data/player/2';act=pa+'/batter-act/2';role=other+'/role/batter'
+    add(act,RDF.type,BASE.BatterAct);add(act,OBO.BFO_0000132,pa);add(act,OBO.BFO_0000055,role)
+    add(role,RDF.type,BASE.BatterRole);add(role,OBO.BFO_0000197,other)
+    judgment,decision,record=(pa+'/credit/'+v for v in ('judgment','decision','record'))
+    add(judgment,RDF.type,BASE.ScoringJudgmentAct);add(judgment,CCO.ont00001921,B.SCORING.PA_RULE)
+    add(judgment,CCO.ont00001986,decision);add(decision,RDF.type,BASE.BaseballDecisionICE)
+    add(decision,CCO.ont00001808,pa);add(decision,CCO.ont00001808,person)
+    add(record,RDF.type,BASE.BaseballEventRecord)
+    add(record,CCO.ont00001808,judgment);add(record,CCO.ont00001808,decision)
+    return source,graph
+
+
 class SourceAdmission(unittest.TestCase):
+    def test_source_projection_preserves_verified_batter_identity_and_rejects_new_aliases(self):
+        retained,_=retained_identity_fixture();current=copy.deepcopy(retained)
+        current.pop('retainedBatterActIdentities')
+        current['members'][0]['actualBatters'][1]['actIri']+='/1'
+        current['sourceSha256']='later-source'
+        before=copy.deepcopy(retained)
+        projected=B.project_census(retained,current,[0])
+        self.assertEqual(retained,before)
+        self.assertEqual(projected['members'],retained['members'])
+        self.assertEqual(projected['retainedBatterActIdentities'],retained['retainedBatterActIdentities'])
+        self.assertEqual(projected['sourceSha256'],'original-source')
+        changed=copy.deepcopy(current);changed['members'][0]['actualBatters'][1]['pitchIds'].append('different-pitch')
+        with self.assertRaisesRegex(ValueError,'actual participation changed'):
+            B.project_census(retained,changed,[0])
+        changed=copy.deepcopy(current);changed['members'][0]['actualBatters'][1]['actIri']='urn:unverified-alias'
+        with self.assertRaisesRegex(ValueError,'verified census'):
+            B.project_census(retained,changed,[0])
+        changed=copy.deepcopy(current);changed['members'][0]['actualBatters'][0]['actIri']='urn:unverified-other-alias'
+        with self.assertRaisesRegex(ValueError,'another retained Batter Act identity'):
+            B.project_census(retained,changed,[0])
+        with self.assertRaisesRegex(ValueError,'cannot introduce'):
+            B.project_census(current,retained,[0])
+
     def test_neutral_zero_count_prefix_before_pinch_hitter_is_not_mid_turn(self):
         for event_types in (['pitching_substitution'], ['mound_visit'], ['mound_visit', 'pitching_substitution'],
                             ['defensive_switch'], ['defensive_substitution'],

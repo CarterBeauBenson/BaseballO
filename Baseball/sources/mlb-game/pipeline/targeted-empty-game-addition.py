@@ -11,6 +11,7 @@ import subprocess
 import sys
 import tempfile
 import urllib.request
+from rdflib import Graph
 
 HERE=Path(__file__).resolve().parent
 spec=importlib.util.spec_from_file_location('eg1_runner',HERE/'targeted-runner-addition.py')
@@ -31,6 +32,8 @@ SELECTION_DECISION='archive/design-records/mlb-game-empty-game-remaining-selecti
 PA_CREDIT_DECISION='archive/design-records/mlb-game-official-pa-credit/review.json'
 INITIAL_CREDIT_DECISION='archive/design-records/mlb-game-initial-batter-credit-normalization/review.json'
 INITIAL_CREDIT_EVIDENCE=ROOT/Path(INITIAL_CREDIT_DECISION).parent/'evidence.json'
+LEGACY_DECISION='archive/design-records/mlb-game-legacy-batter-act-identity-reuse/review.json'
+LEGACY_PATH=HERE/'legacy-batter-act-reuse.py'
 ERROR_DECISION='archive/design-records/mlb-game-secondary-error-attribution/review.json'
 FINAL_DECISION='archive/design-records/mlb-game-empty-game-final-boundaries/review.json'
 INVENTORY=ROOT/Path(DECISION).parent/'candidate-inventory.json'
@@ -64,6 +67,114 @@ def initial_credit_case(game_pk):
     if W.read(ROOT/INITIAL_CREDIT_DECISION)['status']!='accepted':
         raise ValueError('EG4N initial credit normalization is not accepted')
     return W.read(INITIAL_CREDIT_EVIDENCE)
+
+
+def legacy_helper():
+    return W.module(LEGACY_PATH,'eg1_legacy_batter')
+
+
+def legacy_promotion(state,game_pk):
+    """Reuse the current promotion owner; never export or reconstruct RDF."""
+    utility=W.module(HERE/'targeted-offensive-attribution-addition.py','eg1_retained_utilities')
+    promotion=utility.latest_promotion(state,game_pk)
+    path=Path(promotion['path']);marker=W.read(path)
+    checked=W.I.validated_promotion_record(state,path,game_pk,W.I.query_index_contract_admission())
+    if checked['authoritativeRdfSha256']!=promotion['authoritativeRdfSha256']:
+        raise ValueError('Q4L current promotion RDF differs')
+    manifest=W.I.retained_artifact(state,game_pk,marker['rmlManifestSha256'],Path(marker['rmlManifest']))
+    content=W.read(manifest)
+    rdf=W.I.retained_artifact(state,game_pk,content['outputSha256'],Path(content['outputPath']))
+    if not rdf.is_file() or W.sha(rdf)!=promotion['authoritativeRdfSha256']:
+        raise ValueError('Q4L requires the exact retained promoted RDF')
+    return dict(promotion,rdfPath=str(rdf),graph=checked['authoritativeGraph'])
+
+
+def legacy_requests(state,publication,connection,version,excluded):
+    """Bound discovery to prepared regular-season offensive PA exclusions.
+
+    Each positive request is immutable within this existing repair owner.
+    Missing inputs and nonmatching cases remain observations in its work list.
+    """
+    if W.read(ROOT/LEGACY_DECISION)['status']!='accepted':raise ValueError('Q4L is not accepted')
+    if not connection.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='game_dimension'").fetchone():
+        return [],[]
+    query='''SELECT DISTINCT g.game_pk,g.graph_iri,p.player FROM game_dimension g
+        JOIN dashboard_player_metric p USING(graph_iri)
+        WHERE g.season=2026 AND g.game_set='regular_season' AND p.complete=0
+        AND p.reason='OFFICIAL_PA_POPULATION' AND p.metric_id IN
+        ('offensive-reach','hidden-help-rate','empty-game-rate','contribution-path-diversity','tfs','paq-2','paq-a','paq-2.1')
+        ORDER BY g.game_pk,p.player'''
+    cases={}
+    for game_pk,graph,player in connection.execute(query):
+        if game_pk not in excluded:cases.setdefault(game_pk,dict(gamePk=game_pk,graph=graph,players=[]))['players'].append(player)
+    helper=legacy_helper();utility=W.module(HERE/'targeted-offensive-attribution-addition.py','eg1_legacy_retained')
+    requests=[];held=[]
+    for game_pk,case in cases.items():
+        try:
+            promotion=legacy_promotion(state,game_pk)
+            if promotion['graph']!=case['graph']:raise ValueError('Q4L prepared graph differs from current promotion')
+            witnesses=utility.retained_witnesses(state,game_pk)
+            # The accepted worked witness is independently hash-pinned even
+            # when its old quarantine receipt was not an EG1 repair receipt.
+            if initial_credit_case(game_pk):
+                try:
+                    witness=acquire(state,game_pk,initial_credit=True)
+                    witness['provenance']=dict(path=str(INITIAL_CREDIT_EVIDENCE),sha256=W.sha(INITIAL_CREDIT_EVIDENCE))
+                    if not any(w['sha256']==witness['sha256'] for w in witnesses):witnesses.append(witness)
+                except ValueError:pass
+            if not witnesses:
+                held.append(dict(gamePk=game_pk,reason='q4l-no-retained-response'));continue
+            rdf=Graph().parse(promotion['rdfPath']);matches=[];issues=[]
+            for witness in witnesses:
+                try:
+                    raw=Path(witness['path']).read_bytes()
+                    if hashlib.sha256(raw).hexdigest()!=witness['sha256']:raise ValueError('Q4L retained response changed')
+                    selected=helper.select(raw,game_pk,rdf)
+                    requested={str(r['atBatIndex']) for r in selected.get('battingCensus',{}).get('members',[])
+                        if str(r['atBatIndex']) in selected.get('plateAppearances',[]) and
+                        ({r['player'],*(SCORING.B.BASE+'data/player/'+b['playerId'] for b in r.get('actualBatters',[]))}&set(case['players']))}
+                    if selected.get('plateAppearances'):
+                        selected=helper.select(raw,game_pk,rdf,indices=sorted(requested))
+                    if selected.get('plateAppearances'):matches.append((witness,selected))
+                    elif selected.get('unresolved'):issues.append(dict(sourceSha256=witness['sha256'],unresolved=selected['unresolved']))
+                except (ValueError,KeyError) as error:issues.append(dict(sourceSha256=witness['sha256'],error=str(error)))
+            if not matches:
+                held.append(dict(gamePk=game_pk,reason='q4l-no-supported-selection',selectionIssues=issues));continue
+            # Separate responses cannot silently choose competing identities
+            # or official-credit/award facts. Source provenance may differ.
+            def scope(selected):
+                return dict(plateAppearances=selected['plateAppearances'],context=selected['context'],
+                    mapNames=selected['mapNames'],identities=[{k:v for k,v in r.items() if k!='sourceSha256'}
+                        for r in selected['identityReuses']])
+            if any(scope(s)!=scope(matches[0][1]) for _,s in matches[1:]):
+                held.append(dict(gamePk=game_pk,reason='q4l-conflicting-retained-selections'));continue
+            witness,selected=matches[0]
+            marker=W.read(Path(promotion['path']));proof_path=Path(marker.get('battingAdmission',''))
+            if proof_path.is_file():
+                if W.sha(proof_path)!=marker.get('battingAdmissionSha256'):raise ValueError('Q4L retained B1 proof changed')
+                proof=W.read(proof_path);source_path=proof_path.with_suffix('.source.json')
+                if source_path.is_file():
+                    if W.sha(source_path)!=proof.get('sourceCensusSha256'):raise ValueError('Q4L retained B1 census changed')
+                    recorded=W.read(source_path).get('retainedBatterActIdentities',{})
+                    prior=[{k:v for k,v in r.items() if k not in {'provenance','sourceSha256'}}
+                        for r in recorded.get('identities',[])]
+                    if (recorded.get('decision')==LEGACY_DECISION and all(
+                            {k:v for k,v in r.items() if k!='sourceSha256'} in prior for r in selected['identityReuses'])):
+                        held.append(dict(gamePk=game_pk,reason='q4l-identity-already-retained'));continue
+            request=dict(decision=LEGACY_DECISION,gamePk=game_pk,
+                preparedExclusions=case,promotion=promotion,sourceWitness=witness,selected=selected,
+                implementationSha256=version)
+            data=(json.dumps(request,sort_keys=True,separators=(',',':'))+'\n').encode()
+            digest=hashlib.sha256(data).hexdigest()
+            path=state/'pipeline/control/mlb-game/empty-game-addition'/game_pk/'requests'/(digest+'.json')
+            if path.exists():
+                if path.read_bytes()!=data:raise ValueError('Q4L immutable request changed')
+            else:W.TX.atomic_bytes(path,data)
+            requests.append(dict(gamePk=game_pk,players=case['players'],firstRoute=False,
+                requestPath=str(path),requestSha256=digest))
+        except (ValueError,KeyError,OSError) as error:
+            held.append(dict(gamePk=game_pk,reason='q4l-discovery-deferred',error=str(error)))
+    return requests,held
 
 
 def official_credit_turns(state,case,connection=None,*,individual=None,counts=None):
@@ -253,6 +364,12 @@ def select(raw,game_pk,players,*,credit_turns=None):
 
 def execution_inputs(raw,game_pk,selected,context,mapping):
     W.atomic(context,selected['context'])
+    if selected.get('legacyBatterIdentityDecision'):
+        W.A.subset_mapping(game_pk,mapping,tuple(selected['mapNames']))
+        venue=str(selected['context']['gameData']['venue']['id'])
+        if not venue.isdecimal():raise ValueError('Q4L venue identity is invalid')
+        mapping.write_text(mapping.read_text(encoding='utf-8').replace('{$.gameData.venue.id}',venue),encoding='utf-8',newline='\n')
+        return
     if selected.get('officialCreditOnly'):
         W.A.subset_mapping(game_pk,mapping,tuple(name for name in SCORING.MAPS if name.startswith('OfficialPA')))
         return
@@ -272,6 +389,7 @@ def execution_inputs(raw,game_pk,selected,context,mapping):
 
 
 def shapes(game_pk,selected):
+    if selected.get('legacyBatterIdentityDecision'):return legacy_helper().shapes(game_pk,selected)
     if selected.get('officialCreditOnly'):return SCORING.shapes(selected['scoring'])
     parts=[R.shapes(game_pk,selected),BK.shapes(game_pk,selected['balks']),
         D2.shapes(game_pk,selected.get('independent',[])),SCORING.shapes(selected.get('scoring',{}))]
@@ -308,23 +426,50 @@ def project_census(field,source,selected):
     own SHACL also checks the selected source, so conflicts still fail.
     """
     if selected.get('officialCreditOnly') and field!='battingAdmission':return None
+    if selected.get('legacyBatterIdentityDecision') and field not in {'battingAdmission','clockAdmission'}:return None
     updated=copy.deepcopy(source)
     provenance=dict(decision=DECISION,sourceWitness=selected['sourceWitness'],
         projectionImplementationSha256=W.sha(Path(__file__)))
     if selected.get('initialBatterCreditDecision'):
         provenance['initialBatterCreditDecision']=selected['initialBatterCreditDecision']
+    if selected.get('legacyBatterIdentityDecision'):
+        provenance.update(decision=LEGACY_DECISION,legacyBatterIdentityDecision=LEGACY_DECISION,
+            identityRequest=selected['identityRequest'])
+        if field=='clockAdmission':
+            projected=legacy_helper().project_clock_census(source,selected)
+            if projected is None:return None
+            updated,shape,details=projected
+            return updated,shape,dict(details,identityRequest=selected['identityRequest'])
     if field=='battingAdmission':
         current=selected.get('battingCensus',{})
         selected_pas={r['subject'] for r in selected.get('scoring',{}).get('officialPACredits',[])}
         selected_pas.update(r['pa'] for r in current.get('members',[]) if r.get('compoundResultType')
             and str(r['atBatIndex']) in selected['plateAppearances'])
         if not selected_pas:return None
+        if not selected.get('legacyBatterIdentityDecision') and source.get('retainedBatterActIdentities'):
+            current=SCORING.B.preserve_batter_identities(source,current,
+                {r['atBatIndex'] for r in current['members'] if r['pa'] in selected_pas})
         new={r['pa']:r for r in current.get('members',[]) if r['pa'] in selected_pas}
         roster_matches=(source['roster']==current['roster'] or
             (selected.get('scoring',{}).get('officialPACredits') and credit_roster_matches(source,current)))
         if len(new)!=len(selected_pas) or not roster_matches:
             raise ValueError('EG4 credit witness differs from the retained roster/counts')
         updated['members']=[copy.deepcopy(new.get(r['pa'],r)) for r in source['members']]
+        if selected.get('legacyBatterIdentityDecision'):
+            old=source.get('retainedBatterActIdentities',dict(decision=LEGACY_DECISION,identities=[]))
+            incoming=current['retainedBatterActIdentities']
+            if old['decision']!=LEGACY_DECISION or incoming['decision']!=LEGACY_DECISION:
+                raise ValueError('Q4L retained identity decision differs')
+            identities=copy.deepcopy(old['identities'])
+            for row in incoming['identities']:
+                previous=[r for r in identities if r['atBatIndex']==row['atBatIndex']]
+                if previous:
+                    # A prior verified choice cannot be replaced by this job.
+                    if any({k:v for k,v in r.items() if k!='provenance'}!=row for r in previous):
+                        raise ValueError('Q4L would change a prior retained identity')
+                    continue
+                identities.append(dict(copy.deepcopy(row),provenance=copy.deepcopy(selected['identityRequest'])))
+            updated['retainedBatterActIdentities']=dict(decision=LEGACY_DECISION,identities=identities)
         indices={r['atBatIndex'] for r in new.values()}
         updated['issues']=[i for i in source['issues'] if not (
             i.get('code') in {'OFFENSIVE_REPLACEMENT_WITHIN_TURN','UNRESOLVED_COMPLETED_RESULT'} and i.get('atBatIndex') in indices)
@@ -413,6 +558,8 @@ def project_census(field,source,selected):
 
 
 def revalidate(*args):
+    if args[6].get('legacyBatterIdentityDecision'):
+        return W.revalidate(*args,shape_text=shapes,decisions=dict(decision=LEGACY_DECISION),project_census=project_census)
     decisions=dict(decision=DECISION,balkDecision=BALK_DECISION,
         automaticWalkDecision=WALK_DECISION,independentRunningDecision=INDEPENDENT_DECISION,
         reviewedWalkDecision=REVIEW_WALK_DECISION,emptySelectionDecision=SELECTION_DECISION,
@@ -493,7 +640,8 @@ def fingerprint():
         +(ROOT/'scripts/pipeline/test-query-index.ps1').read_bytes()
         +SCORING.B.fingerprint().encode()
         +R.fingerprint().encode()+INVENTORY.read_bytes()+INITIAL_CREDIT_EVIDENCE.read_bytes()
-        +(ROOT/INITIAL_CREDIT_DECISION).read_bytes()).hexdigest()
+        +(ROOT/INITIAL_CREDIT_DECISION).read_bytes()+LEGACY_PATH.read_bytes()
+        +(ROOT/LEGACY_DECISION).read_bytes()).hexdigest()
 
 
 def automatic_walk_retry(state,case,previous):
@@ -692,9 +840,13 @@ def repair_plan(state,publication,version,excluded=None):
     inventory=W.read(INVENTORY)
     excluded=W.A.SCOPE.excluded_games(state) if excluded is None else excluded
     with closing(sqlite3.connect(Path(publication['databasePath']).as_uri()+'?mode=ro&immutable=1',uri=True)) as db:
+        legacy,legacy_held=legacy_requests(state,publication,db,version,excluded)
+        held.extend(legacy_held)
+        if legacy:groups['Q4L-legacy-batter-identity']=legacy
+        legacy_games={r['gamePk'] for r in legacy}
         for number,case in enumerate(inventory['games']):
             game_pk=case['gamePk']
-            if game_pk in excluded:continue
+            if game_pk in excluded or game_pk in legacy_games:continue
             path=state/'pipeline/control/mlb-game/empty-game-addition'/(game_pk+'.json')
             try:
                 previous=W.read(path) if path.is_file() else {}
@@ -712,7 +864,7 @@ def repair_plan(state,publication,version,excluded=None):
                 held.append(dict(gamePk=game_pk,players=players,reason='no-unapplied-approved-selection'));continue
             if previous.get('implementationSha256')==version and previous.get('attempts',0)>=2:
                 held.append(dict(gamePk=game_pk,players=players,reason='retry-exhausted'))
-                if number==0:return dict(publicationId=publication['buildId'],implementationSha256=version,
+                if number==0 and not legacy:return dict(publicationId=publication['buildId'],implementationSha256=version,
                     families=[],held=held,resolvedGames=resolved,firstRouteFailed=True)
                 continue
             family='+'.join(sorted(families)) if families else 'EG1-existing-runner-patterns'
@@ -725,7 +877,7 @@ def repair_plan(state,publication,version,excluded=None):
                 families=families,held=held,resolvedGames=resolved)
 
 
-def next_game(state):
+def next_game(state,*,rediscovered=False):
     version=fingerprint()
     pointer=state/'serving/dashboard-current.json'
     if not pointer.is_file():return None
@@ -735,7 +887,7 @@ def next_game(state):
     plan=W.read(path) if path.is_file() else {}
     excluded=W.A.SCOPE.excluded_games(state)
     scope_sha=hashlib.sha256(json.dumps(excluded,sort_keys=True).encode()).hexdigest()
-    if (plan.get('publicationId'),plan.get('implementationSha256'),plan.get('activeScopeSha256'))!=(publication['buildId'],version,scope_sha):
+    if plan.get('requiresRediscovery') or (plan.get('publicationId'),plan.get('implementationSha256'),plan.get('activeScopeSha256'))!=(publication['buildId'],version,scope_sha):
         plan=repair_plan(state,publication,version,excluded);plan['activeScopeSha256']=scope_sha;W.atomic(path,plan)
     for group in plan['families']:
         for item in group['games']:
@@ -743,6 +895,12 @@ def next_game(state):
             if game_pk in excluded:continue
             receipt=state/'pipeline/control/mlb-game/empty-game-addition'/(game_pk+'.json')
             previous=W.read(receipt) if receipt.is_file() else {}
+            if item.get('requestSha256'):
+                if not legacy_request_current(state,item):
+                    invalidate_legacy_plan(state)
+                    return None if rediscovered else next_game(state,rediscovered=True)
+                if previous.get('requestSha256')==item['requestSha256'] and (previous.get('status') in SUCCESS or previous.get('attempts',0)>=2):continue
+                return dict(gamePk=game_pk,family=group['family'],publicationId=plan['publicationId'])
             if previous.get('implementationSha256')==version:
                 if previous.get('status') in SUCCESS:continue
                 if previous.get('attempts',0)>=2:
@@ -752,7 +910,84 @@ def next_game(state):
     return None
 
 
+class StaleLegacyRequest(ValueError):
+    pass
+
+
+def invalidate_legacy_plan(state):
+    path=state/'pipeline/control/mlb-game/empty-game-repair-plan.json'
+    if path.is_file():
+        plan=W.read(path);plan['requiresRediscovery']=True;W.atomic(path,plan)
+
+
+def legacy_request_current(state,item):
+    """Check only immutable input identities before skipping exhausted work."""
+    try:
+        path=Path(item['requestPath'])
+        if not path.is_file() or W.sha(path)!=item['requestSha256']:return False
+        request=W.read(path);promotion=request['promotion'];witness=request['sourceWitness']
+        paths=list((state/'pipeline/evidence/nifi/game-promotion'/item['gamePk']).glob('*.json'))
+        if not paths:return False
+        latest=max(paths,key=lambda p:(W.read(p)['promotedAtUtc'],p.name))
+        if str(latest)!=promotion['path'] or W.sha(latest)!=promotion['sha256']:return False
+        return all(Path(p).is_file() and W.sha(Path(p))==sha for p,sha in (
+            (witness['path'],witness['sha256']),(witness['provenance']['path'],witness['provenance']['sha256'])))
+    except (ValueError,KeyError,OSError):return False
+
+
+def legacy_tick(state,item,java,mapper,classpath):
+    """Execute one immutable Q4L request through the existing additive owner."""
+    game_pk=item['gamePk'];request_path=Path(item['requestPath']);request_sha=item['requestSha256']
+    owner=(state/'pipeline/control/mlb-game/empty-game-addition'/game_pk/'requests').resolve()
+    if not request_path.resolve().is_relative_to(owner) or not request_path.is_file() or W.sha(request_path)!=request_sha:
+        invalidate_legacy_plan(state)
+        raise ValueError('Q4L immutable request identity differs')
+    request=W.read(request_path)
+    receipt=state/'pipeline/control/mlb-game/empty-game-addition'/(game_pk+'.json')
+    previous=W.read(receipt) if receipt.is_file() else {}
+    if previous.get('requestSha256')==request_sha and (previous.get('status') in SUCCESS or previous.get('attempts',0)>=2):return previous
+    result=dict(gamePk=game_pk,decision=LEGACY_DECISION,requestPath=str(request_path),requestSha256=request_sha,
+        implementationSha256=request['implementationSha256'],sourceWitness=request['sourceWitness'],
+        checkedAtUtc=W.TX.now(),attempts=previous.get('attempts',0)+1 if previous.get('requestSha256')==request_sha else 1)
+    try:
+        if W.read(ROOT/LEGACY_DECISION)['status']!='accepted':raise ValueError('Q4L is not accepted')
+        if request['gamePk']!=game_pk or request['decision']!=LEGACY_DECISION:raise ValueError('Q4L request scope differs')
+        if not W.A.SCOPE.active(state,game_pk):raise ValueError('Q4L game is outside active scope')
+        if fingerprint()!=request['implementationSha256']:raise StaleLegacyRequest('Q4L implementation changed; rediscover request')
+        promotion=legacy_promotion(state,game_pk)
+        if promotion!=request['promotion']:raise StaleLegacyRequest('Q4L current promotion changed; rediscover request')
+        witness=request['sourceWitness'];provenance=witness['provenance']
+        if not Path(provenance['path']).is_file() or W.sha(Path(provenance['path']))!=provenance['sha256']:
+            raise StaleLegacyRequest('Q4L retained source provenance changed; rediscover request')
+        if not Path(witness['path']).is_file():raise StaleLegacyRequest('Q4L retained response is unavailable; rediscover request')
+        raw=Path(witness['path']).read_bytes()
+        if hashlib.sha256(raw).hexdigest()!=witness['sha256']:raise StaleLegacyRequest('Q4L retained response changed; rediscover request')
+        selected=legacy_helper().select(raw,game_pk,Graph().parse(promotion['rdfPath']),indices=request['selected']['plateAppearances'])
+        if selected!=request['selected']:raise ValueError('Q4L selected source or identity changed')
+        selected.update(legacyBatterIdentityDecision=LEGACY_DECISION,sourceWitness=witness,
+            identityRequest=dict(path=str(request_path),sha256=request_sha,promotion=promotion,sourceSha256=witness['sha256']))
+        result.update(W.add_game(state,game_pk,witness,java,mapper,classpath,repair=dict(
+            decisions=dict(decision=LEGACY_DECISION),select=lambda raw,pk:selected,
+            retain_source_projection=True,
+            execution_inputs=execution_inputs,revalidate=revalidate,
+            validation_scope='q4l-selected-participation-count-award-credit-and-retained-admissions')))
+        result['unresolved']=selected['unresolved']
+    except StaleLegacyRequest as error:
+        result.update(status='stale-request',error=str(error),
+            attempts=previous.get('attempts',0) if previous.get('requestSha256')==request_sha else 0)
+        invalidate_legacy_plan(state)
+    except Exception as error:result.update(status='failed',error=str(error))
+    W.atomic(receipt,result)
+    return result
+
+
 def tick(state,game_pk,java,mapper,classpath):
+    plan_path=state/'pipeline/control/mlb-game/empty-game-repair-plan.json'
+    if plan_path.is_file():
+        plan=W.read(plan_path)
+        item=next((r for family in plan.get('families',[]) for r in family['games']
+            if r['gamePk']==game_pk and r.get('requestPath')),None)
+        if item:return legacy_tick(state,item,java,mapper,classpath)
     case=approved_case(game_pk)
     if not W.A.SCOPE.active(state,game_pk):return dict(gamePk=game_pk,status='outside-active-scope')
     path=state/'pipeline/control/mlb-game/empty-game-addition'/(game_pk+'.json')
