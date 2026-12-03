@@ -11,6 +11,9 @@ it. Use [`../../ROADMAP.md`](../../ROADMAP.md), the active subsystem READMEs,
 and machine-readable contracts for current behavior. The list below highlights
 important records but is not intended to enumerate every archived package.
 
+- [EG4N](mlb-game-initial-batter-credit-normalization/README.md), accepted
+  December 3, 2026: initial lineup-prefix normalization before one actual-batter
+  replacement, with one targeted official-PA-credit addition.
 - [K3A and K3B](mlb-game-terminal-compound-selection/README.md), accepted
   December 3, 2026: terminal compound selection and corroborated runner-chain
   evidence, with five retained-input targeted additions.

@@ -1,13 +1,13 @@
 # EG4N: distinguish an initial lineup change from an actual-batter replacement
 
-Status: **under review**, December 3, 2026. This package contains no executable
-change and records no approval. It proposes no ontology term, object property,
+Status: **accepted**, December 3, 2026. The user explicitly answered
+**Approve EG4N**. This decision is published separately before implementation. It proposes no ontology term, object property,
 identity, new attribution rule or pipeline. It clarifies one selection boundary
 in the already accepted official-PA scoring pattern.
 
-## One named clarification
+## Accepted named clarification
 
-**Approve EG4N:** when a fully reconciled initial PH prefix occurs at an
+**Accepted EG4N:** when a fully reconciled initial PH prefix occurs at an
 untouched 0-0 count, may official-credit selection ignore only its outgoing
 players who never actually participate in that PA, then require exactly one
 replacement between two actual batters? An accepted automatic count award may
@@ -16,7 +16,7 @@ Apply this generic selection and the targeted repair of **822918 / PA 48**
 through the existing official-PA pattern and dependencies. Genuine repeated
 actual-batter chains remain withheld.
 
-The [EG4 decision](../../archive/design-records/mlb-game-official-pa-credit/README.md)
+The [EG4 decision](../../../archive/design-records/mlb-game-official-pa-credit/README.md)
 says repeated or ambiguous replacement chains remain withheld. Its current
 implementation counts every PH roster-change record before distinguishing
 actual participants. The clarification specifies whether an untouched initial
@@ -72,7 +72,7 @@ its raw-source SHA is
 Neither hash may be relabeled. The additive owner must reconcile the selected
 existing PA/person/act identities against the current promoted graph.
 
-## Generic selection proposed
+## Accepted generic selection
 
 1. First require the existing complete source, roster, operative-review,
    actual-participation and substitution-chain reconciliation. Preserve all
@@ -106,12 +106,12 @@ genuinely ambiguous chain or a missing observation.
 
 ## Existing meanings and field inventory
 
-- [Q4 actual batting participation](../../archive/design-records/substituted-batter-participation/README.md):
+- [Q4 actual batting participation](../../../archive/design-records/substituted-batter-participation/README.md):
   an initial lineup replacement alone creates no outgoing Batter Act, while
   actual batters retain separate acts and persistent roles.
-- [Q5 automatic count awards](../../archive/design-records/automatic-count-awards/README.md):
+- [Q5 automatic count awards](../../../archive/design-records/automatic-count-awards/README.md):
   an evidenced non-pitch award changes the count without creating a Pitch Act.
-- [EG4 official PA credit](../../archive/design-records/mlb-game-official-pa-credit/README.md):
+- [EG4 official PA credit](../../../archive/design-records/mlb-game-official-pa-credit/README.md):
   actual participation and official credit are separate; credit uses the existing
   scoring-judgment/decision pattern and independent totals.
 
@@ -138,7 +138,7 @@ flowchart LR
   PA -->|BFO_0000117 has part| Later[Later actual Batter Act]
 ```
 
-## Execution only after the named answer
+## Execution after publishing this named acceptance
 
 Publish the accepted EG4N decision separately before implementation. Apply the
 generic normalization in the existing official-credit selector, with the

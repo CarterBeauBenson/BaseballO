@@ -1,0 +1,45 @@
+{
+  "$schema": "../../../governance/proposal-review.schema.json",
+  "artifactType": "baseballo-semantic-proposal-review",
+  "schemaVersion": 1,
+  "proposalId": "mlb-game-initial-batter-credit-normalization",
+  "title": "EG4N initial untouched PH-prefix normalization before official PA credit",
+  "status": "accepted",
+  "proposedIris": [],
+  "artifacts": {
+    "competencyQuestions": [
+      {
+        "path": "README.md",
+        "sha256": "60dcb7b25dc506cbd19606e6d62bea5bb9f78edd96f9fdc9f0705315681c8a3b"
+      }
+    ],
+    "sourceEvidence": [
+      {
+        "path": "evidence.json",
+        "sha256": "6097e631e1c1c464648d15bb665f91730841a451f36813ca34abc984ff217c65"
+      }
+    ],
+    "fieldSelectionInventory": [
+      {
+        "path": "README.md",
+        "sha256": "60dcb7b25dc506cbd19606e6d62bea5bb9f78edd96f9fdc9f0705315681c8a3b"
+      }
+    ],
+    "sourceIndependentMermaid": [
+      {
+        "path": "README.md",
+        "sha256": "60dcb7b25dc506cbd19606e6d62bea5bb9f78edd96f9fdc9f0705315681c8a3b"
+      }
+    ]
+  },
+  "ontologistDecision": {
+    "disposition": "accepted",
+    "decidedBy": "Carter Beau Benson",
+    "decidedAt": "2026-12-03",
+    "rationale": "User explicitly answered \"Approve EG4N\" on December 3, 2026. Normalize only a fully reconciled untouched initial 0-0 PH prefix whose outgoing people never participate, then retain exactly one actual-batter replacement under EG4. Include generic future selection, targeted official-credit facts and dependencies for822918/48, and scoped semantic/context/proof pin updates. True repeated actual-batter chains remain withheld. No new terms, acquisition or rebuild.",
+    "authorizedArtifacts": [
+      "Baseball/scripts/pipeline/prepare-rml-context.py",
+      "Baseball/governance/semantic-freeze.json"
+    ]
+  }
+}
