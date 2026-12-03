@@ -216,6 +216,51 @@ class DashboardFamilies(unittest.TestCase):
         attempts['offense'].update(notification='changed-source',attempts=3)
         self.assertEqual(choose(),'defense')
 
+    def test_compound_attribution_and_batting_repairs_prioritize_once_without_an_empty_game_plan(self):
+        owner=D.module(D.ROOT/'serving/family_build.py','test_rate_repair_priority')
+        families=['offense','defense','combined','other']
+        published={'offense':dict(buildId='before-rate-repair',
+            sourceSnapshotCapturedAtUtc='2026-12-03T15:00:00Z',familyNotificationKey='old')}
+        control=self.state/'pipeline/control/mlb-game'
+        cases=[('compound-addition',dict(status='complete')),
+            ('compound-addition',dict(status='already-complete')),
+            ('offensive-attribution-addition',dict(status='complete')),
+            ('offensive-attribution-addition',dict(status='already-present')),
+            ('batting-witness-recovery',dict(status='complete',playerStatus='admitted',rdfChanged=False)),
+            ('admission-evidence',dict(status='refreshed',refreshed=['batting'],battingStatus='admitted')),
+            ('admission-evidence',dict(status='current',refreshed=['batting','runner-boundary'],
+                existingGraphOutcomes={'batting':'admitted','runner-boundary':'withheld'})),
+            ('admission-evidence',dict(status='partial-refreshed',refreshed=['player-participation'],rosterComplete=True))]
+        for directory,fields in cases:
+            with self.subTest(directory=directory,fields=fields):
+                receipt=control/directory/'101.json';receipt.parent.mkdir(parents=True,exist_ok=True)
+                row=dict(gamePk='101',checkedAtUtc='2026-12-03T16:00:00Z',**fields)
+                receipt.write_text(json.dumps(row),encoding='utf-8')
+                repaired=owner.completed_offense_repair(self.state,published)
+                self.assertEqual(repaired,datetime(2026,12,3,16,tzinfo=timezone.utc))
+                attempts={'offense':dict(notification='old',attempts=1,attemptedAtUtc='2026-12-03T14:00:00Z')}
+                self.assertEqual(owner.choose(families,published,attempts,'new','auto',False,repaired_offense=repaired),'offense')
+                attempts['offense'].update(notification='new',status='family-failed',attemptedAtUtc='2026-12-03T16:01:00Z')
+                self.assertEqual(owner.choose(families,published,attempts,'new','auto',False,repaired_offense=repaired),'defense')
+                attempts['offense'].update(attempts=3,attemptedAtUtc='2026-12-03T14:00:00Z')
+                self.assertEqual(owner.choose(families,published,attempts,'new','auto',False,repaired_offense=repaired),'defense')
+                for change in (dict(status='failed'),dict(gamePk='102'),dict(checkedAtUtc='2026-12-03T14:00:00Z')):
+                    receipt.write_text(json.dumps(dict(row,**change)),encoding='utf-8')
+                    self.assertIsNone(owner.completed_offense_repair(self.state,published))
+                receipt.unlink()
+        receipt=control/'batting-witness-recovery/101.json'
+        for status in ('withheld','source-unresolved','waiting-for-memory'):
+            receipt.write_text(json.dumps(dict(gamePk='101',status=status,playerStatus='withheld',
+                checkedAtUtc='2026-12-03T16:00:00Z')),encoding='utf-8')
+            self.assertIsNone(owner.completed_offense_repair(self.state,published))
+        receipt.unlink()
+        receipt=control/'admission-evidence/101.json'
+        for fields in (dict(refreshed=['batting'],battingStatus='withheld'),
+                       dict(refreshed=['defensive'],existingGraphOutcomes={'defensive':'admitted'}),
+                       dict(refreshed=['player-participation'],rosterComplete=False),dict(refreshed=[])):
+            receipt.write_text(json.dumps(dict(gamePk='101',status='current',checkedAtUtc='2026-12-03T16:00:00Z',**fields)),encoding='utf-8')
+            self.assertIsNone(owner.completed_offense_repair(self.state,published))
+
     def test_legacy_offensive_values_survive_migration_without_a_graph_read(self):
         del self.args.family
         legacy=D.build(self.args);self.assertEqual(legacy['status'],'published',legacy)

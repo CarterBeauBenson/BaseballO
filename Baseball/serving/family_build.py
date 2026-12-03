@@ -65,6 +65,25 @@ def completed_offense_repair(state, published):
                     or 'player-participation' not in row.get('refreshed',[])):continue
             completed=row.get('checkedAtUtc')
             if completed:latest=max(latest,datetime.fromisoformat(completed.replace('Z','+00:00')))
+    # These owners also repair offensive results, independently of the Empty
+    # Games plan. Their receipts schedule a build; they never admit its data.
+    for owner in ('compound-addition','offensive-attribution-addition','batting-witness-recovery','admission-evidence'):
+        for receipt in (path.parent/owner).glob('*.json'):
+            if not receipt.stem.isdecimal():continue
+            row=json.loads(receipt.read_text(encoding='utf-8'))
+            if row.get('gamePk')!=receipt.stem:continue
+            if owner=='admission-evidence':
+                refreshed=row.get('refreshed',[])
+                batting=('batting' in refreshed and (row.get('battingStatus')=='admitted'
+                    or row.get('existingGraphOutcomes',{}).get('batting')=='admitted'))
+                players=('player-participation' in refreshed and row.get('rosterComplete') is True)
+                if (row.get('status') not in {'current','refreshed','partial-refreshed','partial'}
+                        or not (batting or players)):continue
+            elif owner=='batting-witness-recovery':
+                if row.get('status')!='complete' or row.get('playerStatus')!='admitted':continue
+            elif row.get('status') not in {'complete','already-complete','already-present'}:continue
+            completed=row.get('checkedAtUtc')
+            if completed:latest=max(latest,datetime.fromisoformat(completed.replace('Z','+00:00')))
     return latest if latest>datetime.fromisoformat(captured.replace('Z','+00:00')) else None
 
 
@@ -74,7 +93,7 @@ def choose(families, published, attempts, notification, requested, force, *, rep
     pending=[f for f in families if force or published.get(f,{}).get('familyNotificationKey')!=notification]
     ready=[f for f in pending if attempts.get(f,{}).get('notification')!=notification or
            attempts[f].get('attempts',0)<3]
-    # Publish completed Empty Games repairs once before continuing rotation.
+    # Publish completed offensive repairs once before continuing rotation.
     # A failed attempt consumes that priority too; it cannot monopolize the
     # worker while independent families remain ready. Retry limits still apply.
     attempted=attempts.get('offense',{}).get('attemptedAtUtc')
