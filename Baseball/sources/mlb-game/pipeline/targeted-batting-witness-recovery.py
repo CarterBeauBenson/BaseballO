@@ -1,7 +1,8 @@
-"""Recover nine retired B1 witnesses through the existing NiFi repair owner.
+"""Recover named retired B1 witnesses through the existing NiFi repair owner.
 
-September 30 answer 1 authorizes named-game recovery; EG1 records these exact
-player/count failures. This does not reopen completed Empty Games or run RML.
+September 30 answer 1 authorizes named-game recovery; the inventory records
+exact interrupted-turn and replacement failures within EG1's named games.
+This does not reopen completed Empty Games or run RML.
 The unchanged B1 projection and player SHACL own the resulting decisions.
 """
 import argparse
@@ -53,7 +54,16 @@ def approved_cases():
     candidates = {(g['gamePk'], p['player']) for g in eg1['games'] for p in g['excludedPlayerGames']
                   if p['reason'] == 'OFFICIAL_PA_POPULATION'}
     for case in inventory['games']:
-        if (case['gamePk'], case['player']) not in candidates:
+        issue = case['recordedFailure']['issue']
+        if issue.get('code') == 'OFFENSIVE_REPLACEMENT_WITHIN_TURN':
+            # These exact replacement failures were recorded after EG1's
+            # original player list. The standing recovery authority is for
+            # named games; current proof and original census must still agree.
+            if (case['gamePk'] not in {game for game, player in candidates}
+                    or issue.get('atBatIndex') != case['atBatIndex']
+                    or not B.integer(issue.get('eventIndex'))):
+                raise ValueError('B1 replacement recovery lacks its exact named-game event')
+        elif (case['gamePk'], case['player']) not in candidates:
             raise ValueError('B1 recovery player is outside the recorded PA-count inventory')
     return inventory['games']
 
@@ -72,6 +82,12 @@ def latest_promotion(state, game_pk):
 
 
 def matching_issue(issues, case):
+    recorded = case.get('recordedFailure', {}).get('issue', {})
+    if recorded.get('code') == 'OFFENSIVE_REPLACEMENT_WITHIN_TURN':
+        return [i for i in issues if i.get('code') == recorded['code']
+                and i.get('atBatIndex') == case['atBatIndex']
+                and B.integer(recorded.get('eventIndex'))
+                and i.get('eventIndex') == recorded['eventIndex']]
     return [i for i in issues if i.get('code') == 'UNRESOLVED_COMPLETED_RESULT'
             and i.get('atBatIndex') == case['atBatIndex'] and i.get('eventType') == case['eventType']]
 
@@ -93,8 +109,6 @@ def next_game(state):
         previous = E.read(receipt) if receipt.is_file() else {}
         if finished(previous, key): continue
         pointer = state/CONTROL/(pk+'.request.json')
-        if previous.get('workKey') == key and pointer.is_file():
-            return dict(gamePk=pk, family='batting-witness-recovery')
         try: proof = P.load(E, state, promotion)
         except ValueError as error:
             E.atomic(receipt, dict(gamePk=pk, workKey=key, status='waiting-for-player-proof',
@@ -105,6 +119,8 @@ def next_game(state):
         if person.get('status') != 'withheld' or not matching_issue(person.get('issues', []), case):
             E.atomic(receipt, dict(gamePk=pk, workKey=key, status='no-longer-needed', checkedAtUtc=now()))
             continue
+        if previous.get('workKey') == key and pointer.is_file():
+            return dict(gamePk=pk, family='batting-witness-recovery')
         try: retained = P.retained_source(E, state, promotion)
         except (ValueError, KeyError, TypeError, IndexError) as error:
             E.atomic(receipt, dict(gamePk=pk, workKey=key, status='source-unresolved',
@@ -112,15 +128,34 @@ def next_game(state):
             continue
         if retained is None: continue
         source, witness = retained
-        if witness.get('kind') != 'retained-b1-census' or source.get('sourceSha256') != promotion['rawSha256']:
-            raise ValueError('B1 recovery requires its original retained census')
-        rows = [r for r in source['members'] if r['atBatIndex'] == case['atBatIndex']]
-        if len(rows) != 1 or rows[0]['player'] != case['player'] or rows[0]['eventType'] != case['eventType']:
-            raise ValueError('B1 recovery selected turn differs from the recorded player')
+        resolved = False
+        try:
+            if witness.get('kind') != 'retained-b1-census' or source.get('sourceSha256') != promotion['rawSha256']:
+                raise ValueError('B1 recovery requires its original retained census')
+            rows = [r for r in source['members'] if r['atBatIndex'] == case['atBatIndex']]
+            if len(rows) != 1 or rows[0]['player'] != case['player'] or rows[0]['eventType'] != case['eventType']:
+                raise ValueError('B1 recovery selected turn differs from the recorded player')
+            if case.get('recordedFailure', {}).get('issue', {}).get('code') == 'OFFENSIVE_REPLACEMENT_WITHIN_TURN':
+                original = E.read(Path(witness['path']))
+                if E.sha(Path(witness['path'])) != witness['sha256'] or not matching_issue(original.get('issues', []), case):
+                    raise ValueError('B1 replacement recovery differs from its original event index')
+                if not matching_issue(source.get('issues', []), case):
+                    # A retained response may already have resolved the census
+                    # while the graph proof awaits refresh. Reuse that accepted
+                    # projection with original counts; do not acquire again.
+                    B.project_census(original, source, [case['atBatIndex']])
+                    # Validate only this selected change without undoing other
+                    # authorized projections already returned by the owner.
+                    resolved = True
+        except (OSError, ValueError, KeyError, TypeError, IndexError) as error:
+            E.atomic(receipt, dict(gamePk=pk, workKey=key, status='source-unresolved',
+                error=str(error), checkedAtUtc=now(), rdfChanged=False))
+            continue
         request = dict(gamePk=pk, case=case, workKey=key, implementationSha256=version,
             scopeDecision=DECISION, authority=E.read(INVENTORY)['authority'], promotion=promotion,
             currentFailure=dict(playerProofSha256=proof['proofSha256'], issues=person['issues']),
             sourceCensus=source, retainedSourceEvidence=witness)
+        if resolved: request['retainedCensusResolved'] = True
         request_sha = digest(request)
         request_path = state/CONTROL/'requests'/pk/(request_sha+'.json')
         if request_path.exists():
@@ -220,12 +255,24 @@ def tick(state, game_pk, java, classpath, endpoint='http://127.0.0.1:3031/baseba
         if promotion != request['promotion']: raise ValueError('B1 recovery promotion changed')
         scope = E.module(HERE/'work_scope.py', 'batting_recovery_execution_scope')
         if not scope.active(state, game_pk): raise ValueError('B1 recovery game is outside active scope')
-        witness = acquire(state, request, request_path); result['sourceWitness'] = witness
-        raw = Path(witness['path']).read_bytes()
-        if B.sha(raw) != witness['sha256']: raise ValueError('B1 witness changed before its census')
+        original = request['retainedSourceEvidence']
+        provenance = dict(original)
+        if not request.get('retainedCensusResolved'):
+            witness = acquire(state, request, request_path)
+            result['sourceWitness'] = witness
+            raw = Path(witness['path']).read_bytes()
+            if B.sha(raw) != witness['sha256']: raise ValueError('B1 witness changed before its census')
         try:
-            current = B.census(raw, game_pk)
-            source = B.project_census(request['sourceCensus'], current, [approved['atBatIndex']])
+            if request.get('retainedCensusResolved'):
+                source = request['sourceCensus']
+                witness = original.get('additionalSourceEvidence', original)
+                if E.sha(Path(witness['path'])) != witness['sha256']:
+                    raise ValueError('Resolved B1 census witness changed')
+            else:
+                current = B.census(raw, game_pk)
+                source = B.project_census(request['sourceCensus'], current, [approved['atBatIndex']])
+                provenance['additionalSourceEvidence'] = witness
+            result['sourceWitness'] = witness
         except (ValueError, KeyError, TypeError, IndexError) as error:
             result.update(status='source-unresolved', error=str(error))
         else:
@@ -233,11 +280,9 @@ def tick(state, game_pk, java, classpath, endpoint='http://127.0.0.1:3031/baseba
             if memory is not None and memory < 1024**3:
                 result.update(status='waiting-for-memory', availableMemoryBytes=memory)
             else:
-                original = request['retainedSourceEvidence']
                 if E.sha(Path(original['path'])) != original['sha256']:
                     raise ValueError('Original B1 census witness changed')
-                provenance = dict(original, additionalSourceEvidence=witness,
-                    sourceRecoveryRequest=dict(path=str(request_path), sha256=E.sha(request_path)))
+                provenance['sourceRecoveryRequest'] = dict(path=str(request_path), sha256=E.sha(request_path))
                 preserve_prior(state, promotion, request_path)
                 proof = P.prove(E, state, promotion, (source, provenance), java, classpath, endpoint)
                 person = next(p for p in proof['players'] if p['player'] == approved['player'])

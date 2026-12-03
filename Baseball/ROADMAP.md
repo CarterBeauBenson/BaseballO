@@ -124,13 +124,19 @@ check. PA evidence now publishes atomically at immutable content-addressed
 paths. Existing valid references remain usable; a changed legacy dependency
 requires its owning check to run again rather than aborting unrelated SQL work.
 
-Nine remaining interrupted-turn cases have no retained complete response.
+Nine interrupted-turn and seven separately recorded substitution cases have no
+retained complete response. Five substitution cases have current withheld
+player proofs; two first need the existing admission owner to refresh theirs.
 The existing September 30 named-game recovery authorization covers these exact
 recorded failures. The runner repair owner can recover their witnesses with
 two recorded acquisition attempts per case/promotion, preserve the original
 census and refresh the selected player checks against existing RDF. This branch
 runs no RML and changes no RDF; it is separate from K2 and A2's retained-input
 limits. Completion still requires the resulting published player rows.
+The original nine requests and acquisition budgets remain intact. If another
+owner supplies a resolving retained witness first, reuse it for the selected
+graph check without acquiring again. Do not treat historical failure evidence
+as a current player proof, or let one conflicting source stall other cases.
 
 Five additional retained compound-result cases are documented in
 [K3](archive/design-records/mlb-game-terminal-compound-selection/README.md). Four have

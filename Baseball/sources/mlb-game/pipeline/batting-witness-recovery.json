@@ -2,7 +2,7 @@
   "artifactType": "baseballo-batting-witness-recovery-inventory",
   "schemaVersion": 1,
   "recordedOn": "2026-12-03",
-  "scope": "Recover source witnesses for only these recorded interrupted-turn PA-count failures. Existing B1 source census and player graph checks only; no RML or RDF mutation. Preserve original roster, official counts, source identity and every unrelated obligation.",
+  "scope": "Recover source witnesses for only these recorded interrupted-turn and offensive-replacement PA-count failures in named games. Existing B1 source census and player graph checks only; no RML or RDF mutation. Preserve original roster, official counts, source identity and every unrelated obligation. Skip any player already resolved; stale proofs wait for the existing admission owner.",
   "authority": [
     {
       "path": "archive/design-records/metric-repair-scope-2026-09-30/answers.md",
@@ -169,6 +169,139 @@
         "sourceCensusSha256": "df3025d8d0371e4b107096265544010ce281141b1ac7b46b41135dc6f8156455",
         "implementationSha256": "9f58d035a0d434e5bfe76349175ab08d3a7fb0ecf6d0ac637303f509aee07fb3",
         "promotionManifestSha256": "26ff04def0e5feb75a40398c343b6fb220dd6d046d55a161a86710e92e2f410b"
+      }
+    },
+    {
+      "gamePk": "822738",
+      "player": "https://baseballontology.org/data/player/678391",
+      "atBatIndex": 67,
+      "eventType": "field_out",
+      "recordedFailure": {
+        "issue": {
+          "atBatIndex": 67,
+          "code": "OFFENSIVE_REPLACEMENT_WITHIN_TURN",
+          "eventIndex": 2
+        },
+        "playerProofSha256": "86174a3efc739c1b41f6443a0755231f5316e8e0751078be002cca7ae3261b85",
+        "sourceCensusSha256": "b1337cd0569d2e93422469160c5ea1b667e790451250cbcc22a03a542cca68ff",
+        "implementationSha256": "9f58d035a0d434e5bfe76349175ab08d3a7fb0ecf6d0ac637303f509aee07fb3",
+        "promotionManifestSha256": "5a97691283370296afca8b610c52ba241b5448d0551065190b97e33e79029ac4",
+        "retainedCensusSha256": "26fd53623a4e0884d14c7b03326d4fd8d32bf27f3d5c675460e60e3e1a250c4c",
+        "proofStatusAtDiscovery": "current-withheld"
+      }
+    },
+    {
+      "gamePk": "823006",
+      "player": "https://baseballontology.org/data/player/801501",
+      "atBatIndex": 65,
+      "eventType": "strikeout",
+      "recordedFailure": {
+        "issue": {
+          "atBatIndex": 65,
+          "code": "OFFENSIVE_REPLACEMENT_WITHIN_TURN",
+          "eventIndex": 2
+        },
+        "playerProofSha256": "64685e0a425983173492d93df5ef155057b7e54809850b65ca75061be45ab365",
+        "sourceCensusSha256": "4131159821292848c6da5be9f23ee19bfb172495897b638c6688ecf77bcd1d03",
+        "implementationSha256": "9f58d035a0d434e5bfe76349175ab08d3a7fb0ecf6d0ac637303f509aee07fb3",
+        "promotionManifestSha256": "4acc6a4f68eb53c41486c9d782ef6091ef07877c5279eb2963f962a2b341b561",
+        "retainedCensusSha256": "c2aa5ab2fe58d5ab445627eaf8d308e372d86fdf97f47d35bc55f6c3df2466c3",
+        "proofStatusAtDiscovery": "current-withheld"
+      }
+    },
+    {
+      "gamePk": "823632",
+      "player": "https://baseballontology.org/data/player/596103",
+      "atBatIndex": 61,
+      "eventType": "strikeout",
+      "recordedFailure": {
+        "issue": {
+          "atBatIndex": 61,
+          "code": "OFFENSIVE_REPLACEMENT_WITHIN_TURN",
+          "eventIndex": 2
+        },
+        "playerProofSha256": "c89b13d6ded62288073b594a1ce0c34927bc4386dac8f877419be912af59c784",
+        "sourceCensusSha256": "288a38bb89bf926fd759bc49c537156059fa18cb9237376233ee68280a6315fa",
+        "implementationSha256": "0ea85bfbe665fc0a4b7cff986614076bdbc4e64d726d99b48b8fb3489617c806",
+        "promotionManifestSha256": "677636ce69b736f556090aea6e523480139100b26ce9c530a2f846d617bf43e7",
+        "retainedCensusSha256": "043f61032edd07b1264506e6ac4bd04053abe55c256cea39619df555e70040d0",
+        "proofStatusAtDiscovery": "retained-withheld-awaiting-refresh"
+      }
+    },
+    {
+      "gamePk": "824051",
+      "player": "https://baseballontology.org/data/player/624428",
+      "atBatIndex": 55,
+      "eventType": "walk",
+      "recordedFailure": {
+        "issue": {
+          "atBatIndex": 55,
+          "code": "OFFENSIVE_REPLACEMENT_WITHIN_TURN",
+          "eventIndex": 3
+        },
+        "playerProofSha256": "1abf1e5047f7e4ef90fcf41ae4005dd87ad03181d2b280ef3e718ce29381f6c0",
+        "sourceCensusSha256": "6c40b74a060986bb6e34d37a28d867f8e9c11a70d1b0ac9d936f04a898a100a1",
+        "implementationSha256": "0ea85bfbe665fc0a4b7cff986614076bdbc4e64d726d99b48b8fb3489617c806",
+        "promotionManifestSha256": "7cfeeb3318c38b2f5db73ea951e829fa1e9b8504e65b0fa88e8e5eeb4c4b7458",
+        "retainedCensusSha256": "05b22e522c01c5ef28a51b1f460d56df67b37dd6fdad2a73cc39eb85eb5bbcd0",
+        "proofStatusAtDiscovery": "retained-withheld-awaiting-refresh"
+      }
+    },
+    {
+      "gamePk": "824621",
+      "player": "https://baseballontology.org/data/player/664702",
+      "atBatIndex": 64,
+      "eventType": "field_out",
+      "recordedFailure": {
+        "issue": {
+          "atBatIndex": 64,
+          "code": "OFFENSIVE_REPLACEMENT_WITHIN_TURN",
+          "eventIndex": 2
+        },
+        "playerProofSha256": "112a789656b9a7ff547745fc8ede1a2c03015c628dc526a05e6149e5a0c4675b",
+        "sourceCensusSha256": "cf231a12ad14a4b5d05d86285a34b7bc62f4b369dddb6ade7c18c3f43d9d5fd1",
+        "implementationSha256": "343befe7a01fe3da57ee7b843b909c7882390d7dbca38e0b3ba2ed916c4138aa",
+        "promotionManifestSha256": "975f121cefd243707e4ad155a32642148922c95782ad78027c4d29b0810db9c2",
+        "retainedCensusSha256": "a7e6a0546c17333c689ec6f4086fc49b053443cbcf3fc1516e59324bfa9bd6e4",
+        "proofStatusAtDiscovery": "current-withheld"
+      }
+    },
+    {
+      "gamePk": "824951",
+      "player": "https://baseballontology.org/data/player/666139",
+      "atBatIndex": 56,
+      "eventType": "field_out",
+      "recordedFailure": {
+        "issue": {
+          "atBatIndex": 56,
+          "code": "OFFENSIVE_REPLACEMENT_WITHIN_TURN",
+          "eventIndex": 2
+        },
+        "playerProofSha256": "8283a43b527ca8861e049be65a3360d34c1d9e7b7122a7b5bb46d78931de4755",
+        "sourceCensusSha256": "3882c9a037e737f02ed5ff263f81915bb7c0693aee30b4a1a5d295e1513ccb8e",
+        "implementationSha256": "60ead0fa218c5e9c5b15c4a841ef9b766bc3013fbfd3d5eabca7debed2213c49",
+        "promotionManifestSha256": "24f58d55078b935815fe4d6e310b90706877129539fa0ba007c3a6fe9c798975",
+        "retainedCensusSha256": "319fe507d44fc58cba48368251df5127e2b7ec49e079802504033a2eff8bd309",
+        "proofStatusAtDiscovery": "current-withheld"
+      }
+    },
+    {
+      "gamePk": "825030",
+      "player": "https://baseballontology.org/data/player/665923",
+      "atBatIndex": 48,
+      "eventType": "field_out",
+      "recordedFailure": {
+        "issue": {
+          "atBatIndex": 48,
+          "code": "OFFENSIVE_REPLACEMENT_WITHIN_TURN",
+          "eventIndex": 2
+        },
+        "playerProofSha256": "385daf2e64205d54132a433c164ba4810c0077849318eda736ab858929190507",
+        "sourceCensusSha256": "c4911266ff4adff0f77d5211f5e56084d5f5aa918c385822b4b3a2dd44b3c28a",
+        "implementationSha256": "60ead0fa218c5e9c5b15c4a841ef9b766bc3013fbfd3d5eabca7debed2213c49",
+        "promotionManifestSha256": "11c1f6c3a1b1df19273ebcb576e3965ee9c4ffb6c78710eceb314a67e8d081d4",
+        "retainedCensusSha256": "a2eb29e9aefbc0b25740930ed44762c00f2fbfd0af57b10f1925bf75dd1862a2",
+        "proofStatusAtDiscovery": "current-withheld"
       }
     }
   ]
