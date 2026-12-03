@@ -268,8 +268,14 @@ was explicitly accepted December 3, 2026:
 the existing D2 selector recognizes a defensive-indifference advance in
 822711/75, but its accepted retrospective execution was limited to EG1's old
 inventory. The accepted scope permits retained-only completion for matching
-current offensive exclusions. It introduces no meaning or mapping change;
-implementation follows the separate acceptance commit, through the existing NiFi owner.
+current offensive exclusions. Its implementation follows the separate
+acceptance commit in the existing offensive repair owner: add only the missing
+existing act type and update that selected runner-resolution expectation before
+the unchanged graph check. The retained 822711 witness emits exactly one triple
+and passes selected SHACL. An immutable request may use an already-retained
+verified response, including a prior authorized recovery; D3 cannot use a
+current acquisition request. These checks do not establish a runtime promotion
+or a newly populated player.
 
 The offense attempt ending at 19:48 UTC retained the prior publication while
 nine participation checks were pending. Its immutable release was captured at

@@ -1,10 +1,11 @@
-"""A2/A3: complete existing offensive attribution and contact memberships.
+"""A2/A3/D3: complete existing offensive attribution and contact memberships.
 
 NiFi discovers requests from its prepared SQL and executes only the accepted
-secondary-error, Walk/HBP and contact slices through the existing additive
+secondary-error, Walk/HBP, contact and defensive-indifference slices through the existing additive
 transaction. Separately accepted A2R/A3R recover only missing scoped witnesses.
 """
 import argparse
+import copy
 import hashlib
 import importlib.util
 import json
@@ -24,8 +25,10 @@ CONTACT = W.module(HERE/'contact-continuation-admission.py', 'a3_contact_owner')
 CONTACT_SLICE = W.module(HERE/'offensive-contact-slice.py', 'a3_contact_slice')
 RECOVERY = W.module(HERE/'offensive-input-recovery.py', 'a23_input_recovery')
 PRIORITY = W.module(HERE/'offensive-repair-priority.py', 'a23_repair_priority')
+D2 = W.module(HERE/'defensive-indifference-running.py', 'd3_existing_independent_owner')
 DECISION = 'archive/design-records/mlb-game-offensive-attribution-completion/review.json'
 CONTACT_DECISION = CONTACT_SLICE.DECISION
+INDEPENDENT_DECISION = 'archive/design-records/mlb-game-defensive-indifference-completion/review.json'
 ERROR_MAPS = tuple(name for name in SCORING.MAPS if name.startswith('SecondaryError') or name == 'ErrorRuleMap')
 AWARD_MAPS = W.MAPS + W.DEPENDENCY_MAPS
 GAPS = {'UNRESOLVED_PROGRESS_ATTRIBUTION', 'UNRESOLVED_ERROR_ATTRIBUTION', 'COMPLETE_CONSEQUENCE_COALESCENCE'}
@@ -167,7 +170,36 @@ def matching_referent(source, rows, records=None):
         for r in matches)
 
 
-def select(raw, game_pk, case):
+def independent_accepted():
+    review = ROOT/INDEPENDENT_DECISION
+    return review.is_file() and W.read(review).get('status') == 'accepted'
+
+
+def independent_rows(raw, game_pk, document, referents, movements):
+    plays = {str(p['atBatIndex']):p for p in document['liveData']['plays']['allPlays']}
+    selected = []
+    for row in D2.select(raw, game_pk):
+        # The shared selector also implements EG6 blocked-strike/pickoff
+        # cases. D3 authorizes only its original explicit D2 classification.
+        play = plays[row['atBatIndex']]
+        runner = play['runners'][int(row['runnerIndex'])]
+        index = runner.get('details', {}).get('playIndex')
+        events = [e for e in play['playEvents'] if e.get('index') == index]
+        if (runner.get('details', {}).get('eventType') != 'defensive_indiff'
+                or len(events) != 1 or events[0].get('details', {}).get('eventType') != 'defensive_indiff'):
+            continue
+        act = W.C.B.BASE+'data/game/'+game_pk+'/runner-act/movement/'+row['atBatIndex']+'/'+row['runnerIndex']
+        matches = [r for r in referents.values() if r['act'] == act and r.get('stealAttempt') is True]
+        if len(matches) != 1: continue
+        current = [r for r in movements if r.get('resolution') == matches[0]['resolution']]
+        if not current or any(r.get('episode') != matches[0]['episode'] for r in current): continue
+        if any(r.get('independentStealAct') and r['independentStealAct'] != act for r in current): continue
+        if any(r.get('independentStealAct') == act for r in current): continue
+        selected.append(row)
+    return selected
+
+
+def select(raw, game_pk, case, *, allow_independent=False):
     document = json.loads(raw)
     game = document.get('gameData', {}).get('game', {})
     if str(document.get('gamePk')) != game_pk or str(game.get('season')) != '2026' or game.get('type') != 'R':
@@ -215,20 +247,26 @@ def select(raw, game_pk, case):
             awards.append(dict(atBatIndex=pa, resultClass=W.C.B.RESULTS[result], awardAdvances=selected,
                                **W.selected_dependencies(play, pa, selected)))
     contact = CONTACT_SLICE.select(owner(), raw, document, case, referents)
-    if not errors and not awards and not contact: return None
+    independent = independent_rows(raw, game_pk, document, referents, rows) if allow_independent and independent_accepted() else []
+    if not errors and not awards and not contact and not independent: return None
     selected_resolutions = {r['resolution'] for r in errors}
     selected_resolutions.update(census['game']+'/runner-resolution/'+r['resolutionKind']+'/'+r['atBatIndex']+'/'+r['runnerIndex']
                                for item in awards for r in item['awardAdvances'])
     if contact:
         selected_resolutions.update(census['game']+'/runner-resolution/'+r['resolutionKind']+'/'+r['atBatIndex']+'/'+r['runnerIndex']
             for p in contact['census']['plays'] for r in p['links'])
+    independent_acts = {census['game']+'/runner-act/movement/'+r['atBatIndex']+'/'+r['runnerIndex'] for r in independent}
+    selected_resolutions.update(r['resolution'] for r in referents.values() if r['act'] in independent_acts)
     result = dict(secondaryErrors=errors, awards=awards,
                   referents=[referents[key] for key in sorted(selected_resolutions)])
     if contact: result['contact'] = contact
+    if independent:
+        result.update(independent=independent, independentSourceSha256=hashlib.sha256(raw).hexdigest())
     return result
 
 
 def execution_inputs(raw, game_pk, selected, context, mapping):
+    if selected.get('independent') and not independent_accepted(): raise ValueError('D3 is not accepted')
     venue = str(json.loads(raw)['gameData']['venue']['id'])
     if not venue.isdecimal(): raise ValueError('A2 source venue identity is invalid')
     plays = [{C.CONTEXT_KEY: {key: item[key] for key in
@@ -236,11 +274,14 @@ def execution_inputs(raw, game_pk, selected, context, mapping):
         for item in selected['awards']]
     plays += [{C.CONTEXT_KEY: {key: item[key] for key in ('battedRunnerResolutions','runnerEpisodes','runnerEpisodeRecords')}}
               for item in selected.get('contact', {}).get('context', [])]
+    if selected.get('independent'):
+        plays.append({C.CONTEXT_KEY: dict(defensiveIndifferenceActs=selected['independent'])})
     W.atomic(context, dict(gamePk=int(game_pk), gameData=dict(venue=dict(id=int(venue))),
         liveData=dict(plays=dict(allPlays=plays)),
         **{C.CONTEXT_KEY: dict(secondaryErrors=selected['secondaryErrors'])}))
     names = (ERROR_MAPS if selected['secondaryErrors'] else ()) + (AWARD_MAPS if selected['awards'] else ())
     if selected.get('contact'): names += CONTACT_SLICE.MAPS
+    if selected.get('independent'): names += D2.MAPS
     W.A.subset_mapping(game_pk, mapping, names)
     sliced = Graph().parse(mapping); rml = Namespace('http://semweb.mmlab.be/ns/rml#')
     # The only selected RootSource map emits a constant ErrorRule. Its JSON
@@ -255,6 +296,7 @@ def execution_inputs(raw, game_pk, selected, context, mapping):
 def shapes(game_pk, selected):
     parts = [SCORING.shapes(dict(secondaryErrors=selected['secondaryErrors']))]
     if selected.get('contact'): parts.append(CONTACT.shape_text(selected['contact']['census']))
+    if selected.get('independent'): parts.append(D2.shapes(game_pk,selected['independent']))
     base = W.C.B.BASE+'data/game/'+game_pk
     for item in selected['awards']:
         pa = base+'/plate-appearance/'+item['atBatIndex']
@@ -279,12 +321,30 @@ def shapes(game_pk, selected):
 def decisions(selected):
     result = dict(decision=DECISION)
     if selected.get('contact'): result['contactDecision'] = CONTACT_DECISION
+    if selected.get('independent'): result['independentDecision'] = INDEPENDENT_DECISION
     return result
 
 
 def project_census(field, source, selected):
     if field == 'contactContinuationAdmission' and selected.get('contact'):
         return CONTACT_SLICE.project(source, selected['contact'], CONTACT)
+    if field == 'runnerResolutionAdmission' and selected.get('independent'):
+        acts = {source['game']+'/runner-act/movement/'+r['atBatIndex']+'/'+r['runnerIndex'] for r in selected['independent']}
+        current = {r['act']:r for r in selected['referents'] if r['act'] in acts}
+        updated = copy.deepcopy(source); changed = []; seen = []
+        for row in updated['resolutions']:
+            if row['act'] not in acts: continue
+            now = current.get(row['act'], {})
+            if now.get('stealAttempt') is not True or any(now.get(k) != v for k,v in row.items() if k != 'stealAttempt'):
+                raise ValueError('D3 retained resolution identity or outcome differs from its source')
+            seen.append(row['act'])
+            if row.get('stealAttempt') is not True:
+                row['stealAttempt'] = True; changed.append(row['act'])
+        if len(seen) != len(acts) or set(seen) != acts:
+            raise ValueError('D3 retained census lacks the exact selected resolution inventory')
+        if not changed: return None
+        return updated, R.P.R.shape_text(updated), dict(decision=INDEPENDENT_DECISION,
+            retainedSourceSha256=selected['independentSourceSha256'], updatedActTypes=sorted(changed))
     return None
 
 
@@ -295,7 +355,8 @@ def revalidate(*args):
 def fingerprint():
     paths = [Path(__file__), ROOT/DECISION, ROOT/CONTACT_DECISION, Path(SCORING.__file__), SCORING.SHAPE,
              R.SHAPE, Path(CONTACT.__file__), CONTACT.SHAPE, Path(CONTACT_SLICE.__file__), Path(RECOVERY.__file__),
-             HERE/'duplicate-runner-correction.py', HERE/'duplicate-runner-correction.json']
+             HERE/'duplicate-runner-correction.py', HERE/'duplicate-runner-correction.json',
+             ROOT/INDEPENDENT_DECISION, Path(D2.__file__), D2.SHAPE]
     return digest([W.sha(path) for path in paths]+[W.fingerprint()])
 
 
@@ -307,6 +368,7 @@ def finished(previous, request_sha):
 def selection_identity(selected):
     value = json.loads(json.dumps(selected))
     if value.get('contact'): value['contact']['census'].pop('sourceSha256', None)
+    value.pop('independentSourceSha256', None)
     return value
 
 
@@ -352,7 +414,9 @@ def discover(state, connection, *, limit):
             request = dict(case=case, promotion=promotion, discoverySha256=discovery_sha, implementationSha256=version)
             selected = None; selection_issues = []
             for witness in witnesses:
-                try: candidate = select(Path(witness['path']).read_bytes(), pk, case)
+                # All witnesses here already exist and are hash-verified. D3
+                # can reuse a prior authorized recovery, but cannot acquire.
+                try: candidate = select(Path(witness['path']).read_bytes(), pk, case, allow_independent=True)
                 except (ValueError, KeyError) as error:
                     selection_issues.append(dict(sourceSha256=witness['sha256'], error=str(error))); continue
                 if candidate:
@@ -389,6 +453,7 @@ def reconcile_recovered(state, request, raw, selected):
     indices = {int(p['atBatIndex']) for p in selected['awards']}
     indices.update(int(p['atBatIndex']) for p in selected['secondaryErrors'])
     indices.update(int(p['atBatIndex']) for p in selected.get('contact', {}).get('census', {}).get('plays', []))
+    indices.update(int(p['atBatIndex']) for p in selected.get('independent', []))
     batting = evidence.PLAYER_PARTICIPATION.B
     batting.project_census(source, batting.census(raw, pk), sorted(indices))
     return dict(retainedSourceEvidence=witness, sourceSha256=hashlib.sha256(raw).hexdigest(),
@@ -436,7 +501,12 @@ def tick(state, game_pk, java, mapper, classpath):
         if W.sha(Path(provenance['path'])) != provenance['sha256']: raise ValueError('Retained source provenance changed')
         raw = Path(witness['path']).read_bytes()
         if hashlib.sha256(raw).hexdigest() != witness['sha256']: raise ValueError('Retained response changed')
-        selected = select(raw, game_pk, request['case'])
+        # Only an immutable discovery selection over bytes already retained
+        # at that time may use D3. A current recovery request cannot borrow
+        # its acquisition authority even if another owner supplies the bytes.
+        allow_independent = (request.get('immutableRequest') is True and not request.get('recoveryScopes')
+            and request.get('sourceWitness') == witness and 'selected' in request)
+        selected = select(raw, game_pk, request['case'], allow_independent=allow_independent)
         if not selected:
             result.update(status='no-supported-addition', rdfChanged=False)
             W.atomic(receipt, result); return result
@@ -444,10 +514,10 @@ def tick(state, game_pk, java, mapper, classpath):
         if witness.get('kind') == 'targeted-reacquisition':
             result['sourceReconciliation'] = reconcile_recovered(state, request, raw, selected)
         result.update(W.add_game(state, game_pk, witness, java, mapper, classpath, repair=dict(
-            decisions=decisions(selected), select=lambda raw, pk: select(raw, pk, request['case']),
+            decisions=decisions(selected), select=lambda raw, pk: select(raw, pk, request['case'],allow_independent=allow_independent),
             execution_inputs=execution_inputs, revalidate=revalidate,
-            retain_source_projection=bool(selected.get('contact')),
-            validation_scope='a2-a3-selected-offensive-facts-and-retained-admissions')))
+            retain_source_projection=bool(selected.get('contact') or selected.get('independent')),
+            validation_scope='a2-a3-d3-selected-offensive-facts-and-retained-admissions')))
     except Exception as error: result.update(status='failed', error=str(error))
     W.atomic(receipt, result)
     RECOVERY.retire(owner(), state, result)
