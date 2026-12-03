@@ -372,9 +372,12 @@ class PlayerRanges(unittest.TestCase):
         records=project(progress)
         self.assertEqual(records['empty-game-rate'][3],1)
         self.assertEqual(json.loads(records['empty-game-rate'][4]),dict(kind='count',count=0,eligibleGames=1))
+        self.assertEqual(records['empty-game-damage'][3],1)
+        self.assertEqual(json.loads(records['empty-game-damage'][4]),P.zero())
         self.assertEqual(records['offensive-reach'][3],0)
         self.assertEqual(records['tfs'][3],0)
         self.assertEqual(project(progress,dict(individual,eligiblePlayers=[]))['empty-game-rate'][3],0)
+        self.assertEqual(project(progress,dict(individual,eligiblePlayers=[]))['empty-game-damage'][3],0)
         # A negative needs the entire turn inventory, not just one known PA.
         negative=copy.deepcopy(progress)
         for pa in negative['plateAppearances']:
@@ -382,9 +385,11 @@ class PlayerRanges(unittest.TestCase):
         records=project(negative)
         self.assertEqual(records['empty-game-rate'][3],1)
         self.assertEqual(json.loads(records['empty-game-rate'][4]),dict(kind='count',count=1,eligibleGames=1))
+        self.assertEqual(records['empty-game-damage'][3],0)
         self.assertEqual(project(negative,dict(individual,plateAppearanceInventoryComplete=False))['empty-game-rate'][3],0)
         negative['plateAppearances'].pop()
         self.assertEqual(project(negative)['empty-game-rate'][3],0)
+        self.assertEqual(project(negative)['empty-game-damage'][3],0)
 
     def test_eligibility_upgrade_reuses_unchanged_player_proofs(self):
         db=self.db()

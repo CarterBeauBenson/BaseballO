@@ -637,6 +637,11 @@ def project(m, *, graph, scope, rows, proofs, inputs, runs, run_people, metric_i
                 aggregate=dict(kind='count',count=int(empty_eligible is True and player not in positive),
                                eligibleGames=int(empty_eligible is True))
                 reason='OFFENSIVE_ELIGIBILITY' if empty_eligible is None else 'COMPLETE_EMPTY_GAME_CLASSIFICATION'
+            elif metric=='empty-game-damage' and empty_known and player in positive:
+                # Damage is averaged over Empty Games only. A verified positive
+                # makes this game inapplicable even when its exact PA total is
+                # unresolved. Keep zero observations, not a zero damage score.
+                complete=True
             elif person is not None:
                 reason='COMPLETE_PA_CONTRIBUTIONS'
                 if metric in {'rally-kill-rate','rally-kill-severity'}:
