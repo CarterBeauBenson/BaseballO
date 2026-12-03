@@ -193,10 +193,13 @@ The retained 822918/48 developer fixture produces 44 new triples and conforms to
 the composed owning SHACL, preserving all old triples and both Crawford swings.
 The implementation does not establish runtime completion: NiFi still owns
 addition, admission and publication of the affected rate rows.
-NiFi completed 822918's retained identity projection at 19:00 UTC on December 3.
-That final handoff changed proof references only; its graph facts were already
-present. This completes the worked game's identity repair, not the matching
-family's published metric population.
+NiFi completed 822918's retained identity projection at 19:16 UTC on December 3.
+The 19:17 player check admits all 52 rostered players, including Robles and
+Crawford, and confirms the complete roster. That final handoff changed proof
+references only; its graph facts were already present. This completes the
+worked game's identity repair, not the matching family's published metric
+population. Legacy promotions without a batting-proof field now retain the
+existing independent B1 proof and its exact source binding through the repair.
 Successful rate repairs now receive one prompt offense build before normal
 family rotation resumes; a failed build consumes that priority too.
 An offense build waiting for participation evidence now yields until its inputs
@@ -206,6 +209,18 @@ The shared resource owner also gives source repairs their existing ten-minute
 window after a blocked or failed SQL build, not only after publication. This
 prevents a second dashboard family from immediately consuming the slot needed
 by the first family's missing participation checks.
+Repair discovery now reads the latest prepared offensive evidence with a
+read-only SQLite snapshot; it no longer waits for a successful publication to
+discover what is preventing publication. The published pointer remains the
+exclusive UI input. Compatible player-proof selection also preserves valid
+original roster evidence when a later response only omits unused zero-PA
+players, and skips broken child references without accepting those proofs.
+
+The substituted-strikeout reader correction recovers four complete Reach and
+four Help player-games in retained prepared evidence. It keeps the official
+PA recipient separate from the actual terminal batter and requires supported
+zero batting progress. It does not infer positive histories or clear the
+remaining source-attribution/history gaps.
 
 The December 3 full-season API assessment serves 2,429 regular-season games:
 seven of nineteen original leaderboards have qualified players, and only Empty

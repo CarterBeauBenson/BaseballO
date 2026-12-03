@@ -1,0 +1,2208 @@
+{
+  "artifactType": "baseballo-contact-membership-review-inventory",
+  "status": "draft",
+  "observedAtUtc": "2026-12-03T19:24:14.004135+00:00",
+  "preparedDatabase": "serving/dashboard/working-91678e4b11a377ba.sqlite",
+  "population": {
+    "season": 2026,
+    "gameSet": "regular_season",
+    "metric": "offensive-reach"
+  },
+  "candidateCount": 70,
+  "gameCount": 70,
+  "candidates": [
+    {
+      "gamePk": "822689",
+      "atBatIndex": 15,
+      "plateAppearance": "https://baseballontology.org/data/game/822689/plate-appearance/15",
+      "player": "https://baseballontology.org/data/player/805300",
+      "gaps": [
+        "COMPLETE_CONSEQUENCE_COALESCENCE",
+        "UNRESOLVED_PROGRESS_ATTRIBUTION"
+      ],
+      "graph": "https://w3id.org/baseball/graph/game/822689",
+      "sqlEvidence": {
+        "stateSha256": "880947396e02e1c957432369ffefeadc0c092e7baa0f01ad8f71e43be5101916",
+        "inputSha256": "cc1002d16709fe962576f258e0f4e27869148667421025bb799d68cc58b827e9",
+        "movementBindingSha256": [
+          "2ec0cbb985d55c0e3fe765d192661e2ec6a75771a307eb5a35427c404ad5bbe2",
+          "3c142392daf2629c75a63a6f4df812ea3f762e992a6e78ac396c6a2d3568f35b"
+        ]
+      },
+      "resolutions": [
+        "https://baseballontology.org/data/game/822689/runner-resolution/out/15/1",
+        "https://baseballontology.org/data/game/822689/runner-resolution/reach/15/0"
+      ],
+      "hasRepeatedRunnerOut": true,
+      "hasAnyContactMembership": false,
+      "sourceSelectionStatus": "not-inspected-in-review"
+    },
+    {
+      "gamePk": "822701",
+      "atBatIndex": 48,
+      "plateAppearance": "https://baseballontology.org/data/game/822701/plate-appearance/48",
+      "player": "https://baseballontology.org/data/player/665953",
+      "gaps": [
+        "COMPLETE_CONSEQUENCE_COALESCENCE",
+        "UNRESOLVED_PROGRESS_ATTRIBUTION"
+      ],
+      "graph": "https://w3id.org/baseball/graph/game/822701",
+      "sqlEvidence": {
+        "stateSha256": "8f23e714560f1e8f568bac08d70812ffb7ee97d093a6f775fd7063f3937fcf15",
+        "inputSha256": "afd887553a6ac8f522f7e79b7d91450da35054dcbacf5bb4ce5427b78922bd82",
+        "movementBindingSha256": [
+          "32d4aac2adf2ccd1a3b425fbbf62155711d220a1aba9f3b48c97af7328d35dfa",
+          "4cad7cabea5b1d2ecb1d06638091a92c33c01117ae8a511c667db0d54fc61804",
+          "9504fe80844cebaf74b06177071207912806bd9bb91483e7d2d3e4d963297bbd",
+          "b07f8187c02431411a27d93dfe41ab88507cc58d713caa200b10936787f4763f",
+          "eba65dacf07befcad1b2f2365d40865861856c764965d34479ede1cfb526b376"
+        ]
+      },
+      "resolutions": [
+        "https://baseballontology.org/data/game/822701/runner-resolution/advance/48/1",
+        "https://baseballontology.org/data/game/822701/runner-resolution/out/48/2",
+        "https://baseballontology.org/data/game/822701/runner-resolution/reach/48/0",
+        "https://baseballontology.org/data/game/822701/runner-resolution/score/48/3",
+        "https://baseballontology.org/data/game/822701/runner-resolution/score/48/4"
+      ],
+      "hasRepeatedRunnerOut": true,
+      "hasAnyContactMembership": false,
+      "sourceSelectionStatus": "not-inspected-in-review"
+    },
+    {
+      "gamePk": "822768",
+      "atBatIndex": 54,
+      "plateAppearance": "https://baseballontology.org/data/game/822768/plate-appearance/54",
+      "player": "https://baseballontology.org/data/player/543807",
+      "gaps": [
+        "COMPLETE_CONSEQUENCE_COALESCENCE",
+        "UNRESOLVED_PROGRESS_ATTRIBUTION"
+      ],
+      "graph": "https://w3id.org/baseball/graph/game/822768",
+      "sqlEvidence": {
+        "stateSha256": "1d540e7bc26bccb2cf82bf39f509fa0e61802f6c87c074e794710ecc96955cdf",
+        "inputSha256": "01c5f44fdc1f397117dbc6f90017e82937ac186ddbaaa7840d8858dab86078a2",
+        "movementBindingSha256": [
+          "3c823b396506f3817130998fbce1055b4547390499af9a1eaef64ad78dd40cdb",
+          "47d0dfc24c59a3a6058bda97b65308d61305a75b828688e62cec26e7275fe4a7",
+          "a1c6766bf511df52e57d18f8f3ce64ff8bb3f9ce3d0a8c9a6dc7efe15713bf08",
+          "d3343f90fa16ef38ceb36420790dbe4bb4698eb4a2e868a965152622b4755b27"
+        ]
+      },
+      "resolutions": [
+        "https://baseballontology.org/data/game/822768/runner-resolution/advance/54/1",
+        "https://baseballontology.org/data/game/822768/runner-resolution/advance/54/3",
+        "https://baseballontology.org/data/game/822768/runner-resolution/out/54/2",
+        "https://baseballontology.org/data/game/822768/runner-resolution/reach/54/0"
+      ],
+      "hasRepeatedRunnerOut": true,
+      "hasAnyContactMembership": false,
+      "sourceSelectionStatus": "no-provenance-verified-retained-response-found"
+    },
+    {
+      "gamePk": "822773",
+      "atBatIndex": 83,
+      "plateAppearance": "https://baseballontology.org/data/game/822773/plate-appearance/83",
+      "player": "https://baseballontology.org/data/player/664770",
+      "gaps": [
+        "COMPLETE_CONSEQUENCE_COALESCENCE",
+        "UNRESOLVED_PROGRESS_ATTRIBUTION"
+      ],
+      "graph": "https://w3id.org/baseball/graph/game/822773",
+      "sqlEvidence": {
+        "stateSha256": "fbbdca53dfac80e465c7a840a5366d29ef62d4d200e4f86254aea4fe46422182",
+        "inputSha256": "63b94143599595548832ee2b082ffd07a87622160f7ab409de41ea6bfb1a5b37",
+        "movementBindingSha256": [
+          "4c0ad06548d9e44a0fe148ff349cd164c04e4c078f6f1046c2bdcce76d42098b",
+          "821f75e5094dcb32b6c918a73ad06629bfb87236e8d5c3bfdea17e21025100af",
+          "c021224a0fc0de51367791e0a394c67e835de442e667a69d6e59458709d171db",
+          "c2d4c98f260b2a8c79e600af04dce335dda69448ac29ae2b548a3369bc5e49f3",
+          "c58c5753deb1900c709aaf0fe8783ca8f290b60708db01cb8d780329109e18e5"
+        ]
+      },
+      "resolutions": [
+        "https://baseballontology.org/data/game/822773/runner-resolution/advance/83/0",
+        "https://baseballontology.org/data/game/822773/runner-resolution/out/83/3",
+        "https://baseballontology.org/data/game/822773/runner-resolution/reach/83/1",
+        "https://baseballontology.org/data/game/822773/runner-resolution/score/83/2",
+        "https://baseballontology.org/data/game/822773/runner-resolution/score/83/4"
+      ],
+      "hasRepeatedRunnerOut": true,
+      "hasAnyContactMembership": false,
+      "sourceSelectionStatus": "not-inspected-in-review"
+    },
+    {
+      "gamePk": "823044",
+      "atBatIndex": 67,
+      "plateAppearance": "https://baseballontology.org/data/game/823044/plate-appearance/67",
+      "player": "https://baseballontology.org/data/player/665487",
+      "gaps": [
+        "COMPLETE_CONSEQUENCE_COALESCENCE",
+        "UNRESOLVED_PROGRESS_ATTRIBUTION"
+      ],
+      "graph": "https://w3id.org/baseball/graph/game/823044",
+      "sqlEvidence": {
+        "stateSha256": "bec12e86e48953005828f8443f4f281111d45b2c5084758634b5787ee2c7800c",
+        "inputSha256": "9ce1bfb7b21c21a18dfe4a89dcafb646d6327cb74b441643d9e53b24c8fbfce2",
+        "movementBindingSha256": [
+          "188fd66429583f50367c2715c7365a5e06c35f71b6cf6ce26ffa0822fe387462",
+          "e2f85455ea78d38f83b2544acf75346e10424b26e581c42aaf23777c26784434",
+          "f22b5a90f17798e5ffc1839b61713dc114726b2c7c0ab17646296ad74a28768e"
+        ]
+      },
+      "resolutions": [
+        "https://baseballontology.org/data/game/823044/runner-resolution/out/67/2",
+        "https://baseballontology.org/data/game/823044/runner-resolution/reach/67/0",
+        "https://baseballontology.org/data/game/823044/runner-resolution/score/67/1"
+      ],
+      "hasRepeatedRunnerOut": true,
+      "hasAnyContactMembership": false,
+      "sourceSelectionStatus": "not-inspected-in-review"
+    },
+    {
+      "gamePk": "823064",
+      "atBatIndex": 65,
+      "plateAppearance": "https://baseballontology.org/data/game/823064/plate-appearance/65",
+      "player": "https://baseballontology.org/data/player/691026",
+      "gaps": [
+        "COMPLETE_CONSEQUENCE_COALESCENCE",
+        "UNRESOLVED_PROGRESS_ATTRIBUTION"
+      ],
+      "graph": "https://w3id.org/baseball/graph/game/823064",
+      "sqlEvidence": {
+        "stateSha256": "9a4e8ec54aeeda70a0aa2af822b91488cd7c874ff95658c7195e475e39d99991",
+        "inputSha256": "07a722d8c48d90a3424bb2bfeca03e0d65f25265a73012bb7d4c895595c1d9e1",
+        "movementBindingSha256": [
+          "254fa520bc28310735d22f26012afcf1bdbb8f526611e5963c9550b23f4eb78a",
+          "9b1fb8bb387348b9982116bcee811f567b8b49a9726f2b7fe847d7c99e1c8c15",
+          "a3f2f6ac3d0009a74ae1eb8e1106420296449ebf79b9b28d350790cc160a4a6e",
+          "b5dca0586f1693c8109b1c0ca74d465395dde6d04413de2535d5841f2dbd589d",
+          "d63e1ed4a6a92e7f0bfd8c5dcb035f228461f4f25ca27ddf3acb1c297931d3de"
+        ]
+      },
+      "resolutions": [
+        "https://baseballontology.org/data/game/823064/runner-resolution/advance/65/1",
+        "https://baseballontology.org/data/game/823064/runner-resolution/advance/65/3",
+        "https://baseballontology.org/data/game/823064/runner-resolution/out/65/4",
+        "https://baseballontology.org/data/game/823064/runner-resolution/reach/65/0",
+        "https://baseballontology.org/data/game/823064/runner-resolution/score/65/2"
+      ],
+      "hasRepeatedRunnerOut": true,
+      "hasAnyContactMembership": false,
+      "sourceSelectionStatus": "not-inspected-in-review"
+    },
+    {
+      "gamePk": "823127",
+      "atBatIndex": 36,
+      "plateAppearance": "https://baseballontology.org/data/game/823127/plate-appearance/36",
+      "player": "https://baseballontology.org/data/player/656582",
+      "gaps": [
+        "COMPLETE_CONSEQUENCE_COALESCENCE",
+        "UNRESOLVED_PROGRESS_ATTRIBUTION"
+      ],
+      "graph": "https://w3id.org/baseball/graph/game/823127",
+      "sqlEvidence": {
+        "stateSha256": "d2d206c3b8ddcf85a080f93d10cec4cac705053bf46c1fafb76782d09b38e17a",
+        "inputSha256": "36147efc072d920f812e09b8f8928339d5f7dffc174241889bb839dc22497b77",
+        "movementBindingSha256": [
+          "3e9da8f126f8ccc8a10b53037f34a5c140a67a347109347dda380993470ee606",
+          "3fe2576d2378ecc644b9afe2c74000bced0df3d59d08eedaac3ff4f724ef3d75",
+          "de5f82e784d4b423121c8361ff2cb5108da8ba6e5cd1244c8d5e3b3c2b7766dd"
+        ]
+      },
+      "resolutions": [
+        "https://baseballontology.org/data/game/823127/runner-resolution/advance/36/1",
+        "https://baseballontology.org/data/game/823127/runner-resolution/out/36/2",
+        "https://baseballontology.org/data/game/823127/runner-resolution/reach/36/0"
+      ],
+      "hasRepeatedRunnerOut": true,
+      "hasAnyContactMembership": false,
+      "sourceSelectionStatus": "not-inspected-in-review"
+    },
+    {
+      "gamePk": "823145",
+      "atBatIndex": 68,
+      "plateAppearance": "https://baseballontology.org/data/game/823145/plate-appearance/68",
+      "player": "https://baseballontology.org/data/player/686469",
+      "gaps": [
+        "COMPLETE_CONSEQUENCE_COALESCENCE",
+        "UNRESOLVED_PROGRESS_ATTRIBUTION"
+      ],
+      "graph": "https://w3id.org/baseball/graph/game/823145",
+      "sqlEvidence": {
+        "stateSha256": "80befb830fe4a581a789dc262e4016ae1dbee48503562a051895716623bab697",
+        "inputSha256": "dfd0a7860fb275866e71c211f562a88696fa18fdeb843c59d62b60ab8ede676f",
+        "movementBindingSha256": [
+          "50127794c17eb99977e4b2de2015f9fbc8a41443df8babd3754e498dc61f9c99",
+          "545b545e60cbf0e80b4f6ffe9bca1afce02b3344d83682207707db5b7f0e2808",
+          "f3d744a01bb306ccaeb248e2e2a853d350a41dff7c7087f55771ddb6c2b52007"
+        ]
+      },
+      "resolutions": [
+        "https://baseballontology.org/data/game/823145/runner-resolution/advance/68/1",
+        "https://baseballontology.org/data/game/823145/runner-resolution/out/68/2",
+        "https://baseballontology.org/data/game/823145/runner-resolution/reach/68/0"
+      ],
+      "hasRepeatedRunnerOut": true,
+      "hasAnyContactMembership": false,
+      "sourceSelectionStatus": "not-inspected-in-review"
+    },
+    {
+      "gamePk": "823159",
+      "atBatIndex": 26,
+      "plateAppearance": "https://baseballontology.org/data/game/823159/plate-appearance/26",
+      "player": "https://baseballontology.org/data/player/519317",
+      "gaps": [
+        "COMPLETE_CONSEQUENCE_COALESCENCE",
+        "UNRESOLVED_PROGRESS_ATTRIBUTION"
+      ],
+      "graph": "https://w3id.org/baseball/graph/game/823159",
+      "sqlEvidence": {
+        "stateSha256": "449ae26f4c54cd07e5c955997554f7a0ffc11dda20a05149162d5bcda5722d69",
+        "inputSha256": "24c584fe7d12c07f35d1c0b9fd416eb408e7cbc3b6dfec93ff744f6b4d7ea12d",
+        "movementBindingSha256": [
+          "1dd4baa2bf88cc772acaa351a2ffb5bc0c2f71cc77261bc2099ea716940e915d",
+          "c10a2b866fe5c76bae558bc63b99f0533f8c4f6fa12e114abe4fba351bda7eb5"
+        ]
+      },
+      "resolutions": [
+        "https://baseballontology.org/data/game/823159/runner-resolution/out/26/1",
+        "https://baseballontology.org/data/game/823159/runner-resolution/reach/26/0"
+      ],
+      "hasRepeatedRunnerOut": true,
+      "hasAnyContactMembership": false,
+      "sourceSelectionStatus": "verified-supported-retained-response"
+    },
+    {
+      "gamePk": "823219",
+      "atBatIndex": 62,
+      "plateAppearance": "https://baseballontology.org/data/game/823219/plate-appearance/62",
+      "player": "https://baseballontology.org/data/player/606466",
+      "gaps": [
+        "COMPLETE_CONSEQUENCE_COALESCENCE",
+        "UNRESOLVED_PROGRESS_ATTRIBUTION"
+      ],
+      "graph": "https://w3id.org/baseball/graph/game/823219",
+      "sqlEvidence": {
+        "stateSha256": "ffa180258ec0943e77c0c20c55aabc0025061f46f0cfcefbfbf9dc20aaaf0ced",
+        "inputSha256": "6cd98ae639f46b27752656833abb1bb62b19c6e2e5c34934393f28725b33c666",
+        "movementBindingSha256": [
+          "2bff882751db8374c3e9e2fc1b149fcad2d125429603f4e445156c8e17b1c7a9",
+          "3164f12ce0bacc011d7cd360f691e849e37a76ccea7babd38b0275646b42d6e4",
+          "bd51a132a9a0f6c35be3241d309b8ece84ae0ff22442ad1774d241db56a99ef4"
+        ]
+      },
+      "resolutions": [
+        "https://baseballontology.org/data/game/823219/runner-resolution/advance/62/2",
+        "https://baseballontology.org/data/game/823219/runner-resolution/out/62/1",
+        "https://baseballontology.org/data/game/823219/runner-resolution/reach/62/0"
+      ],
+      "hasRepeatedRunnerOut": true,
+      "hasAnyContactMembership": false,
+      "sourceSelectionStatus": "not-inspected-in-review"
+    },
+    {
+      "gamePk": "823269",
+      "atBatIndex": 52,
+      "plateAppearance": "https://baseballontology.org/data/game/823269/plate-appearance/52",
+      "player": "https://baseballontology.org/data/player/666023",
+      "gaps": [
+        "COMPLETE_CONSEQUENCE_COALESCENCE",
+        "UNRESOLVED_PROGRESS_ATTRIBUTION"
+      ],
+      "graph": "https://w3id.org/baseball/graph/game/823269",
+      "sqlEvidence": {
+        "stateSha256": "414e4399608cac46e2b4eb4f7751ae63fb570ce7e9f53465a30a3291b5377cd5",
+        "inputSha256": "cacb2491e805b03659400c0050c246f1f77a2b8573b69e9a090df1e2d6f74c03",
+        "movementBindingSha256": [
+          "97b3a301bdd4007c101c5c1c4422586f98c462c47f044e9481b06e718e4b798c",
+          "dd377116e8b77f194dd8c1aa555496455d94f1717df7bbaee320314de1aab919",
+          "e534f53be2bc487091f49c88586304550a4b637ffc4a3c7ed1c2500be8befcab",
+          "ebd974f0d2b5e03d829be4412ba6e8fa36a2ad6d51f471792ef3be375b15b48e"
+        ]
+      },
+      "resolutions": [
+        "https://baseballontology.org/data/game/823269/runner-resolution/advance/52/0",
+        "https://baseballontology.org/data/game/823269/runner-resolution/out/52/2",
+        "https://baseballontology.org/data/game/823269/runner-resolution/reach/52/1",
+        "https://baseballontology.org/data/game/823269/runner-resolution/score/52/3"
+      ],
+      "hasRepeatedRunnerOut": true,
+      "hasAnyContactMembership": false,
+      "sourceSelectionStatus": "not-inspected-in-review"
+    },
+    {
+      "gamePk": "823298",
+      "atBatIndex": 58,
+      "plateAppearance": "https://baseballontology.org/data/game/823298/plate-appearance/58",
+      "player": "https://baseballontology.org/data/player/691016",
+      "gaps": [
+        "COMPLETE_CONSEQUENCE_COALESCENCE",
+        "UNRESOLVED_PROGRESS_ATTRIBUTION"
+      ],
+      "graph": "https://w3id.org/baseball/graph/game/823298",
+      "sqlEvidence": {
+        "stateSha256": "7f1db879a47cf53e6e3b1ec5be72ac25f6f599a84cda9cd0dbddfc7cbc5de23f",
+        "inputSha256": "aea8aaec0c6a1b216ca65f7d6a7d2ecf44b6c435393fe395edecdcd6739117be",
+        "movementBindingSha256": [
+          "a426744d51156981a27a8127a6be6050f049f919c5386a18cf90563564e07278",
+          "b121f7d7077d70fac34824102a3ce14e659432e1dd04f91d8bf1108e6831c85e"
+        ]
+      },
+      "resolutions": [
+        "https://baseballontology.org/data/game/823298/runner-resolution/out/58/1",
+        "https://baseballontology.org/data/game/823298/runner-resolution/reach/58/0"
+      ],
+      "hasRepeatedRunnerOut": true,
+      "hasAnyContactMembership": false,
+      "sourceSelectionStatus": "not-inspected-in-review"
+    },
+    {
+      "gamePk": "823307",
+      "atBatIndex": 14,
+      "plateAppearance": "https://baseballontology.org/data/game/823307/plate-appearance/14",
+      "player": "https://baseballontology.org/data/player/592206",
+      "gaps": [
+        "COMPLETE_CONSEQUENCE_COALESCENCE",
+        "UNRESOLVED_PROGRESS_ATTRIBUTION"
+      ],
+      "graph": "https://w3id.org/baseball/graph/game/823307",
+      "sqlEvidence": {
+        "stateSha256": "73f9e5e0aa508406355c2d424c8b80a894cb09bb892408be0dd2bd5e2b11ff3b",
+        "inputSha256": "d903db3894809285160c0c7aa5a423770efdaff94ed92fa279bab64f255f9b6a",
+        "movementBindingSha256": [
+          "5f09591399fbf4fe92943c723d754157e10787c231921e311652167a373ca8c0",
+          "9b168eb696edea69a956ae08823e5291492a240f97a99ed8f50d6c989d0bd218",
+          "a3a74af8c61ed5944ad58ca12ab4fe3abd0fa13fc4a0a0b596643e0597cefad7"
+        ]
+      },
+      "resolutions": [
+        "https://baseballontology.org/data/game/823307/runner-resolution/advance/14/1",
+        "https://baseballontology.org/data/game/823307/runner-resolution/out/14/2",
+        "https://baseballontology.org/data/game/823307/runner-resolution/reach/14/0"
+      ],
+      "hasRepeatedRunnerOut": true,
+      "hasAnyContactMembership": false,
+      "sourceSelectionStatus": "not-inspected-in-review"
+    },
+    {
+      "gamePk": "823342",
+      "atBatIndex": 37,
+      "plateAppearance": "https://baseballontology.org/data/game/823342/plate-appearance/37",
+      "player": "https://baseballontology.org/data/player/805808",
+      "gaps": [
+        "COMPLETE_CONSEQUENCE_COALESCENCE",
+        "UNRESOLVED_PROGRESS_ATTRIBUTION"
+      ],
+      "graph": "https://w3id.org/baseball/graph/game/823342",
+      "sqlEvidence": {
+        "stateSha256": "a4394d8103e3ea90cf85fa563ea7728950c324a76ef83f9126e64d1bd48621be",
+        "inputSha256": "5ddfb3fbd8928c1c678d0ca31645716f74c520195918106e9ceefc6079a54ac8",
+        "movementBindingSha256": [
+          "2a86c3f26e926667a8722bba1df6dcf0c6a1c790d1b1d3e9fe96bbc1ccc7b609",
+          "2d77f1526120d845c585ef1bf2c2ec66ad76df1e1f9b6403cd182025bf1cfce7",
+          "32d29cfb386814274ba194af7b6bc62aa4a1991e34a1ff816428128680b1314f",
+          "40ddf6373edae512fa7546807a86a936155d57aab9f0490269c5aa7caa53e1ac"
+        ]
+      },
+      "resolutions": [
+        "https://baseballontology.org/data/game/823342/runner-resolution/advance/37/1",
+        "https://baseballontology.org/data/game/823342/runner-resolution/out/37/2",
+        "https://baseballontology.org/data/game/823342/runner-resolution/reach/37/0",
+        "https://baseballontology.org/data/game/823342/runner-resolution/score/37/3"
+      ],
+      "hasRepeatedRunnerOut": true,
+      "hasAnyContactMembership": false,
+      "sourceSelectionStatus": "not-inspected-in-review"
+    },
+    {
+      "gamePk": "823384",
+      "atBatIndex": 74,
+      "plateAppearance": "https://baseballontology.org/data/game/823384/plate-appearance/74",
+      "player": "https://baseballontology.org/data/player/547180",
+      "gaps": [
+        "COMPLETE_CONSEQUENCE_COALESCENCE",
+        "UNRESOLVED_PROGRESS_ATTRIBUTION"
+      ],
+      "graph": "https://w3id.org/baseball/graph/game/823384",
+      "sqlEvidence": {
+        "stateSha256": "5fcf1496bb77e37f6699112085824c959947a9fae4aa6ec8d736c0aebd9526e8",
+        "inputSha256": "cdcd8699e637ecdb5dd4055751eeb5d3e0d72ac614d971b00b68d6270d87a479",
+        "movementBindingSha256": [
+          "4084bd7a67168e0cb076d70ffb8aaa8e794a4920b011446e0ee05188aec48400",
+          "92053e19e6b487f81396a996015fe6ae03c8b15a7569f997153cb2d7baae2b91",
+          "96a97e23ef56b726d18803c559161937a885708f851e73ff1eba908227fa217f",
+          "ad093b68ddf48b9985d70f9b3c1465d8db950969ba20e157b0ce27a5bf76cf2c",
+          "c95f31a285e4924c17f1604b73e38ad6c8398a5b16a4a1f5f9490ceadd3ed7b3",
+          "cdb59e3bdce9a1f6a990550cfd5f1ad6de6c3194c21dcda3b5e841e075235be3",
+          "de39873751337af1f6b4359e5a94084f5fc9ad029bd3ec35a26c293fec177af6"
+        ]
+      },
+      "resolutions": [
+        "https://baseballontology.org/data/game/823384/runner-resolution/advance/74/1",
+        "https://baseballontology.org/data/game/823384/runner-resolution/advance/74/2",
+        "https://baseballontology.org/data/game/823384/runner-resolution/advance/74/4",
+        "https://baseballontology.org/data/game/823384/runner-resolution/out/74/5",
+        "https://baseballontology.org/data/game/823384/runner-resolution/reach/74/0",
+        "https://baseballontology.org/data/game/823384/runner-resolution/score/74/3",
+        "https://baseballontology.org/data/game/823384/runner-resolution/score/74/6"
+      ],
+      "hasRepeatedRunnerOut": true,
+      "hasAnyContactMembership": false,
+      "sourceSelectionStatus": "not-inspected-in-review"
+    },
+    {
+      "gamePk": "823455",
+      "atBatIndex": 22,
+      "plateAppearance": "https://baseballontology.org/data/game/823455/plate-appearance/22",
+      "player": "https://baseballontology.org/data/player/664761",
+      "gaps": [
+        "COMPLETE_CONSEQUENCE_COALESCENCE",
+        "UNRESOLVED_PROGRESS_ATTRIBUTION"
+      ],
+      "graph": "https://w3id.org/baseball/graph/game/823455",
+      "sqlEvidence": {
+        "stateSha256": "ad946d4f3f9195cb83004f656807c40dcd0655405c06eb14be58d46dea1bf914",
+        "inputSha256": "6e37ff317158be251d670f41e56107f42d81957d8e5b9188a42b63518591c0b9",
+        "movementBindingSha256": [
+          "4615975e7e823a847197c1d13434f02d7910ae739453282cc90d8b48d371b760",
+          "990525e1b34eac4e3041120d19a460d1a1cabc9415cd7780f6c9235b8e037db3",
+          "9c67a5db10151a4725c5759d8ad893b9172ab1273dd318b42c95849516ebb13d",
+          "c5744386612f7c17bb9c860333ee902681cac13b97da56aff3c2377e391fa013",
+          "c9ee9171916d36eb168ab2129334edd6e30cf8da54d340b4444b7b561bbdbf61"
+        ]
+      },
+      "resolutions": [
+        "https://baseballontology.org/data/game/823455/runner-resolution/advance/22/1",
+        "https://baseballontology.org/data/game/823455/runner-resolution/out/22/3",
+        "https://baseballontology.org/data/game/823455/runner-resolution/reach/22/0",
+        "https://baseballontology.org/data/game/823455/runner-resolution/score/22/2",
+        "https://baseballontology.org/data/game/823455/runner-resolution/score/22/4"
+      ],
+      "hasRepeatedRunnerOut": true,
+      "hasAnyContactMembership": false,
+      "sourceSelectionStatus": "not-inspected-in-review"
+    },
+    {
+      "gamePk": "823459",
+      "atBatIndex": 50,
+      "plateAppearance": "https://baseballontology.org/data/game/823459/plate-appearance/50",
+      "player": "https://baseballontology.org/data/player/680757",
+      "gaps": [
+        "COMPLETE_CONSEQUENCE_COALESCENCE",
+        "UNRESOLVED_PROGRESS_ATTRIBUTION"
+      ],
+      "graph": "https://w3id.org/baseball/graph/game/823459",
+      "sqlEvidence": {
+        "stateSha256": "8fd1ae925861c1a2ebcbd32fa010aca90cc2b079437345032be996f423fafa09",
+        "inputSha256": "46fcfd5c0d52190b9b807dc239ed4908cc2dc30453ae06aeddb4f7233e605746",
+        "movementBindingSha256": [
+          "669af63a3677855de568a77341ca3d46b7c94c8e9c13a6f5ff8c859b92dbb137",
+          "cb61bb43ee12a198cffce667f76570fbe68a49f9beb4729e6594a1c1fc91f1b8",
+          "ea1d5b8a45a77d408068027a6c0c7e8a3167474f43061e638d78a34b9b968356",
+          "f69340b845a847f272a4e68ba3c1cc9b43e6befcb6c98b835e4a438365ddf372"
+        ]
+      },
+      "resolutions": [
+        "https://baseballontology.org/data/game/823459/runner-resolution/advance/50/1",
+        "https://baseballontology.org/data/game/823459/runner-resolution/advance/50/2",
+        "https://baseballontology.org/data/game/823459/runner-resolution/out/50/3",
+        "https://baseballontology.org/data/game/823459/runner-resolution/reach/50/0"
+      ],
+      "hasRepeatedRunnerOut": true,
+      "hasAnyContactMembership": false,
+      "sourceSelectionStatus": "not-inspected-in-review"
+    },
+    {
+      "gamePk": "823461",
+      "atBatIndex": 55,
+      "plateAppearance": "https://baseballontology.org/data/game/823461/plate-appearance/55",
+      "player": "https://baseballontology.org/data/player/608070",
+      "gaps": [
+        "COMPLETE_CONSEQUENCE_COALESCENCE",
+        "UNRESOLVED_PROGRESS_ATTRIBUTION"
+      ],
+      "graph": "https://w3id.org/baseball/graph/game/823461",
+      "sqlEvidence": {
+        "stateSha256": "6c046bb5f8ff3f4b4dc46c993bea9247b140bbaa2f4614776de5bbd67abce1ba",
+        "inputSha256": "578d77b849c1b1bda0597ab61744de6f055c44a17a5c9d795f372fc64ffdb091",
+        "movementBindingSha256": [
+          "339c68a083ff3dba243605069d37a2a1d227845aa7ff4efd159c9226a89238aa",
+          "49e94098de83b8af13271b7b25c16eea8c856eadd1d5954a2c264c6500c47727"
+        ]
+      },
+      "resolutions": [
+        "https://baseballontology.org/data/game/823461/runner-resolution/out/55/1",
+        "https://baseballontology.org/data/game/823461/runner-resolution/reach/55/0"
+      ],
+      "hasRepeatedRunnerOut": true,
+      "hasAnyContactMembership": false,
+      "sourceSelectionStatus": "not-inspected-in-review"
+    },
+    {
+      "gamePk": "823478",
+      "atBatIndex": 19,
+      "plateAppearance": "https://baseballontology.org/data/game/823478/plate-appearance/19",
+      "player": "https://baseballontology.org/data/player/683737",
+      "gaps": [
+        "COMPLETE_CONSEQUENCE_COALESCENCE",
+        "UNRESOLVED_PROGRESS_ATTRIBUTION"
+      ],
+      "graph": "https://w3id.org/baseball/graph/game/823478",
+      "sqlEvidence": {
+        "stateSha256": "a9439a58d82d51f3c6949366d16ed9ce46dbdcaf8c0b2e61df8493381ad2db4f",
+        "inputSha256": "432e8f4236f64868b45e61b299402b7b5ce856e684f86696cc380b2743ed966f",
+        "movementBindingSha256": [
+          "4135ffaadbf3814b5c8876807db352172719b5e714e3f31a659cb38677227cdd",
+          "773fb30c3404649e34a00e6b492e97b1f506350e54e104f01ff35e19b7641e51",
+          "7bd809298b8a535ec1d0e5d5155952e1869da75a42d0846c8ba4f0eb0d1e2983"
+        ]
+      },
+      "resolutions": [
+        "https://baseballontology.org/data/game/823478/runner-resolution/advance/19/1",
+        "https://baseballontology.org/data/game/823478/runner-resolution/out/19/2",
+        "https://baseballontology.org/data/game/823478/runner-resolution/reach/19/0"
+      ],
+      "hasRepeatedRunnerOut": true,
+      "hasAnyContactMembership": false,
+      "sourceSelectionStatus": "not-inspected-in-review"
+    },
+    {
+      "gamePk": "823519",
+      "atBatIndex": 0,
+      "plateAppearance": "https://baseballontology.org/data/game/823519/plate-appearance/0",
+      "player": "https://baseballontology.org/data/player/693304",
+      "gaps": [
+        "COMPLETE_CONSEQUENCE_COALESCENCE",
+        "UNRESOLVED_PROGRESS_ATTRIBUTION"
+      ],
+      "graph": "https://w3id.org/baseball/graph/game/823519",
+      "sqlEvidence": {
+        "stateSha256": "0034f23981f2f4b023aad1b66131185625a597e702b8771c4d4186206f4a9564",
+        "inputSha256": "f092899d2283d195ab295ea84563146b255f20e130818582fa1a6cbbf2e58363",
+        "movementBindingSha256": [
+          "505a1687854baeeabdf7c6404e77ada4d0ce4f8362432122fae2b106b0144289",
+          "8728d7255270fc68b632ab6f3ec75f152685a33d7aef33344af89d0de06e594d"
+        ]
+      },
+      "resolutions": [
+        "https://baseballontology.org/data/game/823519/runner-resolution/out/0/1",
+        "https://baseballontology.org/data/game/823519/runner-resolution/reach/0/0"
+      ],
+      "hasRepeatedRunnerOut": true,
+      "hasAnyContactMembership": false,
+      "sourceSelectionStatus": "not-inspected-in-review"
+    },
+    {
+      "gamePk": "823524",
+      "atBatIndex": 58,
+      "plateAppearance": "https://baseballontology.org/data/game/823524/plate-appearance/58",
+      "player": "https://baseballontology.org/data/player/700250",
+      "gaps": [
+        "COMPLETE_CONSEQUENCE_COALESCENCE",
+        "UNRESOLVED_PROGRESS_ATTRIBUTION"
+      ],
+      "graph": "https://w3id.org/baseball/graph/game/823524",
+      "sqlEvidence": {
+        "stateSha256": "1447bc679ca2d19c63fd6c0e309ee21fe729474286d83040505cf4a98d5112a7",
+        "inputSha256": "1c8ada33c6b5572d9efc914d4db30b44c46d91275cb33fc02e490506f56bd695",
+        "movementBindingSha256": [
+          "6766d07147a942a427c9610984d43876be4485a877e914175295246f4fed6a22",
+          "8d32ee428348603a8a0fc642e455b11b93dae73f69a9a12061f7e4c0e19008a7",
+          "d636b7de3c506f108d0de73068fae9d95942835abeb8bf58f01b0adde1fd9ecc"
+        ]
+      },
+      "resolutions": [
+        "https://baseballontology.org/data/game/823524/runner-resolution/advance/58/1",
+        "https://baseballontology.org/data/game/823524/runner-resolution/out/58/2",
+        "https://baseballontology.org/data/game/823524/runner-resolution/reach/58/0"
+      ],
+      "hasRepeatedRunnerOut": true,
+      "hasAnyContactMembership": false,
+      "sourceSelectionStatus": "not-inspected-in-review"
+    },
+    {
+      "gamePk": "823544",
+      "atBatIndex": 54,
+      "plateAppearance": "https://baseballontology.org/data/game/823544/plate-appearance/54",
+      "player": "https://baseballontology.org/data/player/668723",
+      "gaps": [
+        "COMPLETE_CONSEQUENCE_COALESCENCE",
+        "UNRESOLVED_PROGRESS_ATTRIBUTION"
+      ],
+      "graph": "https://w3id.org/baseball/graph/game/823544",
+      "sqlEvidence": {
+        "stateSha256": "5d88c59b471ea7625c68775f9aa3f229c82419ae3495cfc3d48083dd73fbfffd",
+        "inputSha256": "3b5659c225a4193a6b3c68ca73b4784137ff8c14a8d0f71ae8fba5dad7f5489f",
+        "movementBindingSha256": [
+          "18f4273faa5eed44d4c44fc58c8efaf553bd55ad08cd8a4d90c99d849a23291c",
+          "8bd143444f053d6342f9de1b2aac68091a082db98091366f90b3b37dda629c5c",
+          "b17f7793b0f4332ecf7766a08ce116213aeafbd9c43ada74c7c2885234102431",
+          "f7a3ca7a341681a0431bd005fe0076e9864b3e2b885f38e7d0ef460283fea076"
+        ]
+      },
+      "resolutions": [
+        "https://baseballontology.org/data/game/823544/runner-resolution/advance/54/1",
+        "https://baseballontology.org/data/game/823544/runner-resolution/advance/54/3",
+        "https://baseballontology.org/data/game/823544/runner-resolution/out/54/2",
+        "https://baseballontology.org/data/game/823544/runner-resolution/reach/54/0"
+      ],
+      "hasRepeatedRunnerOut": true,
+      "hasAnyContactMembership": false,
+      "sourceSelectionStatus": "not-inspected-in-review"
+    },
+    {
+      "gamePk": "823604",
+      "atBatIndex": 29,
+      "plateAppearance": "https://baseballontology.org/data/game/823604/plate-appearance/29",
+      "player": "https://baseballontology.org/data/player/691907",
+      "gaps": [
+        "COMPLETE_CONSEQUENCE_COALESCENCE",
+        "UNRESOLVED_PROGRESS_ATTRIBUTION"
+      ],
+      "graph": "https://w3id.org/baseball/graph/game/823604",
+      "sqlEvidence": {
+        "stateSha256": "4a6033234966d164adcc1618dd51740e02354fcbd8ea1e2b08d2dc7ebb46d476",
+        "inputSha256": "4d3d5fd4e97336ad97585ea48f2248149ad7b5451079a2514f4c2a896877406a",
+        "movementBindingSha256": [
+          "233dfd9efa50c608ce42d8a16864d13fd77a5ed45509a7b7eb7db402391a06b2",
+          "a70a4c7bd290a4b755b250b90953a632a1525c7d8a98d810e3e6e1f2cafc2075",
+          "d83343bce21d70e99128ef51cb32f5cae0f176b4afc619f415cdbf57d5266d19"
+        ]
+      },
+      "resolutions": [
+        "https://baseballontology.org/data/game/823604/runner-resolution/advance/29/0",
+        "https://baseballontology.org/data/game/823604/runner-resolution/out/29/2",
+        "https://baseballontology.org/data/game/823604/runner-resolution/reach/29/1"
+      ],
+      "hasRepeatedRunnerOut": true,
+      "hasAnyContactMembership": false,
+      "sourceSelectionStatus": "not-inspected-in-review"
+    },
+    {
+      "gamePk": "823614",
+      "atBatIndex": 54,
+      "plateAppearance": "https://baseballontology.org/data/game/823614/plate-appearance/54",
+      "player": "https://baseballontology.org/data/player/683737",
+      "gaps": [
+        "COMPLETE_CONSEQUENCE_COALESCENCE",
+        "UNRESOLVED_PROGRESS_ATTRIBUTION"
+      ],
+      "graph": "https://w3id.org/baseball/graph/game/823614",
+      "sqlEvidence": {
+        "stateSha256": "6b76585f7e801bd1c4a910455be83c326989ac88bc6b5a36f282e835bb0eb658",
+        "inputSha256": "a75607ba61238d3b30eae2005943fc1b69127c5215500ae46e344ee42500c8f0",
+        "movementBindingSha256": [
+          "4ea2e7574404a9db1ead5ac31d0df77161195b679349a769dcc80f5c62b74393",
+          "ac2e41d2cea62c8c337f83f343fc1582c06ba5be38d96879e4e00d7a70a24b7b",
+          "bfa049fab850e5322c7628074a7fa47f04408fa580cb5545cb4ca79a1f74044d"
+        ]
+      },
+      "resolutions": [
+        "https://baseballontology.org/data/game/823614/runner-resolution/advance/54/0",
+        "https://baseballontology.org/data/game/823614/runner-resolution/out/54/1",
+        "https://baseballontology.org/data/game/823614/runner-resolution/reach/54/2"
+      ],
+      "hasRepeatedRunnerOut": true,
+      "hasAnyContactMembership": false,
+      "sourceSelectionStatus": "not-inspected-in-review"
+    },
+    {
+      "gamePk": "823663",
+      "atBatIndex": 50,
+      "plateAppearance": "https://baseballontology.org/data/game/823663/plate-appearance/50",
+      "player": "https://baseballontology.org/data/player/686797",
+      "gaps": [
+        "COMPLETE_CONSEQUENCE_COALESCENCE",
+        "UNRESOLVED_PROGRESS_ATTRIBUTION"
+      ],
+      "graph": "https://w3id.org/baseball/graph/game/823663",
+      "sqlEvidence": {
+        "stateSha256": "68d79e8938e27e4f640090eed64cf8d6a919c96763d05c820d049eca81d15e28",
+        "inputSha256": "3cfcda304c6703638b5ab3a2d8ce4a5f49f8c429f09c783158b3d570356e27e7",
+        "movementBindingSha256": [
+          "53d892f28896f8993a0b8f688e27dead234a516bd24609d4918cc99ec1327415",
+          "7619665dbf9c622dc397ee6cc7c64285f649ac984c6c45a215495af236667ccd",
+          "87aa8dba14ee38deabdbfab169f6a7a32790ca391fa1de6da916d278f6d3e9d2",
+          "8cb241b0bf81f60f7d606cbb23993e29dfe2ad10f11f3516df8f0670934d84fe",
+          "93ff7fdc9fa22c37039c92ef0a1fb4f64a7dffcdc79339961ad6328ce8dc12b2",
+          "c905dcf1bcb4afcfd04d4f1b9a7191e9f029f13c4986ccfd238f691d79d94f2f",
+          "fe067cc5a89f7943dc621a4e4d1e3a0937f2157fd9ae90e85f9a4f5a838abfb0"
+        ]
+      },
+      "resolutions": [
+        "https://baseballontology.org/data/game/823663/runner-resolution/advance/50/1",
+        "https://baseballontology.org/data/game/823663/runner-resolution/advance/50/3",
+        "https://baseballontology.org/data/game/823663/runner-resolution/out/50/5",
+        "https://baseballontology.org/data/game/823663/runner-resolution/reach/50/0",
+        "https://baseballontology.org/data/game/823663/runner-resolution/score/50/2",
+        "https://baseballontology.org/data/game/823663/runner-resolution/score/50/4",
+        "https://baseballontology.org/data/game/823663/runner-resolution/score/50/6"
+      ],
+      "hasRepeatedRunnerOut": true,
+      "hasAnyContactMembership": false,
+      "sourceSelectionStatus": "not-inspected-in-review"
+    },
+    {
+      "gamePk": "823746",
+      "atBatIndex": 49,
+      "plateAppearance": "https://baseballontology.org/data/game/823746/plate-appearance/49",
+      "player": "https://baseballontology.org/data/player/643289",
+      "gaps": [
+        "COMPLETE_CONSEQUENCE_COALESCENCE",
+        "UNRESOLVED_PROGRESS_ATTRIBUTION"
+      ],
+      "graph": "https://w3id.org/baseball/graph/game/823746",
+      "sqlEvidence": {
+        "stateSha256": "e1ea39e3861fcbf71c4a955aa89c73d99f03305a2f26fccb942a61240d9ff060",
+        "inputSha256": "37eaa1d1825cf51ef6e494f9c1e0bbde7170b80b468f211fe8370a4ae27ca1df",
+        "movementBindingSha256": [
+          "9b5925b7f672b1d5a1df788d5785ab8a7cd25eb4acad0eacf435a17c9b85a4e5",
+          "ba1b2da4b91f434d6cbca010d83fdcee25df074acf63777e181a0126e1784f03"
+        ]
+      },
+      "resolutions": [
+        "https://baseballontology.org/data/game/823746/runner-resolution/out/49/1",
+        "https://baseballontology.org/data/game/823746/runner-resolution/reach/49/0"
+      ],
+      "hasRepeatedRunnerOut": true,
+      "hasAnyContactMembership": false,
+      "sourceSelectionStatus": "not-inspected-in-review"
+    },
+    {
+      "gamePk": "823832",
+      "atBatIndex": 47,
+      "plateAppearance": "https://baseballontology.org/data/game/823832/plate-appearance/47",
+      "player": "https://baseballontology.org/data/player/682927",
+      "gaps": [
+        "COMPLETE_CONSEQUENCE_COALESCENCE",
+        "UNRESOLVED_PROGRESS_ATTRIBUTION"
+      ],
+      "graph": "https://w3id.org/baseball/graph/game/823832",
+      "sqlEvidence": {
+        "stateSha256": "5e9e5916b9242648c24643337c011af1b91322eaa26fc202e0accd92de1084db",
+        "inputSha256": "6b8ba31e0d858674e9083df77bbb789581bb9a3f45b3e69cc872240896931001",
+        "movementBindingSha256": [
+          "15089dc0e6a00cadbe49dee640e86b23a6b4c3835f7b463949a5b58be5f773c6",
+          "b7caf2c7cd5be7df40b61328e9cdcd315c2b7f07404357d3dd3da4cee485dcd0"
+        ]
+      },
+      "resolutions": [
+        "https://baseballontology.org/data/game/823832/runner-resolution/out/47/1",
+        "https://baseballontology.org/data/game/823832/runner-resolution/reach/47/0"
+      ],
+      "hasRepeatedRunnerOut": true,
+      "hasAnyContactMembership": false,
+      "sourceSelectionStatus": "not-inspected-in-review"
+    },
+    {
+      "gamePk": "823855",
+      "atBatIndex": 4,
+      "plateAppearance": "https://baseballontology.org/data/game/823855/plate-appearance/4",
+      "player": "https://baseballontology.org/data/player/672640",
+      "gaps": [
+        "COMPLETE_CONSEQUENCE_COALESCENCE",
+        "UNRESOLVED_PROGRESS_ATTRIBUTION"
+      ],
+      "graph": "https://w3id.org/baseball/graph/game/823855",
+      "sqlEvidence": {
+        "stateSha256": "6a2b1990fe2b6dbf710f865a2b2f0daf6fbebe04c7272f506d8e863404e22636",
+        "inputSha256": "8e171bc6ddcb2729dc115675f7c6af9f8bb8552f1347486bcdfe91ce6bc06a1e",
+        "movementBindingSha256": [
+          "265610c9e8e4725ff8668b8a843f7e41ec3423e2d230030386b84699ace6083c",
+          "73f0f4c861bdb4b9ebacda07b07c4771e7f974043df6df3e7a142e50c33ce4b4",
+          "abbc896459b1ffbd54a1456b55e5224df052831fa6fb8ea095cd7ad1f9256f89"
+        ]
+      },
+      "resolutions": [
+        "https://baseballontology.org/data/game/823855/runner-resolution/advance/4/1",
+        "https://baseballontology.org/data/game/823855/runner-resolution/out/4/2",
+        "https://baseballontology.org/data/game/823855/runner-resolution/reach/4/0"
+      ],
+      "hasRepeatedRunnerOut": true,
+      "hasAnyContactMembership": false,
+      "sourceSelectionStatus": "not-inspected-in-review"
+    },
+    {
+      "gamePk": "823876",
+      "atBatIndex": 55,
+      "plateAppearance": "https://baseballontology.org/data/game/823876/plate-appearance/55",
+      "player": "https://baseballontology.org/data/player/681393",
+      "gaps": [
+        "COMPLETE_CONSEQUENCE_COALESCENCE",
+        "UNRESOLVED_PROGRESS_ATTRIBUTION"
+      ],
+      "graph": "https://w3id.org/baseball/graph/game/823876",
+      "sqlEvidence": {
+        "stateSha256": "5dc48761ae15cfb3ca5cf4d1ad9296da8bdef987d3cf8d4cf32df931812f2882",
+        "inputSha256": "9c376762baf3a5c2dab396d7795d125d89141bd25097efacb02c4cd3201b7e12",
+        "movementBindingSha256": [
+          "0308e57812c1968514efe30cc991c03d9b0043ee8899b04e229a17fd9060c3f7",
+          "541bec15683072e46deffd094fd076f79476fc3bd3b3a115fcbaded8df8bfd90",
+          "e4e9634a683314b5a535c58bc49ecf119c876baff3803e3471552ec6a142ee08"
+        ]
+      },
+      "resolutions": [
+        "https://baseballontology.org/data/game/823876/runner-resolution/advance/55/1",
+        "https://baseballontology.org/data/game/823876/runner-resolution/out/55/2",
+        "https://baseballontology.org/data/game/823876/runner-resolution/reach/55/0"
+      ],
+      "hasRepeatedRunnerOut": true,
+      "hasAnyContactMembership": false,
+      "sourceSelectionStatus": "not-inspected-in-review"
+    },
+    {
+      "gamePk": "823901",
+      "atBatIndex": 25,
+      "plateAppearance": "https://baseballontology.org/data/game/823901/plate-appearance/25",
+      "player": "https://baseballontology.org/data/player/606192",
+      "gaps": [
+        "COMPLETE_CONSEQUENCE_COALESCENCE",
+        "UNRESOLVED_PROGRESS_ATTRIBUTION"
+      ],
+      "graph": "https://w3id.org/baseball/graph/game/823901",
+      "sqlEvidence": {
+        "stateSha256": "6239a8a4a962c3f16dd299238e46394c469b2d8f4fadaf5f2ddf85744d47bc9f",
+        "inputSha256": "74fe40480df89f1aace6bf49a500c02c4747955c424691f615e5d2a5ab660a55",
+        "movementBindingSha256": [
+          "319f9359dd6488d2c157a325c2cac1a4979bb3d80bc2cf2dc66bf218a23f46b9",
+          "56861801e7fe188cf9f3ae29fafed8726ffbebbb9705792b3a88c266fe1715a5"
+        ]
+      },
+      "resolutions": [
+        "https://baseballontology.org/data/game/823901/runner-resolution/out/25/1",
+        "https://baseballontology.org/data/game/823901/runner-resolution/reach/25/0"
+      ],
+      "hasRepeatedRunnerOut": true,
+      "hasAnyContactMembership": false,
+      "sourceSelectionStatus": "not-inspected-in-review"
+    },
+    {
+      "gamePk": "823936",
+      "atBatIndex": 0,
+      "plateAppearance": "https://baseballontology.org/data/game/823936/plate-appearance/0",
+      "player": "https://baseballontology.org/data/player/621493",
+      "gaps": [
+        "COMPLETE_CONSEQUENCE_COALESCENCE",
+        "UNRESOLVED_PROGRESS_ATTRIBUTION"
+      ],
+      "graph": "https://w3id.org/baseball/graph/game/823936",
+      "sqlEvidence": {
+        "stateSha256": "7e5d0116fdd83f640f6b0c44438ce6b0b8caf197aa9ca49f0a71be1e14229995",
+        "inputSha256": "c01c4b3e3207cb4ff661ee5e3a5038e81f8269ddf2bf3988eb1ff7e2edfdccc6",
+        "movementBindingSha256": [
+          "1af41cf62ca1a4d4cb75046aa1ed9535c2514af9f9def433577da6ad85f945dc",
+          "8a1a3ac090740cecfe0b32c48d3ae2bd9cd07d1c147777ef35a6fea8f9c67056"
+        ]
+      },
+      "resolutions": [
+        "https://baseballontology.org/data/game/823936/runner-resolution/out/0/1",
+        "https://baseballontology.org/data/game/823936/runner-resolution/reach/0/0"
+      ],
+      "hasRepeatedRunnerOut": true,
+      "hasAnyContactMembership": false,
+      "sourceSelectionStatus": "not-inspected-in-review"
+    },
+    {
+      "gamePk": "823941",
+      "atBatIndex": 41,
+      "plateAppearance": "https://baseballontology.org/data/game/823941/plate-appearance/41",
+      "player": "https://baseballontology.org/data/player/642350",
+      "gaps": [
+        "COMPLETE_CONSEQUENCE_COALESCENCE",
+        "UNRESOLVED_PROGRESS_ATTRIBUTION"
+      ],
+      "graph": "https://w3id.org/baseball/graph/game/823941",
+      "sqlEvidence": {
+        "stateSha256": "001354d4fdf32e33bfb1d0d3efa75882037fc3a55f18cca24c44d351190a0a35",
+        "inputSha256": "b2b3e260ad082073f845bae8a26cea7f541785244b04129a1198f2a98be88047",
+        "movementBindingSha256": [
+          "1aa66c7afeb912d84127e15cfc84f418ca8137695f453b004a76b772cdc6faf8",
+          "320cd4bd779f4cd25b67963c7e6e64f4f4cb4abb6192bf2578bddc77b7902170",
+          "38397eefb8e2d3091f6cd4f3bb12fbbe9f736082a61ae53474c70b22c44d0520",
+          "459293237e9cdd035cdde58faa947c441cf4cfcb23c900460015564589ca89fc",
+          "aefc1752e6933dab582acb9303829c744523614b5a2ce8fd7d06845327076c31",
+          "ef7d58364e3b73c5ccafa524bf5142640ee07e0843b9bee4968642eaae4f5ec2"
+        ]
+      },
+      "resolutions": [
+        "https://baseballontology.org/data/game/823941/runner-resolution/advance/41/1",
+        "https://baseballontology.org/data/game/823941/runner-resolution/advance/41/3",
+        "https://baseballontology.org/data/game/823941/runner-resolution/out/41/4",
+        "https://baseballontology.org/data/game/823941/runner-resolution/reach/41/0",
+        "https://baseballontology.org/data/game/823941/runner-resolution/score/41/2",
+        "https://baseballontology.org/data/game/823941/runner-resolution/score/41/5"
+      ],
+      "hasRepeatedRunnerOut": true,
+      "hasAnyContactMembership": false,
+      "sourceSelectionStatus": "not-inspected-in-review"
+    },
+    {
+      "gamePk": "823962",
+      "atBatIndex": 61,
+      "plateAppearance": "https://baseballontology.org/data/game/823962/plate-appearance/61",
+      "player": "https://baseballontology.org/data/player/694208",
+      "gaps": [
+        "COMPLETE_CONSEQUENCE_COALESCENCE",
+        "UNRESOLVED_PROGRESS_ATTRIBUTION"
+      ],
+      "graph": "https://w3id.org/baseball/graph/game/823962",
+      "sqlEvidence": {
+        "stateSha256": "45c7f9b609d6f00aa396a9de99a24422d06484d87aa83e79f73a393b2b5950e9",
+        "inputSha256": "478ef1d8d38da75abc61605e7ade03cad365d04a5ed0cd319a6f623c06b55486",
+        "movementBindingSha256": [
+          "6c20ae2c54284d0c266ee4e03bf2a8c9ac8b78a1e5c43a66e809d80a4718f97a",
+          "98b9cf559581321cd100ad254071a18c75be0726d5ee5e77dbecf13123ec013e",
+          "bd518373c99069cabffa3c738657f6da72d1212e8694eb3ae1efdb140ae96ec5"
+        ]
+      },
+      "resolutions": [
+        "https://baseballontology.org/data/game/823962/runner-resolution/advance/61/1",
+        "https://baseballontology.org/data/game/823962/runner-resolution/out/61/2",
+        "https://baseballontology.org/data/game/823962/runner-resolution/reach/61/0"
+      ],
+      "hasRepeatedRunnerOut": true,
+      "hasAnyContactMembership": false,
+      "sourceSelectionStatus": "not-inspected-in-review"
+    },
+    {
+      "gamePk": "823971",
+      "atBatIndex": 30,
+      "plateAppearance": "https://baseballontology.org/data/game/823971/plate-appearance/30",
+      "player": "https://baseballontology.org/data/player/677950",
+      "gaps": [
+        "COMPLETE_CONSEQUENCE_COALESCENCE",
+        "UNRESOLVED_PROGRESS_ATTRIBUTION"
+      ],
+      "graph": "https://w3id.org/baseball/graph/game/823971",
+      "sqlEvidence": {
+        "stateSha256": "c236cb485f9f8655d65ac53d3d851cd85d162cce203deedd932d2fb177e5066d",
+        "inputSha256": "d7c5156e46cd4b3e36d2bc309af97003670f119794de96309049625eb4d3700c",
+        "movementBindingSha256": [
+          "303655ca89920406d67578fdffd5609eeb1311e4e6f5d441f67cb3d6c2142eaa",
+          "317dac1b4927762a16e0600a7a41da6537dc8f23a17d8cdc6c827af504c1c321",
+          "6eec104b9d962d9fbbd5958b5a075e48707dac3bdf2dbe9d9f45364ebf74f9a3",
+          "9356e334c849f97802736647a120a54ce0d746b470d417734b4c761ce8cc25dd",
+          "bfe136005b4861abf74947b5328de29dd69481cd23edb55df701d23822467322"
+        ]
+      },
+      "resolutions": [
+        "https://baseballontology.org/data/game/823971/runner-resolution/advance/30/3",
+        "https://baseballontology.org/data/game/823971/runner-resolution/out/30/1",
+        "https://baseballontology.org/data/game/823971/runner-resolution/reach/30/0",
+        "https://baseballontology.org/data/game/823971/runner-resolution/score/30/2",
+        "https://baseballontology.org/data/game/823971/runner-resolution/score/30/4"
+      ],
+      "hasRepeatedRunnerOut": true,
+      "hasAnyContactMembership": false,
+      "sourceSelectionStatus": "not-inspected-in-review"
+    },
+    {
+      "gamePk": "824029",
+      "atBatIndex": 62,
+      "plateAppearance": "https://baseballontology.org/data/game/824029/plate-appearance/62",
+      "player": "https://baseballontology.org/data/player/607043",
+      "gaps": [
+        "COMPLETE_CONSEQUENCE_COALESCENCE",
+        "UNRESOLVED_PROGRESS_ATTRIBUTION"
+      ],
+      "graph": "https://w3id.org/baseball/graph/game/824029",
+      "sqlEvidence": {
+        "stateSha256": "c060b3ef978d45faec545008ed3dde7c8eec93f736772d87d5541af9bf39e769",
+        "inputSha256": "75c9d368b10e6298d46e8a579480cc0233ab9844838fac0d602ea3172c7fca0b",
+        "movementBindingSha256": [
+          "1abbd651565eb772e6f4767c85037ed43841d64bcdaba0754b564becbbfbd3c4",
+          "9404b0f3ad051b7021d43c264937ce78d5b1481442f33b805cd614760e6acca6",
+          "a1a91ad05ddd5e8aa627d39cf9314545352a8d2c126e2beabea7f2e519370eb8",
+          "b44329419c85082a765a076fe3cd313e7a9b8684c352065c8dad81ece2f1d07d"
+        ]
+      },
+      "resolutions": [
+        "https://baseballontology.org/data/game/824029/runner-resolution/advance/62/1",
+        "https://baseballontology.org/data/game/824029/runner-resolution/out/62/2",
+        "https://baseballontology.org/data/game/824029/runner-resolution/reach/62/0",
+        "https://baseballontology.org/data/game/824029/runner-resolution/score/62/3"
+      ],
+      "hasRepeatedRunnerOut": true,
+      "hasAnyContactMembership": false,
+      "sourceSelectionStatus": "not-inspected-in-review"
+    },
+    {
+      "gamePk": "824032",
+      "atBatIndex": 54,
+      "plateAppearance": "https://baseballontology.org/data/game/824032/plate-appearance/54",
+      "player": "https://baseballontology.org/data/player/701762",
+      "gaps": [
+        "COMPLETE_CONSEQUENCE_COALESCENCE",
+        "UNRESOLVED_PROGRESS_ATTRIBUTION"
+      ],
+      "graph": "https://w3id.org/baseball/graph/game/824032",
+      "sqlEvidence": {
+        "stateSha256": "596c0f23fa8601dc764fa4beb7186e3f6fa8bbe97156c807e978242ecf66831f",
+        "inputSha256": "00f8edc2e3a0140f969b1390aa14822477428fce9f5d0576996941fb26749b6f",
+        "movementBindingSha256": [
+          "2f4032fd8d700374e945405c258fa486aa6dd2860adb8ee32d2a14a94c0e4100",
+          "3e9cd8d24a06caab1ccae2e223df51e0c41f98a42c64054864b492adace49e13",
+          "4b5778e3044288cd5b966ecf980039671ca5971e19dca73eb1ccab50239a5efa",
+          "cf932b19181fa65e7cf31bbc80b2c61260cfa75a83adc2805ff676f0077fd776",
+          "d033fcb0dd7f35c40a4c3f162865e6904ac17d838008959f99ecf9840ab11cc6"
+        ]
+      },
+      "resolutions": [
+        "https://baseballontology.org/data/game/824032/runner-resolution/advance/54/1",
+        "https://baseballontology.org/data/game/824032/runner-resolution/advance/54/3",
+        "https://baseballontology.org/data/game/824032/runner-resolution/out/54/2",
+        "https://baseballontology.org/data/game/824032/runner-resolution/reach/54/0",
+        "https://baseballontology.org/data/game/824032/runner-resolution/score/54/4"
+      ],
+      "hasRepeatedRunnerOut": true,
+      "hasAnyContactMembership": false,
+      "sourceSelectionStatus": "not-inspected-in-review"
+    },
+    {
+      "gamePk": "824039",
+      "atBatIndex": 37,
+      "plateAppearance": "https://baseballontology.org/data/game/824039/plate-appearance/37",
+      "player": "https://baseballontology.org/data/player/672284",
+      "gaps": [
+        "COMPLETE_CONSEQUENCE_COALESCENCE",
+        "UNRESOLVED_PROGRESS_ATTRIBUTION"
+      ],
+      "graph": "https://w3id.org/baseball/graph/game/824039",
+      "sqlEvidence": {
+        "stateSha256": "528e59788c2340bda24d80ab2612d3364c6b9db933a57c27e6fae2cef5d35d86",
+        "inputSha256": "acbea58531ac1184f162e0bf9f0e17de3be0d644bdd3d925870dcf1a60b85d6c",
+        "movementBindingSha256": [
+          "1ede1884ccd48d89ea4f915199a0538d26fcbbfab6f12e9f59cd2338fb114210",
+          "f741b56069693686897c766636c92443541fbc826321801b587b1c55ae93a7a1"
+        ]
+      },
+      "resolutions": [
+        "https://baseballontology.org/data/game/824039/runner-resolution/out/37/1",
+        "https://baseballontology.org/data/game/824039/runner-resolution/reach/37/0"
+      ],
+      "hasRepeatedRunnerOut": true,
+      "hasAnyContactMembership": false,
+      "sourceSelectionStatus": "not-inspected-in-review"
+    },
+    {
+      "gamePk": "824046",
+      "atBatIndex": 69,
+      "plateAppearance": "https://baseballontology.org/data/game/824046/plate-appearance/69",
+      "player": "https://baseballontology.org/data/player/676391",
+      "gaps": [
+        "COMPLETE_CONSEQUENCE_COALESCENCE",
+        "UNRESOLVED_PROGRESS_ATTRIBUTION"
+      ],
+      "graph": "https://w3id.org/baseball/graph/game/824046",
+      "sqlEvidence": {
+        "stateSha256": "6191ea46701a26db07c518fc000081a6f16d83fede243582e2037c655f0b4ee4",
+        "inputSha256": "c750c3df21fc5ab0e3934785895da006866ca88ac4528dd5f359de09515fdef1",
+        "movementBindingSha256": [
+          "e930a79df590a2be03a7e71bc77d6663166794408f3b7f832c5dabf3b02bdb7a",
+          "f1838ea3e51f0b6a59c24761129d04c1a49f211381f6eab41bde983fcf29232c"
+        ]
+      },
+      "resolutions": [
+        "https://baseballontology.org/data/game/824046/runner-resolution/out/69/1",
+        "https://baseballontology.org/data/game/824046/runner-resolution/reach/69/0"
+      ],
+      "hasRepeatedRunnerOut": true,
+      "hasAnyContactMembership": false,
+      "sourceSelectionStatus": "not-inspected-in-review"
+    },
+    {
+      "gamePk": "824060",
+      "atBatIndex": 48,
+      "plateAppearance": "https://baseballontology.org/data/game/824060/plate-appearance/48",
+      "player": "https://baseballontology.org/data/player/805367",
+      "gaps": [
+        "COMPLETE_CONSEQUENCE_COALESCENCE",
+        "UNRESOLVED_PROGRESS_ATTRIBUTION"
+      ],
+      "graph": "https://w3id.org/baseball/graph/game/824060",
+      "sqlEvidence": {
+        "stateSha256": "5e9dd8c966f5e6ca51506c91579443e6d30ff3e06e315a2c9ebba539b0b655ce",
+        "inputSha256": "f0a040651f218799cd95f72b1debd8036f4eef591e16c266967f826921b45aa6",
+        "movementBindingSha256": [
+          "cf1abd3397bf86a3ca87441b96534a82e1c1a11d505ce2c4ef3a9232926f6a81",
+          "f17f7562503a9e1d0bbf40ceae05109e0f24cc4aded72145703dd70e106e8872"
+        ]
+      },
+      "resolutions": [
+        "https://baseballontology.org/data/game/824060/runner-resolution/out/48/1",
+        "https://baseballontology.org/data/game/824060/runner-resolution/reach/48/0"
+      ],
+      "hasRepeatedRunnerOut": true,
+      "hasAnyContactMembership": false,
+      "sourceSelectionStatus": "not-inspected-in-review"
+    },
+    {
+      "gamePk": "824101",
+      "atBatIndex": 3,
+      "plateAppearance": "https://baseballontology.org/data/game/824101/plate-appearance/3",
+      "player": "https://baseballontology.org/data/player/607043",
+      "gaps": [
+        "COMPLETE_CONSEQUENCE_COALESCENCE",
+        "UNRESOLVED_PROGRESS_ATTRIBUTION"
+      ],
+      "graph": "https://w3id.org/baseball/graph/game/824101",
+      "sqlEvidence": {
+        "stateSha256": "97356fafa42fdabd1235818938046cf1aaf62913cdda713015f22cf41fc2aa2b",
+        "inputSha256": "5d223f7ba41f7cf3833b05999ed9c39fe9cf175d3c898ebfc3801f75b5de8166",
+        "movementBindingSha256": [
+          "42cbfbc60a65f9c11da7ae985c0957391cf2e7bb342090b60cbcd5a0adbe673e",
+          "93a2c9ad2d281c37bc09a518a30a9c0e2e683db19c8324e03dbc9e6d7b989a43",
+          "a7fa795c3734516b16f0951377da6c4c7fd60ad36f749a52e5327e964846c622",
+          "c695f79711d3cf9e1325c9fc2d29c7ccb949f7cb04972405e2f3d14c39517428"
+        ]
+      },
+      "resolutions": [
+        "https://baseballontology.org/data/game/824101/runner-resolution/advance/3/1",
+        "https://baseballontology.org/data/game/824101/runner-resolution/out/3/3",
+        "https://baseballontology.org/data/game/824101/runner-resolution/reach/3/0",
+        "https://baseballontology.org/data/game/824101/runner-resolution/score/3/2"
+      ],
+      "hasRepeatedRunnerOut": true,
+      "hasAnyContactMembership": false,
+      "sourceSelectionStatus": "not-inspected-in-review"
+    },
+    {
+      "gamePk": "824107",
+      "atBatIndex": 66,
+      "plateAppearance": "https://baseballontology.org/data/game/824107/plate-appearance/66",
+      "player": "https://baseballontology.org/data/player/683011",
+      "gaps": [
+        "COMPLETE_CONSEQUENCE_COALESCENCE",
+        "UNRESOLVED_PROGRESS_ATTRIBUTION"
+      ],
+      "graph": "https://w3id.org/baseball/graph/game/824107",
+      "sqlEvidence": {
+        "stateSha256": "e607a323fdc653698d2bb081253ce7bac8509c8174cae416d28842acc0d7e5fa",
+        "inputSha256": "13c80d478437762cfb6d58bcbb14c4e802530380bf2a7f7bee606c36ee09e3e1",
+        "movementBindingSha256": [
+          "137ac19b290074ef17b41efaaf47af263a66cc0bd3bbb4b0fe0942107a2bbc22",
+          "6b901f4aceb1cf13825e4276faf02bfe6b0f300f0899d640363a028329a0db98",
+          "969dae16a7b61a65f326066d864d57f3f653a58f649083bf08d84748164be5e8",
+          "f24ad101960e8c57f1bfd7685689204436dfcceea8e047195d8afd23ceb3ea71"
+        ]
+      },
+      "resolutions": [
+        "https://baseballontology.org/data/game/824107/runner-resolution/out/66/2",
+        "https://baseballontology.org/data/game/824107/runner-resolution/reach/66/0",
+        "https://baseballontology.org/data/game/824107/runner-resolution/score/66/1",
+        "https://baseballontology.org/data/game/824107/runner-resolution/score/66/3"
+      ],
+      "hasRepeatedRunnerOut": true,
+      "hasAnyContactMembership": false,
+      "sourceSelectionStatus": "not-inspected-in-review"
+    },
+    {
+      "gamePk": "824131",
+      "atBatIndex": 24,
+      "plateAppearance": "https://baseballontology.org/data/game/824131/plate-appearance/24",
+      "player": "https://baseballontology.org/data/player/686469",
+      "gaps": [
+        "COMPLETE_CONSEQUENCE_COALESCENCE",
+        "UNRESOLVED_PROGRESS_ATTRIBUTION"
+      ],
+      "graph": "https://w3id.org/baseball/graph/game/824131",
+      "sqlEvidence": {
+        "stateSha256": "84dbd249a4a9f8ef8bc610dcd636ae1793b0484989984120da2e7997072c8559",
+        "inputSha256": "26f184e36b37de45771fb1f1774736818016ddccf4c9ab2260542de45f97e895",
+        "movementBindingSha256": [
+          "074ce59560ed46b5a68f50c59aa336754a8bc7302424d6e1834e8a0f5e990de1",
+          "994ba34d92fc8d64494342f1a21d0de111ebd9dcf201d5cc07d90dee5d675c5c",
+          "a438c4d2ecc4bdd63f506a84f677e300dd535b8cefeed6ddf3fec66c4522ac0c"
+        ]
+      },
+      "resolutions": [
+        "https://baseballontology.org/data/game/824131/runner-resolution/advance/24/0",
+        "https://baseballontology.org/data/game/824131/runner-resolution/out/24/2",
+        "https://baseballontology.org/data/game/824131/runner-resolution/reach/24/1"
+      ],
+      "hasRepeatedRunnerOut": true,
+      "hasAnyContactMembership": false,
+      "sourceSelectionStatus": "not-inspected-in-review"
+    },
+    {
+      "gamePk": "824249",
+      "atBatIndex": 55,
+      "plateAppearance": "https://baseballontology.org/data/game/824249/plate-appearance/55",
+      "player": "https://baseballontology.org/data/player/656941",
+      "gaps": [
+        "COMPLETE_CONSEQUENCE_COALESCENCE",
+        "UNRESOLVED_PROGRESS_ATTRIBUTION"
+      ],
+      "graph": "https://w3id.org/baseball/graph/game/824249",
+      "sqlEvidence": {
+        "stateSha256": "254808cec9d18e15269f1f15ff72dd2e7a7da8895d0c5fe17ed80ee8236a50d2",
+        "inputSha256": "ffd19967056b99581c4fee9bdc54f5fb45fad1af13f99304486367703d16a2a8",
+        "movementBindingSha256": [
+          "17a08d7044126a75dd20b88395304591566f9d57dfd49ac049454baa367f2444",
+          "64ad456463bce7f4e2661cb042ab981f79144619c1df6766318dc1732be7d579"
+        ]
+      },
+      "resolutions": [
+        "https://baseballontology.org/data/game/824249/runner-resolution/out/55/1",
+        "https://baseballontology.org/data/game/824249/runner-resolution/reach/55/0"
+      ],
+      "hasRepeatedRunnerOut": true,
+      "hasAnyContactMembership": false,
+      "sourceSelectionStatus": "not-inspected-in-review"
+    },
+    {
+      "gamePk": "824259",
+      "atBatIndex": 58,
+      "plateAppearance": "https://baseballontology.org/data/game/824259/plate-appearance/58",
+      "player": "https://baseballontology.org/data/player/700250",
+      "gaps": [
+        "COMPLETE_CONSEQUENCE_COALESCENCE",
+        "UNRESOLVED_PROGRESS_ATTRIBUTION"
+      ],
+      "graph": "https://w3id.org/baseball/graph/game/824259",
+      "sqlEvidence": {
+        "stateSha256": "bcc70727043e062a81b97fed6ef6150dc253a026f68e5291b3d8912bd02d7032",
+        "inputSha256": "3f6c27019f566ab707f13c42f86e0eb90cc107b2c77235eeea91f5b3142f202d",
+        "movementBindingSha256": [
+          "1ad66b0d4208d03d61bda55cb697b027f35d217c350a3112ed6c0d54890f9ca8",
+          "3cd207194d11b066456eb2130a284b56e4c643d3a19e8d5b8624b60156748b9e",
+          "c13106dcadd4b94dea43d110dd675195c4ff20c0b99eb7cf9005cbe0989cdf5f",
+          "e15c59591de1d9264ec56d411a9278b045d2836572026e13fa3464b72e0a1b12"
+        ]
+      },
+      "resolutions": [
+        "https://baseballontology.org/data/game/824259/runner-resolution/advance/58/1",
+        "https://baseballontology.org/data/game/824259/runner-resolution/advance/58/2",
+        "https://baseballontology.org/data/game/824259/runner-resolution/out/58/3",
+        "https://baseballontology.org/data/game/824259/runner-resolution/reach/58/0"
+      ],
+      "hasRepeatedRunnerOut": true,
+      "hasAnyContactMembership": false,
+      "sourceSelectionStatus": "not-inspected-in-review"
+    },
+    {
+      "gamePk": "824273",
+      "atBatIndex": 40,
+      "plateAppearance": "https://baseballontology.org/data/game/824273/plate-appearance/40",
+      "player": "https://baseballontology.org/data/player/701678",
+      "gaps": [
+        "COMPLETE_CONSEQUENCE_COALESCENCE",
+        "UNRESOLVED_PROGRESS_ATTRIBUTION"
+      ],
+      "graph": "https://w3id.org/baseball/graph/game/824273",
+      "sqlEvidence": {
+        "stateSha256": "3317a055b040e696001e9556ad71fc357b62ede8b62230bbe9e2b2e901aa985e",
+        "inputSha256": "4b0bc40f5914c839740404f91190625502963de12587162fe594dd3c5598750a",
+        "movementBindingSha256": [
+          "1725c37cab3090846f673489b6449e9cf5ebed1c865a054f71aca52d87d3d1e7",
+          "429a290d1ce9a2189e87c960784bb9063007d9dd213df08ef8637c08a93de2c3"
+        ]
+      },
+      "resolutions": [
+        "https://baseballontology.org/data/game/824273/runner-resolution/out/40/1",
+        "https://baseballontology.org/data/game/824273/runner-resolution/reach/40/0"
+      ],
+      "hasRepeatedRunnerOut": true,
+      "hasAnyContactMembership": false,
+      "sourceSelectionStatus": "not-inspected-in-review"
+    },
+    {
+      "gamePk": "824326",
+      "atBatIndex": 36,
+      "plateAppearance": "https://baseballontology.org/data/game/824326/plate-appearance/36",
+      "player": "https://baseballontology.org/data/player/686668",
+      "gaps": [
+        "COMPLETE_CONSEQUENCE_COALESCENCE",
+        "UNRESOLVED_PROGRESS_ATTRIBUTION"
+      ],
+      "graph": "https://w3id.org/baseball/graph/game/824326",
+      "sqlEvidence": {
+        "stateSha256": "dd3856615630e47fa816f555dc0143d795d74b7069052e84944442e4a4f87deb",
+        "inputSha256": "75d2fcd2d5b8812eb4364869e0204d4d6203b20ed00276ad10e20bef5c67f4ae",
+        "movementBindingSha256": [
+          "d2018db6bd960f521172779a84cd8c2259b308dc47662e5fb43e1e2107f1edcc",
+          "e28ee05de9bbe5934188078b7631f0563c593a8c55591671dfdc7e7b573bf94a"
+        ]
+      },
+      "resolutions": [
+        "https://baseballontology.org/data/game/824326/runner-resolution/out/36/1",
+        "https://baseballontology.org/data/game/824326/runner-resolution/reach/36/0"
+      ],
+      "hasRepeatedRunnerOut": true,
+      "hasAnyContactMembership": false,
+      "sourceSelectionStatus": "not-inspected-in-review"
+    },
+    {
+      "gamePk": "824343",
+      "atBatIndex": 43,
+      "plateAppearance": "https://baseballontology.org/data/game/824343/plate-appearance/43",
+      "player": "https://baseballontology.org/data/player/682997",
+      "gaps": [
+        "COMPLETE_CONSEQUENCE_COALESCENCE",
+        "UNRESOLVED_PROGRESS_ATTRIBUTION"
+      ],
+      "graph": "https://w3id.org/baseball/graph/game/824343",
+      "sqlEvidence": {
+        "stateSha256": "36a1b297ed6527c138b9148c42339b307d84d62e38d60e62aff6cc7f35d2e1da",
+        "inputSha256": "5f8147b86992dea83fe5e5ddba8a4ad39d1bcf0f0766642b583b7d6e5faba8f3",
+        "movementBindingSha256": [
+          "25db040b5ed415ed736a29bc2ff92866ca5e179d156d52929e981cd465bce857",
+          "4fe97512197450b3c63038bb154d526969a28c6154e2f6d0eda703bf0c862563",
+          "dac228cb992aec140adc32540771ad749d2330628d3d6727d0b8a9fabc9cee66",
+          "e4d9b01cfbce745079c5071fad33919c8114d46095ccb7c0a8afefffd64aed97"
+        ]
+      },
+      "resolutions": [
+        "https://baseballontology.org/data/game/824343/runner-resolution/advance/43/1",
+        "https://baseballontology.org/data/game/824343/runner-resolution/out/43/2",
+        "https://baseballontology.org/data/game/824343/runner-resolution/reach/43/0",
+        "https://baseballontology.org/data/game/824343/runner-resolution/score/43/3"
+      ],
+      "hasRepeatedRunnerOut": true,
+      "hasAnyContactMembership": false,
+      "sourceSelectionStatus": "not-inspected-in-review"
+    },
+    {
+      "gamePk": "824360",
+      "atBatIndex": 17,
+      "plateAppearance": "https://baseballontology.org/data/game/824360/plate-appearance/17",
+      "player": "https://baseballontology.org/data/player/545121",
+      "gaps": [
+        "COMPLETE_CONSEQUENCE_COALESCENCE",
+        "UNRESOLVED_PROGRESS_ATTRIBUTION"
+      ],
+      "graph": "https://w3id.org/baseball/graph/game/824360",
+      "sqlEvidence": {
+        "stateSha256": "e442dea6c17d8125b7526e3f4bc8cf15777dd27ca8cabb5eecf6ff79e1494383",
+        "inputSha256": "82d0bdd09df659b1cd7fa8fb087415a3fe607dc3f89fe8136f61a75046a224a2",
+        "movementBindingSha256": [
+          "37767aeb4c142040dfb5f8393d366f08a5c66cee5a11490d97a37bc81cb34617",
+          "9f5cfe295ebdce74a1e170f6f3aa2bb932bd7ba9b47062e1a5cf5e97079a0f2e",
+          "d993ce65d56a01f36a1c971491111b7cca77790a6d2a650c0da60267044e0db5"
+        ]
+      },
+      "resolutions": [
+        "https://baseballontology.org/data/game/824360/runner-resolution/advance/17/1",
+        "https://baseballontology.org/data/game/824360/runner-resolution/out/17/2",
+        "https://baseballontology.org/data/game/824360/runner-resolution/reach/17/0"
+      ],
+      "hasRepeatedRunnerOut": true,
+      "hasAnyContactMembership": false,
+      "sourceSelectionStatus": "verified-supported-retained-response"
+    },
+    {
+      "gamePk": "824386",
+      "atBatIndex": 71,
+      "plateAppearance": "https://baseballontology.org/data/game/824386/plate-appearance/71",
+      "player": "https://baseballontology.org/data/player/643217",
+      "gaps": [
+        "COMPLETE_CONSEQUENCE_COALESCENCE",
+        "UNRESOLVED_PROGRESS_ATTRIBUTION"
+      ],
+      "graph": "https://w3id.org/baseball/graph/game/824386",
+      "sqlEvidence": {
+        "stateSha256": "02063cf71e23345db9ee5f69b77227ce3fd743e6ad1377bdfe86fbec36e457b8",
+        "inputSha256": "af1fcc28693c421ae14bb46a19d4a085e633717846f21c3888674a336fc3ea97",
+        "movementBindingSha256": [
+          "098fed8c9e0fe34b0c55b02bd49f4c3c41fa4e33edeaa8d5f55c1001a0972896",
+          "85969ff0bf182bb22e87a279cc5bac5a5e7eef46294d23e7f0c502de5977391c",
+          "cf71fdeaad68add98473f95abac81df2aa6529cc54b883e7cd2918cfe7d18729",
+          "f2e235ce91e74498a749e2cece7cb7075273ad46deff7168c1cf9a917cfe327f",
+          "fe04c306dfd930cc43e1106c45c9b0aa582a7848e6822b89f4aa2a1292e2e4f7"
+        ]
+      },
+      "resolutions": [
+        "https://baseballontology.org/data/game/824386/runner-resolution/advance/71/1",
+        "https://baseballontology.org/data/game/824386/runner-resolution/advance/71/3",
+        "https://baseballontology.org/data/game/824386/runner-resolution/out/71/4",
+        "https://baseballontology.org/data/game/824386/runner-resolution/reach/71/0",
+        "https://baseballontology.org/data/game/824386/runner-resolution/score/71/2"
+      ],
+      "hasRepeatedRunnerOut": true,
+      "hasAnyContactMembership": false,
+      "sourceSelectionStatus": "not-inspected-in-review"
+    },
+    {
+      "gamePk": "824434",
+      "atBatIndex": 48,
+      "plateAppearance": "https://baseballontology.org/data/game/824434/plate-appearance/48",
+      "player": "https://baseballontology.org/data/player/660688",
+      "gaps": [
+        "COMPLETE_CONSEQUENCE_COALESCENCE",
+        "UNRESOLVED_PROGRESS_ATTRIBUTION"
+      ],
+      "graph": "https://w3id.org/baseball/graph/game/824434",
+      "sqlEvidence": {
+        "stateSha256": "5c1f089ab94be4ff45f12035fbee8988638a011b5f39e0ea7605b2196f280358",
+        "inputSha256": "56e4507d1419689034a7fce8e28795b5517ec1a7d30f77489cbe9cd30b222d11",
+        "movementBindingSha256": [
+          "47643166fca45e41678248165e0b5cee145ffdde32b21fdd810acb30928ac458",
+          "f26bea5bfda8ee0f0a65de3940d0969991b044172327ee0e351ee9690e0ffd10"
+        ]
+      },
+      "resolutions": [
+        "https://baseballontology.org/data/game/824434/runner-resolution/out/48/1",
+        "https://baseballontology.org/data/game/824434/runner-resolution/reach/48/0"
+      ],
+      "hasRepeatedRunnerOut": true,
+      "hasAnyContactMembership": false,
+      "sourceSelectionStatus": "not-inspected-in-review"
+    },
+    {
+      "gamePk": "824436",
+      "atBatIndex": 75,
+      "plateAppearance": "https://baseballontology.org/data/game/824436/plate-appearance/75",
+      "player": "https://baseballontology.org/data/player/680574",
+      "gaps": [
+        "COMPLETE_CONSEQUENCE_COALESCENCE",
+        "UNRESOLVED_PROGRESS_ATTRIBUTION"
+      ],
+      "graph": "https://w3id.org/baseball/graph/game/824436",
+      "sqlEvidence": {
+        "stateSha256": "25ad8c93e40b35ee0978a9291b00c80195210df27ccbb41e5735d64541602fe0",
+        "inputSha256": "a423d8c372e503124ef8928d5ff6201286a61c9063ec135cfad23e122c6cd837",
+        "movementBindingSha256": [
+          "090ba7e12261b7adfe257a70f6965a27e7cc8dd96125596a5d1e7f5ee22c6d2b",
+          "6cd8218939a53d9cf6aafeca8cfb9c40da57e93b26cfcb992aa3053a2bcfa5a8",
+          "c9ce9177fd1ddce27ee890162225070e7635b6dfe7f53af628edb4ce0d559bf3"
+        ]
+      },
+      "resolutions": [
+        "https://baseballontology.org/data/game/824436/runner-resolution/advance/75/2",
+        "https://baseballontology.org/data/game/824436/runner-resolution/out/75/1",
+        "https://baseballontology.org/data/game/824436/runner-resolution/reach/75/0"
+      ],
+      "hasRepeatedRunnerOut": true,
+      "hasAnyContactMembership": false,
+      "sourceSelectionStatus": "not-inspected-in-review"
+    },
+    {
+      "gamePk": "824450",
+      "atBatIndex": 83,
+      "plateAppearance": "https://baseballontology.org/data/game/824450/plate-appearance/83",
+      "player": "https://baseballontology.org/data/player/656555",
+      "gaps": [
+        "COMPLETE_CONSEQUENCE_COALESCENCE",
+        "UNRESOLVED_PROGRESS_ATTRIBUTION"
+      ],
+      "graph": "https://w3id.org/baseball/graph/game/824450",
+      "sqlEvidence": {
+        "stateSha256": "d0421ce606edff0c51606947c8bcce206d1e5fa272df81567a570ad022f91cbd",
+        "inputSha256": "7b1b7156d64f08c7c425488c134a36b12416047895aa94836c06f5f1082a0546",
+        "movementBindingSha256": [
+          "adea797d7c2b8c4586c2084ce486f0b3fc4d0c73d52f4ed11fc913ef5b15e93a",
+          "cec84c1b83dc65da26bc6f1e7510d762efd55a7fd41bc9e1063658e3fed009a4"
+        ]
+      },
+      "resolutions": [
+        "https://baseballontology.org/data/game/824450/runner-resolution/out/83/1",
+        "https://baseballontology.org/data/game/824450/runner-resolution/reach/83/0"
+      ],
+      "hasRepeatedRunnerOut": true,
+      "hasAnyContactMembership": false,
+      "sourceSelectionStatus": "not-inspected-in-review"
+    },
+    {
+      "gamePk": "824455",
+      "atBatIndex": 50,
+      "plateAppearance": "https://baseballontology.org/data/game/824455/plate-appearance/50",
+      "player": "https://baseballontology.org/data/player/682657",
+      "gaps": [
+        "COMPLETE_CONSEQUENCE_COALESCENCE",
+        "UNRESOLVED_PROGRESS_ATTRIBUTION"
+      ],
+      "graph": "https://w3id.org/baseball/graph/game/824455",
+      "sqlEvidence": {
+        "stateSha256": "eec5434b2c3dbcb7cd4f0b65c34493b19dd1ad62fc331a99983f4a995570aef5",
+        "inputSha256": "0aed1e37a84d4a33376163ac3574f09b76a4408184697b8684b150d50e94aa6c",
+        "movementBindingSha256": [
+          "a7376b8fe3b6f5f5fc6d12cc352b5fcd0acfdacbe0ef6e3babbfa425f87c4004",
+          "d8096523b5c65b9c20550826bb5661216f14682362a402152909e5e2e0b98ecc"
+        ]
+      },
+      "resolutions": [
+        "https://baseballontology.org/data/game/824455/runner-resolution/out/50/1",
+        "https://baseballontology.org/data/game/824455/runner-resolution/reach/50/0"
+      ],
+      "hasRepeatedRunnerOut": true,
+      "hasAnyContactMembership": false,
+      "sourceSelectionStatus": "not-inspected-in-review"
+    },
+    {
+      "gamePk": "824525",
+      "atBatIndex": 10,
+      "plateAppearance": "https://baseballontology.org/data/game/824525/plate-appearance/10",
+      "player": "https://baseballontology.org/data/player/701398",
+      "gaps": [
+        "COMPLETE_CONSEQUENCE_COALESCENCE",
+        "UNRESOLVED_PROGRESS_ATTRIBUTION"
+      ],
+      "graph": "https://w3id.org/baseball/graph/game/824525",
+      "sqlEvidence": {
+        "stateSha256": "3f1e37419a63f4dee8d24ffc2a6e319bd33b4fe56de71a4d2e72d7c12d309702",
+        "inputSha256": "2715de7d9d064c0dc1f2f125f3da30c13dc110139507d207820ad939aff53236",
+        "movementBindingSha256": [
+          "0c6160a21f72d8887f87f5f3388de960cb6ac17c774fb9e73d9f5d5fc38e42be",
+          "97bed704d113c01905b5f74b924d21d160494b1c22e5321d6dad8bb1c48ff610",
+          "c35e14696f7a3366689c0d2453e589071018faa7da5b72e4139ebb8fbe36cccb"
+        ]
+      },
+      "resolutions": [
+        "https://baseballontology.org/data/game/824525/runner-resolution/advance/10/0",
+        "https://baseballontology.org/data/game/824525/runner-resolution/out/10/2",
+        "https://baseballontology.org/data/game/824525/runner-resolution/reach/10/1"
+      ],
+      "hasRepeatedRunnerOut": true,
+      "hasAnyContactMembership": false,
+      "sourceSelectionStatus": "not-inspected-in-review"
+    },
+    {
+      "gamePk": "824547",
+      "atBatIndex": 13,
+      "plateAppearance": "https://baseballontology.org/data/game/824547/plate-appearance/13",
+      "player": "https://baseballontology.org/data/player/678246",
+      "gaps": [
+        "COMPLETE_CONSEQUENCE_COALESCENCE",
+        "UNRESOLVED_PROGRESS_ATTRIBUTION"
+      ],
+      "graph": "https://w3id.org/baseball/graph/game/824547",
+      "sqlEvidence": {
+        "stateSha256": "5c713794f6c1a15445a2ed1447c96a019c4258139918113b20929dbc9a9377ea",
+        "inputSha256": "6ed4dd339670970b2213e7f7824c1f688dc1f25f1e87bf37c306e7caca6a9f1d",
+        "movementBindingSha256": [
+          "234c157402f7866bbc500bc0d3b6ee2dea8212bc453b886254347dfb0221bd12",
+          "cd7bbc0552a05f4fbc17fb0583cc54144d2b55fc8cd22c50c7c32b32ec9baca6",
+          "f7597ed9e1fddd0b215c059fb0956b9be449e8e14c8eee4ff480b13c62af46a5",
+          "f7813da58ebf5fff7d7f7ae8e81a4893a70e7ab978327085d5348afa8d8cd427"
+        ]
+      },
+      "resolutions": [
+        "https://baseballontology.org/data/game/824547/runner-resolution/advance/13/2",
+        "https://baseballontology.org/data/game/824547/runner-resolution/out/13/3",
+        "https://baseballontology.org/data/game/824547/runner-resolution/reach/13/0",
+        "https://baseballontology.org/data/game/824547/runner-resolution/score/13/1"
+      ],
+      "hasRepeatedRunnerOut": true,
+      "hasAnyContactMembership": false,
+      "sourceSelectionStatus": "not-inspected-in-review"
+    },
+    {
+      "gamePk": "824564",
+      "atBatIndex": 25,
+      "plateAppearance": "https://baseballontology.org/data/game/824564/plate-appearance/25",
+      "player": "https://baseballontology.org/data/player/686668",
+      "gaps": [
+        "COMPLETE_CONSEQUENCE_COALESCENCE",
+        "UNRESOLVED_PROGRESS_ATTRIBUTION"
+      ],
+      "graph": "https://w3id.org/baseball/graph/game/824564",
+      "sqlEvidence": {
+        "stateSha256": "2adbd1671123e65ec308848489d5b9801ae0a28eaca750677e14ec04e0f33726",
+        "inputSha256": "7dd6ef2a0dfcf0def496c4da48d487120eda76603f6fbb43ffe1705c0f2b1cca",
+        "movementBindingSha256": [
+          "9e2db234391374acaf8f64e61b554a95ff19982bd08fe17fa519540bdb675b77",
+          "d51582030cbacf4aa7102ee210cc8623a20cb3c3599c308f1222f98e855a5aa9"
+        ]
+      },
+      "resolutions": [
+        "https://baseballontology.org/data/game/824564/runner-resolution/out/25/1",
+        "https://baseballontology.org/data/game/824564/runner-resolution/reach/25/0"
+      ],
+      "hasRepeatedRunnerOut": true,
+      "hasAnyContactMembership": false,
+      "sourceSelectionStatus": "not-inspected-in-review"
+    },
+    {
+      "gamePk": "824715",
+      "atBatIndex": 69,
+      "plateAppearance": "https://baseballontology.org/data/game/824715/plate-appearance/69",
+      "player": "https://baseballontology.org/data/player/642201",
+      "gaps": [
+        "COMPLETE_CONSEQUENCE_COALESCENCE",
+        "UNRESOLVED_PROGRESS_ATTRIBUTION"
+      ],
+      "graph": "https://w3id.org/baseball/graph/game/824715",
+      "sqlEvidence": {
+        "stateSha256": "2972ab9c9a82a41a4c2063fa6ba7df184543de6e81edd6e022844181d4b8ec82",
+        "inputSha256": "083f6d7c8c87a21ad981d712cbf7665900c4d8240ee682e8993fda7e98fcedec",
+        "movementBindingSha256": [
+          "0004a6f81fc311e88fa63c7c792e48ef7ec78eed684f264836bceff1a2b7f87a",
+          "5f5e8abadd4c2669c6b12443c9398a6f6cce1fe8cccfa7398419e55834f23589"
+        ]
+      },
+      "resolutions": [
+        "https://baseballontology.org/data/game/824715/runner-resolution/out/69/1",
+        "https://baseballontology.org/data/game/824715/runner-resolution/reach/69/0"
+      ],
+      "hasRepeatedRunnerOut": true,
+      "hasAnyContactMembership": false,
+      "sourceSelectionStatus": "not-inspected-in-review"
+    },
+    {
+      "gamePk": "824732",
+      "atBatIndex": 24,
+      "plateAppearance": "https://baseballontology.org/data/game/824732/plate-appearance/24",
+      "player": "https://baseballontology.org/data/player/655316",
+      "gaps": [
+        "COMPLETE_CONSEQUENCE_COALESCENCE",
+        "UNRESOLVED_PROGRESS_ATTRIBUTION"
+      ],
+      "graph": "https://w3id.org/baseball/graph/game/824732",
+      "sqlEvidence": {
+        "stateSha256": "26f6179c14a665197a7b02509128da7053e6a2cde661b24df481757894c807c6",
+        "inputSha256": "d71103a85edb9875a54529180963180394989bbdb5bcc3bf1b0d00b8b4ac5708",
+        "movementBindingSha256": [
+          "07a8df867066eb44aa574f048dae69b6a1697e9388050dd0fd7b9ea3ae44fa4d",
+          "e86e68e638955814439917ae8b18e6191433759cda64315e6eb147d756efff29"
+        ]
+      },
+      "resolutions": [
+        "https://baseballontology.org/data/game/824732/runner-resolution/out/24/1",
+        "https://baseballontology.org/data/game/824732/runner-resolution/reach/24/0"
+      ],
+      "hasRepeatedRunnerOut": true,
+      "hasAnyContactMembership": false,
+      "sourceSelectionStatus": "not-inspected-in-review"
+    },
+    {
+      "gamePk": "824740",
+      "atBatIndex": 81,
+      "plateAppearance": "https://baseballontology.org/data/game/824740/plate-appearance/81",
+      "player": "https://baseballontology.org/data/player/678554",
+      "gaps": [
+        "COMPLETE_CONSEQUENCE_COALESCENCE",
+        "UNRESOLVED_PROGRESS_ATTRIBUTION"
+      ],
+      "graph": "https://w3id.org/baseball/graph/game/824740",
+      "sqlEvidence": {
+        "stateSha256": "85073da1488df0b1c135d4cadcc164ab761aaf1daed193073035760800881532",
+        "inputSha256": "e230bbdf7901023041c6b91bd111f10c2b2d819b8d2eb85d8853009626469951",
+        "movementBindingSha256": [
+          "351ab5d13dac31c87d53763cf1e29cb80bcfe9c33de1cd6a98060495d7ec6e88",
+          "4cbd4ac61e77223035e00c568def8ae8a3c4d90d16b990318375943e1be59526",
+          "5383ea12a7e78a12a2ace87cb45fd4e02aa74e9348b6f82b398d0a1a87695a0d",
+          "c1469b93ef229d097861e683166f2cde84ec7de1f5a39319baa43cf7ee9c10f3"
+        ]
+      },
+      "resolutions": [
+        "https://baseballontology.org/data/game/824740/runner-resolution/advance/81/1",
+        "https://baseballontology.org/data/game/824740/runner-resolution/advance/81/3",
+        "https://baseballontology.org/data/game/824740/runner-resolution/out/81/2",
+        "https://baseballontology.org/data/game/824740/runner-resolution/reach/81/0"
+      ],
+      "hasRepeatedRunnerOut": true,
+      "hasAnyContactMembership": false,
+      "sourceSelectionStatus": "not-inspected-in-review"
+    },
+    {
+      "gamePk": "824742",
+      "atBatIndex": 32,
+      "plateAppearance": "https://baseballontology.org/data/game/824742/plate-appearance/32",
+      "player": "https://baseballontology.org/data/player/695578",
+      "gaps": [
+        "COMPLETE_CONSEQUENCE_COALESCENCE",
+        "UNRESOLVED_PROGRESS_ATTRIBUTION"
+      ],
+      "graph": "https://w3id.org/baseball/graph/game/824742",
+      "sqlEvidence": {
+        "stateSha256": "ff14a81869f6ba210e406714f8f997547a54af6c54ddc7d0a0fdf5289d5af800",
+        "inputSha256": "084c3f7508d280ee1d943afb04dcebcd74f1dbf7f63d79dab99d457a1d00f3e0",
+        "movementBindingSha256": [
+          "218bf98657417d80feab2a8ab3482db4df17f0be1c713c1021a9daf821e4ca3f",
+          "46f312b73ae77adac7d62a9c9f2a97297a9604af0b446fecb5f3858a48756764",
+          "67f84cfc8f7ab9f2fd7187e6b3050c1c5e5fb331e7f8526921aecea1367e44f6",
+          "72758a7908dc7908cc9432d3a4c1568f0d229a6b32c3155055e8841d2f47dd93",
+          "9948e672537b1f86d6af8939fda2c954dc6cc5055b290eb67f3bcadb2991d7e4"
+        ]
+      },
+      "resolutions": [
+        "https://baseballontology.org/data/game/824742/runner-resolution/advance/32/1",
+        "https://baseballontology.org/data/game/824742/runner-resolution/advance/32/3",
+        "https://baseballontology.org/data/game/824742/runner-resolution/out/32/4",
+        "https://baseballontology.org/data/game/824742/runner-resolution/reach/32/0",
+        "https://baseballontology.org/data/game/824742/runner-resolution/score/32/2"
+      ],
+      "hasRepeatedRunnerOut": true,
+      "hasAnyContactMembership": false,
+      "sourceSelectionStatus": "not-inspected-in-review"
+    },
+    {
+      "gamePk": "824748",
+      "atBatIndex": 54,
+      "plateAppearance": "https://baseballontology.org/data/game/824748/plate-appearance/54",
+      "player": "https://baseballontology.org/data/player/682818",
+      "gaps": [
+        "COMPLETE_CONSEQUENCE_COALESCENCE",
+        "UNRESOLVED_PROGRESS_ATTRIBUTION"
+      ],
+      "graph": "https://w3id.org/baseball/graph/game/824748",
+      "sqlEvidence": {
+        "stateSha256": "39ee54c661ad1549a48c93ea359eabb0b7654808a98c438b3e94f71534252f58",
+        "inputSha256": "82a706074073b7eb3a0180934c379c691042f916c3efe9eb1769a4a8d0873ae0",
+        "movementBindingSha256": [
+          "7f0ec792db17c25659d3524d5e3f21c680a5b109235a7eeb23aa9342a0581806",
+          "a44db3a75df4644feeb5ac8b7be1dd9481400d819004ace30d3672a940c37659",
+          "b1fdaaf7ea71de46baa798ac0ac9d36cbc81302d70b669f48d5da43731ea7bf2"
+        ]
+      },
+      "resolutions": [
+        "https://baseballontology.org/data/game/824748/runner-resolution/advance/54/1",
+        "https://baseballontology.org/data/game/824748/runner-resolution/out/54/2",
+        "https://baseballontology.org/data/game/824748/runner-resolution/reach/54/0"
+      ],
+      "hasRepeatedRunnerOut": true,
+      "hasAnyContactMembership": false,
+      "sourceSelectionStatus": "not-inspected-in-review"
+    },
+    {
+      "gamePk": "824765",
+      "atBatIndex": 8,
+      "plateAppearance": "https://baseballontology.org/data/game/824765/plate-appearance/8",
+      "player": "https://baseballontology.org/data/player/668723",
+      "gaps": [
+        "COMPLETE_CONSEQUENCE_COALESCENCE",
+        "UNRESOLVED_PROGRESS_ATTRIBUTION"
+      ],
+      "graph": "https://w3id.org/baseball/graph/game/824765",
+      "sqlEvidence": {
+        "stateSha256": "84ff50a803b157d9f1bdae8745b7418d5ac80d7ebcf4a5ab7f8bef599cec7d18",
+        "inputSha256": "2657f226856582a47cab4555acffc0dca73fc016e6b97927efcb18093d4dab83",
+        "movementBindingSha256": [
+          "61cc04dfba0b843e9acb31f5c2d4b941e0f9259b41b3b76935c33417cb51be93",
+          "a23618644529de074cc9a993b8995d1d98a1f8e563d7bdd5c470ea4c3e1c438e"
+        ]
+      },
+      "resolutions": [
+        "https://baseballontology.org/data/game/824765/runner-resolution/out/8/1",
+        "https://baseballontology.org/data/game/824765/runner-resolution/reach/8/0"
+      ],
+      "hasRepeatedRunnerOut": true,
+      "hasAnyContactMembership": false,
+      "sourceSelectionStatus": "not-inspected-in-review"
+    },
+    {
+      "gamePk": "824769",
+      "atBatIndex": 81,
+      "plateAppearance": "https://baseballontology.org/data/game/824769/plate-appearance/81",
+      "player": "https://baseballontology.org/data/player/701358",
+      "gaps": [
+        "COMPLETE_CONSEQUENCE_COALESCENCE",
+        "UNRESOLVED_PROGRESS_ATTRIBUTION"
+      ],
+      "graph": "https://w3id.org/baseball/graph/game/824769",
+      "sqlEvidence": {
+        "stateSha256": "3d0a4c902a979ff2051751170fd4f42e17da6d881f7429f3d2e358a44d6ac4e3",
+        "inputSha256": "4a7ebf6d07022f2b0728c600f57bc90b900ecf18d082165fa64093f47a77533d",
+        "movementBindingSha256": [
+          "06a0591af17041cfd5333821c1b4b2f03435eb6eafe4168f1f032b1db5ee3565",
+          "6e2241af3995cd6ae3719d89f1d954cb02c083051d01b1fa80447555a37a09e6",
+          "93c78c1e72ce2c6451472fc6c220a312253e6f7cc60bed5dc3f7a771df035f7e",
+          "99da81ee3c022a6d9ab19d7bd3981efbc11aa7be5d7760753f52c38fdb15085c",
+          "9ff1a23f75865b4085613aaaf9e9aa02904a38ea17a46dc00de3e1ee7fbbc701",
+          "eb51f8697e1c413d3d96ae0315552be39ba8722b728f2712070c5ecf26aaabaa"
+        ]
+      },
+      "resolutions": [
+        "https://baseballontology.org/data/game/824769/runner-resolution/advance/81/1",
+        "https://baseballontology.org/data/game/824769/runner-resolution/advance/81/3",
+        "https://baseballontology.org/data/game/824769/runner-resolution/out/81/4",
+        "https://baseballontology.org/data/game/824769/runner-resolution/reach/81/0",
+        "https://baseballontology.org/data/game/824769/runner-resolution/score/81/2",
+        "https://baseballontology.org/data/game/824769/runner-resolution/score/81/5"
+      ],
+      "hasRepeatedRunnerOut": true,
+      "hasAnyContactMembership": false,
+      "sourceSelectionStatus": "not-inspected-in-review"
+    },
+    {
+      "gamePk": "824776",
+      "atBatIndex": 64,
+      "plateAppearance": "https://baseballontology.org/data/game/824776/plate-appearance/64",
+      "player": "https://baseballontology.org/data/player/678882",
+      "gaps": [
+        "COMPLETE_CONSEQUENCE_COALESCENCE",
+        "UNRESOLVED_PROGRESS_ATTRIBUTION"
+      ],
+      "graph": "https://w3id.org/baseball/graph/game/824776",
+      "sqlEvidence": {
+        "stateSha256": "8421fbb1656c0160aaf4be60921d0bf5b9e6f5a7eacaddf1d8614a4baf6dd545",
+        "inputSha256": "b92321f3f1b752e58a47ef258f40428051aa2f570fd31d4362d8af7ccfb1dac5",
+        "movementBindingSha256": [
+          "011489be6a6d09d414644d534cd6ab377a07d1b8912645a7787b2577c52fe0c0",
+          "0f87fe292d36587ce614a08f09964fd6119516b33cd2c7a8ed113a135feb2fc2",
+          "49365694503b04d8658d2b540097b8b5b826aef5a9805984de77b7b70854b4f8",
+          "746e8d3cb9aba4a56d0b90147e3de930bd5d16ff567c8ff6a1325b9df4914827",
+          "88d10bb7b14a6eb2af3021169fb5bd43a71229d3729d9c5713366b8974bb1ce4",
+          "cbc631ee87236072cfd950b5be0d2b22e57c091c742a11e370f3656f0459945c",
+          "f3b49d9eca55db2e0a86732e9af3a6805679b489c9d03f9e593ccd32eafff40a"
+        ]
+      },
+      "resolutions": [
+        "https://baseballontology.org/data/game/824776/runner-resolution/advance/64/1",
+        "https://baseballontology.org/data/game/824776/runner-resolution/advance/64/2",
+        "https://baseballontology.org/data/game/824776/runner-resolution/advance/64/4",
+        "https://baseballontology.org/data/game/824776/runner-resolution/out/64/5",
+        "https://baseballontology.org/data/game/824776/runner-resolution/reach/64/0",
+        "https://baseballontology.org/data/game/824776/runner-resolution/score/64/3",
+        "https://baseballontology.org/data/game/824776/runner-resolution/score/64/6"
+      ],
+      "hasRepeatedRunnerOut": true,
+      "hasAnyContactMembership": false,
+      "sourceSelectionStatus": "not-inspected-in-review"
+    },
+    {
+      "gamePk": "824832",
+      "atBatIndex": 61,
+      "plateAppearance": "https://baseballontology.org/data/game/824832/plate-appearance/61",
+      "player": "https://baseballontology.org/data/player/677942",
+      "gaps": [
+        "COMPLETE_CONSEQUENCE_COALESCENCE",
+        "UNRESOLVED_PROGRESS_ATTRIBUTION"
+      ],
+      "graph": "https://w3id.org/baseball/graph/game/824832",
+      "sqlEvidence": {
+        "stateSha256": "7f0f8ba086b453713c67dec44b53b7346deb94b3cbafe6e6dbc54a497ae111b4",
+        "inputSha256": "831d593d7d00fef44fed22fe41a6fd0f760841ef79887410be9acfb8ec3d725a",
+        "movementBindingSha256": [
+          "95c7c372c085a93a1e772415a741b08586e0f8e05c4017a19de2c7528bc0d844",
+          "bd806d605745d32888cfc2eb1c183c2fff9d049c802f84653df7835c0e2b9977",
+          "fe07986c341ab53b4e15f96661aeece5a88c4823afa2c80d0dc0954a39d118ad"
+        ]
+      },
+      "resolutions": [
+        "https://baseballontology.org/data/game/824832/runner-resolution/advance/61/1",
+        "https://baseballontology.org/data/game/824832/runner-resolution/out/61/2",
+        "https://baseballontology.org/data/game/824832/runner-resolution/reach/61/0"
+      ],
+      "hasRepeatedRunnerOut": true,
+      "hasAnyContactMembership": false,
+      "sourceSelectionStatus": "not-inspected-in-review"
+    },
+    {
+      "gamePk": "824902",
+      "atBatIndex": 1,
+      "plateAppearance": "https://baseballontology.org/data/game/824902/plate-appearance/1",
+      "player": "https://baseballontology.org/data/player/665742",
+      "gaps": [
+        "COMPLETE_CONSEQUENCE_COALESCENCE",
+        "UNRESOLVED_PROGRESS_ATTRIBUTION"
+      ],
+      "graph": "https://w3id.org/baseball/graph/game/824902",
+      "sqlEvidence": {
+        "stateSha256": "7cd916ed0f2d60d84112a0b898c52472ccbf017dccc8c46edb51de4975d94cc5",
+        "inputSha256": "82599ce0f4f64b5f26f919e0bb631b4b13eb5d64ee31ad8903d743275cdc34f8",
+        "movementBindingSha256": [
+          "2d6e7ff1a29459bf64c632ea1d5cdb165c5a2f38bce0a90811e57188c0e61bda",
+          "88602c5727f55b1644e4a731b5e2a166fd4052b37f36fa70ce1cf9fe1f9a36a0",
+          "a3110a33bc34b74ca4566e3a14d56d93392e15d8a81a50dfff4322b1a21cb55a",
+          "f010f5398b4c57b6742c35198eddb9b9fd15f5d865581083b1f4f4effd1aacc0"
+        ]
+      },
+      "resolutions": [
+        "https://baseballontology.org/data/game/824902/runner-resolution/advance/1/1",
+        "https://baseballontology.org/data/game/824902/runner-resolution/advance/1/2",
+        "https://baseballontology.org/data/game/824902/runner-resolution/out/1/3",
+        "https://baseballontology.org/data/game/824902/runner-resolution/reach/1/0"
+      ],
+      "hasRepeatedRunnerOut": true,
+      "hasAnyContactMembership": false,
+      "sourceSelectionStatus": "not-inspected-in-review"
+    },
+    {
+      "gamePk": "824980",
+      "atBatIndex": 47,
+      "plateAppearance": "https://baseballontology.org/data/game/824980/plate-appearance/47",
+      "player": "https://baseballontology.org/data/player/665923",
+      "gaps": [
+        "COMPLETE_CONSEQUENCE_COALESCENCE",
+        "UNRESOLVED_PROGRESS_ATTRIBUTION"
+      ],
+      "graph": "https://w3id.org/baseball/graph/game/824980",
+      "sqlEvidence": {
+        "stateSha256": "836da8fb9539f81abf4a0375fbccfe23cfc2f00868bd472ee1f7a1f045ec5460",
+        "inputSha256": "2e4549a7a3e71b630cad543ad2fe1a27843e599df615be3879bfbb7e663678a3",
+        "movementBindingSha256": [
+          "4cd2e2631113f510249dfc5a98488f3abd7cbbef0e72685c8cb4d3336ed983ab",
+          "6d83c4768ff96f38603a5afc0226293b49efa018437673adadc451a8f82ada65",
+          "e9ae33b921cd0ab9417c26e86cc9a2fd9866275356655800a6cf445b62008ec4"
+        ]
+      },
+      "resolutions": [
+        "https://baseballontology.org/data/game/824980/runner-resolution/advance/47/1",
+        "https://baseballontology.org/data/game/824980/runner-resolution/out/47/2",
+        "https://baseballontology.org/data/game/824980/runner-resolution/reach/47/0"
+      ],
+      "hasRepeatedRunnerOut": true,
+      "hasAnyContactMembership": false,
+      "sourceSelectionStatus": "not-inspected-in-review"
+    },
+    {
+      "gamePk": "825020",
+      "atBatIndex": 70,
+      "plateAppearance": "https://baseballontology.org/data/game/825020/plate-appearance/70",
+      "player": "https://baseballontology.org/data/player/671732",
+      "gaps": [
+        "COMPLETE_CONSEQUENCE_COALESCENCE",
+        "UNRESOLVED_PROGRESS_ATTRIBUTION"
+      ],
+      "graph": "https://w3id.org/baseball/graph/game/825020",
+      "sqlEvidence": {
+        "stateSha256": "41fdb9a6ffd1cef2779570eda3dfa806fb30c28ce427e0ec35e171832871f4af",
+        "inputSha256": "f3c1bc3a33a01aaa0689c7b03520b5cabda243ba4c45580a97c57473080e2e3b",
+        "movementBindingSha256": [
+          "8fae5b8bae7719ef829d20b9cf941797c49c813b8fd5e5266b6972ee51edb0ee",
+          "f7d55eae8e2d9633e8518670ad06ba18d69e2a3e11eef67f9ead2a5b0c954e0e"
+        ]
+      },
+      "resolutions": [
+        "https://baseballontology.org/data/game/825020/runner-resolution/out/70/1",
+        "https://baseballontology.org/data/game/825020/runner-resolution/reach/70/0"
+      ],
+      "hasRepeatedRunnerOut": true,
+      "hasAnyContactMembership": false,
+      "sourceSelectionStatus": "not-inspected-in-review"
+    },
+    {
+      "gamePk": "825025",
+      "atBatIndex": 91,
+      "plateAppearance": "https://baseballontology.org/data/game/825025/plate-appearance/91",
+      "player": "https://baseballontology.org/data/player/669127",
+      "gaps": [
+        "COMPLETE_CONSEQUENCE_COALESCENCE",
+        "UNRESOLVED_PROGRESS_ATTRIBUTION"
+      ],
+      "graph": "https://w3id.org/baseball/graph/game/825025",
+      "sqlEvidence": {
+        "stateSha256": "89fd5b6b68b9d58da0c2d1917c3160529bd975d8a7ba6b5ce0c08c75aff1c988",
+        "inputSha256": "577752b37128c4f08dc5cdb812e839f03969f76b400e8842dbd46c9aa2b0d361",
+        "movementBindingSha256": [
+          "1aad09054e7e31fcde5baf955803da1527e21149bbf1050364aa73b7ad6f0671",
+          "7eb4ee85ad949f734ab1b70778bb49b9694fac01ab1d1cd8bdbf6e981ff53545",
+          "b5e3877df23bbcf04af96aca4391e3a5cfe01e66cd77143ed401621f81bd6382",
+          "cc7a9529afe94a792d3969c2b64a04c95ff2366fe5d6c123c460a783156ec3b0"
+        ]
+      },
+      "resolutions": [
+        "https://baseballontology.org/data/game/825025/runner-resolution/advance/91/1",
+        "https://baseballontology.org/data/game/825025/runner-resolution/advance/91/3",
+        "https://baseballontology.org/data/game/825025/runner-resolution/out/91/2",
+        "https://baseballontology.org/data/game/825025/runner-resolution/reach/91/0"
+      ],
+      "hasRepeatedRunnerOut": true,
+      "hasAnyContactMembership": false,
+      "sourceSelectionStatus": "not-inspected-in-review"
+    },
+    {
+      "gamePk": "825093",
+      "atBatIndex": 72,
+      "plateAppearance": "https://baseballontology.org/data/game/825093/plate-appearance/72",
+      "player": "https://baseballontology.org/data/player/665487",
+      "gaps": [
+        "COMPLETE_CONSEQUENCE_COALESCENCE",
+        "UNRESOLVED_PROGRESS_ATTRIBUTION"
+      ],
+      "graph": "https://w3id.org/baseball/graph/game/825093",
+      "sqlEvidence": {
+        "stateSha256": "1cfa0ab817176008e1fe7e4546e5024ec517b23fd74d28433fd67962c2bb2226",
+        "inputSha256": "c91edbf0f525cad24d8d9b1a229ad77ad97ad3afd62c852e2c29206bd3d9f2c7",
+        "movementBindingSha256": [
+          "222340e898010ec504444abc2d49605fe2b2a4cca2654d41ed464f085998afd1",
+          "b9e26a7c98dba79e86aea83360374361a4a24934c7806505fbba4ef4ead9c8bf",
+          "c0a469fd37bb0be77a9d16d862b1516cc87defb1659162aaf18fed372845e07f"
+        ]
+      },
+      "resolutions": [
+        "https://baseballontology.org/data/game/825093/runner-resolution/advance/72/1",
+        "https://baseballontology.org/data/game/825093/runner-resolution/out/72/2",
+        "https://baseballontology.org/data/game/825093/runner-resolution/reach/72/0"
+      ],
+      "hasRepeatedRunnerOut": true,
+      "hasAnyContactMembership": false,
+      "sourceSelectionStatus": "not-inspected-in-review"
+    }
+  ],
+  "verifiedWitnesses": [
+    {
+      "gamePk": "823159",
+      "atBatIndex": 26,
+      "source": {
+        "path": "pipeline/quarantine/mlb-game/823159/targeted-history-550ba445e02d554e/input.json",
+        "sha256": "531402513f1178cb1ca64e29f0676c830fffe668cb7583fd890e0b3ba97397a2",
+        "provenance": {
+          "path": "pipeline/control/mlb-game/defensive-addition/823159.json",
+          "sha256": "730ef88407ee3016b5b762bef46d2e2e5bb16e41d0aab29db0b72111a373294a"
+        }
+      },
+      "promotion": {
+        "path": "pipeline/evidence/nifi/game-promotion/823159/b9080740b7a141ec9e738212dee1f089.json",
+        "sha256": "b5c9dac557e9400e3606c5af1dc3fff584e5d5a067cf4d2c4a3e6b17cf27d0e7",
+        "authoritativeRdfSha256": "99bc14c6221ab24bff0ebbcc3d6efe6c9506ca49f66656f6cfb110e7237817b3"
+      },
+      "result": "single",
+      "blockingIssues": [],
+      "links": [
+        {
+          "atBatIndex": "26",
+          "runnerIndex": "0",
+          "resolutionKind": "reach",
+          "playId": "c1642595-8aa6-383b-884e-9812df119c46",
+          "contactPlay": "https://baseballontology.org/data/game/823159/process/batted-ball-play/c1642595-8aa6-383b-884e-9812df119c46",
+          "resolution": "https://baseballontology.org/data/game/823159/runner-resolution/reach/26/0",
+          "alreadyPresent": false,
+          "subjectPresent": true,
+          "objectPresent": true
+        },
+        {
+          "atBatIndex": "26",
+          "runnerIndex": "1",
+          "resolutionKind": "out",
+          "playId": "c1642595-8aa6-383b-884e-9812df119c46",
+          "contactPlay": "https://baseballontology.org/data/game/823159/process/batted-ball-play/c1642595-8aa6-383b-884e-9812df119c46",
+          "resolution": "https://baseballontology.org/data/game/823159/runner-resolution/out/26/1",
+          "alreadyPresent": false,
+          "subjectPresent": true,
+          "objectPresent": true
+        }
+      ]
+    },
+    {
+      "gamePk": "824360",
+      "atBatIndex": 17,
+      "source": {
+        "path": "pipeline/quarantine/mlb-game/824360/targeted-history-30f1b16e153f8306/input.json",
+        "sha256": "1df800f41db253d52379e94fe291ddd2c206c09527edb045f839b7e0b8425bc0",
+        "provenance": {
+          "path": "pipeline/control/mlb-game/defensive-addition/824360.json",
+          "sha256": "340680a6636cd0409e1598c137fa5133f270cb2a8224d98c27f12003b7df2d7f"
+        }
+      },
+      "promotion": {
+        "path": "pipeline/evidence/nifi/game-promotion/824360/c3b4b2a14b85413ba1def2c1e414d397.json",
+        "sha256": "a722c61d3945850b40705c2f6b85f4809e3f303c19f70ba3eb64fc529020c95a",
+        "authoritativeRdfSha256": "488f13160796cb408c8ad0a665a5233326498a96c92fc47512fc41ac2390945a"
+      },
+      "result": "double",
+      "blockingIssues": [],
+      "links": [
+        {
+          "atBatIndex": "17",
+          "runnerIndex": "0",
+          "resolutionKind": "reach",
+          "playId": "fc2dac2f-429e-35ee-b978-4a0b089abe3a",
+          "contactPlay": "https://baseballontology.org/data/game/824360/process/batted-ball-play/fc2dac2f-429e-35ee-b978-4a0b089abe3a",
+          "resolution": "https://baseballontology.org/data/game/824360/runner-resolution/reach/17/0",
+          "alreadyPresent": false,
+          "subjectPresent": true,
+          "objectPresent": true
+        },
+        {
+          "atBatIndex": "17",
+          "runnerIndex": "1",
+          "resolutionKind": "advance",
+          "playId": "fc2dac2f-429e-35ee-b978-4a0b089abe3a",
+          "contactPlay": "https://baseballontology.org/data/game/824360/process/batted-ball-play/fc2dac2f-429e-35ee-b978-4a0b089abe3a",
+          "resolution": "https://baseballontology.org/data/game/824360/runner-resolution/advance/17/1",
+          "alreadyPresent": false,
+          "subjectPresent": true,
+          "objectPresent": true
+        },
+        {
+          "atBatIndex": "17",
+          "runnerIndex": "2",
+          "resolutionKind": "out",
+          "playId": "fc2dac2f-429e-35ee-b978-4a0b089abe3a",
+          "contactPlay": "https://baseballontology.org/data/game/824360/process/batted-ball-play/fc2dac2f-429e-35ee-b978-4a0b089abe3a",
+          "resolution": "https://baseballontology.org/data/game/824360/runner-resolution/out/17/2",
+          "alreadyPresent": false,
+          "subjectPresent": true,
+          "objectPresent": true
+        }
+      ]
+    }
+  ],
+  "unchangedImplementation": [
+    {
+      "path": "scripts/pipeline/prepare-rml-context.py",
+      "sha256": "769136470c21a44daeec4e906cbb566cbfe335d4668d30c2d22ef9ecdcf8a02a"
+    },
+    {
+      "path": "sources/mlb-game/mapping/mlb-game.rml.ttl",
+      "sha256": "b86d60ac423bd023ec39f89c839b4c882479b3c3016924fdbf4ad2fd754b765e"
+    },
+    {
+      "path": "sources/mlb-game/pipeline/contact-continuation-admission.py",
+      "sha256": "1ceedd1875425d53a28be6ad7e89bca85e0939ff1fca902949614835e3544cc1"
+    },
+    {
+      "path": "sources/mlb-game/shacl/contact-continuation.ttl",
+      "sha256": "350c1eee77e4e4c0ce1fe1ca6c727bd0764b373038494c65020fdb235561dd3b"
+    }
+  ],
+  "mapNames": [
+    "BattedBallRunnerResolutionContainmentMap"
+  ],
+  "dependencyMapNames": [
+    "RunnerEpisodeMap",
+    "RunnerEpisodeAgentMap",
+    "RunnerEpisodeRecordMap"
+  ],
+  "requestedScopes": [
+    "A3-retained-contact-membership-completion",
+    "A3R-bounded-missing-contact-input-recovery",
+    "A2R-bounded-missing-attribution-input-recovery"
+  ],
+  "attributionRecoveryWitnesses": [
+    {
+      "gamePk": "822681",
+      "atBatIndex": 18,
+      "plateAppearance": "https://baseballontology.org/data/game/822681/plate-appearance/18",
+      "graph": "https://w3id.org/baseball/graph/game/822681",
+      "observedAtUtc": "2026-12-03T19:29:09.720021+00:00",
+      "requestedScope": "A2R-bounded-missing-attribution-input-recovery",
+      "sourceSelectionStatus": "no-provenance-verified-retained-response-in-recorded-owner-discovery",
+      "sourceInterpretation": "unresolved",
+      "sourceReceipt": {
+        "path": "pipeline/control/mlb-game/offensive-attribution-addition/822681.json",
+        "sha256": "5d33671be4ab55b33d6a69b2832b26db5b5e938fed9589adf6a6b44b560dd74d",
+        "status": "no-supported-addition",
+        "sourceWitnessCount": 0,
+        "checkedAtUtc": "2026-12-03T17:17:01.736164Z"
+      },
+      "promotion": {
+        "path": "pipeline/evidence/nifi/game-promotion/822681/20327535e8c24f1ba004fac99172bf5c.json",
+        "sha256": "a88064a08cee5c49ab688b54d30eab8ef498fbd21d37fbaf4af86c03ee468fdc",
+        "authoritativeRdfSha256": "8f6e06846ae6aee1a85d29e6642c70cea791704cf4e9da1e7b6535f7b4f20daa"
+      },
+      "sqlEvidence": {
+        "stateSha256": "03caf14aef6a99cf3c59645d7acc748213458353163ab26f2295e80de19028a1",
+        "inputSha256": "be77138885a99b4c3fbb36ad770161a36d36a97e9938a2e084c3347e878dffdd",
+        "movementBindingSha256": [
+          "54979b6ed38fd229eb95f3683e3e1ee9b6f5d5bb9846ba17098903d6de4a870a",
+          "8074be18b0b45b24f8d285cc283abe28a7b38f540083e17e9603a1d2d747a038"
+        ]
+      },
+      "unresolved": {
+        "confirmedPositivePlayers": [
+          "https://baseballontology.org/data/player/695578"
+        ],
+        "game": "https://baseballontology.org/data/game/822681",
+        "gaps": [
+          "UNRESOLVED_PROGRESS_ATTRIBUTION"
+        ],
+        "graph": "https://w3id.org/baseball/graph/game/822681",
+        "officialResult": true,
+        "plateAppearance": "https://baseballontology.org/data/game/822681/plate-appearance/18",
+        "player": "https://baseballontology.org/data/player/695578",
+        "possiblePositivePlayers": [
+          "https://baseballontology.org/data/player/695578",
+          "https://baseballontology.org/data/player/695734"
+        ]
+      },
+      "resolutions": [
+        "https://baseballontology.org/data/game/822681/runner-resolution/advance/18/0",
+        "https://baseballontology.org/data/game/822681/runner-resolution/reach/18/1"
+      ]
+    }
+  ]
+}

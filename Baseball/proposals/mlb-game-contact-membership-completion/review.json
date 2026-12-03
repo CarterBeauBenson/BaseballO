@@ -1,0 +1,44 @@
+{
+  "$schema": "../../governance/proposal-review.schema.json",
+  "artifactType": "baseballo-semantic-proposal-review",
+  "schemaVersion": 1,
+  "proposalId": "mlb-game-contact-membership-completion",
+  "title": "A3 contact-membership completion and separate A2R/A3R source recovery",
+  "status": "draft",
+  "proposedIris": [],
+  "artifacts": {
+    "competencyQuestions": [
+      {
+        "path": "README.md",
+        "sha256": "7e004f911ab6044b9c615f5872b8f01883a0c3306f4f88eb2d4252ff58c8c713"
+      }
+    ],
+    "sourceEvidence": [
+      {
+        "path": "README.md",
+        "sha256": "7e004f911ab6044b9c615f5872b8f01883a0c3306f4f88eb2d4252ff58c8c713"
+      },
+      {
+        "path": "candidate-inventory.json",
+        "sha256": "786665502667508d89be3715700886bf93a4790fedda3d09eba23b370647e00c"
+      }
+    ],
+    "fieldSelectionInventory": [
+      {
+        "path": "README.md",
+        "sha256": "7e004f911ab6044b9c615f5872b8f01883a0c3306f4f88eb2d4252ff58c8c713"
+      },
+      {
+        "path": "candidate-inventory.json",
+        "sha256": "786665502667508d89be3715700886bf93a4790fedda3d09eba23b370647e00c"
+      }
+    ],
+    "sourceIndependentMermaid": [
+      {
+        "path": "README.md",
+        "sha256": "7e004f911ab6044b9c615f5872b8f01883a0c3306f4f88eb2d4252ff58c8c713"
+      }
+    ]
+  },
+  "ontologistDecision": null
+}

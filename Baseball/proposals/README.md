@@ -62,6 +62,13 @@ semantic approval. The accepted source-independent MLB review remains in
 
 ## Active reviews
 
+[A3 contact membership and A2R/A3R source recovery](mlb-game-contact-membership-completion/README.md)
+are draft execution scopes for current offensive exclusions. A3 reuses the
+unchanged accepted contact-membership selector; A2R and A3R separately cover
+bounded recovery of identified missing inputs. The package inventories 70
+contact candidates, with two verified retained witnesses and explicit limits
+for uninspected cases. It grants no execution or semantic approval.
+
 [K2: compound-result selection completion](../archive/design-records/mlb-game-compound-selection-completion/README.md)
 and [A2: offensive attribution completion](../archive/design-records/mlb-game-offensive-attribution-completion/README.md)
 were explicitly accepted December 3 and moved to the design-record archive.
