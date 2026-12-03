@@ -23,6 +23,7 @@ SCORING = W.module(HERE/'scoring-admission.py', 'a2_scoring_owner')
 CONTACT = W.module(HERE/'contact-continuation-admission.py', 'a3_contact_owner')
 CONTACT_SLICE = W.module(HERE/'offensive-contact-slice.py', 'a3_contact_slice')
 RECOVERY = W.module(HERE/'offensive-input-recovery.py', 'a23_input_recovery')
+PRIORITY = W.module(HERE/'offensive-repair-priority.py', 'a23_repair_priority')
 DECISION = 'archive/design-records/mlb-game-offensive-attribution-completion/review.json'
 CONTACT_DECISION = CONTACT_SLICE.DECISION
 ERROR_MAPS = tuple(name for name in SCORING.MAPS if name.startswith('SecondaryError') or name == 'ErrorRuleMap')
@@ -331,7 +332,7 @@ def discover(state, connection, *, limit):
     pending = candidates(connection)
     version = fingerprint(); control = state/CONTROL; cursor = control/'cursor.json'
     after = W.read(cursor).get('after', '') if cursor.is_file() else ''
-    pending.sort(key=lambda c: (c['gamePk'] <= after, c['gamePk']))
+    pending = PRIORITY.ordered(connection, pending, METRICS, after)
     started = time.monotonic()
     for case in pending[:limit]:
         pk = case['gamePk']; W.atomic(cursor, dict(after=pk))

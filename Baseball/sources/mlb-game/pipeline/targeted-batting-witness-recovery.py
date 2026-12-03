@@ -115,11 +115,11 @@ def next_game(state):
                 error=str(error), checkedAtUtc=now()))
             continue
         person = next((p for p in (proof or {}).get('players', []) if p['player'] == case['player']), None)
-        if not person: continue  # The admission owner first repairs missing/broken proofs.
-        if person.get('status') != 'withheld' or not matching_issue(person.get('issues', []), case):
+        if proof is not None and person is None:continue
+        if person is not None and (person.get('status') != 'withheld' or not matching_issue(person.get('issues', []), case)):
             E.atomic(receipt, dict(gamePk=pk, workKey=key, status='no-longer-needed', checkedAtUtc=now()))
             continue
-        if previous.get('workKey') == key and pointer.is_file():
+        if person is not None and previous.get('workKey') == key and pointer.is_file():
             return dict(gamePk=pk, family='batting-witness-recovery')
         try: retained = P.retained_source(E, state, promotion)
         except (ValueError, KeyError, TypeError, IndexError) as error:
@@ -129,12 +129,25 @@ def next_game(state):
         if retained is None: continue
         source, witness = retained
         resolved = False
+        failure = dict(playerProofSha256=proof['proofSha256'], issues=person['issues']) if person else None
         try:
             if witness.get('kind') != 'retained-b1-census' or source.get('sourceSha256') != promotion['rawSha256']:
                 raise ValueError('B1 recovery requires its original retained census')
             rows = [r for r in source['members'] if r['atBatIndex'] == case['atBatIndex']]
             if len(rows) != 1 or rows[0]['player'] != case['player'] or rows[0]['eventType'] != case['eventType']:
                 raise ValueError('B1 recovery selected turn differs from the recorded player')
+            if person is None:
+                # An absent derived player proof must not prevent recovery of
+                # an already named, exact source issue. This is not a negative
+                # player judgment; the unchanged P.prove still decides it.
+                original = E.read(Path(witness['path']))
+                known = matching_issue(original.get('issues', []), case)
+                if (E.sha(Path(witness['path'])) != witness['sha256'] or not known
+                        or original.get('gamePk') != pk
+                        or original.get('sourceSha256') != promotion['rawSha256']):
+                    raise ValueError('B1 recovery without a player proof lacks its exact retained source issue')
+                failure = dict(evidenceKind='retained-b1-source-issue',
+                    sourceCensusSha256=witness['sha256'], issues=known, playerProofState='missing')
             if case.get('recordedFailure', {}).get('issue', {}).get('code') == 'OFFENSIVE_REPLACEMENT_WITHIN_TURN':
                 original = E.read(Path(witness['path']))
                 if E.sha(Path(witness['path'])) != witness['sha256'] or not matching_issue(original.get('issues', []), case):
@@ -153,7 +166,7 @@ def next_game(state):
             continue
         request = dict(gamePk=pk, case=case, workKey=key, implementationSha256=version,
             scopeDecision=DECISION, authority=E.read(INVENTORY)['authority'], promotion=promotion,
-            currentFailure=dict(playerProofSha256=proof['proofSha256'], issues=person['issues']),
+            currentFailure=failure,
             sourceCensus=source, retainedSourceEvidence=witness)
         if resolved: request['retainedCensusResolved'] = True
         request_sha = digest(request)

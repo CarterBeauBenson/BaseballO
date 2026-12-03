@@ -46,7 +46,7 @@ class BattingWitnessRecovery(unittest.TestCase):
                                   ('824621',64,2),('824951',56,2),('825030',48,2)})
         self.assertTrue(all(c['recordedFailure']['issue']['atBatIndex'] == c['atBatIndex'] for c in cases))
 
-    def test_replacement_matches_only_recorded_event_and_skips_resolved_or_stale_proof(self):
+    def test_replacement_matches_only_recorded_event_and_skips_resolved_proof(self):
         with tempfile.TemporaryDirectory() as temporary:
             state = Path(temporary); case, source, witness, promotion, old = self.fixtures(state, replacement=True)
             issue = source['issues'][0]
@@ -56,7 +56,7 @@ class BattingWitnessRecovery(unittest.TestCase):
                 self.assertFalse(R.matching_issue([changed], case))
             key = R.digest(dict(case=case, promotion=promotion['promotionManifestSha256'], implementation=R.fingerprint()))
             receipt = state/R.CONTROL/'1.json'; pointer = state/R.CONTROL/'1.request.json'
-            for current in (None, dict(players=[dict(player=case['player'], status='admitted', issues=[])])):
+            for current in (dict(players=[dict(player=case['player'], status='admitted', issues=[])]),):
                 R.E.atomic(receipt, dict(workKey=key, status='waiting-for-memory'))
                 R.E.atomic(pointer, dict(path='old-pending-request'))
                 with patch.object(R, 'approved_cases', return_value=[case]), \
@@ -67,6 +67,42 @@ class BattingWitnessRecovery(unittest.TestCase):
                     self.assertIsNone(R.next_game(state))
                     retained.assert_not_called()
             self.assertEqual(R.E.read(receipt)['status'], 'no-longer-needed')
+
+    def test_missing_player_proof_dispatches_only_exact_named_retained_issue(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            state=Path(temporary);case,source,witness,promotion,_=self.fixtures(state,replacement=True)
+            with patch.object(R,'approved_cases',return_value=[case]), \
+                    patch.object(R,'latest_promotion',return_value=promotion), \
+                    patch.object(R.E,'module',return_value=SimpleNamespace(active=lambda state,pk:True)), \
+                    patch.object(R.P,'load',return_value=None), \
+                    patch.object(R.P,'retained_source',return_value=(source,witness)), \
+                    patch.object(R,'acquire') as acquire:
+                self.assertEqual(R.next_game(state),dict(gamePk='1',family='batting-witness-recovery'))
+                pointer=R.E.read(state/R.CONTROL/'1.request.json')
+                request=R.E.read(Path(pointer['path']))
+                self.assertEqual(request['case'],case);self.assertEqual(request['promotion'],promotion)
+                self.assertEqual(request['sourceCensus'],source)
+                self.assertEqual(request['currentFailure'],dict(evidenceKind='retained-b1-source-issue',
+                    sourceCensusSha256=witness['sha256'],issues=source['issues'],playerProofState='missing'))
+                acquire.assert_not_called()
+            for fault in ('event','turn','kind','source'):
+                with self.subTest(fault=fault):
+                    changed=copy.deepcopy(source)
+                    if fault=='event':changed['issues'][0]['eventIndex']+=1
+                    elif fault=='turn':changed['issues'][0]['atBatIndex']+=1
+                    elif fault=='kind':changed['issues'][0]['code']='UNRELATED'
+                    else:changed['sourceSha256']='another-source'
+                    R.E.atomic(Path(witness['path']),changed);witness['sha256']=R.E.sha(Path(witness['path']))
+                    with patch.object(R,'approved_cases',return_value=[case]), \
+                            patch.object(R,'latest_promotion',return_value=promotion), \
+                            patch.object(R.E,'module',return_value=SimpleNamespace(active=lambda state,pk:True)), \
+                            patch.object(R.P,'load',return_value=None), \
+                            patch.object(R.P,'retained_source',return_value=(source,witness)):
+                        # A prior local refusal is terminal only for that exact
+                        # work key; isolate cases as an owning-code developer check.
+                        (state/R.CONTROL/'1.json').unlink(missing_ok=True)
+                        self.assertIsNone(R.next_game(state))
+                        self.assertEqual(R.E.read(state/R.CONTROL/'1.json')['status'],'source-unresolved')
 
     def test_replacement_reuses_resolved_retained_census_without_acquisition(self):
         with tempfile.TemporaryDirectory() as temporary:
