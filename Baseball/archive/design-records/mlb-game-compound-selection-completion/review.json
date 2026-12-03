@@ -36,6 +36,10 @@
     "disposition": "accepted",
     "decidedBy": "Carter Beau Benson",
     "decidedAt": "2026-12-03",
-    "rationale": "User explicitly answered \"Approve K2\" on December 3, 2026 to the named question covering reviewed/foul-tip source selection for future games, 17 retained-input targeted compound-result additions, and scoped context-pin/review updates. No new ontology terms, acquisition or rebuild."
+    "rationale": "User explicitly answered \"Approve K2\" on December 3, 2026 to the named question covering reviewed/foul-tip source selection for future games, 17 retained-input targeted compound-result additions, and scoped context-pin/review updates. No new ontology terms, acquisition or rebuild.",
+    "authorizedArtifacts": [
+      "Baseball/scripts/pipeline/prepare-rml-context.py",
+      "Baseball/governance/semantic-freeze.json"
+    ]
   }
 }
