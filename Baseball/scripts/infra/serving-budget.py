@@ -42,7 +42,8 @@ def upstream_repair_priority(state,kind='report',*,now=None):
     """Honor the temporary repair phase using NiFi's existing status report.
 
     Repairs keep priority over the legacy report. The dashboard can publish
-    supported results between repair batches, at most once per ten minutes.
+    supported results between repair batches, with ten minutes for repairs
+    after each completed dashboard build, including an unsuccessful build.
     One unresolved repair must not suppress all other completed results.
     """
     control=state/'pipeline/control/mlb-game'
@@ -70,6 +71,15 @@ def upstream_repair_priority(state,kind='report',*,now=None):
             for member in members:
                 published=member.get('promotedAtUtc')
                 if published:last_publication=max(last_publication,control_timestamp(published))
+        # A build that stops waiting for admission evidence still consumed the
+        # shared slot. Give its upstream owner the same handoff window rather
+        # than immediately starting another family because nothing published.
+        progress_path=state/'serving/dashboard/progress.json'
+        if progress_path.is_file():
+            progress=json.loads(progress_path.read_text(encoding='utf-8-sig'))
+            if (progress.get('status') in {'published','unchanged','failed','waiting-for-source'}
+                    and progress.get('updatedAtUtc')):
+                last_publication=max(last_publication,control_timestamp(progress['updatedAtUtc']))
         return (now-last_publication).total_seconds()<600
     request.update(enabled=False,releasedAtUtc=datetime.now(timezone.utc).isoformat(),
         releaseReason='NiFi recorded upstream repair work clear',repairStatusCheckedAtUtc=report['checkedAtUtc'])

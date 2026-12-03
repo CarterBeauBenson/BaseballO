@@ -42,6 +42,20 @@ class ServingBudget(unittest.TestCase):
                 now=datetime(2026,10,8,10,19,tzinfo=timezone.utc)))
             self.assertEqual(request.read_text(),original)
 
+    def test_unpublished_build_gives_repairs_a_bounded_handoff_window(self):
+        with tempfile.TemporaryDirectory() as temp:
+            state=Path(temp);control=state/'pipeline/control/mlb-game';control.mkdir(parents=True)
+            (control/'repair-priority.json').write_text(json.dumps(dict(enabled=True,requestedAtUtc='2026-12-03T10:00:00Z')))
+            (control/'repair-status.json').write_text(json.dumps(dict(recordedWorkClear=False,checkedAtUtc='2026-12-03T18:40:00Z')))
+            progress=state/'serving/dashboard/progress.json';progress.parent.mkdir(parents=True)
+            for status in ('waiting-for-source','failed','unchanged'):
+                with self.subTest(status=status):
+                    original=json.dumps(dict(status=status,updatedAtUtc='2026-12-03T18:40:00Z'))
+                    progress.write_text(original)
+                    self.assertTrue(B.upstream_repair_priority(state,'dashboard',now=datetime(2026,12,3,18,41,tzinfo=timezone.utc)))
+                    self.assertFalse(B.upstream_repair_priority(state,'dashboard',now=datetime(2026,12,3,18,50,tzinfo=timezone.utc)))
+                    self.assertEqual(progress.read_text(),original)
+
     def test_short_contention_hands_off_and_persistent_contention_stays_bounded(self):
         with tempfile.TemporaryDirectory() as temp, patch.object(B.PROCESS,'available_memory',return_value=2*1024**3):
             attempts=[];clock=[0.0]
