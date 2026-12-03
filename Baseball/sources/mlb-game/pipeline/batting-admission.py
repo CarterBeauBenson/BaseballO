@@ -6,6 +6,7 @@ the independently promoted graph. This component never mints domain RDF.
 from __future__ import annotations
 
 import argparse
+import copy
 from collections import Counter
 import hashlib
 import importlib.util
@@ -202,13 +203,24 @@ def census(raw, game_pk):
             # MLB also labels a non-batter's inning-ending out as other_out.
             # The label alone cannot exclude a PA: require the same unfinished
             # count, distinct runner, third out, no contact and official totals.
-            interruption = (event_type in INTERRUPTIONS and play.get('count', {}).get('outs') == 3
+            # A provider can name the independent advance preceding the out,
+            # or the winning advance, rather than the batter's unfinished turn.
+            # Keep INTERRUPTIONS unchanged: other profiles share that code set.
+            independent = event_type in INTERRUPTIONS | {'wild_pitch','stolen_base_2b','stolen_base_3b'}
+            third_out = (play.get('count', {}).get('outs') == 3
+                and any(r.get('movement', {}).get('isOut') is True
+                    and r.get('movement', {}).get('outNumber') == 3 for r in runners))
+            game_end = False
+            if independent and not third_out:
+                try:
+                    game_end = CONTEXT.supported_walkoff_boundary(doc,play) is not None
+                except (KeyError,TypeError,ValueError,IndexError):
+                    pass  # Incomplete boundary observations remain unresolved.
+            interruption = (independent and (third_out or game_end)
                             and play.get('count', {}).get('strikes', 3) < 3
                             and play.get('count', {}).get('balls', 4) < 4
                             and runners and all(r.get('details', {}).get('runner', {}).get('id')
                                 != play['matchup']['batter']['id'] for r in runners)
-                            and any(r.get('movement', {}).get('isOut') is True
-                                and r.get('movement', {}).get('outNumber') == 3 for r in runners)
                             and not any(e.get('details', {}).get('isInPlay') is True for e in events))
             if interruption:
                 interrupted.append(pa)
@@ -223,6 +235,66 @@ def census(raw, game_pk):
                 sourceConsistency=source['status'], status='reconciled' if not issues else 'withheld',
                 issues=issues, members=members, roster=roster, interrupted=interrupted,
                 teamTotals=team_totals, implementationSha256=fingerprint())
+
+
+def project_census(source, current, indices):
+    """Reuse current B1 decisions for exact rows, retaining original evidence.
+
+    The caller owns the authorized row scope and the independent witness hash.
+    This produces validation expectations only; unchanged B1 SHACL still checks
+    the original roster, complete PA inventory, identities and official counts.
+    """
+    selected=set(indices)
+    if (not selected or any(not integer(i) for i in selected)
+            or any(source.get(k)!=current.get(k) for k in ('game','gamePk'))
+            or current.get('sourceConsistency')!='consistent'):
+        raise ValueError('B1 selected census witness is not reconciled for this game')
+    old_rows={r['atBatIndex']:r for r in source['members'] if r['atBatIndex'] in selected}
+    new_rows={r['atBatIndex']:r for r in current['members'] if r['atBatIndex'] in selected}
+    if (set(old_rows)!=selected or set(new_rows)!=selected
+            or sum(r['atBatIndex'] in selected for r in source['members'])!=len(selected)
+            or sum(r['atBatIndex'] in selected for r in current['members'])!=len(selected)
+            or any(any(old_rows[i].get(k)!=new_rows[i].get(k) for k in ('pa','player')) for i in selected)):
+        raise ValueError('B1 selected census would change PA or batter identity')
+    players={r['player'] for r in new_rows.values()}
+    if any(i.get('atBatIndex') in selected for i in current.get('issues',[])):
+        raise ValueError('B1 selected census still has unresolved source observations')
+    if any(not r.get('resultType') and r['pa'] not in current.get('interrupted',[]) for r in new_rows.values()):
+        raise ValueError('B1 selected census has no completed or interrupted decision')
+    old_roster={r['player']:r for r in source['roster']};new_roster={r['player']:r for r in current['roster']}
+    participants={r['player'] for c in (source,current) for r in c['members']}
+    participants.update(BASE+'data/player/'+str(b['playerId'])
+        for c in (source,current) for r in c['members'] for b in r.get('actualBatters',[]))
+    if (len(old_roster)!=len(source['roster']) or len(new_roster)!=len(current['roster'])
+            or any(new_roster[p]!=old_roster[p] for p in new_roster.keys()&old_roster.keys())
+            or any(not integer((old_roster.get(p) or new_roster[p]).get('officialPA'))
+                or (old_roster.get(p) or new_roster[p])['officialPA']!=0 or p in participants
+                for p in old_roster.keys()^new_roster.keys())):
+        raise ValueError('B1 selected census differs from retained roster/counts')
+    projected=copy.deepcopy(source)
+    projected['members']=[copy.deepcopy(new_rows.get(r['atBatIndex'],r)) for r in source['members']]
+    def replaced(issue):
+        return ((issue.get('code')=='UNRESOLVED_COMPLETED_RESULT' and issue.get('atBatIndex') in selected)
+                or (issue.get('code')=='PLAYER_PA_MISMATCH' and issue.get('player') in players))
+    projected['issues']=[i for i in source.get('issues',[]) if not replaced(i)]
+    counts=Counter(r['player'] for r in projected['members'] if r.get('resultType'))
+    for person in source['roster']:
+        if person['player'] in players and person['officialPA']!=counts[person['player']]:
+            projected['issues'].append(dict(code='PLAYER_PA_MISMATCH',player=person['player'],
+                reported=person['officialPA'],observed=counts[person['player']]))
+    pas={r['pa'] for r in new_rows.values()}
+    interrupted=(set(source.get('interrupted',[]))-pas)|(set(current.get('interrupted',[]))&pas)
+    if interrupted!=set(source.get('interrupted',[])):
+        projected['interrupted']=[pa for pa in source.get('interrupted',[]) if pa in interrupted]
+        projected['interrupted'].extend(pa for pa in current.get('interrupted',[]) if pa in interrupted
+            and pa not in projected['interrupted'])
+    projected['status']='withheld' if projected['issues'] else 'reconciled'
+    if projected==source:return source
+    projected['retainedCensusProjection']=dict(indices=sorted(selected),
+        originalProducerSha256=source.get('implementationSha256'),
+        witnessSourceSha256=current.get('sourceSha256'),witnessProducerSha256=current.get('implementationSha256'),
+        priorIssues=[i for i in source.get('issues',[]) if replaced(i)])
+    return projected
 
 
 def iri(value):

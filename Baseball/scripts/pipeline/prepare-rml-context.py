@@ -316,7 +316,7 @@ def compound_double_play_parts(play: dict) -> list[dict]:
     if (result.get('eventType') != 'strikeout_double_play' or about.get('isComplete') is not True
             or not events):
         return []
-    reviews=accounted_runner_count_reviews(play)
+    reviews=accounted_runner_history_reviews(play)
     if reviews['issues']:return []
     terminal = events[-1]
     before, after = terminal.get('count', {}).get('outs'), play.get('count', {}).get('outs')
@@ -351,11 +351,18 @@ def compound_double_play_parts(play: dict) -> list[dict]:
     if not all(isinstance(n, str) and n.strip() for n in names):
         return []
     # Bound the accepted selector to explicit K-and-caught-stealing wording.
-    narrative = (re.escape(names[0]) + r' (?:strikes out (?:swinging|looking)|called out on strikes) and '
+    narrative = (re.escape(names[0]) + r' (?:strikes out (?:swinging|looking|on a foul tip)|called out on strikes) and '
                  + re.escape(names[1]) + r' caught stealing (?:2nd|3rd|home)(?:[, .]|$)')
     description=result.get('description','')
-    if reviews['events']:description=REVIEW_DESCRIPTION.sub('',description,count=1).strip()
+    if reviews.get('accountedFieldReview'):
+        while REVIEW_DESCRIPTION.match(description):
+            description=REVIEW_DESCRIPTION.sub('',description,count=1).strip()
+    elif reviews['events']:
+        description=REVIEW_DESCRIPTION.sub('',description,count=1).strip()
     if not re.match(narrative, description, flags=re.I):
+        return []
+    if (re.match(re.escape(names[0])+r' strikes out on a foul tip and ',description,flags=re.I)
+            and terminal.get('details',{}).get('call',{}).get('code')!='T'):
         return []
     if running[0]['details'].get('eventType') not in {'caught_stealing_2b', 'caught_stealing_3b', 'caught_stealing_home'}:
         return []

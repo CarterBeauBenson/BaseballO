@@ -172,24 +172,34 @@ class AdmissionEvidence(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             state=Path(temp);promotion=dict(gamePk='1',rawSha256='original',authoritativeRdfSha256='rdf')
             path=state/'pipeline/evidence/mlb-game/1/old/batting.json'
-            source=dict(gamePk='1',sourceSha256='original',members=[],issues=[issue])
+            player=owner.B.BASE+'data/player/1';game=owner.B.BASE+'data/game/1';pa=game+'/plate-appearance/1'
+            source=dict(gamePk='1',game=game,sourceSha256='original',sourceConsistency='consistent',
+                implementationSha256='original-producer',interrupted=[],issues=[issue],
+                roster=[dict(player=player,team='team',side='home',officialPA=0)],
+                members=[dict(pa=pa,player=player,atBatIndex=1,eventType='other_out',resultType=None)])
             E.atomic(path.with_suffix('.source.json'),source)
             E.atomic(path,dict(gamePk='1',sourceSha256='original',authoritativeRdfSha256='rdf',
                 implementationSha256=owner.B.fingerprint(),sourceCensusSha256=E.sha(path.with_suffix('.source.json'))))
             marker=dict(battingAdmission=str(path),battingAdmissionSha256=E.sha(path))
-            with patch.object(E,'checked_marker',return_value=marker):
+            with patch.object(E,'checked_marker',return_value=marker),patch.object(E,'retained_sample_paths',return_value={}):
                 # A census lacking runner/count facts cannot resolve itself.
                 selected,witness=owner.retained_source(E,state,promotion)
                 self.assertEqual(selected,source)
                 self.assertEqual(witness['kind'],'retained-b1-census')
-                raw=state/'pipeline/quarantine/mlb-game/1/retained/input.json';E.atomic(raw,{'gamePk':1})
-                corrected=dict(source,sourceSha256=E.sha(raw),issues=[])
-                with patch.object(owner.B,'census',return_value=corrected) as census:
+                # Checked-in/retained samples are equally valid witnesses;
+                # this deliberately has no quarantine input path.
+                raw=state/'retained-sample.json';E.atomic(raw,{'gamePk':1})
+                corrected=dict(source,sourceSha256=E.sha(raw),issues=[],interrupted=[pa])
+                with patch.object(owner.B,'census',return_value=corrected) as census,\
+                        patch.object(E,'retained_sample_paths',return_value={'1':[raw]}):
                     selected,witness=owner.retained_source(E,state,promotion)
                     census.assert_called_once_with(raw.read_bytes(),'1')
-                self.assertEqual(selected,corrected)
-                self.assertEqual(witness['kind'],'retained-source-response')
-                self.assertEqual(witness['sha256'],E.sha(raw))
+                self.assertEqual(selected['issues'],[])
+                self.assertEqual(selected['interrupted'],[pa])
+                self.assertEqual(selected['sourceSha256'],'original')
+                self.assertEqual(selected['implementationSha256'],'original-producer')
+                self.assertEqual(witness['kind'],'retained-b1-census')
+                self.assertEqual(witness['additionalSourceEvidence']['sha256'],E.sha(raw))
         old['implementationSha256']=owner.fingerprint()
         self.assertFalse(owner.needs_compound_refresh(old))
 

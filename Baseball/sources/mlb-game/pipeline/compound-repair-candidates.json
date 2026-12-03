@@ -4,7 +4,8 @@
   "semanticDecision": "archive/design-records/mlb-game-strikeout-double-play/review.json",
   "identifiedAt": "2026-10-12",
   "mappingSelection": [
-    "CompoundDoublePlayMap"
+    "CompoundDoublePlayMap",
+    "ResultType_sac_fly"
   ],
   "mutation": "add-missing-triples-only",
   "cases": [
@@ -58,7 +59,9 @@
       "retainedCensusSha256": "8e65256bac258170b5b6326d93cd138bdf0578b234d168b7c59a79ea4ba84215",
       "originalSourceSha256": "cc27187c1866344e863e7a387dfcd6933264de48e6936bd0329f26891b3814b8",
       "recordedFailure": "PLAYER_GRAPH_CONFORMANCE: retained SPARQL result has BaseballInstitutionalProcess but lacks DoublePlayProcess",
-      "requiredDependencies": "Both existing out identities, participants and adjudications must pass the unchanged compound-result SHACL before promotion."
+      "requiredDependencies": "Both existing out identities, participants and adjudications must pass the unchanged compound-result SHACL before promotion.",
+      "selectionDecision": "archive/design-records/mlb-game-compound-selection-completion/review.json",
+      "retainedSourceSha256": "f5c50b8dc990b10bc092cfebc68f9990a105a35786abc97ddde95888c220f1d8"
     },
     {
       "gamePk": "822729",
@@ -292,7 +295,9 @@
       "retainedCensusSha256": "ddb4281a67bf1c2c4c479b366a40a7bce40593ebb7e0c15598af1483eac8e6c6",
       "originalSourceSha256": "f5c876378d0d3d3e6675759ac20ab1676e14275c54495aa016f73f6da4fc70e0",
       "recordedFailure": "PLAYER_GRAPH_CONFORMANCE: retained SPARQL result has BaseballInstitutionalProcess but lacks DoublePlayProcess",
-      "requiredDependencies": "Both existing out identities, participants and adjudications must pass the unchanged compound-result SHACL before promotion."
+      "requiredDependencies": "Both existing out identities, participants and adjudications must pass the unchanged compound-result SHACL before promotion.",
+      "selectionDecision": "archive/design-records/mlb-game-compound-selection-completion/review.json",
+      "retainedSourceSha256": "20d9f423009c2c7238d5709e8779d071490638da69a00eeadea823e31907904d"
     },
     {
       "gamePk": "823156",
@@ -305,7 +310,9 @@
       "retainedCensusSha256": "d1415bfce4cc26e2c4a089ad81d2e1aa2bd4530bd20ff96090f3eef3b2539f58",
       "originalSourceSha256": "188cb71a93ff06171797bf9c05e2ef896c851ab4bd2337635f54905dee47fcc7",
       "recordedFailure": "PLAYER_GRAPH_CONFORMANCE: retained SPARQL result has BaseballInstitutionalProcess but lacks DoublePlayProcess",
-      "requiredDependencies": "Both existing out identities, participants and adjudications must pass the unchanged compound-result SHACL before promotion."
+      "requiredDependencies": "Both existing out identities, participants and adjudications must pass the unchanged compound-result SHACL before promotion.",
+      "selectionDecision": "archive/design-records/mlb-game-compound-selection-completion/review.json",
+      "retainedSourceSha256": "8f880d9985b956d642226fcfa1b4a70fc98f97811164e96334d2866f178d9fed"
     },
     {
       "gamePk": "823256",
@@ -370,7 +377,9 @@
       "retainedCensusSha256": "e1c7b1b527270d6693024a8f0061d88cb83e8262ca4d1940ae9b241928a2983e",
       "originalSourceSha256": "07fc93410f178787682119a4c8a36503fafed219d68b9fe24e9d7d4158207c19",
       "recordedFailure": "PLAYER_GRAPH_CONFORMANCE: retained SPARQL result has BaseballInstitutionalProcess but lacks DoublePlayProcess",
-      "requiredDependencies": "Both existing out identities, participants and adjudications must pass the unchanged compound-result SHACL before promotion."
+      "requiredDependencies": "Both existing out identities, participants and adjudications must pass the unchanged compound-result SHACL before promotion.",
+      "selectionDecision": "archive/design-records/mlb-game-compound-selection-completion/review.json",
+      "retainedSourceSha256": "1772c43ea29a9ddbee90c6d8fdd491f06ffc2f05050e768b35a6f0357cf08591"
     },
     {
       "gamePk": "823318",
@@ -435,7 +444,9 @@
       "retainedCensusSha256": "44c05897cd83b63d476e292402e5c8f128d3e1138e4758c28268369baf88965e",
       "originalSourceSha256": "1467a7fb9084134069dbc297b08815cb144fd4ce630dd1e49ec722eb5d64bb90",
       "recordedFailure": "PLAYER_GRAPH_CONFORMANCE: retained SPARQL result has BaseballInstitutionalProcess but lacks DoublePlayProcess",
-      "requiredDependencies": "Both existing out identities, participants and adjudications must pass the unchanged compound-result SHACL before promotion."
+      "requiredDependencies": "Both existing out identities, participants and adjudications must pass the unchanged compound-result SHACL before promotion.",
+      "selectionDecision": "archive/design-records/mlb-game-compound-selection-completion/review.json",
+      "retainedSourceSha256": "253c854f4d8ae1824a87463c0e14751a4575da989ad095a0dfd06435a57ec362"
     },
     {
       "gamePk": "823525",
@@ -461,7 +472,9 @@
       "retainedCensusSha256": "6d6f4d7a6e89d469d7e988ec40aa109d7413c9513e9d5ee21e452843c21f3b12",
       "originalSourceSha256": "6bbdab0369ed0d992c239200a71856552feb47d680b28fd5c06e395e6358ab92",
       "recordedFailure": "PLAYER_GRAPH_CONFORMANCE: retained SPARQL result has BaseballInstitutionalProcess but lacks DoublePlayProcess",
-      "requiredDependencies": "Both existing out identities, participants and adjudications must pass the unchanged compound-result SHACL before promotion."
+      "requiredDependencies": "Both existing out identities, participants and adjudications must pass the unchanged compound-result SHACL before promotion.",
+      "selectionDecision": "archive/design-records/mlb-game-compound-selection-completion/review.json",
+      "retainedSourceSha256": "1bfdd0308d284d71b1124e5bcdc1e026937d470baa4b85102b1ef16b3a112393"
     },
     {
       "gamePk": "823534",
@@ -474,7 +487,9 @@
       "retainedCensusSha256": "13059dcd405d91b65880cfd86814250ef2f98dca56e245aacee41162ed108321",
       "originalSourceSha256": "71c4c71615e1e10c11c8a4383608e3cb43d619c7df972ae81bcd321a67c1f5d4",
       "recordedFailure": "PLAYER_GRAPH_CONFORMANCE: retained SPARQL result has BaseballInstitutionalProcess but lacks DoublePlayProcess",
-      "requiredDependencies": "Both existing out identities, participants and adjudications must pass the unchanged compound-result SHACL before promotion."
+      "requiredDependencies": "Both existing out identities, participants and adjudications must pass the unchanged compound-result SHACL before promotion.",
+      "selectionDecision": "archive/design-records/mlb-game-compound-selection-completion/review.json",
+      "retainedSourceSha256": "a73827541de722d782411b692c407af4d6b5c9dd5a93ac23ecc83c2076d9fcc7"
     },
     {
       "gamePk": "823551",
@@ -500,7 +515,9 @@
       "retainedCensusSha256": "e7fc8268dd8d35a2a43e03af4094b945d494e5ccdc450584ca2344c09e0f5929",
       "originalSourceSha256": "668a0a282a79778e17e8d6a6eca33aab133a43b2ed9cb72d6851e03b24d88cd0",
       "recordedFailure": "PLAYER_GRAPH_CONFORMANCE: retained SPARQL result has BaseballInstitutionalProcess but lacks DoublePlayProcess",
-      "requiredDependencies": "Both existing out identities, participants and adjudications must pass the unchanged compound-result SHACL before promotion."
+      "requiredDependencies": "Both existing out identities, participants and adjudications must pass the unchanged compound-result SHACL before promotion.",
+      "selectionDecision": "archive/design-records/mlb-game-compound-selection-completion/review.json",
+      "retainedSourceSha256": "6b82eb566891ee9b976ec2e4fe9405be1df4c32ff711a1771d461a19058dd9b0"
     },
     {
       "gamePk": "823615",
@@ -617,7 +634,9 @@
       "retainedCensusSha256": "259a7d60d6827c3068c655749a63f6f3f0f867ccd3cdbaa37ac8bb84a44b1de5",
       "originalSourceSha256": "b0f1a246b5df617ee4302efbbc452d20e04bc74bf52e56d0299d145639d5741c",
       "recordedFailure": "PLAYER_GRAPH_CONFORMANCE: retained SPARQL result has BaseballInstitutionalProcess but lacks DoublePlayProcess",
-      "requiredDependencies": "Both existing out identities, participants and adjudications must pass the unchanged compound-result SHACL before promotion."
+      "requiredDependencies": "Both existing out identities, participants and adjudications must pass the unchanged compound-result SHACL before promotion.",
+      "selectionDecision": "archive/design-records/mlb-game-compound-selection-completion/review.json",
+      "retainedSourceSha256": "1733f47c4ee186369f940124ea0c7171fd961aa1aa8847530d43b81da68cb9d1"
     },
     {
       "gamePk": "823832",
@@ -643,7 +662,9 @@
       "retainedCensusSha256": "801a4446ced244c69eddfe4dcee4cc52bf323c2139fe7588572597c14ecd83a6",
       "originalSourceSha256": "5b902fa9d7417d300477b0ca4764bf304abcb3d9f795f15db50d232453d998fc",
       "recordedFailure": "PLAYER_GRAPH_CONFORMANCE: retained SPARQL result has BaseballInstitutionalProcess but lacks DoublePlayProcess",
-      "requiredDependencies": "Both existing out identities, participants and adjudications must pass the unchanged compound-result SHACL before promotion."
+      "requiredDependencies": "Both existing out identities, participants and adjudications must pass the unchanged compound-result SHACL before promotion.",
+      "selectionDecision": "archive/design-records/mlb-game-compound-selection-completion/review.json",
+      "retainedSourceSha256": "58dae5a166be9518a4de119248a01f3eaae21b45b09bf87068fbcf2ed5dc148f"
     },
     {
       "gamePk": "823857",
@@ -1177,6 +1198,76 @@
       "originalSourceSha256": "c8520d81e3b4f70bec63b31191240ddbdd8f8df4ad4ca645bd937d4aa70ea014",
       "recordedFailure": "PLAYER_GRAPH_CONFORMANCE: retained SPARQL result has BaseballInstitutionalProcess but lacks DoublePlayProcess",
       "requiredDependencies": "Both existing out identities, participants and adjudications must pass the unchanged compound-result SHACL before promotion."
+    },
+    {
+      "gamePk": "823028",
+      "atBatIndex": 10,
+      "batterId": 624431,
+      "sourceEventType": "strikeout_double_play",
+      "recordedFailure": "PLAYER_GRAPH_CONFORMANCE: retained result lacks its accepted compound classification",
+      "requiredDependencies": "Both existing out identities, participants and adjudications must pass the unchanged compound-result SHACL before promotion.",
+      "selectionDecision": "archive/design-records/mlb-game-compound-selection-completion/review.json",
+      "retainedSourceSha256": "6b6c3d642de7572373f1792c83efdafa84e7fcb5ab6ab999986477346c975dda"
+    },
+    {
+      "gamePk": "823082",
+      "atBatIndex": 72,
+      "batterId": 641584,
+      "sourceEventType": "strikeout_double_play",
+      "recordedFailure": "PLAYER_GRAPH_CONFORMANCE: retained result lacks its accepted compound classification",
+      "requiredDependencies": "Both existing out identities, participants and adjudications must pass the unchanged compound-result SHACL before promotion.",
+      "selectionDecision": "archive/design-records/mlb-game-compound-selection-completion/review.json",
+      "retainedSourceSha256": "761a4f01f1cad9097680f8a42d062139abb70f945a84d261a9855c910ced6ba0"
+    },
+    {
+      "gamePk": "822780",
+      "atBatIndex": 54,
+      "batterId": 678882,
+      "sourceEventType": "sac_fly_double_play",
+      "recordedFailure": "PLAYER_GRAPH_CONFORMANCE: retained result lacks its accepted compound classification",
+      "requiredDependencies": "Both existing out identities, participants and adjudications must pass the unchanged compound-result SHACL before promotion.",
+      "selectionDecision": "archive/design-records/mlb-game-compound-selection-completion/review.json",
+      "retainedSourceSha256": "a1311f7ac7e61c9d439a8ae7742d16b52add265f00736b8594f80316e21eaa4e"
+    },
+    {
+      "gamePk": "823291",
+      "atBatIndex": 37,
+      "batterId": 805999,
+      "sourceEventType": "sac_fly_double_play",
+      "recordedFailure": "PLAYER_GRAPH_CONFORMANCE: retained result lacks its accepted compound classification",
+      "requiredDependencies": "Both existing out identities, participants and adjudications must pass the unchanged compound-result SHACL before promotion.",
+      "selectionDecision": "archive/design-records/mlb-game-compound-selection-completion/review.json",
+      "retainedSourceSha256": "b23225132aa8ec8477ee9355bd55df0064bbbf26ccd24fd1c3ef83e6e0ed5643"
+    },
+    {
+      "gamePk": "823721",
+      "atBatIndex": 70,
+      "batterId": 677956,
+      "sourceEventType": "sac_fly_double_play",
+      "recordedFailure": "PLAYER_GRAPH_CONFORMANCE: retained result lacks its accepted compound classification",
+      "requiredDependencies": "Both existing out identities, participants and adjudications must pass the unchanged compound-result SHACL before promotion.",
+      "selectionDecision": "archive/design-records/mlb-game-compound-selection-completion/review.json",
+      "retainedSourceSha256": "dbb6ac4259a5de1f3658969648c5c5df4cbb62fcff20795c1d6c12cc0149fee5"
+    },
+    {
+      "gamePk": "824769",
+      "atBatIndex": 45,
+      "batterId": 694728,
+      "sourceEventType": "sac_fly_double_play",
+      "recordedFailure": "PLAYER_GRAPH_CONFORMANCE: retained result lacks its accepted compound classification",
+      "requiredDependencies": "Both existing out identities, participants and adjudications must pass the unchanged compound-result SHACL before promotion.",
+      "selectionDecision": "archive/design-records/mlb-game-compound-selection-completion/review.json",
+      "retainedSourceSha256": "9eaf540d50dc3760e67d4db5bbd62643dab572fabe12f32038208c4f9796e54e"
+    },
+    {
+      "gamePk": "824970",
+      "atBatIndex": 19,
+      "batterId": 802415,
+      "sourceEventType": "sac_fly_double_play",
+      "recordedFailure": "PLAYER_GRAPH_CONFORMANCE: retained result lacks its accepted compound classification",
+      "requiredDependencies": "Both existing out identities, participants and adjudications must pass the unchanged compound-result SHACL before promotion.",
+      "selectionDecision": "archive/design-records/mlb-game-compound-selection-completion/review.json",
+      "retainedSourceSha256": "1f48a3e9ae1f98c921cdffa74de6ea9092e9cac8c42411fb0a130c45fb852f15"
     }
   ]
 }

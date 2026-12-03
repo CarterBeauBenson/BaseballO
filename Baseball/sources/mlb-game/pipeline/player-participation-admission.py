@@ -30,6 +30,7 @@ PREVIOUS_ELIGIBILITY_IMPLEMENTATION='8cb765a70f37e8dc2570cafd8ccd86a5b5cd0ab1476
 PREVIOUS_TRIPLE_PLAY_IMPLEMENTATION='9f58d035a0d434e5bfe76349175ab08d3a7fb0ecf6d0ac637303f509aee07fb3'
 RUN_TOTAL_ISSUES={'INNING_RUN_TOTAL_MISMATCH','TEAM_RUN_TOTAL_MISMATCH'}
 ADMINISTRATIVE_DECISION='archive/design-records/mlb-game-edge-case-recovery/review.json'
+SOURCE_RETRY_EVENTS={'other_out','wild_pitch','stolen_base_2b','stolen_base_3b','sac_fly_double_play'}
 
 
 def fingerprint():
@@ -246,7 +247,8 @@ def needs_compound_refresh(proof, *, implementation=None):
         or (proof.get('rosterComplete') is False
         and proof.get('retainedSourceEvidence',{}).get('kind')=='retained-source-response')
         or any((i.get('code')=='SOURCE_RECONCILIATION' and i.get('detail',{}).get('code') in RUN_TOTAL_ISSUES)
-               or (i.get('code')=='UNRESOLVED_COMPLETED_RESULT' and i.get('eventType') in {'game_advisory','other_out','triple_play'})
+               or (i.get('code')=='UNRESOLVED_COMPLETED_RESULT'
+                   and i.get('eventType') in SOURCE_RETRY_EVENTS|{'game_advisory','triple_play'})
                for p in proof.get('players',[]) for i in p.get('issues',[])))
 
 
@@ -319,19 +321,30 @@ def retained_source(evidence,state,promotion):
                             if projected.get('administrativeRecords'):
                                 witness.update(rmlManifestSha256=marker['rmlManifestSha256'],
                                     administrativeDecision=ADMINISTRATIVE_DECISION)
-                # An old census does not retain the runner/count facts needed
-                # to resolve other_out. Re-read an available retained response
-                # through B1, keeping its distinct hash and normal graph checks.
-                retry_source=any(i.get('code')=='UNRESOLVED_COMPLETED_RESULT'
-                    and i.get('eventType')=='other_out' for i in projected.get('issues',[]))
-                if not retry_source or not any((Path(state)/'pipeline/quarantine/mlb-game'/promotion['gamePk']).glob('*/input.json')):
-                    return projected,witness
-    candidates=sorted((Path(state)/'pipeline/quarantine/mlb-game'/promotion['gamePk']).glob('*/input.json'))
-    if not candidates:return None
-    # Prefer original bytes; otherwise retain the later response's distinct hash.
-    candidates.sort(key=lambda p:(evidence.sha(p)!=promotion['rawSha256'],str(p)))
-    path=candidates[0];raw=path.read_bytes();source=B.census(raw,promotion['gamePk'])
-    return compound_expectations(source),dict(kind='retained-source-response',path=str(path),sha256=B.sha(raw))
+                # Counts/runner membership are absent from old B1 censuses.
+                # Reuse a full retained witness, including checked-in samples,
+                # through B1 itself. Project only its exact supported rows;
+                # preserve the original roster and every unrelated obligation.
+                indices={i['atBatIndex'] for i in projected.get('issues',[])
+                    if i.get('code')=='UNRESOLVED_COMPLETED_RESULT' and i.get('eventType') in SOURCE_RETRY_EVENTS}
+                if not indices:return projected,witness
+                retained=evidence.retained_raw_witness(state,promotion)
+                if retained is None:return projected,witness
+                raw=Path(retained['path']).read_bytes()
+                if B.sha(raw)!=retained['sha256']:raise ValueError('Retained participation response changed')
+                current=B.census(raw,promotion['gamePk'])
+                selected={r['atBatIndex'] for r in current['members'] if r['atBatIndex'] in indices
+                    and (r.get('resultType') or r['pa'] in current.get('interrupted',[]))}
+                if not selected:return projected,witness
+                projected=B.project_census(projected,current,selected)
+                witness['additionalSourceEvidence']=retained
+                return projected,witness
+    retained=evidence.retained_raw_witness(state,promotion)
+    if retained is None:return None
+    raw=Path(retained['path']).read_bytes()
+    if B.sha(raw)!=retained['sha256']:raise ValueError('Retained participation response changed')
+    source=B.census(raw,promotion['gamePk'])
+    return compound_expectations(source),retained
 
 
 def load(evidence,state,promotion):

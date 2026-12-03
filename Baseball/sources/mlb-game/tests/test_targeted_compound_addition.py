@@ -21,6 +21,78 @@ def fixture():
 
 
 class CompoundAddition(unittest.TestCase):
+    def test_k2_completed_field_reviews_and_foul_tip_keep_terminal_requirements(self):
+        play=fixture()['liveData']['plays']['allPlays'][22]
+        expected=K.C.compound_double_play_parts(play)
+        play['about']['hasReview']=True
+        play['reviewDetails']=dict(inProgress=False,isOverturned=True,reviewType='MA',
+            additionalReviews=[dict(inProgress=False,isOverturned=True,reviewType='MJ')])
+        play['result']['description']=('Team challenged (tag play), call on the field was overturned: '
+            'Catcher challenged (pitch result), call on the field was overturned: '+play['result']['description'])
+        self.assertEqual(K.C.compound_double_play_parts(play),expected)
+        play['reviewDetails']['additionalReviews'][0]['inProgress']=True
+        self.assertEqual(K.C.compound_double_play_parts(play),[])
+        play=fixture()['liveData']['plays']['allPlays'][22]
+        play['result']['description']=play['result']['description'].replace('strikes out swinging','strikes out on a foul tip')
+        self.assertEqual(K.C.compound_double_play_parts(play),[])  # Wording alone is insufficient.
+        play['playEvents'][-1]['details']['call']['code']='T'
+        self.assertEqual(K.C.compound_double_play_parts(play),expected)
+        play['runners'][1]['movement']['outNumber']=3
+        self.assertEqual(K.C.compound_double_play_parts(play),[])
+
+    def test_k2_sacrifice_fly_uses_only_selected_existing_maps(self):
+        raw=(ROOT/'data/raw/samples/2026-08-10/822780.json').read_bytes()
+        selected=K.select(raw,'822780')
+        self.assertEqual(len(selected['plateAppearances']),1)
+        self.assertTrue(selected['plateAppearances'][0]['sacrificeFly'])
+        with tempfile.TemporaryDirectory() as directory:
+            context=Path(directory)/'game-context.json';mapping=Path(directory)/'addition.rml.ttl'
+            K.execution_inputs(raw,'822780',selected,context,mapping)
+            doc=json.loads(context.read_bytes());plays=doc['liveData']['plays']['allPlays']
+            self.assertEqual([p['about']['atBatIndex'] for p in plays],[54])
+            mapped=Graph().parse(mapping);rr=Namespace('http://www.w3.org/ns/r2rml#')
+            self.assertEqual(set(mapped.objects(None,rr['class'])),{BASE.DoublePlayProcess,BASE.SacrificeFlyProcess})
+        original=copy.deepcopy(selected['battingCensus'])
+        original['sourceSha256']='original-promotion-source'
+        row=next(r for r in original['members'] if r['atBatIndex']==54)
+        row['resultType']=None;row.pop('compoundResultType',None)
+        original['issues'].append(dict(code='UNRESOLVED_COMPLETED_RESULT',atBatIndex=54,eventType='sac_fly_double_play'))
+        projected,_,provenance=K.project_census('battingAdmission',original,selected)
+        self.assertEqual(projected['sourceSha256'],'original-promotion-source')
+        self.assertEqual(projected['roster'],original['roster'])
+        self.assertEqual(next(r for r in projected['members'] if r['atBatIndex']==54)['resultType'],str(BASE.SacrificeFlyProcess))
+        self.assertEqual([r for r in projected['members'] if r['atBatIndex']!=54],
+            [r for r in original['members'] if r['atBatIndex']!=54])
+        self.assertEqual(provenance['sourceSha256'],selected['sourceSha256'])
+        self.assertEqual(provenance['selectionDecision'],K.COMPLETION_DECISION)
+
+    def test_k2_proof_bridge_keeps_exact_original_producers(self):
+        evidence=K.W.C.B.module(K.HERE/'admission-evidence.py','k2_proof_compatibility')
+        bridge=evidence.read(evidence.COMPATIBILITY_PATH)['compoundSelectionCompletion']
+        self.assertEqual(evidence.sha(ROOT/'scripts/pipeline/prepare-rml-context.py'),bridge['currentContextSha256'])
+        for family,entry in bridge['families'].items():
+            adapter=evidence.module(K.HERE/(family+'-admission.py'),'k2_'+family.replace('-','_'))
+            self.assertEqual(adapter.fingerprint(),entry['currentImplementationSha256'])
+            reused=evidence.code_equivalence(family,entry['previousImplementationSha256'],adapter.fingerprint())
+            self.assertIsNotNone(reused)
+            self.assertEqual(reused['previousImplementationSha256'],entry['previousImplementationSha256'])
+            self.assertIsNone(evidence.code_equivalence(family,'unreviewed-producer',adapter.fingerprint()))
+        for kind,entry in bridge['derivedProofs'].items():
+            self.assertEqual(evidence.prior_versions(kind,entry['currentImplementationSha256']),
+                entry['previousImplementationSha256s'])
+
+    def test_k2_missing_or_changed_retained_input_cannot_trigger_acquisition(self):
+        with tempfile.TemporaryDirectory() as directory,patch.object(K.urllib.request,'urlopen',
+                side_effect=AssertionError('K2 must not acquire')):
+            state=Path(directory)
+            with patch.object(K,'ROOT',state/'repo'),patch.object(K,'approved'), \
+                    self.assertRaisesRegex(ValueError,'approved retained input is unavailable'):
+                K.acquire(state,'823109')
+            path=K.input_directory(state,'823109')/'input.json';path.parent.mkdir(parents=True)
+            path.write_text('{}')
+            with self.assertRaisesRegex(ValueError,'differs from the accepted retained response'):
+                K.acquire(state,'823109')
+
     def test_called_strike_wording_and_completed_earlier_pitch_review(self):
         play=fixture()['liveData']['plays']['allPlays'][22]
         expected=K.C.compound_double_play_parts(play)

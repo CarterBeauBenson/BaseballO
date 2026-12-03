@@ -4,6 +4,7 @@ import importlib.util
 import json
 from pathlib import Path
 import unittest
+from unittest.mock import patch
 
 from pyshacl import validate
 from rdflib import Graph, Namespace, RDF, URIRef
@@ -118,6 +119,54 @@ class SourceAdmission(unittest.TestCase):
             elif fault=='second-out':play['count']['outs']=2
             else:play['playEvents'][-1]['details']['isInPlay']=True
             self.assertIn('UNRESOLVED_COMPLETED_RESULT',{i['code'] for i in census(changed)['issues']},fault)
+
+    def test_independent_advances_use_existing_unfinished_turn_and_walkoff_boundaries(self):
+        for game,date,index in [('823680','2026-07-24',34),('824664','2026-08-06',84)]:
+            doc=raw(game,date);result=census(doc)
+            self.assertIn(B.BASE+'data/game/'+game+'/plate-appearance/'+str(index),result['interrupted'])
+            self.assertFalse(any(i.get('atBatIndex')==index for i in result['issues']))
+            for fault in ('batter-movement','third-strike','fourth-ball','contact'):
+                changed=copy.deepcopy(doc);play=changed['liveData']['plays']['allPlays'][index]
+                if fault=='batter-movement':play['runners'][0]['details']['runner']['id']=play['matchup']['batter']['id']
+                elif fault=='third-strike':play['count']['strikes']=3
+                elif fault=='fourth-ball':play['count']['balls']=4
+                else:play['playEvents'][-1]['details']['isInPlay']=True
+                self.assertTrue(any(i.get('code')=='UNRESOLVED_COMPLETED_RESULT' and i.get('atBatIndex')==index
+                    for i in census(changed)['issues']),fault)
+        # No new code-only shortcut leaks into the other profiles' shared set.
+        self.assertFalse({'wild_pitch','stolen_base_2b','stolen_base_3b'} & B.INTERRUPTIONS)
+        doc=raw('824664','2026-08-06');doc['liveData'].pop('linescore')
+        with patch.object(B.SOURCE,'reconcile',return_value=dict(status='consistent',blockingIssues=[],sourceRevision='fixture')):
+            self.assertTrue(any(i.get('code')=='UNRESOLVED_COMPLETED_RESULT' and i.get('atBatIndex')==84
+                for i in census(doc)['issues']))
+
+    def test_exact_census_projection_preserves_roster_other_failures_and_provenance(self):
+        current=census(raw('823680','2026-07-24'));old=copy.deepcopy(current)
+        index=34;pa=B.BASE+'data/game/823680/plate-appearance/34'
+        old['implementationSha256']='original-producer';old['sourceSha256']='original-source'
+        old['interrupted'].remove(pa)
+        unresolved=dict(code='UNRESOLVED_COMPLETED_RESULT',atBatIndex=index,eventType='wild_pitch')
+        unrelated=dict(code='OFFENSIVE_REPLACEMENT_WITHIN_TURN',atBatIndex=0)
+        old['issues']=[unresolved,unrelated];old['status']='withheld'
+        bench=dict(old['roster'][0],player=B.BASE+'data/player/999999',officialPA=0)
+        old['roster'].append(bench);before=copy.deepcopy(old)
+        updated=B.project_census(old,current,[index])
+        self.assertEqual(old,before)
+        self.assertEqual(updated['roster'],old['roster'])
+        self.assertEqual(updated['sourceSha256'],'original-source')
+        self.assertEqual(updated['implementationSha256'],'original-producer')
+        self.assertEqual(updated['issues'],[unrelated])
+        self.assertEqual(updated['retainedCensusProjection']['witnessSourceSha256'],current['sourceSha256'])
+        self.assertIn(pa,updated['interrupted'])
+        self.assertEqual(B.project_census(current,current,[index]),current)
+        changed=copy.deepcopy(current);changed['roster'].append(dict(bench,player=B.BASE+'data/player/999998'))
+        self.assertEqual(B.project_census(old,changed,[index])['roster'],old['roster'])
+        changed=copy.deepcopy(current);changed['members'][index]['player']=B.BASE+'data/player/999'
+        with self.assertRaisesRegex(ValueError,'batter identity'):B.project_census(old,changed,[index])
+        changed=copy.deepcopy(old);changed['roster'][-1]['officialPA']=1
+        with self.assertRaisesRegex(ValueError,'roster/counts'):B.project_census(changed,current,[index])
+        changed=copy.deepcopy(current);changed['issues'].append(unresolved)
+        with self.assertRaisesRegex(ValueError,'unresolved source'):B.project_census(old,changed,[index])
 
     def test_empty_stat_block_requires_zero_residual(self):
         doc=raw();doc['liveData']['boxscore']['teams']['away']['teamStats']['batting']['plateAppearances']+=1

@@ -100,6 +100,16 @@ and Walk/HBP award patterns across the regular-season offensive exclusions.
 Implement these accepted decisions through the existing source and serving
 owners. Acceptance alone does not submit repairs or complete populations.
 
+K2's generic selector and retained-input owner are implemented. All 17 reviewed
+turns select with the current code; the separate compound worker keeps one
+writer and processes a bounded batch with each game's admission handoff. The
+same update corrects B1's supported unfinished-turn handling and retains exact
+selected census corrections before source retirement. Six interrupted-turn
+cases have sufficient retained responses for that path. Prior valid evidence
+keeps its original producer; these changes do not request corpus regeneration.
+Source promotion and the resulting published player population remain NiFi's
+delivery stages, not outcomes established by the focused developer checks.
+
 The December 3 full-season API assessment serves 2,429 regular-season games:
 seven of nineteen original leaderboards have qualified players, and only Empty
 Games has a complete population (662 players; 11,757 Empty Games). NiFi's

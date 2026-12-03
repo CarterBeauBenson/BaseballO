@@ -1,4 +1,4 @@
-"""NiFi-owned K1: recorded bounded responses and additive compound-result facts."""
+"""NiFi-owned K1/K2: bounded inputs and additive compound-result facts."""
 import argparse
 import hashlib
 import json
@@ -11,6 +11,7 @@ spec=importlib.util.spec_from_file_location('compound_transaction',HERE/'targete
 W=importlib.util.module_from_spec(spec);spec.loader.exec_module(W)
 ROOT=W.ROOT
 DECISION='archive/design-records/mlb-game-strikeout-double-play/review.json'
+COMPLETION_DECISION='archive/design-records/mlb-game-compound-selection-completion/review.json'
 CASES={'823327':(46,802139),'823489':(6,641355),'824301':(40,672695),
        '824302':(17,694249),'824866':(42,663886)}
 FOLLOWUP=HERE/'compound-repair-candidates.json'
@@ -42,7 +43,13 @@ def completed(previous,game_pk):
 def decisions(game_pk):
     result=dict(decision=DECISION)
     if game_pk not in CASES:result['scopeDecision']=W.read(FOLLOWUP)['scopeDecision']
+    if retained_hashes(game_pk):result['selectionDecision']=COMPLETION_DECISION
     return result
+
+
+def retained_hashes(game_pk):
+    return {row['retainedSourceSha256'] for row in W.read(FOLLOWUP)['cases']
+        if row['gamePk']==game_pk and row.get('selectionDecision')==COMPLETION_DECISION}
 
 
 def approved(game_pk):
@@ -52,6 +59,9 @@ def approved(game_pk):
 
 def select(raw,game_pk):
     approved(game_pk)
+    pinned=retained_hashes(game_pk)
+    if pinned and hashlib.sha256(raw).hexdigest() not in pinned:
+        raise ValueError('K2 input differs from the accepted retained response')
     doc=json.loads(raw)
     if str(doc.get('gamePk'))!=game_pk:raise ValueError('K1 response game differs')
     source=W.C.B.SOURCE.reconcile(raw,game_pk)
@@ -65,15 +75,24 @@ def select(raw,game_pk):
         parts=C.compound_double_play_parts(plays[0])
         if len(parts)!=2:raise ValueError('K1 selected compound play is unsupported: '+str(pa))
         selections.append(dict(pa=game+'/plate-appearance/'+str(pa),
-            result=game+'/plate-appearance/'+str(pa)+'/result',parts=parts))
-    return dict(gamePk=game_pk,plateAppearances=selections,
+            result=game+'/plate-appearance/'+str(pa)+'/result',parts=parts,
+            sacrificeFly=plays[0]['result']['eventType']=='sac_fly_double_play'))
+    selected=dict(gamePk=game_pk,plateAppearances=selections,
         parts=[part for selection in selections for part in selection['parts']],
         sourceSha256=hashlib.sha256(raw).hexdigest())
+    if pinned:selected['battingCensus']=W.C.B.census(raw,game_pk)
+    return selected
 
 
 def execution_inputs(raw,game_pk,selected,context,mapping):
-    W.atomic(context,dict(gamePk=int(game_pk),**{C.CONTEXT_KEY:dict(compoundDoublePlayParts=selected['parts'])}))
-    W.A.subset_mapping(game_pk,mapping,('CompoundDoublePlayMap',))
+    plays=[dict(about=dict(atBatIndex=int(entry['pa'].rsplit('/',1)[-1])),
+        result=dict(eventType='sac_fly_double_play'),
+        **{C.CONTEXT_KEY:dict(hasSacFlyDoublePlay=True)})
+        for entry in selected.get('plateAppearances',[selected]) if entry.get('sacrificeFly')]
+    W.atomic(context,dict(gamePk=int(game_pk),liveData=dict(plays=dict(allPlays=plays)),
+        **{C.CONTEXT_KEY:dict(compoundDoublePlayParts=selected['parts'])}))
+    maps=('CompoundDoublePlayMap','ResultType_sac_fly') if plays else ('CompoundDoublePlayMap',)
+    W.A.subset_mapping(game_pk,mapping,maps)
 
 
 def shapes(game_pk,selected):
@@ -93,7 +112,18 @@ def shapes(game_pk,selected):
 
 def revalidate(marker,manifest,rdf,evidence,java,classpath,selected,game_pk,delta):
     return W.revalidate(marker,manifest,rdf,evidence,java,classpath,selected,game_pk,delta,
-        shape_text=shapes,decisions=decisions(game_pk))
+        shape_text=shapes,decisions=decisions(game_pk),project_census=project_census)
+
+
+def project_census(field,source,selected):
+    if field!='battingAdmission' or 'battingCensus' not in selected:return None
+    indices={int(entry['pa'].rsplit('/',1)[-1]) for entry in selected['plateAppearances']}
+    updated=W.C.B.project_census(source,selected['battingCensus'],indices)
+    if updated==source:return None
+    provenance=dict(**decisions(selected['gamePk']),sourceSha256=selected['sourceSha256'],
+        updatedPlateAppearances=sorted(entry['pa'] for entry in selected['plateAppearances']),
+        projectionImplementationSha256=W.sha(Path(__file__)))
+    return updated,W.C.B.shape_text(updated),provenance
 
 
 def input_directory(state,game_pk):
@@ -132,12 +162,15 @@ def acquire(state,game_pk):
     An acquired witness is never relabeled as the original promotion source.
     """
     approved(game_pk)
+    pinned=retained_hashes(game_pk)
     directory=input_directory(state,game_pk)
     manifest=directory/'acquisition.json';source=directory/'input.json'
     if manifest.is_file():
         witness=W.read(manifest)
         if not source.is_file() or W.sha(source)!=witness['sha256']:
             raise ValueError('K1 retained acquisition changed')
+        if pinned and witness['sha256'] not in pinned:
+            raise ValueError('K2 retained acquisition is outside the accepted source hashes')
         return witness
     retained=None;url=f'https://statsapi.mlb.com/api/v1.1/game/{game_pk}/feed/live'
     if source.is_file():
@@ -146,13 +179,17 @@ def acquire(state,game_pk):
     else:
         candidates=sorted((state/'pipeline/quarantine/mlb-game'/game_pk).glob('*/input.json'))
         candidates.extend(sorted((ROOT/'data/raw/samples').rglob(game_pk+'.json')))
-        original={r['originalSourceSha256'] for r in W.read(FOLLOWUP)['cases'] if r['gamePk']==game_pk}
+        original={r.get('originalSourceSha256') for r in W.read(FOLLOWUP)['cases'] if r['gamePk']==game_pk}
+        if pinned:candidates=[path for path in candidates if W.sha(path) in pinned]
         candidates.sort(key=lambda p:(W.sha(p) not in original,str(p)))
         if candidates:
             raw=candidates[0].read_bytes();retained=dict(path=str(candidates[0]),sha256=hashlib.sha256(raw).hexdigest())
         else:
+            if pinned:raise ValueError('K2 approved retained input is unavailable; acquisition is outside this scope')
             request=urllib.request.Request(url,headers={'Accept':'application/json'})
             with urllib.request.urlopen(request,timeout=60) as response:raw=response.read()
+    if pinned and hashlib.sha256(raw).hexdigest() not in pinned:
+        raise ValueError('K2 interrupted input differs from the accepted retained response')
     doc=json.loads(raw)
     if str(doc.get('gamePk'))!=game_pk:raise ValueError('Acquired source identity differs')
     directory.mkdir(parents=True,exist_ok=True)
@@ -171,7 +208,7 @@ def acquire(state,game_pk):
 
 def fingerprint():
     return hashlib.sha256(Path(__file__).read_bytes()+FOLLOWUP.read_bytes()+SHAPE.read_bytes()+W.fingerprint().encode()
-        +(ROOT/DECISION).read_bytes()).hexdigest()
+        +(ROOT/DECISION).read_bytes()+(ROOT/COMPLETION_DECISION).read_bytes()).hexdigest()
 
 
 def next_game(state):
