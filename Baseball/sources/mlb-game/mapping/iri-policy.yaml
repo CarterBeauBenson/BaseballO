@@ -1,6 +1,6 @@
 baseball_iri_policy:
   title: "Baseball Knowledge Graph IRI Policy"
-  version: "1.8"
+  version: "1.9"
   status: "canonical"
   effective_until: "Explicitly revised by the project owner"
 
@@ -789,6 +789,26 @@ baseball_iri_policy:
 # person stints are withheld by this bounded source projection, never merged.
 # Each uses player/{playerId}/role/batter, not a new role per appearance.
 # Statistical PA assignment is independently reconciled, not an act count.
+
+retained_batter_act_identity:
+  review: archive/design-records/mlb-game-legacy-batter-act-identity-reuse/review.json
+  rule: >
+    In an authorized targeted addition, preserve a previously promoted Batter
+    Act IRI when the exact PA, person, persistent Batter Role and assigned
+    actions uniquely corroborate the same uninterrupted participation. Adding
+    another actual batter does not rename or duplicate the established act.
+    Bind the selection to the verified retained source and current promotion,
+    persist it with the source-owned census and reuse it in later admission
+    refreshes only while those identities and action assignments still agree.
+    A missing supported participant uses Q4's person-specific identity.
+    Refuse competing identities, repeated stints or conflicting children;
+    do not merge, delete, assert equivalence or reassign existing actions.
+  execution_scope: >
+    Q4L permits the reviewed retained-input family among 2026 regular-season
+    offensive exclusions: one uniquely corroborated terminal-batter legacy
+    act, an additional count-award participant with no delivered pitches, and
+    a reconciled Q4/EG4/EG4N credit chain. Other applications require their own
+    execution authority. Ordinary new-game Q4 serialization is unchanged.
 
 # Q8 walk-off boundary, accepted 2026-09-15:
 # archive/design-records/walkoff-runner-boundary/review.json

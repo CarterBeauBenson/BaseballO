@@ -276,6 +276,20 @@ class DashboardFamilies(unittest.TestCase):
                 metric.pop('freshness')
                 self.assertEqual(metric,before[metric['metricId']])
 
+    def test_waiting_participation_yields_until_inputs_change(self):
+        owner=D.module(D.ROOT/'serving/family_build.py','test_waiting_source_priority')
+        published={'offense':dict(familyNotificationKey='old')}
+        attempts={'offense':dict(status='waiting-for-source',notification='captured',attempts=0)}
+        self.assertIsNone(owner.choose(['offense'],published,attempts,'captured','auto',False))
+        self.assertEqual(owner.choose(['offense','defense'],published,attempts,'captured','auto',False),'defense')
+        self.assertEqual(owner.choose(['offense'],published,attempts,'new-proof','auto',False),'offense')
+        self.assertEqual(owner.choose(['offense'],published,attempts,'captured','auto',True),'offense')
+        self.assertEqual(owner.choose(['offense'],published,attempts,'captured','offense',False),'offense')
+        # Transient snapshot contention leaves no waiting status on the attempt;
+        # it still retries even when no new notification has arrived.
+        attempts['offense'].pop('status')
+        self.assertEqual(owner.choose(['offense'],published,attempts,'captured','auto',False),'offense')
+
     def test_builder_repair_gets_one_offensive_retry_then_resumes_rotation(self):
         owner=D.module(D.ROOT/'serving/family_build.py','test_builder_repair_priority')
         families=['offense','defense','combined','other']

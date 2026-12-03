@@ -5,10 +5,10 @@
   "ratified": false,
   "bootstrapBaseCommit": "cb16a8e6f3d487f3542b91907cde3f47ff0a0978",
   "hashCanonicalization": "utf-8-sig decode; CRLF and CR to LF; UTF-8 encode without BOM",
-  "protectedSetSha256": "434c8eb80f6d938c56b082c3a319f27e25e74be36ba5bc79b5642d60d439f62d",
+  "protectedSetSha256": "fc5445f269be141b2b4a133493dd7db988202773464d29dab782e2123b7ab6e3",
   "changeDecision": {
-    "path": "Baseball/archive/design-records/mlb-game-initial-batter-credit-normalization/review.json",
-    "sha256": "93ed7c6e36bd7e684a35ac9f91cf1074c820bc7f93d456e9a120c062ac1f8927"
+    "path": "Baseball/archive/design-records/mlb-game-legacy-batter-act-identity-reuse/review.json",
+    "sha256": "6e7a212ddf5a0a208732eb3bc544a22e6c719b2c3fe15f8bc341e49d34904bce"
   },
   "protectedArtifacts": {
     "Baseball/governance/ontology-curation-debt.json": "2d5a4206339244641dd629eb48d86d13d98c02e47b5b5755b010861c0570e283",
@@ -38,7 +38,7 @@
     "Baseball/sources/mlb-divisions/mapping/prepare-context.py": "7924f84caf9da86bc1f1a57edfed2b970b84ab6f622288cb98d53aaf1965d73d",
     "Baseball/sources/mlb-divisions/review/semantic-status.json": "0f66d5c23f17bd8c55a31a3e00bf14a72d2f11681aacf026ba1517256bc8947b",
     "Baseball/sources/mlb-game/mapping/event-type-registry.yaml": "cc0f90f3e977eb15b453fd52256ed9eb91dee2717f5cb902c3de4ffbde2f12bd",
-    "Baseball/sources/mlb-game/mapping/iri-policy.yaml": "3b0b431341db33278922f5a7d9be437d59ca9f9392b2e308cca76acc61a69954",
+    "Baseball/sources/mlb-game/mapping/iri-policy.yaml": "e6dcbdb30bbae890973bc1dcab93169759ea17e6e167c06c096b7ada00b6b09e",
     "Baseball/sources/mlb-game/mapping/mapping-coverage.yaml": "f091f2ea586c5c0d0b55528841e9a098436b299a7d4ee2df3ae515057a1e72c1",
     "Baseball/sources/mlb-game/mapping/mlb-game.rml.ttl": "b86d60ac423bd023ec39f89c839b4c882479b3c3016924fdbf4ad2fd754b765e",
     "Baseball/sources/mlb-game/mapping/ontology-coverage-gaps.yaml": "c5d32b31d2bad9421b0dcf1dc553f0a45c80197c2a62c9dbc338f1fd57564e7f",

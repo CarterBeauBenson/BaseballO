@@ -91,8 +91,14 @@ def choose(families, published, attempts, notification, requested, force, *, rep
            offense_implementation=None, builder_implementation=None):
     if requested!='auto':return requested
     pending=[f for f in families if force or published.get(f,{}).get('familyNotificationKey')!=notification]
-    ready=[f for f in pending if attempts.get(f,{}).get('notification')!=notification or
-           attempts[f].get('attempts',0)<3]
+    # A completed snapshot already established these inputs lack participation
+    # checks. Yield until its source/reader notification changes; rescanning the
+    # same season only consumes the lease needed by the admission owner.
+    ready=[f for f in pending if
+           (force or attempts.get(f,{}).get('status')!='waiting-for-source'
+            or attempts.get(f,{}).get('notification')!=notification)
+           and (attempts.get(f,{}).get('notification')!=notification or
+                attempts[f].get('attempts',0)<3)]
     # Publish completed offensive repairs once before continuing rotation.
     # A failed attempt consumes that priority too; it cannot monopolize the
     # worker while independent families remain ready. Retry limits still apply.
