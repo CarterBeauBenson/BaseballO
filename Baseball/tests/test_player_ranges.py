@@ -62,6 +62,53 @@ class PlayerRanges(unittest.TestCase):
                     row['paResultType']='https://baseballontology.org/'+kind
             self.assertEqual(pa in P.batting_credit_exclusions(M,changed),kind!='SingleProcess')
 
+    def test_substituted_strikeout_keeps_official_credit_separate_from_actual_out(self):
+        # Retained 824674/38 has two actual batters, a terminal participant's
+        # Out, and official strikeout credit for the earlier batter. 824915/72
+        # additionally has an independently credited steal in that same turn.
+        from test_batting_progress_players import fixture, bindings, G1, GAME, P1, PROOF
+        rows=M.normalize_bindings(bindings(fixture(),[G1]),[G1])
+        pa=str(GAME)+'/plate-appearance/2';replacement=U+'replacement'
+        prior=[r for r in rows if r['kind']=='plate_appearance' and r['entity']==pa]
+        for row in prior:
+            row.update(creditedPlayer=str(P1),creditJudgment=pa+'/credit/judgment',
+                creditDecision=pa+'/credit/decision',creditRecord=pa+'/credit/record')
+        rows.extend(dict(r,player=replacement,act=pa+'/replacement-act') for r in prior)
+        for row in rows:
+            if row['kind']=='runner_movement' and row['plateAppearance']==pa and row['runner']==str(P1):
+                row['runner']=replacement
+        progress=M.batting_progress_evidence(rows)
+        held=next(p for p in progress['unresolvedPlateAppearances'] if p['plateAppearance']==pa)
+        self.assertEqual(held['gaps'],['AMBIGUOUS_BATTING_CONTRIBUTOR'])
+        zero=P.batting_credit_exclusions(M,rows)[pa]
+        self.assertEqual((zero['player'],zero['reach']),(str(P1),0))
+        for resolution in (PROOF,{}):
+            _,records=P.project(M,graph=G1,scope=SCOPE,rows=rows,
+                proofs=dict(batting=PROOF,run={},resolution=resolution),
+                inputs=dict(contribution={},progress=progress),runs={},run_people={},
+                metric_ids={'offensive-reach','hidden-help-rate','contribution-path-diversity'})
+            own={r[2]:r for r in records if r[1]==str(P1)}
+            self.assertEqual(own['offensive-reach'][3],int(bool(resolution)))
+            self.assertEqual(own['hidden-help-rate'][3],int(bool(resolution)))
+            self.assertEqual(own['contribution-path-diversity'][3],0)
+            if resolution:
+                self.assertEqual(json.loads(own['offensive-reach'][4]),P.mean(M,[M.Fraction(1),M.Fraction(1),M.Fraction(0)]))
+        for field,value in [('creditedPlayer',replacement),('creditDecision',None)]:
+            changed=copy.deepcopy(rows)
+            next(r for r in changed if r['kind']=='plate_appearance' and r['entity']==pa
+                and r.get('recognizedBattingResult')=='true')[field]=value
+            if field=='creditDecision':
+                with self.assertRaisesRegex(M.EvidenceError,'Incomplete official PA credit'):
+                    P.batting_credit_exclusions(M,changed)
+            else:self.assertNotIn(pa,P.batting_credit_exclusions(M,changed),field)
+        for changes in [dict(hasOutType='false',hasSafeType='true',destinationCode='1B'),
+                        dict(contactPlay='contact'),dict(rbiPlayer=str(P1))]:
+            changed=copy.deepcopy(rows)
+            for row in changed:
+                if row['kind']=='runner_movement' and row['plateAppearance']==pa and row['runner']==replacement:
+                    row.update(changes)
+            self.assertNotIn(pa,P.batting_credit_exclusions(M,changed),changes)
+
     def test_reach_zero_uses_explicit_running_only_bound_not_a_strikeout_label(self):
         from rdflib import RDF, URIRef
         from test_batting_progress_players import fixture, bindings, G1, GAME, P1, P2, PROOF

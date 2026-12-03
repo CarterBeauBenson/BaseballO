@@ -77,11 +77,13 @@ def batting_credit_exclusions(m, rows):
     """Known zero batting progress, without deciding independent running.
 
     Error/FC/interference use the existing positive-credit exclusion policy.
-    A recognized strikeout with its batter's actual Out and no contradictory
+    A recognized strikeout with an actual participant's Out and no contradictory
     contact, award or RBI binding supplies no positive batting consequence.
+    Official credit can belong to a replaced batter; a second actual participant
+    does not make this zero ambiguous when neither has a positive resolution.
     Other runners' uncertain safe advances cannot turn that Out into batting
     progress. A strikeout label alone, an uncaught safe entry, or ambiguous
-    batter identity is insufficient here. This is not a running classifier.
+    official credit is insufficient here. This is not a running classifier.
 
     The caller must still admit official PA credit and the complete runner
     resolution census. No missing observation or proof becomes a zero.
@@ -100,9 +102,9 @@ def batting_credit_exclusions(m, rows):
         if not types<=excluded:
             if types!={'https://baseballontology.org/StrikeoutProcess'}:continue
             actors={r.get('player') for r in observations}
-            if actors!={player}:continue
+            if None in actors or player not in actors:continue
             moves=movements[pa]
-            own=[r for r in moves if r.get('runner')==player]
+            own=[r for r in moves if r.get('runner') in actors]
             if not own or any((r.get('hasSafeType'),r.get('hasOutType'),r.get('hasRunType'))
                     !=('false','true','false') for r in own):continue
             if any(any(r.get(k) for k in ('contactPlay','contactBatter','award','awardRule',
