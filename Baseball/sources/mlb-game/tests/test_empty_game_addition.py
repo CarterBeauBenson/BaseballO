@@ -138,6 +138,105 @@ class EmptyGameAddition(unittest.TestCase):
             previous['selected']['sourceWitness']['sha256']=E.W.sha(source)
             self.assertEqual(E.selection_repair_families(state,case,previous,players=[player]),[])
 
+    def test_complete_empty_games_do_not_hide_authorized_official_credit_repairs(self):
+        with tempfile.TemporaryDirectory() as directory:
+            state=Path(directory);database=state/'published.sqlite';inventory=state/'inventory.json'
+            case=dict(gamePk='1',graph='urn:graph',excludedPlayerGames=[dict(player=p) for p in ('credit','source-only','graph-only')])
+            E.W.atomic(inventory,dict(publicationId='20260101',games=[case]))
+            replacement=dict(code='OFFENSIVE_REPLACEMENT_WITHIN_TURN',atBatIndex=45)
+            graph=dict(code='PLAYER_GRAPH_CONFORMANCE')
+            proof=dict(implementationSha256=E.E.PLAYER_PARTICIPATION.fingerprint(),eligiblePlayers=[],
+                rosterComplete=True,players=[dict(player=p,status='withheld',issues=issues) for p,issues in (
+                    ('credit',[replacement,graph]),('source-only',[replacement]),('graph-only',[graph]),
+                    ('outside-approved-inventory',[replacement,graph]))])
+            with closing(sqlite3.connect(database)) as db,db:
+                db.executescript('CREATE TABLE dashboard_player_admission(graph_iri,proof_json);'
+                    'CREATE TABLE dashboard_player_game(graph_iri,player,plate_appearances);'
+                    'CREATE TABLE dashboard_player_metric(graph_iri,player,metric_id,complete,reason);')
+                db.execute('INSERT INTO dashboard_player_admission VALUES (?,?)',(case['graph'],json.dumps(proof)))
+                for person in proof['players']:
+                    player=person['player']
+                    db.execute('INSERT INTO dashboard_player_game VALUES (?,?,?)',(case['graph'],player,None))
+                    db.execute('INSERT INTO dashboard_player_metric VALUES (?,?,?,?,?)',
+                        (case['graph'],player,'empty-game-rate',1,None))
+                    db.execute('INSERT INTO dashboard_player_metric VALUES (?,?,?,?,?)',
+                        (case['graph'],player,'offensive-reach',0,'OFFICIAL_PA_POPULATION'))
+            publication=dict(buildId='20261010',databasePath=str(database))
+            E.W.atomic(state/'serving/dashboard-current.json',publication)
+            previous=dict(status='resolved-by-reader',implementationSha256='earlier')
+            E.W.atomic(state/'pipeline/control/mlb-game/empty-game-addition/1.json',previous)
+            with patch.object(E,'INVENTORY',inventory),patch.object(E,'automatic_walk_retry',return_value=False):
+                self.assertEqual(E.official_credit_turns(state,case),{'credit':['45']})
+                self.assertEqual(E.outstanding(state,case),['credit'])
+                self.assertEqual(E.outstanding(state,case,include_credit=False),[])
+                self.assertEqual(E.selection_repair_families(state,case,previous,players=['credit']),['EG4-official-pa-credit'])
+                plan=E.repair_plan(state,publication,'new',excluded={})
+                self.assertEqual(plan['families'][0]['family'],'EG4-official-pa-credit')
+                self.assertEqual(plan['families'][0]['games'][0]['players'],['credit'])
+                # The same already selected credit does not repeatedly reopen.
+                completed=dict(previous,officialPACreditDecision=E.PA_CREDIT_DECISION,
+                    selected=dict(scoring=dict(officialPACredits=[dict(atBatIndex='45')])))
+                self.assertEqual(E.selection_repair_families(state,case,completed,players=['credit']),[])
+                with closing(sqlite3.connect(database)) as db,db:
+                    db.execute("UPDATE dashboard_player_metric SET complete=1,reason=NULL WHERE metric_id='offensive-reach'")
+                self.assertEqual(E.outstanding(state,case),[])
+
+    def test_official_credit_only_selection_uses_existing_scoring_maps_without_runner_context(self):
+        raw=(ROOT/'data/raw/samples/2026-07-18/824169.json').read_bytes()
+        player='https://baseballontology.org/data/player/664774'
+        with patch.object(E,'prepare',side_effect=AssertionError('Unrelated runner context must not run')):
+            selected=E.select(raw,'824169',[player],credit_turns={player:['31']})
+        self.assertTrue(selected['officialCreditOnly'])
+        self.assertEqual(selected['plateAppearances'],['31'])
+        self.assertEqual([r['player'] for r in selected['scoring']['officialPACredits']],[player])
+        self.assertEqual(selected['scoring']['rbiCredits'],[])
+        self.assertEqual(selected['scoring']['secondaryErrors'],[])
+        with tempfile.TemporaryDirectory() as directory:
+            context=Path(directory)/'game-context.json';mapping=Path(directory)/'selected.ttl'
+            with patch.object(E.W.A,'subset_mapping') as subset:
+                E.execution_inputs(raw,'824169',selected,context,mapping)
+            self.assertEqual(set(subset.call_args.args[2]),
+                {'OfficialPAJudgmentMap','OfficialPADecisionMap','OfficialPARecordMap','OfficialPARuleMap'})
+            self.assertFalse((context.parent/'game.json').exists())
+        Graph().parse(data=E.shapes('824169',selected),format='turtle')
+        self.assertIsNone(E.project_census('runnerHistoryAdmission',{},selected))
+        with self.assertRaisesRegex(ValueError,'not independently reconciled'):
+            E.select_official_credit(raw,'824169',[player],{player:[]})
+        with self.assertRaisesRegex(ValueError,'outside selected batters'):
+            E.select_official_credit(raw,'824169',[player],{player:['30']})
+        with self.assertRaisesRegex(ValueError,'duplicate requested turn'):
+            E.select_official_credit(raw,'824169',[player],{player:['31','31']})
+        with self.assertRaisesRegex(ValueError,'exceeds approved player-games'):
+            E.select_official_credit(raw,'824169',['urn:unapproved'],{'urn:unapproved':['31']})
+        with patch.object(E.SCORING.S,'pa_rows',return_value=selected['scoring']['officialPACredits']*2):
+            with self.assertRaisesRegex(ValueError,'not independently reconciled'):
+                E.select_official_credit(raw,'824169',[player],{player:['31']})
+
+    def test_official_credit_retains_unrelated_zero_roster_member_but_rejects_participant_changes(self):
+        raw=(ROOT/'data/raw/samples/2026-07-18/824169.json').read_bytes()
+        player='https://baseballontology.org/data/player/664774'
+        selected=E.select(raw,'824169',[player],credit_turns={player:['31']})
+        selected['sourceWitness']=dict(path='retained-input',sha256='original')
+        old=copy.deepcopy(selected['battingCensus'])
+        bench=dict(player='https://baseballontology.org/data/player/999999',team=old['roster'][0]['team'],
+            side=old['roster'][0]['side'],officialPA=0,zeroBasis='reconciled-team-total-zero-residual')
+        old['roster'].append(bench);before=copy.deepcopy(old)
+        updated,shape,_=E.project_census('battingAdmission',old,selected)
+        self.assertEqual(old,before)
+        self.assertEqual(updated['roster'],before['roster'])
+        self.assertIn(bench['player'],shape)
+        for field,value in [('officialPA',1),('officialPA',None)]:
+            damaged=copy.deepcopy(old);damaged['roster'][-1][field]=value
+            with self.assertRaisesRegex(ValueError,'roster/counts'):E.project_census('battingAdmission',damaged,selected)
+        damaged=copy.deepcopy(old)
+        damaged['members'][0].setdefault('actualBatters',[]).append(dict(playerId='999999'))
+        with self.assertRaisesRegex(ValueError,'roster/counts'):E.project_census('battingAdmission',damaged,selected)
+        damaged=copy.deepcopy(selected);damaged['battingCensus']['roster'][0]['team']='urn:another-team'
+        with self.assertRaisesRegex(ValueError,'roster/counts'):E.project_census('battingAdmission',old,damaged)
+        damaged=copy.deepcopy(selected)
+        damaged['battingCensus']['roster']=[r for r in damaged['battingCensus']['roster'] if r['player']!=player]
+        with self.assertRaisesRegex(ValueError,'roster/counts'):E.project_census('battingAdmission',old,damaged)
+
     def test_contact_retry_requires_new_complete_links_for_a_still_excluded_player(self):
         from test_empty_game_selections import RemainingSelections
         witness,=RemainingSelections().witnesses('EG2a')

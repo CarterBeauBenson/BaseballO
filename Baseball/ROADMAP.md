@@ -16,8 +16,9 @@ existing serving architecture. Jimmy's definitions retain their identity;
 BaseballO's nineteen public metrics retain their accepted meanings and delivery
 requirements. The original suite is not an implementation of Jimmy's formulas.
 
-The immediate work is to reproduce Jimmy's published scorecard faithfully from
-existing RDF, then make its player results usable alongside the original suite.
+Jimmy's published scorecard is reproduced as an attributed source-example tool.
+Automating his scores from existing RDF remains pending the unresolved rules
+below; the immediate production work is the original suite's Offensive Reach.
 Use his [scorecard](https://docs.google.com/spreadsheets/d/1lLaSNr0QLMFnHk5purOTr0GSOLM_rCDFCp3c-TbzdYI/edit?gid=582354462)
 and [explanatory episode](https://www.youtube.com/watch?v=0JiQMywjFRA) as the
 primary references. His Quality At Bats discussions are a related candidate;
@@ -54,6 +55,38 @@ delivery. Each delivery must name its usable result and actual population;
 automated metric completion requires the whole applicable population. Preserve
 the original nineteen-metric finish line while delivering the collections
 independently.
+
+### Offensive Reach delivery work, December 3
+
+Keep the current complete Empty Games publication available. Complete Reach's
+applicable full-season population before calling it delivered, then apply the
+same repaired inputs to the other original metrics under their own contracts.
+
+1. Consume already-complete batting contributions in the player summaries even
+   when unrelated running attribution remains unresolved. Commit `4b27d223`
+   implements this for Reach and Help without invalidating the retained game
+   calculations. The existing NiFi SQL owner prepares the updated rows.
+2. Finish the participation checks holding the offensive candidate. Commit
+   `333f8f93` makes the admission owner prioritize the candidate's actual pending
+   games as well as exclusions in the retained publication. A retained result
+   does not erase a new promotion's need for its own check.
+3. Finish exact official-PA credit through the accepted source owners. The
+   published baseline's 130 excluded player-game rows are accounted for: 11
+   already have newer admitted checks; 57 lack compound results; 12 lack EG4
+   credit; one has an obsolete triple-play census expectation; 25 have batter
+   replacement reconciliation issues; 15 have interrupted-turn expectations;
+   and nine have sacrifice-fly compound-result gaps. These counts describe
+   that publication, not the evolving working database. The triple-play
+   expectation repair is included in `4b27d223`; unchanged SHACL still has to
+   find its already-mapped result and exact official count.
+4. Repair actual missing attribution through its accepted source owner. Bounded
+   checks of 823082/63, 824216/7 and 824215/69 found the same missing attribution
+   in current RDF and retained SQL. Do not assign unknown companion movements
+   zero batting credit merely because they lack an award/contact link. Preserve
+   the existing meaning while resolving source coverage or its explicit review.
+5. Measure the published full-season API population and player totals after
+   NiFi publication. A fixed reader, successful test, queued source repair or
+   complete working database is not the delivered result.
 
 The December 3 full-season API assessment serves 2,429 regular-season games:
 seven of nineteen original leaderboards have qualified players, and only Empty

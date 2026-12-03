@@ -56,7 +56,45 @@ def approved_case(game_pk):
     return case
 
 
-def outstanding(state,case,connection=None):
+def official_credit_turns(state,case,connection=None,*,individual=None,counts=None):
+    """Find approved substituted turns still blocking published exact PA rates.
+
+    This schedules the existing EG4 selector; it does not decide statistical
+    credit. Source-only replacement warnings and unrelated graph failures do
+    not reopen a completed Empty Game or authorize another mapping family.
+    """
+    if connection is None:
+        pointer=state/'serving/dashboard-current.json'
+        if not pointer.is_file():return {}
+        publication=W.read(pointer)
+        if publication['buildId']<=W.read(INVENTORY)['publicationId']:return {}
+        with closing(sqlite3.connect(Path(publication['databasePath']).as_uri()+'?mode=ro&immutable=1',uri=True)) as db:
+            return official_credit_turns(state,case,db)
+    if individual is None:
+        row=connection.execute('SELECT proof_json FROM dashboard_player_admission WHERE graph_iri=?',
+            (case['graph'],)).fetchone()
+        if not row:return {}
+        individual=json.loads(row[0])
+    if counts is None:
+        counts=dict(connection.execute('SELECT player,plate_appearances FROM dashboard_player_game WHERE graph_iri=?',
+            (case['graph'],)).fetchall())
+    approved={p['player'] for p in case['excludedPlayerGames']}
+    turns={}
+    for person in individual.get('players',[]):
+        player=person.get('player');issues=person.get('issues',[])
+        if (player not in approved or counts.get(player) is not None or person.get('status')!='withheld'
+                or not any(i.get('code')=='PLAYER_GRAPH_CONFORMANCE' for i in issues)):continue
+        indices={str(i['atBatIndex']) for i in issues
+                 if i.get('code')=='OFFENSIVE_REPLACEMENT_WITHIN_TURN' and 'atBatIndex' in i}
+        if indices:turns[player]=sorted(indices)
+    if not turns:return {}
+    rates={r[0] for r in connection.execute('''SELECT DISTINCT player FROM dashboard_player_metric
+        WHERE graph_iri=? AND metric_id!='empty-game-rate' AND complete=0 AND reason='OFFICIAL_PA_POPULATION' ''',
+        (case['graph'],))}
+    return {player:indices for player,indices in turns.items() if player in rates}
+
+
+def outstanding(state,case,connection=None,*,include_credit=True):
     """Read the latest publication; never turn an older diagnostic into work."""
     if connection is None:
         pointer=state/'serving/dashboard-current.json'
@@ -64,7 +102,7 @@ def outstanding(state,case,connection=None):
         publication=W.read(pointer)
         if publication['buildId']<=W.read(INVENTORY)['publicationId']:return None
         with closing(sqlite3.connect(Path(publication['databasePath']).as_uri()+'?mode=ro&immutable=1',uri=True)) as db:
-            return outstanding(state,case,db)
+            return outstanding(state,case,db,include_credit=include_credit)
     proof=connection.execute('SELECT proof_json FROM dashboard_player_admission WHERE graph_iri=?',
             (case['graph'],)).fetchone()
     counts=dict(connection.execute('SELECT player,plate_appearances FROM dashboard_player_game WHERE graph_iri=?',
@@ -72,6 +110,7 @@ def outstanding(state,case,connection=None):
     unknown={p['player'] for p in case['excludedPlayerGames'] if counts.get(p['player']) is None}
     # Complete whole-game B1 admission needs no individual-player proof.
     # Only selected players with unknown PA counts need the newer reader.
+    individual=None
     if unknown:
         if not proof:return None
         individual=json.loads(proof[0])
@@ -81,7 +120,9 @@ def outstanding(state,case,connection=None):
             (case['graph'],)).fetchall()
     current=dict(rows)
     if any(p['player'] not in current for p in case['excludedPlayerGames']):return None
-    return [p['player'] for p in case['excludedPlayerGames'] if not current[p['player']]]
+    credit=(official_credit_turns(state,case,connection,individual=individual,counts=counts)
+            if include_credit and unknown else {})
+    return [p['player'] for p in case['excludedPlayerGames'] if not current[p['player']] or p['player'] in credit]
 
 
 def prepare(raw):
@@ -94,10 +135,36 @@ def prepare(raw):
         return W.read(output)
 
 
-def select(raw,game_pk,players):
+def select_official_credit(raw,game_pk,players,turns):
+    """Select only existing EG4 credit products, independent of runner repair."""
+    case=approved_case(game_pk)
+    if not set(players)<={p['player'] for p in case['excludedPlayerGames']} or not set(turns)<=set(players):
+        raise ValueError('EG4 selection exceeds approved player-games')
+    if str(json.loads(raw).get('gamePk'))!=game_pk:raise ValueError('EG4 source game differs')
+    census=SCORING.B.census(raw,game_pk)
+    requested=[(player,str(i)) for player in players for i in turns.get(player,[])]
+    if len(requested)!=len(set(requested)):raise ValueError('EG4 duplicate requested turn')
+    pas={i for _,i in requested}
+    for player,index in requested:
+        members=[r for r in census['members'] if str(r['atBatIndex'])==index]
+        if len(members)!=1:raise ValueError('EG4 requested turn has no unique source member')
+        member=members[0]
+        batters={member['player'],*(SCORING.B.BASE+'data/player/'+str(b['playerId']) for b in member.get('actualBatters',[]))}
+        if player not in batters:raise ValueError('EG4 requested turn is outside selected batters')
+    credits=[r for r in SCORING.S.pa_rows(census) if r['atBatIndex'] in pas]
+    if not pas or len(credits)!=len(pas) or {r['atBatIndex'] for r in credits}!=pas:
+        raise ValueError('EG4 requested credit is not independently reconciled')
+    scoring=dict(officialPACredits=credits,rbiCredits=[],secondaryErrors=[])
+    return dict(gamePk=game_pk,officialCreditOnly=True,players=players,plateAppearances=sorted(pas),
+        scoring=scoring,battingCensus=census,unresolved=[],
+        context=dict(gamePk=int(game_pk),**{C.CONTEXT_KEY:scoring}))
+
+
+def select(raw,game_pk,players,*,credit_turns=None):
     case=approved_case(game_pk)
     if not set(players)<={p['player'] for p in case['excludedPlayerGames']}:
         raise ValueError('EG1 selection exceeds approved player-games')
+    if credit_turns is not None:return select_official_credit(raw,game_pk,players,credit_turns)
     document=prepare(raw)
     if str(document.get('gamePk'))!=game_pk:raise ValueError('EG1 source game differs')
     player_ids={p.rsplit('/',1)[-1] for p in players}
@@ -157,6 +224,9 @@ def select(raw,game_pk,players):
 
 def execution_inputs(raw,game_pk,selected,context,mapping):
     W.atomic(context,selected['context'])
+    if selected.get('officialCreditOnly'):
+        W.A.subset_mapping(game_pk,mapping,tuple(name for name in SCORING.MAPS if name.startswith('OfficialPA')))
+        return
     # RootSource supplies only existing constant rule/artifact dependencies.
     (context.parent/'game.json').write_bytes(raw)
     uncaught=any(p.get(C.CONTEXT_KEY,{}).get('isUncaughtThirdStrike') for p in selected['context']['liveData']['plays']['allPlays'])
@@ -173,6 +243,7 @@ def execution_inputs(raw,game_pk,selected,context,mapping):
 
 
 def shapes(game_pk,selected):
+    if selected.get('officialCreditOnly'):return SCORING.shapes(selected['scoring'])
     parts=[R.shapes(game_pk,selected),BK.shapes(game_pk,selected['balks']),
         D2.shapes(game_pk,selected.get('independent',[])),SCORING.shapes(selected.get('scoring',{}))]
     game='https://baseballontology.org/data/game/'+game_pk
@@ -183,6 +254,22 @@ def shapes(game_pk,selected):
     return '\n'.join(parts)
 
 
+def credit_roster_matches(source,current):
+    """Keep the original roster when a later witness omits an unused zero."""
+    if source['roster']==current['roster']:return True
+    old={r['player']:r for r in source['roster']};new={r['player']:r for r in current['roster']}
+    if len(old)!=len(source['roster']) or len(new)!=len(current['roster']):return False
+    if not new.keys()<=old.keys() or any(row!=old[player] for player,row in new.items()):return False
+    # A zero-PA participant can still have an actual Batter Act. Only an
+    # unrelated roster member may lack the later witness; retain its original
+    # zero evidence and every original graph/roster obligation unchanged.
+    participants={r['player'] for census in (source,current) for r in census['members']}
+    participants.update(SCORING.B.BASE+'data/player/'+str(b['playerId'])
+        for census in (source,current) for r in census['members'] for b in r.get('actualBatters',[]))
+    return all(SCORING.B.integer(old[p].get('officialPA')) and old[p]['officialPA']==0
+               and p not in participants for p in old.keys()-new.keys())
+
+
 def project_census(field,source,selected):
     """Extend only the exact accepted selection; keep every old obligation.
 
@@ -191,6 +278,7 @@ def project_census(field,source,selected):
     An overlapping history retains its original constraints; the addition's
     own SHACL also checks the selected source, so conflicts still fail.
     """
+    if selected.get('officialCreditOnly') and field!='battingAdmission':return None
     updated=copy.deepcopy(source)
     provenance=dict(decision=DECISION,sourceWitness=selected['sourceWitness'],
         projectionImplementationSha256=W.sha(Path(__file__)))
@@ -201,7 +289,9 @@ def project_census(field,source,selected):
             and str(r['atBatIndex']) in selected['plateAppearances'])
         if not selected_pas:return None
         new={r['pa']:r for r in current.get('members',[]) if r['pa'] in selected_pas}
-        if len(new)!=len(selected_pas) or source['roster']!=current['roster']:
+        roster_matches=(source['roster']==current['roster'] or
+            (selected.get('scoring',{}).get('officialPACredits') and credit_roster_matches(source,current)))
+        if len(new)!=len(selected_pas) or not roster_matches:
             raise ValueError('EG4 credit witness differs from the retained roster/counts')
         updated['members']=[copy.deepcopy(new.get(r['pa'],r)) for r in source['members']]
         indices={r['atBatIndex'] for r in new.values()}
@@ -388,7 +478,9 @@ def selection_repair_families(state,case,previous,players=None):
     A retained selection can diagnose D2 after raw retirement, but is never an
     ingestion input. The repair uses an independently checked original response.
     """
-    if previous.get('status') not in SUCCESS:return []
+    pending=official_credit_turns(state,case) if 'graph' in case else {}
+    needed={i for player,indices in pending.items() if players is None or player in players for i in indices}
+    if previous.get('status') not in SUCCESS:return ['EG4-official-pa-credit'] if needed else []
     d2=previous.get('independentRunningDecision')!=INDEPENDENT_DECISION
     w5=previous.get('reviewedWalkDecision')!=REVIEW_WALK_DECISION
     eg2=previous.get('emptySelectionDecision')!=SELECTION_DECISION
@@ -412,6 +504,10 @@ def selection_repair_families(state,case,previous,players=None):
     award_completion=bool(prior_context)
     eg4=previous.get('officialPACreditDecision')!=PA_CREDIT_DECISION
     prior_scoring=previous.get('selected',{}).get('scoring')
+    if needed:
+        prior_credits=(prior_scoring or prior_context.get(C.CONTEXT_KEY,{})).get('officialPACredits',[])
+        completed={str(r['atBatIndex']) for r in prior_credits}
+        if needed-completed:return ['EG4-official-pa-credit']
     eg4_completion=(not eg4 and prior_scoring is not None and not prior_scoring.get('officialPACredits'))
     scoring_completion=prior_scoring is not None or bool(prior_context)
     eg5=previous.get('secondaryErrorDecision')!=ERROR_DECISION
@@ -628,7 +724,11 @@ def tick(state,game_pk,java,mapper,classpath):
         if players is None:return dict(gamePk=game_pk,status='waiting-for-reader')
         if not players:result.update(status='resolved-by-reader')
         else:
-            witness=acquire(state,game_pk,reopen=reopening);selected=select(Path(witness['path']).read_bytes(),game_pk,players)
+            credit_turns=official_credit_turns(state,case)
+            credit_only=bool(credit_turns) and outstanding(state,case,include_credit=False)==[]
+            witness=acquire(state,game_pk,reopen=reopening)
+            selected=select(Path(witness['path']).read_bytes(),game_pk,players,
+                credit_turns=credit_turns if credit_only else None)
             if selected is None or selected.get('noSupportedAddition'):
                 result.update(status='no-supported-addition',selected=selected,sourceWitness=witness)
             else:
@@ -638,7 +738,8 @@ def tick(state,game_pk,java,mapper,classpath):
                         independentRunningDecision=INDEPENDENT_DECISION,reviewedWalkDecision=REVIEW_WALK_DECISION,emptySelectionDecision=SELECTION_DECISION,
                         officialPACreditDecision=PA_CREDIT_DECISION,secondaryErrorDecision=ERROR_DECISION,finalEmptyGameDecision=FINAL_DECISION),select=lambda raw,pk:selected,
                     execution_inputs=execution_inputs,revalidate=revalidate,
-                    validation_scope='eg1-selected-pa-runner-patterns-and-retained-admissions')))
+                    validation_scope=('eg4-selected-official-pa-credit-and-retained-admissions' if credit_only
+                        else 'eg1-selected-pa-runner-patterns-and-retained-admissions'))))
                 result['unresolved']=selected['unresolved']
     except Exception as error:result.update(status='failed',error=str(error))
     W.atomic(path,result)
