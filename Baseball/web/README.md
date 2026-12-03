@@ -1,5 +1,13 @@
 # BaseballO dashboard and Explorer
 
+The separate [Jimmy scorecard reference](http://127.0.0.1:4173/jimmy-scorecard)
+reproduces all ten players and 35 entered rows of his published example, with
+source-cell drilldown and downloadable calculations. It is linked from the
+dashboard. Its data is an attributed source example, not a new season
+publication. See the [calculation specification](../serving/JIMMY-SCORECARD.md)
+for verified arithmetic, source discrepancies, unresolved allocation rules,
+and the full-season delivery requirements.
+
 The primary metric dashboard at `/metrics` automatically reads prepared SQL
 for the selected date range and presents 19 public metric cards. Its current
 population and release status is in [metric readiness](../serving/METRIC-READINESS.md).

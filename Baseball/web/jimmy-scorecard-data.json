@@ -1,0 +1,694 @@
+{
+  "schemaVersion": 1,
+  "source": {
+    "title": "Jimmy 3 Things Scorecard",
+    "url": "https://docs.google.com/spreadsheets/d/1lLaSNr0QLMFnHk5purOTr0GSOLM_rCDFCp3c-TbzdYI/edit",
+    "exportUrl": "https://docs.google.com/spreadsheets/d/1lLaSNr0QLMFnHk5purOTr0GSOLM_rCDFCp3c-TbzdYI/export?format=xlsx",
+    "sheetName": "WS Game 1 Home - New Numbers",
+    "retrievedOn": "2026-12-03",
+    "sha256": "668ecdddb8cd986ad7d65edccd597f3235cd6c007710c9280f44eaf2f170a5bb",
+    "scope": "Transcribed numerical entries from the published workbook example; not BaseballO game or season results."
+  },
+  "weights": [
+    2,
+    1,
+    1,
+    2
+  ],
+  "players": [
+    {
+      "id": "jackson-chourio",
+      "name": "Jackson Chourio",
+      "sourceRow": 6,
+      "appearances": [
+        {
+          "label": "Inning 1",
+          "available": 6,
+          "bat": 2,
+          "mov": 0,
+          "run": 0,
+          "sourceCells": {
+            "available": "F11",
+            "bat": "H11",
+            "mov": "J11",
+            "run": "L11"
+          }
+        },
+        {
+          "label": "Inning 2",
+          "available": 8,
+          "bat": 0,
+          "mov": 0,
+          "run": 0,
+          "sourceCells": {
+            "available": "P11",
+            "bat": "R11",
+            "mov": "T11",
+            "run": "V11"
+          }
+        },
+        {
+          "label": "Inning 5",
+          "available": 9,
+          "bat": 0,
+          "mov": 0,
+          "run": 0,
+          "sourceCells": {
+            "available": "AT11",
+            "bat": "AV11",
+            "mov": "AX11",
+            "run": "AZ11"
+          }
+        },
+        {
+          "label": "Inning 7",
+          "available": 9,
+          "bat": 2,
+          "mov": 1,
+          "run": 1,
+          "sourceCells": {
+            "available": "BN11",
+            "bat": "BP11",
+            "mov": "BR11",
+            "run": "BT11"
+          }
+        }
+      ],
+      "sourceSummary": {
+        "available": 32,
+        "gained": 6,
+        "ratio": 0.1875,
+        "cells": {
+          "available": "DL6",
+          "gained": "DM6",
+          "ratio": "DN6"
+        }
+      }
+    },
+    {
+      "id": "jake-bauers",
+      "name": "Jake Bauers",
+      "sourceRow": 12,
+      "appearances": [
+        {
+          "label": "Inning 1",
+          "available": 10,
+          "bat": 0,
+          "mov": 0,
+          "run": 0,
+          "sourceCells": {
+            "available": "F17",
+            "bat": "H17",
+            "mov": "J17",
+            "run": "L17"
+          }
+        },
+        {
+          "label": "Inning 3",
+          "available": 6,
+          "bat": 0,
+          "mov": 0,
+          "run": 0,
+          "sourceCells": {
+            "available": "Z17",
+            "bat": "AB17",
+            "mov": "AD17",
+            "run": "AF17"
+          }
+        },
+        {
+          "label": "Inning 6",
+          "available": 6,
+          "bat": 0,
+          "mov": 0,
+          "run": 0,
+          "sourceCells": {
+            "available": "BD17",
+            "bat": "BF17",
+            "mov": "BH17",
+            "run": "BJ17"
+          }
+        },
+        {
+          "label": "Inning 7",
+          "available": 10,
+          "bat": 2,
+          "mov": 1,
+          "run": 0,
+          "sourceCells": {
+            "available": "BN17",
+            "bat": "BP17",
+            "mov": "BR17",
+            "run": "BT17"
+          }
+        }
+      ],
+      "sourceSummary": {
+        "available": 32,
+        "gained": 3,
+        "ratio": 0.09375,
+        "cells": {
+          "available": "DL12",
+          "gained": "DM12",
+          "ratio": "DN12"
+        }
+      }
+    },
+    {
+      "id": "christian-yelich",
+      "name": "Christian Yelich",
+      "sourceRow": 18,
+      "appearances": [
+        {
+          "label": "Inning 1",
+          "available": 10,
+          "bat": 4,
+          "mov": 4,
+          "run": 0,
+          "sourceCells": {
+            "available": "F23",
+            "bat": "H23",
+            "mov": "J23",
+            "run": "L23"
+          }
+        },
+        {
+          "label": "Inning 3",
+          "available": 6,
+          "bat": 0,
+          "mov": 0,
+          "run": 0,
+          "sourceCells": {
+            "available": "Z23",
+            "bat": "AB23",
+            "mov": "AD23",
+            "run": "AF23"
+          }
+        },
+        {
+          "label": "Inning 6",
+          "available": 6,
+          "bat": 0,
+          "mov": 0,
+          "run": 0,
+          "sourceCells": {
+            "available": "BD23",
+            "bat": "BF23",
+            "mov": "BH23",
+            "run": "BJ23"
+          }
+        },
+        {
+          "label": "Inning 7",
+          "available": 12,
+          "bat": null,
+          "mov": null,
+          "run": null,
+          "sourceCells": {
+            "available": "BN23",
+            "bat": "BP23",
+            "mov": "BR23",
+            "run": "BT23"
+          },
+          "note": "Blank cells are retained. Spreadsheet SUM treats them as zero; the blanks do not establish zero contribution in a real play."
+        }
+      ],
+      "sourceSummary": {
+        "available": 34,
+        "gained": 8,
+        "ratio": 0.2352941176,
+        "cells": {
+          "available": "DL18",
+          "gained": "DM18",
+          "ratio": "DN18"
+        }
+      }
+    },
+    {
+      "id": "william-contreras",
+      "name": "William Contreras",
+      "sourceRow": 24,
+      "appearances": [
+        {
+          "label": "Inning 1",
+          "available": 8,
+          "bat": 2,
+          "mov": 2,
+          "run": 0,
+          "sourceCells": {
+            "available": "F29",
+            "bat": "H29",
+            "mov": "J29",
+            "run": "L29"
+          }
+        },
+        {
+          "label": "Inning 3",
+          "available": 6,
+          "bat": 0,
+          "mov": 0,
+          "run": 0,
+          "sourceCells": {
+            "available": "Z29",
+            "bat": "AB29",
+            "mov": "AD29",
+            "run": "AF29"
+          }
+        },
+        {
+          "label": "Inning 6",
+          "available": 6,
+          "bat": 2,
+          "mov": 0,
+          "run": 0,
+          "sourceCells": {
+            "available": "BD29",
+            "bat": "BF29",
+            "mov": "BH29",
+            "run": "BJ29"
+          }
+        },
+        {
+          "label": "Inning 8",
+          "available": 6,
+          "bat": 2,
+          "mov": 0,
+          "run": 0,
+          "sourceCells": {
+            "available": "BX29",
+            "bat": "BZ29",
+            "mov": "CB29",
+            "run": "CD29"
+          }
+        }
+      ],
+      "sourceSummary": {
+        "available": 26,
+        "gained": 8,
+        "ratio": 0.3076923077,
+        "cells": {
+          "available": "DL24",
+          "gained": "DM24",
+          "ratio": "DN24"
+        }
+      }
+    },
+    {
+      "id": "brice-turang",
+      "name": "Brice Turang",
+      "sourceRow": 30,
+      "appearances": [
+        {
+          "label": "Inning 1",
+          "available": 10,
+          "bat": 0,
+          "mov": 0,
+          "run": 0,
+          "sourceCells": {
+            "available": "F35",
+            "bat": "H35",
+            "mov": "J35",
+            "run": "L35"
+          }
+        },
+        {
+          "label": "Inning 4",
+          "available": 6,
+          "bat": 0,
+          "mov": 0,
+          "run": 0,
+          "sourceCells": {
+            "available": "AJ35",
+            "bat": "AL35",
+            "mov": "AN35",
+            "run": "AP35"
+          }
+        },
+        {
+          "label": "Inning 6",
+          "available": 10,
+          "bat": 2,
+          "mov": 1,
+          "run": 0,
+          "sourceCells": {
+            "available": "BD35",
+            "bat": "BF35",
+            "mov": "BH35",
+            "run": "BJ35"
+          }
+        },
+        {
+          "label": "Inning 8",
+          "available": 10,
+          "bat": 2,
+          "mov": 1,
+          "run": null,
+          "sourceCells": {
+            "available": "BX35",
+            "bat": "BZ35",
+            "mov": "CB35",
+            "run": "CD35"
+          },
+          "note": "Blank cells are retained. Spreadsheet SUM treats them as zero; the blanks do not establish zero contribution in a real play."
+        }
+      ],
+      "sourceSummary": {
+        "available": 36,
+        "gained": 6,
+        "ratio": 0.1666666667,
+        "cells": {
+          "available": "DL30",
+          "gained": "DM30",
+          "ratio": "DN30"
+        }
+      }
+    },
+    {
+      "id": "garrett-mitchell",
+      "name": "Garrett Mitchell",
+      "sourceRow": 36,
+      "appearances": [
+        {
+          "label": "Inning 1",
+          "available": 10,
+          "bat": 0,
+          "mov": 0,
+          "run": 0,
+          "sourceCells": {
+            "available": "F41",
+            "bat": "H41",
+            "mov": "J41",
+            "run": "L41"
+          }
+        },
+        {
+          "label": "Inning 4",
+          "available": 6,
+          "bat": 0,
+          "mov": 0,
+          "run": 0,
+          "sourceCells": {
+            "available": "AJ41",
+            "bat": "AL41",
+            "mov": "AN41",
+            "run": "AP41"
+          }
+        },
+        {
+          "label": "Inning 6",
+          "available": 13,
+          "bat": 0,
+          "mov": 0,
+          "run": 0,
+          "sourceCells": {
+            "available": "BD41",
+            "bat": "BF41",
+            "mov": "BH41",
+            "run": "BJ41"
+          }
+        },
+        {
+          "label": "Inning 8",
+          "available": 11,
+          "bat": 0,
+          "mov": 0,
+          "run": 0,
+          "sourceCells": {
+            "available": "BX41",
+            "bat": "BZ41",
+            "mov": "CB41",
+            "run": "CD41"
+          }
+        }
+      ],
+      "sourceSummary": {
+        "available": 40,
+        "gained": 0,
+        "ratio": 0,
+        "cells": {
+          "available": "DL36",
+          "gained": "DM36",
+          "ratio": "DN36"
+        }
+      }
+    },
+    {
+      "id": "cooper-pratt",
+      "name": "Cooper Pratt",
+      "sourceRow": 42,
+      "appearances": [
+        {
+          "label": "Inning 2",
+          "available": 6,
+          "bat": 0,
+          "mov": 0,
+          "run": 0,
+          "sourceCells": {
+            "available": "P47",
+            "bat": "R47",
+            "mov": "T47",
+            "run": "V47"
+          }
+        },
+        {
+          "label": "Inning 4",
+          "available": 6,
+          "bat": 0,
+          "mov": 0,
+          "run": 0,
+          "sourceCells": {
+            "available": "AJ47",
+            "bat": "AL47",
+            "mov": "AN47",
+            "run": "AP47"
+          }
+        },
+        {
+          "label": "Inning 7",
+          "available": 6,
+          "bat": 2,
+          "mov": 0,
+          "run": 2,
+          "sourceCells": {
+            "available": "BN47",
+            "bat": "BP47",
+            "mov": "BR47",
+            "run": "BT47"
+          }
+        },
+        {
+          "label": "Inning 8",
+          "available": 11,
+          "bat": 1,
+          "mov": 1,
+          "run": 0,
+          "sourceCells": {
+            "available": "BX47",
+            "bat": "BZ47",
+            "mov": "CB47",
+            "run": "CD47"
+          },
+          "note": "Source marks FC 5-4 and enters BAT 1, MOV 1. This entry is reproduced, not generalized into a rule for all fielder's choices."
+        }
+      ],
+      "sourceSummary": {
+        "available": 29,
+        "gained": 6,
+        "ratio": 0.2068965517,
+        "cells": {
+          "available": "DL42",
+          "gained": "DM42",
+          "ratio": "DN42"
+        }
+      }
+    },
+    {
+      "id": "sal-frelick",
+      "name": "Sal Frelick",
+      "sourceRow": 48,
+      "appearances": [
+        {
+          "label": "Inning 2",
+          "available": 6,
+          "bat": 2,
+          "mov": 0,
+          "run": 1,
+          "sourceCells": {
+            "available": "P53",
+            "bat": "R53",
+            "mov": "T53",
+            "run": "V53"
+          },
+          "note": "Source records a single and stolen base together: BAT 2 and RUN 1, with AV 6."
+        },
+        {
+          "label": "Inning 5",
+          "available": 6,
+          "bat": 0,
+          "mov": 0,
+          "run": 0,
+          "sourceCells": {
+            "available": "AT53",
+            "bat": "AV53",
+            "mov": "AX53",
+            "run": "AZ53"
+          }
+        },
+        {
+          "label": "Inning 7",
+          "available": 10,
+          "bat": 0,
+          "mov": 0,
+          "run": 0,
+          "sourceCells": {
+            "available": "BN53",
+            "bat": "BP53",
+            "mov": "BR53",
+            "run": "BT53"
+          }
+        }
+      ],
+      "sourceSummary": {
+        "available": 22,
+        "gained": 3,
+        "ratio": 0.1363636364,
+        "cells": {
+          "available": "DL48",
+          "gained": "DM48",
+          "ratio": "DN48"
+        }
+      }
+    },
+    {
+      "id": "gary-sanchez",
+      "name": "Gary Sanchez",
+      "sourceRow": 50,
+      "appearances": [
+        {
+          "label": "Inning 8",
+          "available": 12,
+          "bat": 0,
+          "mov": 0,
+          "run": 0,
+          "sourceCells": {
+            "available": "BX53",
+            "bat": "BZ53",
+            "mov": "CB53",
+            "run": "CD53"
+          }
+        }
+      ],
+      "sourceSummary": {
+        "available": 12,
+        "gained": 0,
+        "ratio": 0,
+        "cells": {
+          "available": "DL50",
+          "gained": "DM50",
+          "ratio": "DN50"
+        }
+      }
+    },
+    {
+      "id": "david-hamilton",
+      "name": "David Hamilton",
+      "sourceRow": 54,
+      "appearances": [
+        {
+          "label": "Inning 2",
+          "available": 10,
+          "bat": 0,
+          "mov": 1,
+          "run": 0,
+          "sourceCells": {
+            "available": "P59",
+            "bat": "R59",
+            "mov": "T59",
+            "run": "V59"
+          }
+        },
+        {
+          "label": "Inning 5",
+          "available": 6,
+          "bat": 3,
+          "mov": 0,
+          "run": 0,
+          "sourceCells": {
+            "available": "AT59",
+            "bat": "AV59",
+            "mov": "AX59",
+            "run": "AZ59"
+          },
+          "note": "Source marks 2B and X9-5, retaining BAT 3 after the subsequent out."
+        },
+        {
+          "label": "Inning 7",
+          "available": 10,
+          "bat": 0,
+          "mov": 1,
+          "run": 0,
+          "sourceCells": {
+            "available": "BN59",
+            "bat": "BP59",
+            "mov": "BR59",
+            "run": "BT59"
+          }
+        }
+      ],
+      "sourceSummary": {
+        "available": 26,
+        "gained": 5,
+        "ratio": 0.1923076923,
+        "cells": {
+          "available": "DL54",
+          "gained": "DM54",
+          "ratio": "DN54"
+        }
+      }
+    }
+  ],
+  "sourceIssues": [
+    {
+      "cell": "DL60, DM60, DN60",
+      "issue": "The source footer sums rows 10–59, excluding Jackson Chourio on row 6. It displays 39 gained / 257 available.",
+      "correction": "Sum all ten named player summaries: 45 gained / 289 available. Individual player summaries are unchanged."
+    },
+    {
+      "cell": "Blank channel entries, including Yelich inning 7",
+      "issue": "Some channel cells are blank even though AV is entered. The workbook SUM includes them as zero.",
+      "correction": "Display blanks explicitly and reproduce the worksheet arithmetic. Do not treat these entries as independently established zero-contribution plays."
+    },
+    {
+      "cell": "DP54 versus P57 and BN57",
+      "issue": "Hamilton has two QO annotations, but the quality-out formula counts PO and displays zero.",
+      "correction": "Keep auxiliary quality-out counts outside this reproduction until their definition and counting rule are settled."
+    },
+    {
+      "cell": "BLANK TEMPLATE DM6",
+      "issue": "The first player percentage references the next player's row (DL12/DK12).",
+      "correction": "Use each named player's own gained and available sums, as the filled current-weight example does."
+    }
+  ],
+  "unresolvedRules": [
+    {
+      "id": "allocation",
+      "title": "Who gets credit on exceptional plays?",
+      "detail": "Pratt's fielder's choice records BAT 1 despite a normal home-to-first weight of 2. General rules for fielder's choices, errors, and splitting extra advances between MOV and RUN are not established by this worksheet."
+    },
+    {
+      "id": "boundary",
+      "title": "When is the opportunity measured?",
+      "detail": "The eight AV base-state values are explicit. Whether to take the base state at PA start or at the decisive pitch after a steal or other runner movement remains unverified."
+    },
+    {
+      "id": "running",
+      "title": "How does running enter a season rate?",
+      "detail": "The example includes RUN in gained and sums batting AV for the denominator. It does not settle how to attach running across substitutions or score a runner with no batting appearance."
+    },
+    {
+      "id": "auxiliary",
+      "title": "Which supporting counts are intended?",
+      "detail": "The workbook includes 7+, quality-out and two-strike-foul markers, plus an experimental fixed-denominator sidebar. These are not an established complete Quality At Bat formula."
+    }
+  ]
+}

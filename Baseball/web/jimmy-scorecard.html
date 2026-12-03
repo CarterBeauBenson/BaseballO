@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Explore BaseballO’s attributed reproduction of Jimmy O’Brien’s published scorecard, with player totals and the source entries behind them.">
+  <title>Jimmy’s scorecard · BaseballO</title>
+  <link rel="stylesheet" href="/jimmy-scorecard.css">
+  <script type="module" src="/jimmy-scorecard.js"></script>
+</head>
+<body>
+  <a class="skip" href="#leaderboard">Skip to player results</a>
+  <header class="site-header">
+    <a class="brand" href="/">BaseballO <span>Analytics</span></a>
+    <a class="back-link" href="/metrics">Season dashboard</a>
+  </header>
+  <main>
+    <section class="intro" aria-labelledby="page-title">
+      <p class="eyebrow">Published example · Jimmy O’Brien</p>
+      <h1 id="page-title">Jimmy’s scorecard</h1>
+      <p class="lede">See the points, the opportunities, and the scorecard entries behind the result.</p>
+      <p class="scope-note">BaseballO’s reproduction of Jimmy’s published example. These are the source scorecard’s players and values, separate from our full-season metrics.</p>
+    </section>
+
+    <section id="load-state" class="load-state" aria-live="polite" aria-atomic="true">
+      <p id="load-message">Loading the published scorecard…</p>
+      <button id="retry-load" type="button" hidden>Try again</button>
+    </section>
+    <noscript><p class="load-state">Enable JavaScript to explore player totals and the source entries behind them.</p></noscript>
+
+    <div id="scorecard" hidden>
+      <section class="summary-panel" aria-label="Published example totals">
+        <div class="source-caption">
+          <p class="eyebrow">Source scorecard</p>
+          <h2 id="sheet-name"></h2>
+          <p id="source-date"></p>
+        </div>
+        <dl class="summary-grid">
+          <div><dt>Players</dt><dd id="total-players"></dd></div>
+          <div><dt>Points gained</dt><dd id="total-gained"></dd></div>
+          <div><dt>Points available</dt><dd id="total-available"></dd></div>
+          <div class="summary-ratio"><dt>Gained / available</dt><dd id="total-ratio"></dd></div>
+        </dl>
+      </section>
+
+      <section class="weight-panel" aria-labelledby="weight-title">
+        <div><h2 id="weight-title">What is a base worth?</h2><p>The published scorecard weights each step differently.</p></div>
+        <ol id="base-weights" class="base-weights"></ol>
+      </section>
+
+      <section class="panel leaderboard-panel" aria-labelledby="leaderboard" id="player-results">
+        <div class="section-heading">
+          <div><p class="eyebrow">The published example</p><h2 id="leaderboard">Player results</h2></div>
+          <button id="download-scorecard" class="secondary-button" type="button">Download calculations</button>
+        </div>
+        <p class="section-description">Sorted by gained / available, highest first. Select a player to inspect their scorecard entries.</p>
+        <div class="table-scroll" tabindex="0" role="region" aria-label="Player scorecard results, scroll horizontally on small screens">
+          <table class="ranking-table">
+            <caption class="visually-hidden">Every player in the source example, ranked by their recomputed gained-to-available ratio.</caption>
+            <thead><tr><th scope="col" class="rank">Rank</th><th scope="col">Player</th><th scope="col" class="numeric">BAT</th><th scope="col" class="numeric">MOV</th><th scope="col" class="numeric">RUN</th><th scope="col" class="numeric">Gained / available</th><th scope="col" class="numeric">BG%</th></tr></thead>
+            <tbody id="player-rows"></tbody>
+            <tfoot id="scorecard-total-row"></tfoot>
+          </table>
+        </div>
+        <p class="table-note">BAT records batting progress, MOV records credit for moving other runners, and RUN records baserunning credit. Points gained = BAT + MOV + RUN. BG% = total points gained ÷ total points available. Percentages are rounded only for display.</p>
+        <p class="table-note">The total here includes all ten named players. The source footer omits Chourio; that difference is explained in the source calculation notes below.</p>
+      </section>
+
+      <section class="panel player-detail" id="player-detail" aria-labelledby="player-name">
+        <div class="section-heading detail-heading">
+          <div><p class="eyebrow">Inside the scorecard</p><h2 id="player-name" tabindex="-1"></h2><p id="player-origin" class="muted"></p></div>
+          <div class="player-score"><strong id="player-ratio"></strong><span id="player-fraction"></span></div>
+        </div>
+        <p id="player-equation" class="equation"></p>
+        <div class="table-scroll" tabindex="0" role="region" aria-label="Selected player’s scorecard entries, scroll horizontally on small screens">
+          <table class="appearance-table">
+            <caption>Each source value is shown with its spreadsheet cell.</caption>
+            <thead><tr><th scope="col">Scorecard entry</th><th scope="col" class="numeric">Available</th><th scope="col" class="numeric">BAT</th><th scope="col" class="numeric">MOV</th><th scope="col" class="numeric">RUN</th><th scope="col" class="numeric">Gained</th></tr></thead>
+            <tbody id="appearance-rows"></tbody>
+            <tfoot id="player-total-row"></tfoot>
+          </table>
+        </div>
+        <p id="player-source-summary" class="table-note"></p>
+        <p class="table-note">A dash marks a blank source cell. Blank cells contribute zero to the workbook’s SUM; they do not establish a zero result for a real play.</p>
+      </section>
+
+      <section class="source-section" aria-labelledby="source-title">
+        <div class="section-heading"><div><p class="eyebrow">Definitions &amp; provenance</p><h2 id="source-title">Follow the numbers</h2></div></div>
+        <p>Jimmy O’Brien’s scorecard is the source for this reproduction. BaseballO recomputes the totals from its individual entries and keeps the original cell references visible.</p>
+        <p><a id="source-link" target="_blank" rel="noopener noreferrer">Open Jimmy’s published scorecard</a></p>
+        <details id="source-issues"><summary id="source-issues-summary">Source calculation notes</summary><div id="source-issues-list" class="disclosure-items"></div></details>
+        <details id="rule-questions"><summary id="rule-questions-summary">Rules still to establish for season results</summary><p>These questions concern applying the scorecard to new games. The example above uses the entries Jimmy published.</p><div id="rule-questions-list" class="disclosure-items"></div></details>
+        <details><summary>Source capture</summary><dl class="capture-details"><div><dt>Source</dt><dd id="capture-title"></dd></div><div><dt>Sheet</dt><dd id="capture-sheet"></dd></div><div><dt>Retrieved</dt><dd id="capture-date"></dd></div><div><dt>SHA-256</dt><dd id="capture-hash" class="hash"></dd></div></dl></details>
+      </section>
+    </div>
+    <footer><p>Jimmy’s collection and BaseballO’s original metrics retain their own definitions.</p><a href="/metrics">Explore BaseballO’s season dashboard</a></footer>
+  </main>
+</body>
+</html>

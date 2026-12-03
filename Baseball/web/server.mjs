@@ -105,6 +105,11 @@ const ADVANCED_PRESENTATION = Object.freeze({
   }),
 });
 const STATIC_FILES = new Map([
+  ['/jimmy-scorecard', 'jimmy-scorecard.html'],
+  ['/jimmy-scorecard.js', 'jimmy-scorecard.js'],
+  ['/jimmy-scorecard.css', 'jimmy-scorecard.css'],
+  ['/jimmy-scorecard-data.json', 'jimmy-scorecard-data.json'],
+  ['/jimmy-scorecard-math.js', 'jimmy-scorecard-math.js'],
   ['/metrics', 'metrics.html'],
   ['/metrics.html', 'metrics.html'],
   ['/metrics.js', 'metrics.js'],

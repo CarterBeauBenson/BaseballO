@@ -34,9 +34,24 @@ their exact current definition still needs to be established.
 - Start with a small set of explainable plays and games, then deliver full
   selected-period player results. Share existing evidence and engineering where
   useful without making one collection wait for all of the other collection.
-- The next concrete deliverable is a sourced calculation specification and
-  worked comparison for the scorecard. This direction does not settle missing
-  formula details or authorize new source facts, ontology terms or an RDF rebuild.
+- The [calculation specification and reference scorecard](serving/JIMMY-SCORECARD.md)
+  reproduce all ten named players and 35 entered rows from the published
+  current-weight example, with source-cell explanations and a disclosed footer
+  correction. This is a source-example tool, not a populated season metric.
+- The next production deliverable is Jimmy's independently calculated collection
+  across the complete selected season, with every applicable player, date
+  filtering, declared rate qualification and play-level explanations. First
+  settle the source's remaining FC/error allocation, extra advancement, base-state
+  timing and running-only rules. Do not borrow another implementation's rules
+  and present them as Jimmy's. No new source facts, ontology terms or RDF rebuild
+  are authorized by this delivery direction.
+
+The user clarified that marginal completion does not count as success. A source
+example, passing check, submitted build or partial ranking cannot close a season
+delivery. Each delivery must name its usable result and actual population;
+automated metric completion requires the whole applicable population. Preserve
+the original nineteen-metric finish line while delivering the collections
+independently.
 
 The December 3 full-season API assessment serves 2,429 regular-season games:
 seven of nineteen original leaderboards have qualified players, and only Empty
