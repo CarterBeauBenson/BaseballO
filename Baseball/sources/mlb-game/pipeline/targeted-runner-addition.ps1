@@ -14,6 +14,12 @@ Invoke-MlbRepairBudget -StateRoot $script:StateRoot -Worker 'targeted-runner-add
     if ($LASTEXITCODE -ne 0) { throw 'Empty Games repair inventory failed.' }
     $candidate = $selection | ConvertFrom-Json
     if ($null -eq $candidate) {
+        $worker = Join-Path $PSScriptRoot 'targeted-batting-witness-recovery.py'
+        $selection = & python -B $worker --state-root $script:StateRoot --next
+        if ($LASTEXITCODE -ne 0) { throw 'B1 witness recovery inventory failed.' }
+        $candidate = $selection | ConvertFrom-Json
+    }
+    if ($null -eq $candidate) {
         $worker = Join-Path $PSScriptRoot 'targeted-offensive-attribution-addition.py'
         $selection = & python -B $worker --state-root $script:StateRoot --next
         if ($LASTEXITCODE -ne 0) { throw 'Offensive attribution repair inventory failed.' }
@@ -38,8 +44,9 @@ Invoke-MlbRepairBudget -StateRoot $script:StateRoot -Worker 'targeted-runner-add
         $candidate = $selection | ConvertFrom-Json
     }
     if ($null -eq $candidate) { return }
+    $sourceRecovery = [System.IO.Path]::GetFileName($worker) -eq 'targeted-batting-witness-recovery.py'
     $managedRepair = [System.IO.Path]::GetFileName($worker) -in @(
-        'targeted-empty-game-addition.py', 'targeted-offensive-attribution-addition.py')
+        'targeted-empty-game-addition.py', 'targeted-offensive-attribution-addition.py', 'targeted-batting-witness-recovery.py')
     $batch = [Diagnostics.Stopwatch]::StartNew()
     $processed = 0
     # Keep the existing single-worker lease for a bounded batch. Otherwise a
@@ -47,7 +54,15 @@ Invoke-MlbRepairBudget -StateRoot $script:StateRoot -Worker 'targeted-runner-add
     do {
         $lock = Enter-MlbGameLock -StateRoot $script:StateRoot -GamePk $candidate.gamePk -TimeoutSeconds 60
         try {
-            if ($managedRepair) {
+            if ($sourceRecovery) {
+                # The B1 owner refreshes the selected player's existing graph
+                # checks itself. No mapper or general admission sweep follows.
+                $recoveryJson = & python -B $worker --state-root $script:StateRoot --game-pk $candidate.gamePk `
+                    --java (Get-JavaExecutable) --jena-classpath (Join-Path $script:FusekiHome 'fuseki-server.jar')
+                $recoveryJson
+                if (($recoveryJson | ConvertFrom-Json).status -eq 'waiting-for-memory') { return }
+            }
+            elseif ($managedRepair) {
                 & python -B $worker --state-root $script:StateRoot --game-pk $candidate.gamePk `
                     --java (Get-JavaExecutable) --mapper (Get-RMLMapperJar) `
                     --jena-classpath (Join-Path $script:FusekiHome 'fuseki-server.jar')
@@ -62,7 +77,7 @@ Invoke-MlbRepairBudget -StateRoot $script:StateRoot -Worker 'targeted-runner-add
                 if (-not $managedRepair) { throw 'Targeted repair failed; terminal evidence records the bounded retry.' }
                 Write-Warning 'Targeted repair failed; its owner records and limits retries before selecting the next game.'
             }
-            elseif ($managedRepair) {
+            elseif ($managedRepair -and -not $sourceRecovery) {
                 # Finish this game's dependent checks before the next repair,
                 # with both the game lock and heavy-worker lease still held.
                 $admissionJson = & python -B $admissionWorker --state-root $script:StateRoot --game-pk $candidate.gamePk `

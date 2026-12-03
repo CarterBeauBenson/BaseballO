@@ -2,6 +2,8 @@
 import importlib.util
 import unittest
 import tempfile
+from unittest.mock import patch
+from types import SimpleNamespace
 from pathlib import Path
 from pyshacl import validate
 from rdflib import Graph, RDF, URIRef
@@ -13,6 +15,38 @@ E=P.B.module(ROOT/'sources/mlb-game/pipeline/admission-evidence.py','participati
 
 
 class PlayerParticipation(unittest.TestCase):
+    def test_changed_child_is_refused_and_exact_game_refresh_can_resume(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            state=Path(temporary);marker=state/'marker.json';E.atomic(marker,{'gamePk':'1'})
+            promotion=dict(gamePk='1',promotionManifest=str(marker),promotionManifestSha256=E.sha(marker),
+                authoritativeGraph='graph',authoritativeRdfSha256='rdf')
+            child=E.refresh_path(state,promotion,'pa',P.PA.fingerprint())
+            E.atomic(child,dict(serialization='new'))
+            parent=P.proof_path(E,state,promotion)
+            proof=dict(artifactType='baseballo-player-participation-admission',contractVersion=1,
+                gamePk='1',graph='graph',authoritativeRdfSha256='rdf',implementationSha256=P.fingerprint(),
+                paBoundaries=dict(implementationSha256=P.PA.fingerprint(),path=str(child),proofSha256='prior-bytes'))
+            for suffix,key in (('.source.json','sourceCensusSha256'),('.shapes.ttl','shapeSha256'),('.report.ttl','reportSha256')):
+                E.atomic(parent.with_suffix(suffix),dict(artifact=key));proof[key]=E.sha(parent.with_suffix(suffix))
+            E.atomic(parent,proof);E.atomic(parent.with_suffix('.receipt.json'),dict(
+                promotionManifestSha256=promotion['promotionManifestSha256'],proofSha256=E.sha(parent)))
+            original=parent.read_bytes()
+            with self.assertRaises(P.PA.LinkedProofChanged):P.PA.verify(E,state,promotion,proof['paBoundaries'])
+            self.assertIsNone(P.load(E,state,promotion))
+            retained=({},dict(kind='retained-b1-census',path='source',sha256='source'))
+            loader=E.module
+            def module(path,name):
+                return SimpleNamespace(available_memory=lambda:2*1024**3) if Path(path).name=='process_state.py' else loader(path,name)
+            with patch.object(E,'module',side_effect=module),patch.object(E,'diagnostic',return_value={'evidenceState':'current'}), \
+                 patch.object(E,'load',side_effect=lambda a,s,p,f:dict(status='withheld' if f=='batting' else 'admitted')), \
+                 patch.object(E.RETAINED_BATTING,'load',return_value={}), \
+                 patch.object(E.PLAYER_PARTICIPATION,'retained_source',return_value=retained), \
+                 patch.object(E.PLAYER_PARTICIPATION,'prove',return_value=dict(rosterComplete=True,players=[])) as prove:
+                result=E.refresh_game(state,promotion,None,None)
+            self.assertEqual(result['refreshed'],['player-participation'])
+            self.assertEqual(prove.call_args.args[2],promotion)
+            self.assertEqual(parent.read_bytes(),original)
+
     def check(self,source,graph):
         _,report,_=validate(graph,shacl_graph=Graph().parse(data=P.shape_text(source),format='turtle'),advanced=True)
         self.assertIsInstance(report,Graph)

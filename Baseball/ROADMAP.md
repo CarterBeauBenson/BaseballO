@@ -118,6 +118,20 @@ successful additions hand their affected games to the existing admission owner.
 The three reviewed witnesses select exactly their documented missing patterns.
 Other discovered exclusions may have no supported A2 addition and remain gaps.
 
+The failed December 3 offense build exposed an evidence-publication defect:
+repeating a PA check could overwrite the child report referenced by a player
+check. PA evidence now publishes atomically at immutable content-addressed
+paths. Existing valid references remain usable; a changed legacy dependency
+requires its owning check to run again rather than aborting unrelated SQL work.
+
+Nine remaining interrupted-turn cases have no retained complete response.
+The existing September 30 named-game recovery authorization covers these exact
+recorded failures. The runner repair owner can recover their witnesses with
+two recorded acquisition attempts per case/promotion, preserve the original
+census and refresh the selected player checks against existing RDF. This branch
+runs no RML and changes no RDF; it is separate from K2 and A2's retained-input
+limits. Completion still requires the resulting published player rows.
+
 The December 3 full-season API assessment serves 2,429 regular-season games:
 seven of nineteen original leaderboards have qualified players, and only Empty
 Games has a complete population (662 players; 11,757 Empty Games). NiFi's

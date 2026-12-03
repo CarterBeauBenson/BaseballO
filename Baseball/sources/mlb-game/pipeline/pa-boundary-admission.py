@@ -2,6 +2,8 @@
 from pathlib import Path
 from rdflib import Graph,Namespace,RDF,URIRef
 import importlib.util
+import os
+import tempfile
 
 HERE=Path(__file__).resolve().parent
 spec=importlib.util.spec_from_file_location('pa_boundary_contract',HERE/'runner-boundary-admission.py')
@@ -10,6 +12,10 @@ SHAPE=HERE.parent/'shacl/pa-boundary-admission.ttl'
 BASE=Namespace(B.B.BASE);OBO=Namespace('http://purl.obolibrary.org/obo/');SH=Namespace('http://www.w3.org/ns/shacl#')
 OVERLAP_DECISION='archive/design-records/metric-repair-scope-2026-09-30/answers.md'
 PREVIOUS_SOURCE_SELECTION='e3bfc417a834bf1df788f81eb772da9ed32615b285369d550262e4f4915941a5'
+
+
+class LinkedProofChanged(ValueError):
+    """The parent cannot use this dependency; its owner must check it anew."""
 
 
 def fingerprint():
@@ -113,6 +119,39 @@ def shape_text(source,halves):
     return '\n'.join(texts),members
 
 
+def snapshot_path(evidence,state,promotion,version,proof_sha):
+    key=B.B.sha((promotion['promotionManifestSha256']+'\n'+version+'\n'+proof_sha).encode())
+    return Path(state)/'pipeline/evidence/mlb-game'/promotion['gamePk']/'admission-refresh'/('pa-'+key)/'pa.json'
+
+
+def retain_snapshot(evidence,state,promotion,output,result):
+    """Publish immutable child evidence before a player proof can link it."""
+    proof_sha=evidence.sha(output)
+    target=snapshot_path(evidence,state,promotion,result['implementationSha256'],proof_sha)
+    target.parent.mkdir(parents=True,exist_ok=True)
+    for suffix in ('.source.json','.shapes.ttl','.report.ttl','.json'):
+        source=output.with_suffix(suffix);destination=target.with_suffix(suffix)
+        if destination.exists():
+            if evidence.sha(destination)!=evidence.sha(source):
+                raise LinkedProofChanged('PA boundary snapshot changed')
+        else:
+            temporary=None
+            try:
+                with tempfile.NamedTemporaryFile('wb',dir=destination.parent,
+                        prefix=destination.name+'.',suffix='.pending',delete=False) as stream:
+                    temporary=Path(stream.name)
+                    stream.write(source.read_bytes());stream.flush();os.fsync(stream.fileno())
+                # The owning game lock serializes writers. Windows rename
+                # also refuses to replace a destination created meanwhile.
+                try:temporary.rename(destination)
+                except FileExistsError:
+                    if evidence.sha(destination)!=evidence.sha(source):
+                        raise LinkedProofChanged('PA boundary snapshot changed')
+            finally:
+                if temporary is not None:temporary.unlink(missing_ok=True)
+    return dict(result,path=str(target),proofSha256=proof_sha)
+
+
 def prove(evidence,state,promotion,rdf,session,java,classpath,raw_witness=None):
     retained=retained_source(evidence,state,promotion)
     if retained is None:
@@ -127,7 +166,15 @@ def prove(evidence,state,promotion,rdf,session,java,classpath,raw_witness=None):
         if len(values)==1:halves[str(pa)]=next(iter(values))
     del data
     text,members=shape_text(source,halves)
-    output=evidence.refresh_path(state,promotion,'pa',fingerprint());output.parent.mkdir(parents=True,exist_ok=True)
+    # A retry can use a newer retained census, and serialized SHACL reports
+    # can have different blank-node labels. Neither may overwrite a child
+    # still referenced by an already published player proof.
+    with tempfile.TemporaryDirectory(prefix='pa-boundary-proof-') as temporary:
+        return prove_snapshot(evidence,state,promotion,rdf,session,java,classpath,
+            source,witness,text,members,Path(temporary)/'pa.json')
+
+
+def prove_snapshot(evidence,state,promotion,rdf,session,java,classpath,source,witness,text,members,output):
     shapes=output.with_suffix('.shapes.ttl');shapes.write_text(text,encoding='utf-8',newline='\n')
     _,report,_=session.validate_with_jena(data_path=rdf,shape_path=shapes,java=java,classpath=classpath,max_heap='384m')
     failures={str(n) for n in report.objects(None,SH.sourceShape)}
@@ -143,7 +190,7 @@ def prove(evidence,state,promotion,rdf,session,java,classpath,raw_witness=None):
         shapeSha256=evidence.sha(shapes),reportSha256=evidence.sha(report_path),retainedSourceEvidence=witness,
         sourceSha256=source['sourceSha256'],plateAppearances=members)
     evidence.atomic(output,result)
-    return dict(result,path=str(output),proofSha256=evidence.sha(output))
+    return retain_snapshot(evidence,state,promotion,output,result)
 
 
 def verify(evidence,state,promotion,proof):
@@ -151,16 +198,20 @@ def verify(evidence,state,promotion,proof):
     version=proof.get('implementationSha256')
     if version not in [fingerprint(),*evidence.prior_versions('pa',fingerprint())]:
         raise ValueError('PA boundary producer is not compatible')
-    path=evidence.refresh_path(state,promotion,'pa',version)
-    if (Path(proof.get('path','')).resolve()!=path.resolve()
+    path=Path(proof.get('path',''))
+    allowed={evidence.refresh_path(state,promotion,'pa',version).resolve(),
+        snapshot_path(evidence,state,promotion,version,proof.get('proofSha256','')).resolve()}
+    if (path.resolve() not in allowed or not path.is_file()
             or proof.get('proofSha256')!=evidence.sha(path)
             or proof.get('implementationSha256')!=version):
-        raise ValueError('PA boundary admission changed')
+        raise LinkedProofChanged('PA boundary admission changed')
     stored=evidence.read(path)
     if stored!={k:v for k,v in proof.items() if k not in {'path','proofSha256'}}:
-        raise ValueError('PA boundary admission differs from parent proof')
+        raise LinkedProofChanged('PA boundary admission differs from parent proof')
     for suffix,key in (('.source.json','sourceCensusSha256'),('.shapes.ttl','shapeSha256'),('.report.ttl','reportSha256')):
-        if evidence.sha(path.with_suffix(suffix))!=proof.get(key):raise ValueError('PA boundary artifact changed')
+        artifact=path.with_suffix(suffix)
+        if not artifact.is_file() or evidence.sha(artifact)!=proof.get(key):
+            raise LinkedProofChanged('PA boundary artifact changed')
     source=evidence.read(path.with_suffix('.source.json'))
     if source.get('gamePk')!=promotion['gamePk'] or source.get('sourceSha256')!=proof.get('sourceSha256'):
         raise ValueError('PA boundary source identity changed')

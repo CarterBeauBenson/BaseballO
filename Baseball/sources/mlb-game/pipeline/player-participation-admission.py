@@ -365,7 +365,13 @@ def load(evidence,state,promotion):
     if any(proof.get(k)!=v for k,v in expected.items()):raise ValueError('Player participation belongs to another graph')
     for suffix,key in (('.source.json','sourceCensusSha256'),('.shapes.ttl','shapeSha256'),('.report.ttl','reportSha256')):
         if evidence.sha(path.with_suffix(suffix))!=proof.get(key):raise ValueError('Player participation artifact changed')
-    PA.verify(evidence,state,promotion,proof.get('paBoundaries'))
+    try:
+        PA.verify(evidence,state,promotion,proof.get('paBoundaries'))
+    except PA.LinkedProofChanged:
+        # Refuse the parent whose child evidence changed. Returning no usable
+        # proof lets the existing bounded owner regenerate this game's linked
+        # check; SQL can continue reading unrelated valid games meanwhile.
+        return None
     evidence.checked_marker(promotion)
     return dict(proof,proofSha256=record['proofSha256'])
 

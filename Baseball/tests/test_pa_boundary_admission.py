@@ -15,6 +15,38 @@ P=importlib.util.module_from_spec(spec);spec.loader.exec_module(P)
 
 
 class PaBoundary(unittest.TestCase):
+    def test_repeated_report_serialization_cannot_overwrite_a_linked_proof(self):
+        from test_admission_evidence import E
+        with tempfile.TemporaryDirectory() as temporary:
+            state=Path(temporary);promotion=dict(gamePk='1',promotionManifestSha256='promotion')
+            output=state/'staged'/'pa.json'
+            E.atomic(output.with_suffix('.source.json'),dict(gamePk='1',sourceSha256='source'))
+            output.with_suffix('.shapes.ttl').write_text('# unchanged shapes\n')
+            output.with_suffix('.report.ttl').write_text('# first serialization\n')
+            result=dict(implementationSha256=P.fingerprint(),sourceSha256='source',plateAppearances=[])
+            for suffix,key in (('.source.json','sourceCensusSha256'),('.shapes.ttl','shapeSha256'),('.report.ttl','reportSha256')):
+                result[key]=E.sha(output.with_suffix(suffix))
+            E.atomic(output,result)
+            with patch.object(Path,'rename',side_effect=OSError('interrupted publication')):
+                with self.assertRaisesRegex(OSError,'interrupted publication'):
+                    P.retain_snapshot(E,state,promotion,output,result)
+            owner=state/'pipeline/evidence/mlb-game/1/admission-refresh'
+            self.assertEqual(list(owner.glob('*/pa.*')),[])
+            first=P.retain_snapshot(E,state,promotion,output,result)
+            prior_bytes=Path(first['path']).read_bytes()
+            output.with_suffix('.report.ttl').write_text('# equivalent report, different serialization\n')
+            result=dict(result,reportSha256=E.sha(output.with_suffix('.report.ttl')))
+            E.atomic(output,result)
+            second=P.retain_snapshot(E,state,promotion,output,result)
+            self.assertNotEqual(first['path'],second['path'])
+            self.assertEqual(Path(first['path']).read_bytes(),prior_bytes)
+            P.verify(E,state,promotion,first)
+            P.verify(E,state,promotion,second)
+            self.assertEqual(P.retain_snapshot(E,state,promotion,output,result),second)
+            Path(first['path']).write_text('{}')
+            with self.assertRaisesRegex(P.LinkedProofChanged,'admission changed'):
+                P.verify(E,state,promotion,first)
+
     def test_checked_current_boundary_census_replaces_only_stale_negative_expectations(self):
         from test_admission_evidence import E
         with tempfile.TemporaryDirectory() as temporary:
