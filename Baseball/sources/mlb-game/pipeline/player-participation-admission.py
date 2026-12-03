@@ -303,16 +303,32 @@ def retained_source(evidence,state,promotion):
         if not original.resolve().is_relative_to(owner) or evidence.sha(original)!=marker.get('battingAdmissionSha256'):
             raise ValueError('Retained participation source proof changed')
         proof=evidence.read(original);source_path=original.with_suffix('.source.json')
-        if (proof.get('sourceSha256')==promotion['rawSha256']
+        binding=proof.get('sourceRevalidation',{})
+        projection=proof.get('targetedSourceProjection',{})
+        independent=(binding.get('decision')=='archive/design-records/mlb-game-legacy-batter-act-identity-reuse/review.json'
+            and binding.get('mode')=='current-batting-source-census'
+            and binding.get('promotionSourceSha256')==promotion['rawSha256']
+            and binding.get('sourceSha256')==proof.get('sourceSha256')
+            and binding.get('sourceProducerSha256')==proof.get('sourceProducerSha256')
+            and all(binding.get(k) for k in ('sourceProducerSha256','originalProofSha256',
+                'originalProofPath','originalReceiptSha256'))
+            and projection.get('decision')==binding['decision'])
+        if ((proof.get('sourceSha256')==promotion['rawSha256'] or independent)
                 and proof.get('authoritativeRdfSha256')==promotion['authoritativeRdfSha256']
                 and proof.get('gamePk')==promotion['gamePk'] and source_path.is_file()):
             if evidence.sha(source_path)!=proof.get('sourceCensusSha256'):
                 raise ValueError('Retained participation census changed')
-            version=proof.get('implementationSha256')
+            version=proof.get('sourceProducerSha256') if independent else proof.get('implementationSha256')
             if version==B.fingerprint() or evidence.code_equivalence('batting',version,B.fingerprint()) is not None:
                 source=evidence.read(source_path)
+                if independent and (source.get('sourceSha256')!=proof.get('sourceSha256')
+                        or source.get('gamePk')!=promotion['gamePk']
+                        or source.get('implementationSha256')!=version
+                        or source.get('targetedSourceProjection')!=projection):
+                    raise ValueError('Q4L retained participation source binding changed')
                 projected=compound_expectations(source)
                 witness=dict(kind='retained-b1-census',path=str(source_path),sha256=evidence.sha(source_path))
+                if independent:witness['sourceRevalidation']=dict(binding)
                 if any(r.get('eventType')=='game_advisory' for r in projected['members']):
                     manifest_path=evidence.retained_manifest(state,marker,promotion['gamePk'])
                     if manifest_path.is_file() and evidence.sha(manifest_path)==marker['rmlManifestSha256']:

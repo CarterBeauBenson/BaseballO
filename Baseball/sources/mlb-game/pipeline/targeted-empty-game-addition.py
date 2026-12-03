@@ -120,6 +120,22 @@ def legacy_promotion(state,game_pk):
     return dict(promotion,rdfPath=str(rdf),graph=checked['authoritativeGraph'])
 
 
+def legacy_batting_admission(state,promotion,game_pk):
+    """Bind the existing B1 owner proof when old promotion lacks that field."""
+    marker=W.read(Path(promotion['path']))
+    if marker.get('battingAdmission'):return None
+    current=W.I.validated_promotion_record(state,Path(promotion['path']),game_pk,W.I.query_index_contract_admission())
+    proof=E.EXISTING_GRAPH.load(E,state,current,'batting',SCORING.B)
+    if proof is None:raise ValueError('Q4L awaits its existing independent B1 source proof')
+    path=E.refresh_path(state,current,'b1',proof['implementationSha256'])
+    if E.sha(path)!=proof['proofSha256']:raise ValueError('Q4L independent B1 proof changed')
+    binding=dict(decision=LEGACY_DECISION,mode='current-batting-source-census',
+        promotionSourceSha256=current['rawSha256'],sourceSha256=proof['sourceSha256'],
+        originalProofSha256=proof['proofSha256'],sourceProducerSha256=proof['sourceProducerSha256'],
+        originalProofPath=str(path),originalReceiptSha256=E.sha(path.with_suffix('.receipt.json')))
+    return dict(path=str(path),sha256=proof['proofSha256'],sourceBinding=binding)
+
+
 def legacy_requests(state,publication,connection,version,excluded):
     """Bound discovery to prepared regular-season offensive PA exclusions.
 
@@ -194,7 +210,7 @@ def legacy_requests(state,publication,connection,version,excluded):
                         held.append(dict(gamePk=game_pk,reason='q4l-identity-already-retained'));continue
             request=dict(decision=LEGACY_DECISION,gamePk=game_pk,
                 preparedExclusions=case,promotion=promotion,sourceWitness=witness,selected=selected,
-                implementationSha256=version)
+                implementationSha256=version,retainedBattingAdmission=legacy_batting_admission(state,promotion,game_pk))
             data=(json.dumps(request,sort_keys=True,separators=(',',':'))+'\n').encode()
             digest=hashlib.sha256(data).hexdigest()
             path=state/'pipeline/control/mlb-game/empty-game-addition'/game_pk/'requests'/(digest+'.json')
@@ -588,7 +604,12 @@ def project_census(field,source,selected):
 
 def revalidate(*args):
     if args[6].get('legacyBatterIdentityDecision'):
-        return W.revalidate(*args,shape_text=shapes,decisions=dict(decision=LEGACY_DECISION),project_census=project_census)
+        values=list(args);prior=args[6].get('retainedBattingAdmission');bindings={}
+        if prior:
+            values[0]=dict(args[0],battingAdmission=prior['path'],battingAdmissionSha256=prior['sha256'])
+            bindings['battingAdmission']=prior['sourceBinding']
+        return W.revalidate(*values,shape_text=shapes,decisions=dict(decision=LEGACY_DECISION),
+            project_census=project_census,source_bindings=bindings)
     decisions=dict(decision=DECISION,balkDecision=BALK_DECISION,
         automaticWalkDecision=WALK_DECISION,independentRunningDecision=INDEPENDENT_DECISION,
         reviewedWalkDecision=REVIEW_WALK_DECISION,emptySelectionDecision=SELECTION_DECISION,
@@ -987,6 +1008,9 @@ def legacy_tick(state,item,java,mapper,classpath):
         if fingerprint()!=request['implementationSha256']:raise StaleLegacyRequest('Q4L implementation changed; rediscover request')
         promotion=legacy_promotion(state,game_pk)
         if promotion!=request['promotion']:raise StaleLegacyRequest('Q4L current promotion changed; rediscover request')
+        retained=legacy_batting_admission(state,promotion,game_pk)
+        if retained!=request.get('retainedBattingAdmission'):
+            raise StaleLegacyRequest('Q4L independent B1 proof changed; rediscover request')
         witness=request['sourceWitness'];provenance=witness['provenance']
         if not Path(provenance['path']).is_file() or W.sha(Path(provenance['path']))!=provenance['sha256']:
             raise StaleLegacyRequest('Q4L retained source provenance changed; rediscover request')
@@ -996,6 +1020,7 @@ def legacy_tick(state,item,java,mapper,classpath):
         selected=legacy_helper().select(raw,game_pk,Graph().parse(promotion['rdfPath']),indices=request['selected']['plateAppearances'])
         if selected!=request['selected']:raise ValueError('Q4L selected source or identity changed')
         selected.update(legacyBatterIdentityDecision=LEGACY_DECISION,sourceWitness=witness,
+            retainedBattingAdmission=retained,
             identityRequest=dict(path=str(request_path),sha256=request_sha,promotion=promotion,sourceSha256=witness['sha256']))
         result.update(W.add_game(state,game_pk,witness,java,mapper,classpath,repair=dict(
             decisions=dict(decision=LEGACY_DECISION),select=lambda raw,pk:selected,

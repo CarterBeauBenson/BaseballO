@@ -239,12 +239,17 @@ def retain_source_binding(proof, marker, field):
         proof['sourceRevalidation'] = dict(receipt)
         return
     bindings={'defensiveAdmission':('archive/design-records/mlb-game-defensive-acts/review.json','current-defensive-source-census'),
-              'clockAdmission':('archive/design-records/mlb-game-quarantine-boundaries/review.json','current-clock-source-census')}
+              'clockAdmission':('archive/design-records/mlb-game-quarantine-boundaries/review.json','current-clock-source-census'),
+              'battingAdmission':('archive/design-records/mlb-game-legacy-batter-act-identity-reuse/review.json','current-batting-source-census')}
     binding=bindings.get(field)
     if (binding is None
             or (receipt.get('decision'),receipt.get('mode')) != binding
             or receipt.get('promotionSourceSha256') != marker['rawSha256']):
         raise ValueError('Retained admission belongs to an unbound source: ' + field)
+    if field=='battingAdmission' and (receipt.get('sourceSha256')!=proof.get('sourceSha256')
+            or receipt.get('sourceProducerSha256')!=proof.get('sourceProducerSha256')
+            or not receipt.get('originalProofSha256') or not receipt.get('originalReceiptSha256')):
+        raise ValueError('Retained batting identity source is not independently bound')
     if not receipt.get('originalProofSha256'):
         # The first proof can have no predecessor. Its owning promotion binds
         # the separately retained input; preserve that actual first proof as

@@ -119,7 +119,7 @@ def authoritative_scope(data,focus):
 
 
 def revalidate(marker,manifest,rdf,evidence,java,classpath,selected,game_pk,delta,
-               *, shape_text=shapes, decisions=None, project_census=None):
+               *, shape_text=shapes, decisions=None, project_census=None,source_bindings=None):
     """Preserve original source outcomes; check affected facts before promotion."""
     decisions=decisions or dict(decision=DECISION,dependencyDecision=DEPENDENCY_DECISION,selectionDecision=FINAL_AWARD_DECISION)
     fields={};shape=evidence/'addition.shapes.ttl';shape.write_text(shape_text(game_pk,selected),encoding='utf-8',newline='\n')
@@ -138,6 +138,16 @@ def revalidate(marker,manifest,rdf,evidence,java,classpath,selected,game_pk,delt
             prior=Path(value)
             if sha(prior)!=marker[field+'Sha256']:raise ValueError('W1 retained admission changed')
             proof=read(prior)
+            binding=(source_bindings or {}).get(field)
+            if binding:
+                if (binding.get('originalProofSha256')!=sha(prior)
+                        or binding.get('originalProofPath')!=str(prior)
+                        or binding.get('originalReceiptSha256')!=sha(prior.with_suffix('.receipt.json'))
+                        or binding.get('promotionSourceSha256')!=marker['rawSha256']
+                        or binding.get('sourceSha256')!=proof.get('sourceSha256')
+                        or binding.get('sourceProducerSha256')!=proof.get('sourceProducerSha256')):
+                    raise ValueError('Independent source admission binding changed')
+                proof['sourceRevalidation']=dict(binding)
             A.retain_source_binding(proof,marker,field)
             if proof.get('authoritativeRdfSha256')!=manifest['outputSha256']:
                 raise ValueError('W1 retained proof belongs to another graph')

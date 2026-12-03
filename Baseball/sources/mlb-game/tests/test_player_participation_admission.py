@@ -8,7 +8,7 @@ from types import SimpleNamespace
 from pathlib import Path
 from pyshacl import validate
 from rdflib import Graph, RDF, URIRef
-from test_batting_admission import ROOT, fixture, BASE, CCO, OBO
+from test_batting_admission import ROOT, fixture, retained_identity_fixture, BASE, CCO, OBO
 
 spec=importlib.util.spec_from_file_location('player_participation',ROOT/'sources/mlb-game/pipeline/player-participation-admission.py')
 P=importlib.util.module_from_spec(spec);spec.loader.exec_module(P)
@@ -16,6 +16,40 @@ E=P.B.module(ROOT/'sources/mlb-game/pipeline/admission-evidence.py','participati
 
 
 class PlayerParticipation(unittest.TestCase):
+    def test_q4l_projected_independent_census_preserves_both_source_identities(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            state=Path(temporary);path=state/'pipeline/evidence/mlb-game/1/repair/b1.json'
+            source,_=retained_identity_fixture();source['sourceSha256']='independent-source'
+            decision='archive/design-records/mlb-game-legacy-batter-act-identity-reuse/review.json'
+            projection=dict(decision=decision,identityRequest=dict(sha256='verified-request'))
+            source['targetedSourceProjection']=projection
+            source['implementationSha256']=P.B.fingerprint()
+            proof=dict(gamePk='1',sourceSha256='independent-source',authoritativeRdfSha256='rdf',
+                implementationSha256='original-independent-producer',sourceProducerSha256=P.B.fingerprint(),
+                targetedSourceProjection=projection,sourceRevalidation=dict(decision=decision,
+                    mode='current-batting-source-census',promotionSourceSha256='promotion-source',
+                    sourceSha256='independent-source',sourceProducerSha256=P.B.fingerprint(),
+                    originalProofSha256='original-proof',originalProofPath='original-b1.json',
+                    originalReceiptSha256='original-receipt'))
+            marker=state/'marker.json'
+            def publish():
+                E.atomic(path.with_suffix('.source.json'),source)
+                proof['sourceCensusSha256']=E.sha(path.with_suffix('.source.json'));E.atomic(path,proof)
+                E.atomic(marker,dict(battingAdmission=str(path),battingAdmissionSha256=E.sha(path)))
+                return dict(gamePk='1',rawSha256='promotion-source',authoritativeRdfSha256='rdf',
+                    promotionManifest=str(marker),promotionManifestSha256=E.sha(marker))
+            with patch.object(E,'retained_raw_witness',return_value=None):
+                selected,witness=P.retained_source(E,state,publish())
+                self.assertEqual(selected,source)
+                self.assertEqual(selected['sourceSha256'],'independent-source')
+                self.assertEqual(witness['sourceRevalidation']['promotionSourceSha256'],'promotion-source')
+                proof['sourceRevalidation']['promotionSourceSha256']='wrong-promotion-source'
+                self.assertIsNone(P.retained_source(E,state,publish()))
+                proof['sourceRevalidation']['promotionSourceSha256']='promotion-source'
+                source['implementationSha256']='unrecognized-census-producer'
+                with self.assertRaisesRegex(ValueError,'source binding changed'):
+                    P.retained_source(E,state,publish())
+
     def test_compatible_original_proof_survives_only_unused_roster_omission_or_bad_child(self):
         with tempfile.TemporaryDirectory() as temporary:
             state=Path(temporary);marker=state/'marker.json';E.atomic(marker,{'gamePk':'1'})

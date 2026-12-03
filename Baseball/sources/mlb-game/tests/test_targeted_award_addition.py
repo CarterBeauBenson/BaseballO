@@ -190,6 +190,37 @@ class TargetedAwardAddition(unittest.TestCase):
 
 
 class AdditionCensusRevalidation(unittest.TestCase):
+    def test_independent_batting_projection_preserves_original_source_producer_and_outcome(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root=Path(temporary);prior=root/'prior/b1.json';output=root/'projected';output.mkdir()
+            rdf=root/'graph.ttl';rdf.write_text('<urn:act> <urn:p> <urn:child> .',encoding='utf-8')
+            W.atomic(prior.with_suffix('.source.json'),dict(sourceSha256='later',members=[]))
+            prior.with_suffix('.shapes.ttl').write_text('');Graph().serialize(destination=prior.with_suffix('.report.ttl'),format='turtle')
+            proof=dict(sourceSha256='later',sourceProducerSha256='source-producer',authoritativeRdfSha256='rdf',
+                implementationSha256='independent-producer',status='withheld',graphConforms=False)
+            for suffix,key in (('.source.json','sourceCensusSha256'),('.shapes.ttl','shapeSha256'),('.report.ttl','reportSha256')):
+                proof[key]=W.sha(prior.with_suffix(suffix))
+            W.atomic(prior,proof);W.atomic(prior.with_suffix('.receipt.json'),dict(proofSha256=W.sha(prior)))
+            marker=dict(rawSha256='original',battingAdmission=str(prior),battingAdmissionSha256=W.sha(prior))
+            binding=dict(decision='archive/design-records/mlb-game-legacy-batter-act-identity-reuse/review.json',
+                mode='current-batting-source-census',promotionSourceSha256='original',sourceSha256='later',
+                originalProofSha256=W.sha(prior),originalProofPath=str(prior),sourceProducerSha256='source-producer',
+                originalReceiptSha256=W.sha(prior.with_suffix('.receipt.json')))
+            project=lambda field,source,selection:(dict(source,retainedBatterActIdentities={'decision':binding['decision'],'identities':[]}),'',{})
+            with patch.object(W.J,'Session') as session:
+                session.return_value.__enter__.return_value.validate_with_jena.return_value=(True,Graph(),None)
+                result=W.revalidate(marker,dict(outputSha256='rdf'),rdf,output,None,None,{},'1',Graph(),
+                    shape_text=lambda *args:'',project_census=project,source_bindings={'battingAdmission':binding})
+                written=W.read(Path(result['battingAdmission']))
+                for key in ('sourceSha256','sourceProducerSha256','implementationSha256','status'):
+                    self.assertEqual(written[key],proof[key])
+                self.assertEqual(written['sourceRevalidation'],binding);self.assertTrue(written['graphConforms'])
+                W.A.retain_source_binding(written,dict(rawSha256='original'),'battingAdmission')
+                broken=dict(binding,sourceProducerSha256='different')
+                with self.assertRaisesRegex(ValueError,'binding changed'):
+                    W.revalidate(marker,dict(outputSha256='rdf'),rdf,output,None,None,{},'1',Graph(),
+                        shape_text=lambda *args:'',project_census=project,source_bindings={'battingAdmission':broken})
+
     def test_projection_retains_source_outcome_and_still_rejects_failed_conformance(self):
         with tempfile.TemporaryDirectory() as temp:
             root=Path(temp);prior=root/'prior/contact.json';evidence=root/'new';evidence.mkdir()

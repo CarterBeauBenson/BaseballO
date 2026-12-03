@@ -409,6 +409,7 @@ class EmptyGameAddition(unittest.TestCase):
             helper=SimpleNamespace(select=lambda raw,pk,graph,indices=None:copy.deepcopy(selection))
             with patch.object(E,'legacy_promotion',return_value=promotion) as promoted,\
                     patch.object(E,'legacy_helper',return_value=helper),patch.object(E,'ATTRIBUTION',utility),\
+                    patch.object(E,'legacy_batting_admission',return_value=None),\
                     patch.object(E.urllib.request,'urlopen',side_effect=AssertionError('No Q4L acquisition')):
                 requests,held=E.legacy_requests(state,dict(buildId='first'),db,'version',{})
                 self.assertEqual(held,[]);self.assertEqual([r['gamePk'] for r in requests],['9001'])
@@ -437,6 +438,7 @@ class EmptyGameAddition(unittest.TestCase):
             helper=SimpleNamespace(select=lambda raw,pk,graph,indices=None:copy.deepcopy(selected))
             with patch.object(E,'fingerprint',return_value='version'),patch.object(E.W.A.SCOPE,'active',return_value=True),\
                     patch.object(E,'legacy_promotion',return_value=promotion),patch.object(E,'legacy_helper',return_value=helper),\
+                    patch.object(E,'legacy_batting_admission',return_value=None),\
                     patch.object(E.W,'add_game',side_effect=ValueError('owning SHACL failed')) as add,\
                     patch.object(E.urllib.request,'urlopen',side_effect=AssertionError('No Q4L acquisition')):
                 first=E.legacy_tick(state,item,None,None,None)
@@ -449,6 +451,31 @@ class EmptyGameAddition(unittest.TestCase):
                 chosen=repair['select'](source.read_bytes(),pk)
                 self.assertEqual(chosen['identityRequest']['sha256'],item['requestSha256'])
                 self.assertEqual(chosen['identityRequest']['promotion'],promotion)
+
+    def test_legacy_owner_attaches_verified_independent_batting_proof_when_marker_lacks_it(self):
+        with tempfile.TemporaryDirectory() as directory:
+            state=Path(directory);marker=state/'promotion.json';E.W.atomic(marker,dict(rawSha256='original'))
+            current=dict(gamePk='1',rawSha256='original',promotionManifestSha256='promotion')
+            path=state/'b1.json';E.W.atomic(path,dict(sourceSha256='later',sourceProducerSha256='source-producer',
+                implementationSha256='independent-producer',status='withheld'))
+            E.W.atomic(path.with_suffix('.receipt.json'),dict(proofSha256=E.W.sha(path)))
+            proof=dict(E.W.read(path),proofSha256=E.W.sha(path))
+            with patch.object(E.W.I,'validated_promotion_record',return_value=current),\
+                    patch.object(E.E.EXISTING_GRAPH,'load',return_value=proof) as load,\
+                    patch.object(E.E,'refresh_path',return_value=path):
+                retained=E.legacy_batting_admission(state,dict(path=str(marker)),'1')
+                self.assertEqual(retained['sha256'],E.W.sha(path))
+                self.assertEqual(retained['sourceBinding']['sourceSha256'],'later')
+                self.assertEqual(retained['sourceBinding']['sourceProducerSha256'],'source-producer')
+                selected=dict(legacyBatterIdentityDecision=E.LEGACY_DECISION,retainedBattingAdmission=retained)
+                with patch.object(E.W,'revalidate',return_value={}) as revalidate:
+                    E.revalidate(E.W.read(marker),{},None,None,None,None,selected,'1',None)
+                self.assertEqual(revalidate.call_args.args[0]['battingAdmission'],str(path))
+                self.assertEqual(revalidate.call_args.kwargs['source_bindings']['battingAdmission'],retained['sourceBinding'])
+                self.assertNotIn('battingAdmission',E.W.read(marker))  # No pre-validation marker edit.
+                load.return_value=None
+                with self.assertRaisesRegex(ValueError,'awaits its existing independent B1'):
+                    E.legacy_batting_admission(state,dict(path=str(marker)),'1')
 
     def test_changed_legacy_promotion_invalidates_cached_request_without_spending_retry(self):
         with tempfile.TemporaryDirectory() as directory:
