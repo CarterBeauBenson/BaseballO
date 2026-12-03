@@ -1,11 +1,13 @@
 # K2: complete existing compound-result selection
 
+**Accepted December 3, 2026.** Carter Beau Benson answered **"Approve K2"** to the named scope in this package. The text below preserves the reviewed request; its former review status and future-tense language are historical. Implementation follows this decision in a separate commit.
+
 Status: **under review**, December 3, 2026. No execution or acceptance is implied.
 
 ## Requested decision
 
 Approve two generic source-selector corrections to the existing
-[K1 compound Double Play pattern](../../archive/design-records/mlb-game-strikeout-double-play/README.md):
+[K1 compound Double Play pattern](../../../archive/design-records/mlb-game-strikeout-double-play/README.md):
 
 1. Reuse `accounted_runner_history_reviews` to reconcile completed operative
    field/tag reviews as well as pitch reviews before selecting the existing
@@ -21,7 +23,7 @@ K1 result classification and existing out-part relations in the ten selected
 turns below. Also complete the seven separately listed repair-inventory
 omissions that already pass the unchanged selectors: two strikeout double plays
 and five sacrifice-fly double plays. The latter reuse the accepted
-[EG6C pattern](../../archive/design-records/mlb-game-empty-game-final-boundaries/README.md).
+[EG6C pattern](../../../archive/design-records/mlb-game-empty-game-final-boundaries/README.md).
 This makes **17 exact targeted turns** in this request. Reuse the retained
 inputs; no API acquisition is requested. Reuse `CompoundDoublePlayMap` and, for
 the five sacrifice-fly cases only, `ResultType_sac_fly`; their executable RML

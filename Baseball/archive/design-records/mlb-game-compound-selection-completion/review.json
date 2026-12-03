@@ -1,0 +1,41 @@
+{
+  "$schema": "../../../governance/proposal-review.schema.json",
+  "artifactType": "baseballo-semantic-proposal-review",
+  "schemaVersion": 1,
+  "proposalId": "mlb-game-compound-selection-completion",
+  "title": "K2 compound-result selector completion and seventeen targeted turns",
+  "status": "accepted",
+  "proposedIris": [],
+  "artifacts": {
+    "competencyQuestions": [
+      {
+        "path": "README.md",
+        "sha256": "88bcc58404751340073ea7bf0229594b7f293b8308d43fdcd9a060cdad176546"
+      }
+    ],
+    "sourceEvidence": [
+      {
+        "path": "README.md",
+        "sha256": "88bcc58404751340073ea7bf0229594b7f293b8308d43fdcd9a060cdad176546"
+      }
+    ],
+    "fieldSelectionInventory": [
+      {
+        "path": "README.md",
+        "sha256": "88bcc58404751340073ea7bf0229594b7f293b8308d43fdcd9a060cdad176546"
+      }
+    ],
+    "sourceIndependentMermaid": [
+      {
+        "path": "README.md",
+        "sha256": "88bcc58404751340073ea7bf0229594b7f293b8308d43fdcd9a060cdad176546"
+      }
+    ]
+  },
+  "ontologistDecision": {
+    "disposition": "accepted",
+    "decidedBy": "Carter Beau Benson",
+    "decidedAt": "2026-12-03",
+    "rationale": "User explicitly answered \"Approve K2\" on December 3, 2026 to the named question covering reviewed/foul-tip source selection for future games, 17 retained-input targeted compound-result additions, and scoped context-pin/review updates. No new ontology terms, acquisition or rebuild."
+  }
+}

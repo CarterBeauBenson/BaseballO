@@ -1,0 +1,41 @@
+{
+  "$schema": "../../../governance/proposal-review.schema.json",
+  "artifactType": "baseballo-semantic-proposal-review",
+  "schemaVersion": 1,
+  "proposalId": "mlb-game-offensive-attribution-completion",
+  "title": "A2 retained-input completion of existing offensive attribution patterns",
+  "status": "accepted",
+  "proposedIris": [],
+  "artifacts": {
+    "competencyQuestions": [
+      {
+        "path": "README.md",
+        "sha256": "59d7e0bc93788e9cccfa727e387b071612f5393240768b6c7fc897c1bdb9e931"
+      }
+    ],
+    "sourceEvidence": [
+      {
+        "path": "README.md",
+        "sha256": "59d7e0bc93788e9cccfa727e387b071612f5393240768b6c7fc897c1bdb9e931"
+      }
+    ],
+    "fieldSelectionInventory": [
+      {
+        "path": "README.md",
+        "sha256": "59d7e0bc93788e9cccfa727e387b071612f5393240768b6c7fc897c1bdb9e931"
+      }
+    ],
+    "sourceIndependentMermaid": [
+      {
+        "path": "README.md",
+        "sha256": "59d7e0bc93788e9cccfa727e387b071612f5393240768b6c7fc897c1bdb9e931"
+      }
+    ]
+  },
+  "ontologistDecision": {
+    "disposition": "accepted",
+    "decidedBy": "Carter Beau Benson",
+    "decidedAt": "2026-12-03",
+    "rationale": "User explicitly answered \"Approve A2\" on December 3, 2026 to the named question covering NiFi discovery and targeted completion of existing secondary-error and Walk/HBP award patterns across promoted 2026 regular-season offensive exclusions, using unchanged mappings and verified retained inputs. Matching cases are covered together. No new acquisition or rebuild."
+  }
+}

@@ -91,13 +91,14 @@ same repaired inputs to the other original metrics under their own contracts.
 The EG4 owner correction is published in `6d1cdccb`: complete Empty Games no
 longer hides the six already-approved games still needing exact PA credit.
 It selects only existing official-credit mappings for those substituted turns.
-Two remaining source execution scopes are prepared for review:
-[K2](proposals/mlb-game-compound-selection-completion/README.md) covers 17
+The user explicitly accepted two source execution scopes on December 3:
+[K2](archive/design-records/mlb-game-compound-selection-completion/README.md) covers 17
 compound-result turns and its generic review/foul-tip selector fixes;
-[A2](proposals/mlb-game-offensive-attribution-completion/README.md) covers
+[A2](archive/design-records/mlb-game-offensive-attribution-completion/README.md) covers
 retained-input discovery and targeted completion of existing secondary-error
 and Walk/HBP award patterns across the regular-season offensive exclusions.
-These are pending decisions, not submitted repairs or completed populations.
+Implement these accepted decisions through the existing source and serving
+owners. Acceptance alone does not submit repairs or complete populations.
 
 The December 3 full-season API assessment serves 2,429 regular-season games:
 seven of nineteen original leaderboards have qualified players, and only Empty

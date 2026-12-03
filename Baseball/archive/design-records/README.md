@@ -11,6 +11,11 @@ it. Use [`../../ROADMAP.md`](../../ROADMAP.md), the active subsystem READMEs,
 and machine-readable contracts for current behavior. The list below highlights
 important records but is not intended to enumerate every archived package.
 
+- [K2](mlb-game-compound-selection-completion/README.md) and
+  [A2](mlb-game-offensive-attribution-completion/README.md), accepted December 3, 2026:
+  reviewed/foul-tip compound selection and 17 targeted result additions; retained-input
+  discovery and completion of existing offensive error/award patterns.
+
 - [EG6A/B/C](mlb-game-empty-game-final-boundaries/README.md), accepted October 12, 2026:
   remaining Empty Games attribution, generic source selections and called-game census.
 

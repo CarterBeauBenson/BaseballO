@@ -1,5 +1,7 @@
 # A2: complete existing offensive attribution patterns from retained inputs
 
+**Accepted December 3, 2026.** Carter Beau Benson answered **"Approve A2"** to the named scope in this package. The text below preserves the reviewed request; its former review status and future-tense language are historical. Implementation follows this decision in a separate commit.
+
 Status: **under review**. No execution is authorized by this draft.
 
 Approve one pattern-level, targeted execution scope for missing secondary-error
@@ -88,21 +90,21 @@ selector change, is reported separately. Skipping it does not assign zero,
 remove it from metric eligibility or declare population completion.
 
 The owning implementations are
-[`scoring-admission.py`](../../sources/mlb-game/pipeline/scoring-admission.py)
+[`scoring-admission.py`](../../../sources/mlb-game/pipeline/scoring-admission.py)
 for secondary-error selection/conformance and
-[`targeted-award-addition.py`](../../sources/mlb-game/pipeline/targeted-award-addition.py)
+[`targeted-award-addition.py`](../../../sources/mlb-game/pipeline/targeted-award-addition.py)
 for award/dependency mapping and additive transaction mechanics. The existing
-[`targeted-empty-game-addition.py`](../../sources/mlb-game/pipeline/targeted-empty-game-addition.py)
+[`targeted-empty-game-addition.py`](../../../sources/mlb-game/pipeline/targeted-empty-game-addition.py)
 already combines these families; engineering may give its existing machinery
 the separate A2 manifest without reopening completed EG1 work indiscriminately.
 
 ## Existing meaning and field selection
 
 Accepted anchors are
-[EG5 secondary-error attribution](../../archive/design-records/mlb-game-secondary-error-attribution/README.md),
-[EG6 error-step association](../../archive/design-records/mlb-game-empty-game-final-boundaries/README.md),
-[the final award/origin decision](../../archive/design-records/runner-award-origin-final-decision/user-decision.md)
-and [W3 final award selection](../../archive/design-records/mlb-game-final-award-selection/README.md).
+[EG5 secondary-error attribution](../../../archive/design-records/mlb-game-secondary-error-attribution/README.md),
+[EG6 error-step association](../../../archive/design-records/mlb-game-empty-game-final-boundaries/README.md),
+[the final award/origin decision](../../../archive/design-records/runner-award-origin-final-decision/user-decision.md)
+and [W3 final award selection](../../../archive/design-records/mlb-game-final-award-selection/README.md).
 Their metric limits remain unchanged. A2 grants no new numeric error weight,
 speed credit, RBI credit or closed-world inference that an unlinked movement
 must be nonbatting. Official PA, complete resolution and required history
