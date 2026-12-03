@@ -76,6 +76,13 @@ and explicit batter interference. K3B asks whether a fully reconciled runner
 chain and official compound result suffice when prose omits the runner's out.
 Both decisions are archived; implementation follows the published acceptance.
 
+[EG4N: initial lineup change versus actual-batter replacement](mlb-game-initial-batter-credit-normalization/README.md)
+asks one clarification of EG4's repeated-replacement exclusion. In the retained
+822918/48 witness, an untouched initial lineup change precedes one replacement
+between actual batters, separated by an automatic strike. The package proposes
+generic normalization and one targeted official-credit addition, with no new
+ontology terms or attribution rule. It remains under review.
+
 [EG6A/B/C](../archive/design-records/mlb-game-empty-game-final-boundaries/README.md)
 were accepted together on October 12 and moved to the design-record archive.
 

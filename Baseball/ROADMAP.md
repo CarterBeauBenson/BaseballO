@@ -160,6 +160,11 @@ Six more turns reuse RML's existing single-batter decision instead of B1's
 duplicated administrative-prefix allowlist. All fourteen source expectations
 resolve in the focused retained-evidence check; the distinct two-PH case
 822918/48 remains withheld by the official-credit selector.
+Its [EG4N review](proposals/mlb-game-initial-batter-credit-normalization/README.md)
+asks whether EG4's repeated-chain exclusion should ignore a proven untouched
+initial lineup change before the one actual-batter replacement. The supported
+0-1 flyout would credit Crawford under the unchanged ordinary-result rule.
+No source-selection change for this case is implemented before that decision.
 Successful rate repairs now receive one prompt offense build before normal
 family rotation resumes; a failed build consumes that priority too.
 

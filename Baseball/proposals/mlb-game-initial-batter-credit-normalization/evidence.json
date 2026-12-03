@@ -1,0 +1,382 @@
+{
+  "artifactType": "baseballo-review-source-excerpt",
+  "purpose": "Read-only EG4N review evidence; not an ingestion input or admission proof.",
+  "gamePk": "822918",
+  "atBatIndex": 48,
+  "retainedInput": {
+    "stateRelativePath": "pipeline/quarantine/mlb-game/822918/ebb2346d63f34dc1bd590b52a352bded/input.json",
+    "sha256": "c139ec36753fb8d41974ef3106f3d629e7abf2ed14d79cfa74252a4d35971756"
+  },
+  "play": {
+    "result": {
+      "type": "atBat",
+      "event": "Flyout",
+      "eventType": "field_out",
+      "description": "J.P. Crawford flies out to center fielder Evan Carter.",
+      "rbi": 0,
+      "awayScore": 1,
+      "homeScore": 2,
+      "isOut": true
+    },
+    "about": {
+      "atBatIndex": 48,
+      "halfInning": "top",
+      "isTopInning": true,
+      "inning": 7,
+      "startTime": "2026-04-07T01:58:11.115Z",
+      "endTime": "2026-04-07T02:02:47.924Z",
+      "isComplete": true,
+      "isScoringPlay": false,
+      "hasReview": false,
+      "hasOut": true,
+      "captivatingIndex": 0
+    },
+    "count": {
+      "balls": 1,
+      "strikes": 2,
+      "outs": 3
+    },
+    "matchup": {
+      "batter": {
+        "id": 641487,
+        "fullName": "J.P. Crawford",
+        "link": "/api/v1/people/641487"
+      },
+      "batSide": {
+        "code": "L",
+        "description": "Left"
+      },
+      "pitcher": {
+        "id": 668390,
+        "fullName": "Cole Winn",
+        "link": "/api/v1/people/668390"
+      },
+      "pitchHand": {
+        "code": "R",
+        "description": "Right"
+      },
+      "batterHotColdZones": [],
+      "pitcherHotColdZones": [],
+      "splits": {
+        "batter": "vs_RHP",
+        "pitcher": "vs_LHB",
+        "menOnBase": "Empty"
+      }
+    }
+  },
+  "events": [
+    {
+      "index": 0,
+      "type": "action",
+      "isPitch": false,
+      "isSubstitution": true,
+      "player": {
+        "id": 645302,
+        "link": "/api/v1/people/645302"
+      },
+      "replacedPlayer": {
+        "id": 686527,
+        "link": "/api/v1/people/686527"
+      },
+      "position": {
+        "code": "11",
+        "name": "Pinch Hitter",
+        "type": "Hitter",
+        "abbreviation": "PH"
+      },
+      "count": {
+        "balls": 0,
+        "strikes": 0,
+        "outs": 2
+      },
+      "startTime": "2026-04-07T01:58:11.113Z",
+      "endTime": "2026-04-07T01:58:11.114Z",
+      "details": {
+        "description": "Offensive Substitution: Pinch-hitter Victor Robles replaces Dominic Canzone.",
+        "event": "Offensive Substitution",
+        "eventType": "offensive_substitution",
+        "awayScore": 1,
+        "homeScore": 2,
+        "isScoringPlay": false,
+        "isOut": false,
+        "hasReview": false
+      }
+    },
+    {
+      "index": 1,
+      "type": "no_pitch",
+      "isPitch": false,
+      "count": {
+        "balls": 0,
+        "strikes": 1,
+        "outs": 2
+      },
+      "playId": "ba29a802-6edc-41ba-95cd-99ff5c48a55d",
+      "startTime": "2026-04-07T01:58:11.115Z",
+      "endTime": "2026-04-07T01:58:16.115Z",
+      "details": {
+        "call": {
+          "code": "AC",
+          "description": "Automatic Strike - Batter Pitch Timer Violation"
+        },
+        "description": "Automatic Strike - Batter Pitch Timer Violation",
+        "code": "AC",
+        "isInPlay": false,
+        "isStrike": true,
+        "isBall": false,
+        "isOut": false,
+        "hasReview": false,
+        "violation": {
+          "type": "batter_pitch_timer",
+          "description": "Batter Pitch Timer Violation",
+          "player": {
+            "id": 645302,
+            "fullName": "Victor Robles"
+          }
+        }
+      }
+    },
+    {
+      "index": 2,
+      "type": "action",
+      "isPitch": false,
+      "player": {
+        "id": 645302,
+        "link": "/api/v1/people/645302"
+      },
+      "count": {
+        "balls": 0,
+        "strikes": 1,
+        "outs": 2
+      },
+      "startTime": "2026-04-07T01:58:59.116Z",
+      "endTime": "2026-04-07T01:59:34.904Z",
+      "details": {
+        "description": "On-field Delay.",
+        "event": "Game Advisory",
+        "eventType": "game_advisory",
+        "awayScore": 1,
+        "homeScore": 2,
+        "isScoringPlay": false,
+        "isOut": false,
+        "hasReview": false
+      }
+    },
+    {
+      "index": 3,
+      "type": "action",
+      "isPitch": false,
+      "isSubstitution": true,
+      "player": {
+        "id": 668390,
+        "link": "/api/v1/people/668390"
+      },
+      "position": {
+        "code": "1",
+        "name": "Pitcher",
+        "type": "Pitcher",
+        "abbreviation": "P"
+      },
+      "count": {
+        "balls": 0,
+        "strikes": 1,
+        "outs": 2
+      },
+      "startTime": "2026-04-07T01:59:34.904Z",
+      "endTime": "2026-04-07T02:00:39.801Z",
+      "details": {
+        "description": "Pitching Change: Cole Winn replaces Tyler Alexander.",
+        "event": "Pitching Substitution",
+        "eventType": "pitching_substitution",
+        "awayScore": 1,
+        "homeScore": 2,
+        "isScoringPlay": false,
+        "isOut": false,
+        "hasReview": false
+      }
+    },
+    {
+      "index": 4,
+      "type": "action",
+      "isPitch": false,
+      "isSubstitution": true,
+      "player": {
+        "id": 641487,
+        "link": "/api/v1/people/641487"
+      },
+      "replacedPlayer": {
+        "id": 645302,
+        "link": "/api/v1/people/645302"
+      },
+      "position": {
+        "code": "11",
+        "name": "Pinch Hitter",
+        "type": "Hitter",
+        "abbreviation": "PH"
+      },
+      "count": {
+        "balls": 0,
+        "strikes": 1,
+        "outs": 2
+      },
+      "startTime": "2026-04-07T02:00:39.801Z",
+      "endTime": "2026-04-07T02:02:01.061Z",
+      "details": {
+        "description": "Offensive Substitution: Pinch-hitter J.P. Crawford replaces Victor Robles.",
+        "event": "Offensive Substitution",
+        "eventType": "offensive_substitution",
+        "awayScore": 1,
+        "homeScore": 2,
+        "isScoringPlay": false,
+        "isOut": false,
+        "hasReview": false
+      }
+    },
+    {
+      "index": 5,
+      "type": "pitch",
+      "isPitch": true,
+      "count": {
+        "balls": 1,
+        "strikes": 1,
+        "outs": 2
+      },
+      "playId": "916aad19-41cc-32a6-a521-2b387af740ce",
+      "startTime": "2026-04-07T02:02:01.061Z",
+      "endTime": "2026-04-07T02:02:05.257Z",
+      "details": {
+        "call": {
+          "code": "B",
+          "description": "Ball"
+        },
+        "description": "Ball",
+        "code": "B",
+        "ballColor": "rgba(39, 161, 39, 1.0)",
+        "trailColor": "rgba(119, 0, 152, 1.0)",
+        "isInPlay": false,
+        "isStrike": false,
+        "isBall": true,
+        "type": {
+          "code": "FS",
+          "description": "Splitter"
+        },
+        "isOut": false,
+        "hasReview": false
+      }
+    },
+    {
+      "index": 6,
+      "type": "pitch",
+      "isPitch": true,
+      "count": {
+        "balls": 1,
+        "strikes": 2,
+        "outs": 2
+      },
+      "playId": "336a9690-5345-310e-ba4d-5252902c8d09",
+      "startTime": "2026-04-07T02:02:17.888Z",
+      "endTime": "2026-04-07T02:02:22.422Z",
+      "details": {
+        "call": {
+          "code": "F",
+          "description": "Foul"
+        },
+        "description": "Foul",
+        "code": "F",
+        "ballColor": "rgba(170, 21, 11, 1.0)",
+        "trailColor": "rgba(0, 0, 254, 1.0)",
+        "isInPlay": false,
+        "isStrike": true,
+        "isBall": false,
+        "type": {
+          "code": "SL",
+          "description": "Slider"
+        },
+        "isOut": false,
+        "hasReview": false
+      }
+    },
+    {
+      "index": 7,
+      "type": "pitch",
+      "isPitch": true,
+      "count": {
+        "balls": 1,
+        "strikes": 2,
+        "outs": 2
+      },
+      "playId": "d4d0838f-35d9-378d-aa9e-b4389a950485",
+      "startTime": "2026-04-07T02:02:39.414Z",
+      "endTime": "2026-04-07T02:02:47.924Z",
+      "details": {
+        "call": {
+          "code": "X",
+          "description": "In play, out(s)"
+        },
+        "description": "In play, out(s)",
+        "code": "X",
+        "ballColor": "rgba(26, 86, 190, 1.0)",
+        "trailColor": "rgba(119, 0, 152, 1.0)",
+        "isInPlay": true,
+        "isStrike": false,
+        "isBall": false,
+        "type": {
+          "code": "FS",
+          "description": "Splitter"
+        },
+        "isOut": true,
+        "hasReview": false
+      }
+    }
+  ],
+  "officialTotals": [
+    {
+      "playerId": 645302,
+      "name": "Victor Robles",
+      "side": "away",
+      "officialPA": 0,
+      "officialAB": 0
+    },
+    {
+      "playerId": 641487,
+      "name": "J.P. Crawford",
+      "side": "away",
+      "officialPA": 1,
+      "officialAB": 1
+    },
+    {
+      "playerId": 686527,
+      "name": "Dominic Canzone",
+      "side": "away",
+      "officialPA": 2,
+      "officialAB": 2
+    }
+  ],
+  "teamOfficialPA": {
+    "away": 31,
+    "home": 31
+  },
+  "observedDiagnosis": {
+    "sourceConsistency": "consistent",
+    "sourceBlockingIssues": [],
+    "reviewIssues": [],
+    "actualBatters": [
+      {
+        "playerId": "645302",
+        "pitchIds": []
+      },
+      {
+        "playerId": "641487",
+        "pitchIds": [
+          "916aad19-41cc-32a6-a521-2b387af740ce",
+          "336a9690-5345-310e-ba4d-5252902c8d09",
+          "d4d0838f-35d9-378d-aa9e-b4389a950485"
+        ]
+      }
+    ],
+    "officialAssignment": null,
+    "refusal": "official_pa_assignment returns None because len(changes) is 2; it requires exactly 1 PH record before distinguishing actual participants.",
+    "proposedCredit": "641487",
+    "proposedCreditStatus": "under-review; not asserted"
+  }
+}
