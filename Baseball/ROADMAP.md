@@ -133,10 +133,11 @@ runs no RML and changes no RDF; it is separate from K2 and A2's retained-input
 limits. Completion still requires the resulting published player rows.
 
 Five additional retained compound-result cases are documented in
-[K3](proposals/mlb-game-terminal-compound-selection/README.md). Four have
+[K3](archive/design-records/mlb-game-terminal-compound-selection/README.md). Four have
 corroborated terminal evidence requiring generic selector corrections; the
 fifth needs an explicit decision about a complete runner chain whose prose
-omits the final out. K3A and K3B are separate, unapproved decisions. Three
+omits the final out. The user explicitly approved K3A and K3B on December 3;
+implement them after publishing the separate decision record. Three
 additional sacrifice-fly cases lack retained responses and remain separately
 identified; K3 does not acquire or map them.
 

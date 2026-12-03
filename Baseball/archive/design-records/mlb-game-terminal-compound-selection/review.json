@@ -1,0 +1,45 @@
+{
+  "$schema": "../../../governance/proposal-review.schema.json",
+  "artifactType": "baseballo-semantic-proposal-review",
+  "schemaVersion": 1,
+  "proposalId": "mlb-game-terminal-compound-selection",
+  "title": "K3A terminal compound selection and K3B reviewed runner-chain sufficiency",
+  "status": "accepted",
+  "proposedIris": [],
+  "artifacts": {
+    "competencyQuestions": [
+      {
+        "path": "README.md",
+        "sha256": "eca7cbfa64e18521b6cadc53c0d8ce4a63ecf566ef7bdb5082d453859200e0d0"
+      }
+    ],
+    "sourceEvidence": [
+      {
+        "path": "README.md",
+        "sha256": "eca7cbfa64e18521b6cadc53c0d8ce4a63ecf566ef7bdb5082d453859200e0d0"
+      }
+    ],
+    "fieldSelectionInventory": [
+      {
+        "path": "README.md",
+        "sha256": "eca7cbfa64e18521b6cadc53c0d8ce4a63ecf566ef7bdb5082d453859200e0d0"
+      }
+    ],
+    "sourceIndependentMermaid": [
+      {
+        "path": "README.md",
+        "sha256": "eca7cbfa64e18521b6cadc53c0d8ce4a63ecf566ef7bdb5082d453859200e0d0"
+      }
+    ]
+  },
+  "ontologistDecision": {
+    "disposition": "accepted",
+    "decidedBy": "Carter Beau Benson",
+    "decidedAt": "2026-12-03",
+    "rationale": "User explicitly answered \"Approve K3A\" and \"Approve K3B\" on December 3, 2026. K3A accepts the four documented generic terminal compound selection corrections; K3B accepts the specified fully reconciled runner-chain and explicit compound-result evidence when prose omits the runner out. Both include five retained-input targeted additions and scoped context-pin updates. No new ontology terms, acquisition or rebuild.",
+    "authorizedArtifacts": [
+      "Baseball/scripts/pipeline/prepare-rml-context.py",
+      "Baseball/governance/semantic-freeze.json"
+    ]
+  }
+}

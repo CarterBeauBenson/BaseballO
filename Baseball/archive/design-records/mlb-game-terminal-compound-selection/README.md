@@ -1,13 +1,13 @@
 # K3: select the terminal compound play without merging earlier actions
 
-Status: **under review**, December 3, 2026. No executable change is authorized
-by this package. **K3A and K3B are separate decisions** and can be answered
-independently.
+Status: **accepted**, December 3, 2026. The user explicitly answered
+**Approve K3A** and **Approve K3B**. Both decisions below are accepted;
+implementation follows this separately published review record.
 
 Both decisions reuse the existing
-[K1 Double Play pattern](../../archive/design-records/mlb-game-strikeout-double-play/README.md),
-[K2 review reconciliation](../../archive/design-records/mlb-game-compound-selection-completion/README.md)
-and [EG6C sacrifice-fly pattern](../../archive/design-records/mlb-game-empty-game-final-boundaries/README.md).
+[K1 Double Play pattern](../../../archive/design-records/mlb-game-strikeout-double-play/README.md),
+[K2 review reconciliation](../../../archive/design-records/mlb-game-compound-selection-completion/README.md)
+and [EG6C sacrifice-fly pattern](../../../archive/design-records/mlb-game-empty-game-final-boundaries/README.md).
 They propose no ontology term, object property, entity identity, metric formula
 or new pipeline. The compound result remains the existing PA result with
 exactly two existing Out Process parts. No Strikeout constituent, inferred
@@ -57,12 +57,12 @@ the same generic selectors.
 
 ## K3B — decide what establishes the compound whole when prose is incomplete
 
-**Question:** May an explicit final `strikeout_double_play` classification,
+**Accepted question (K3B):** May an explicit final `strikeout_double_play` classification,
 the fully reconciled same-event runner sequence described below, and two
 distinct terminal counted outs establish the existing Double Play whole when
 the narrative mentions the successful steal but omits the subsequent out?
 
-Proposed answer: **yes, for this complete pattern**. This deliberately replaces
+Accepted answer: **yes, for this complete pattern**. This deliberately replaces
 K1's joined strikeout-and-caught-stealing narrative requirement only when all
 of the following evidence reconciles:
 
@@ -165,8 +165,8 @@ supported classification is absent. No novel relation or class is proposed.
 ## Execution boundary after named acceptance
 
 Publish the accepted decision before changing the generic context selectors.
-Approval should identify **K3A**, **K3B**, or both. Only approved branches may
-enter executable source selection. Reuse the existing selected compound SHACL
+The user approved **K3A and K3B** by name. Both branches may enter
+executable source selection after this decision is published. Reuse the existing selected compound SHACL
 and additive transaction, adding only absent class/part triples. Require both
 existing Out identities, their distinct participants and full judgments,
 decisions and records; a missing or conflicting dependency stops that case.
@@ -197,7 +197,7 @@ remain separate from K3. The December 3 bounded check found no `input.json` or
 checked-in raw sample. Their official-PA evidence identifies a candidate,
 not an RML input. None is in the current compound repair inventory.
 
-The existing [September 30 decision, answer 1](../../archive/design-records/metric-repair-scope-2026-09-30/answers.md)
+The existing [September 30 decision, answer 1](../../../archive/design-records/metric-repair-scope-2026-09-30/answers.md)
 already permits NiFi to fetch the existing game endpoint for specifically
 identified repair-manifest games when retained bytes are unavailable. The
 owning stage can evaluate and record that authority separately, preserve the

@@ -11,6 +11,9 @@ it. Use [`../../ROADMAP.md`](../../ROADMAP.md), the active subsystem READMEs,
 and machine-readable contracts for current behavior. The list below highlights
 important records but is not intended to enumerate every archived package.
 
+- [K3A and K3B](mlb-game-terminal-compound-selection/README.md), accepted
+  December 3, 2026: terminal compound selection and corroborated runner-chain
+  evidence, with five retained-input targeted additions.
 - [K2](mlb-game-compound-selection-completion/README.md) and
   [A2](mlb-game-offensive-attribution-completion/README.md), accepted December 3, 2026:
   reviewed/foul-tip compound selection and 17 targeted result additions; retained-input

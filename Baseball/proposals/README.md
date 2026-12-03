@@ -69,12 +69,12 @@ K2 covers two generic selector repairs and 17 targeted result additions; A2
 covers pattern-level retained-input completion of existing secondary-error and
 Walk/HBP award mappings across regular-season offensive exclusions.
 
-[K3: terminal compound selection](mlb-game-terminal-compound-selection/README.md)
-has two separately answerable decisions. K3A covers four corroborated cases:
+[K3: terminal compound selection](../archive/design-records/mlb-game-terminal-compound-selection/README.md)
+was explicitly accepted December 3 as K3A and K3B. K3A covers four corroborated cases:
 separating earlier movements from the final double play, an explicit pickoff,
 and explicit batter interference. K3B asks whether a fully reconciled runner
 chain and official compound result suffice when prose omits the runner's out.
-Both remain under review; no executable selection changes are authorized.
+Both decisions are archived; implementation follows the published acceptance.
 
 [EG6A/B/C](../archive/design-records/mlb-game-empty-game-final-boundaries/README.md)
 were accepted together on October 12 and moved to the design-record archive.
