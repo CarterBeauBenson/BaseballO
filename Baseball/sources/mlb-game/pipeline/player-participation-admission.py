@@ -247,6 +247,7 @@ def needs_compound_refresh(proof, *, implementation=None):
         or (proof.get('rosterComplete') is False
         and proof.get('retainedSourceEvidence',{}).get('kind')=='retained-source-response')
         or any((i.get('code')=='SOURCE_RECONCILIATION' and i.get('detail',{}).get('code') in RUN_TOTAL_ISSUES)
+               or i.get('code')=='OFFENSIVE_REPLACEMENT_WITHIN_TURN'
                or (i.get('code')=='UNRESOLVED_COMPLETED_RESULT'
                    and i.get('eventType') in SOURCE_RETRY_EVENTS|{'game_advisory','triple_play'})
                for p in proof.get('players',[]) for i in p.get('issues',[])))
@@ -326,14 +327,17 @@ def retained_source(evidence,state,promotion):
                 # through B1 itself. Project only its exact supported rows;
                 # preserve the original roster and every unrelated obligation.
                 indices={i['atBatIndex'] for i in projected.get('issues',[])
-                    if i.get('code')=='UNRESOLVED_COMPLETED_RESULT' and i.get('eventType') in SOURCE_RETRY_EVENTS}
+                    if i.get('code')=='OFFENSIVE_REPLACEMENT_WITHIN_TURN'
+                    or (i.get('code')=='UNRESOLVED_COMPLETED_RESULT' and i.get('eventType') in SOURCE_RETRY_EVENTS)}
                 if not indices:return projected,witness
                 retained=evidence.retained_raw_witness(state,promotion)
                 if retained is None:return projected,witness
                 raw=Path(retained['path']).read_bytes()
                 if B.sha(raw)!=retained['sha256']:raise ValueError('Retained participation response changed')
                 current=B.census(raw,promotion['gamePk'])
+                unresolved={i['atBatIndex'] for i in current.get('issues',[]) if 'atBatIndex' in i}
                 selected={r['atBatIndex'] for r in current['members'] if r['atBatIndex'] in indices
+                    and r['atBatIndex'] not in unresolved
                     and (r.get('resultType') or r['pa'] in current.get('interrupted',[]))}
                 if not selected:return projected,witness
                 projected=B.project_census(projected,current,selected)

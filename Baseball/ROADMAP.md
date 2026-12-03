@@ -137,9 +137,31 @@ Five additional retained compound-result cases are documented in
 corroborated terminal evidence requiring generic selector corrections; the
 fifth needs an explicit decision about a complete runner chain whose prose
 omits the final out. The user explicitly approved K3A and K3B on December 3;
-implement them after publishing the separate decision record. Three
-additional sacrifice-fly cases lack retained responses and remain separately
-identified; K3 does not acquire or map them.
+their separate decision record is published in `9389d857`. Three additional
+sacrifice-fly cases lack retained responses. The existing compound owner now
+registers those as conditional jobs under September 30's named-game recovery
+authority and the prior EG6C selection boundary. K3 does not authorize expanding
+those three retrospective selections. Unknown or unsupported recovered source
+remains unresolved; registration does not establish a successful addition.
+
+K3's generic selectors and five retained-input jobs are implemented. The focused
+check selects all five K3 witnesses and all seventeen existing K2 witnesses with
+their original runner-row identities. Future ingestion uses the same generic
+selectors. NiFi still owns targeted addition, admission and SQL publication;
+selector success alone does not establish populated metrics.
+
+The retained-player reader also failed to revisit old substitution errors even
+when the unchanged B1 parser already reconciled the retained complete response.
+Eight documented turns now project only their resolved current census rows,
+preserving the original roster, official counts and all unrelated issues. The
+ordinary admission refresh selects those older withheld player checks once.
+This is expectation reuse over existing source and RDF, not an RML change.
+Six more turns reuse RML's existing single-batter decision instead of B1's
+duplicated administrative-prefix allowlist. All fourteen source expectations
+resolve in the focused retained-evidence check; the distinct two-PH case
+822918/48 remains withheld by the official-credit selector.
+Successful rate repairs now receive one prompt offense build before normal
+family rotation resumes; a failed build consumes that priority too.
 
 The December 3 full-season API assessment serves 2,429 regular-season games:
 seven of nineteen original leaderboards have qualified players, and only Empty

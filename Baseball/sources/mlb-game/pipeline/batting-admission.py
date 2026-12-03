@@ -162,13 +162,13 @@ def census(raw, game_pk):
                 and player in owners
                 and all(owners.get(BASE+'data/player/'+str(v),{}).get('side')==owners[player]['side']
                         for v in (new_id,old_id)))
-            # Defensive changes or a mound visit can precede a PH in the feed
-            # without a pitch or count award having begun batting. Array
-            # position is not evidence of prior batting participation.
-            neutral_prefix = all(
+            # Reuse RML's actual-participation decision, rather than a second
+            # allowlist of administrative event names before a 0-0 PH.
+            single_actual=(source['status']=='consistent' and len(actual)==1
+                and actual[0]['playerId']==str(play['matchup']['batter']['id'])
+                and actual[0]['actIri']==pa+'/batter-act')
+            neutral_prefix = single_actual and all(
                 e.get('index') == i and e.get('type') == 'action' and e.get('isPitch') is False
-                and e.get('details', {}).get('eventType') in {
-                    'pitching_substitution', 'mound_visit', 'defensive_switch', 'defensive_substitution'}
                 and e.get('details', {}).get('isInPlay') is not True
                 and e.get('details', {}).get('isBall') is not True
                 and e.get('details', {}).get('isStrike') is not True
@@ -274,7 +274,8 @@ def project_census(source, current, indices):
     projected=copy.deepcopy(source)
     projected['members']=[copy.deepcopy(new_rows.get(r['atBatIndex'],r)) for r in source['members']]
     def replaced(issue):
-        return ((issue.get('code')=='UNRESOLVED_COMPLETED_RESULT' and issue.get('atBatIndex') in selected)
+        return ((issue.get('code') in {'UNRESOLVED_COMPLETED_RESULT','OFFENSIVE_REPLACEMENT_WITHIN_TURN'}
+                    and issue.get('atBatIndex') in selected)
                 or (issue.get('code')=='PLAYER_PA_MISMATCH' and issue.get('player') in players))
     projected['issues']=[i for i in source.get('issues',[]) if not replaced(i)]
     counts=Counter(r['player'] for r in projected['members'] if r.get('resultType'))

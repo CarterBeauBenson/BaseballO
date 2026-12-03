@@ -61,7 +61,9 @@ class SourceAdmission(unittest.TestCase):
     def test_neutral_zero_count_prefix_before_pinch_hitter_is_not_mid_turn(self):
         for event_types in (['pitching_substitution'], ['mound_visit'], ['mound_visit', 'pitching_substitution'],
                             ['defensive_switch'], ['defensive_substitution'],
-                            ['defensive_switch', 'defensive_substitution', 'pitching_substitution']):
+                            ['defensive_switch', 'defensive_substitution', 'pitching_substitution'],
+                            ['pitching_substitution','runner_placed'], ['game_advisory','mound_visit'],
+                            ['game_advisory','defensive_switch','defensive_substitution','pitching_substitution']):
             doc=raw();pa=doc['liveData']['plays']['allPlays'][53]
             amount=len(event_types);ph=copy.deepcopy(pa['playEvents'][0])
             prefix=[]
@@ -75,13 +77,17 @@ class SourceAdmission(unittest.TestCase):
             pa['actionIndex']=list(range(amount))+[i+amount for i in pa['actionIndex']]
             pa['playEvents']=prefix+pa['playEvents']
             self.assertEqual(census(doc)['issues'],[],event_types)
-            for fault in ('pitch','award','count','movement','unknown','out','missing-count'):
+            # An administrative label alone is not another batter. Identity,
+            # zero-count evidence and actual participation are what qualify.
+            renamed=copy.deepcopy(doc)
+            renamed['liveData']['plays']['allPlays'][53]['playEvents'][0]['details']['eventType']='other_administrative_record'
+            self.assertEqual(census(renamed)['issues'],[])
+            for fault in ('pitch','award','count','movement','out','missing-count'):
                 changed=copy.deepcopy(doc);p=changed['liveData']['plays']['allPlays'][53];e=p['playEvents'][0]
                 if fault=='pitch':e['isPitch']=True
                 elif fault=='award':e['details']['isStrike']=True
                 elif fault=='count':e['count']['strikes']=1
                 elif fault=='movement':p['runners'][0]['details']['playIndex']=0
-                elif fault=='unknown':e['details']['eventType']='unknown'
                 elif fault=='out':e['count']['outs']+=1
                 else:e['count'].pop('balls')
                 self.assertIn('OFFENSIVE_REPLACEMENT_WITHIN_TURN',{i['code'] for i in census(changed)['issues']},fault)

@@ -6021,5 +6021,277 @@
     "notes": [
       "Engineering-only immutable PA dependency storage. Source selections, SHACL constraints and outcome decisions are unchanged. All prior valid proofs retain their original producer and bytes. A parent whose linked PA evidence changed is refused and regenerated only by its existing bounded game owner; no graph regeneration or source acquisition is requested."
     ]
+  },
+  "terminalCompoundSelection": {
+    "decision": "archive/design-records/mlb-game-terminal-compound-selection/review.json",
+    "baselineCommit": "3e52421b",
+    "previousRepair": "immutablePaDependencies",
+    "previousContextSha256": "a9578a633f1d47519f8e75e5c1f19efccb3a957dd6e651592f8653b4acb5a66f",
+    "currentContextSha256": "5c02d2d923e8ea816d3c2ba9509f8712af4915574bc02cc3cf25519dfd1cb8a9",
+    "families": {
+      "batting": {
+        "previousImplementationSha256": "b8ac6e1a8e024f52b5b8dc6715ddf24c99a5d59765458a4ab35759011a4731a4",
+        "currentImplementationSha256": "ad36f571742481b049647b61e24d52c48e1a0760244e703c253eee32d36d0b7c",
+        "reuseKind": "prior-stricter-interruption-census",
+        "intermediateImplementations": {
+          "149666c4ac0a293d15b51089e954831d83b41d01d9b0f3fe7bf98b8f683126e2": "prior-stricter-interruption-census"
+        }
+      },
+      "scoring-run": {
+        "previousImplementationSha256": "a2a64557e7d0c2dd62b838581fd7e33365a6d9b0d3c90bb76dc8658018da0202",
+        "currentImplementationSha256": "0f06e2f3b171641d3a076d3f0a71fce18bc058c9b636dc646f4595f7fb0fa2b2",
+        "reuseKind": "unchanged-proof-dependencies",
+        "intermediateImplementations": {
+          "182e6af12bfbebf7bc6659bc6c66ca74913e55fe158dabf211cb29128a452ca1": "unchanged-proof-dependencies"
+        }
+      },
+      "runner-resolution": {
+        "previousImplementationSha256": "fc0de213e6c2f03f7f574f8d492aa2f3016e2558ec0dc46cd1d2fc582f7e699d",
+        "currentImplementationSha256": "8f2a6e5bea6873ee60e9a78d5bfc8c0bde13e87fd3805ede51f175d14894ccd7",
+        "reuseKind": "unchanged-proof-dependencies",
+        "intermediateImplementations": {
+          "0df9bcd6a48b9cdb2aafa0493df880c9735535e8d31bd8fe0fda711b65f5768b": "unchanged-proof-dependencies"
+        }
+      },
+      "pitch-count": {
+        "previousImplementationSha256": "b1f8194969e29ef3909fb2b0a22963b752cf09fe9e0e374f141a9adb799147d3",
+        "currentImplementationSha256": "51c788920e25ecac49b9fa37b8d167b02c56290bb0b034c64c3f26235b6310d1",
+        "reuseKind": "unchanged-proof-dependencies",
+        "intermediateImplementations": {
+          "962555c68e45707284091314b1fc8525b1935a090d9b32f1dc150553718dc405": "unchanged-proof-dependencies"
+        }
+      },
+      "runner-boundary": {
+        "previousImplementationSha256": "e120352e3f81c1db2a5c1854556112186d53858f03c57970c478b7af7cba0b20",
+        "currentImplementationSha256": "c08ae2e658832195c42f9c3e88e290293bb67928b766494dff94adee8b2cf9f1",
+        "reuseKind": "unchanged-proof-dependencies",
+        "intermediateImplementations": {
+          "f11303a8a2849f70e0bbedd6d840172a41bf515ecce3e5376b328af4c336f98a": "unchanged-proof-dependencies"
+        }
+      },
+      "defensive": {
+        "previousImplementationSha256": "b9fcdd8a44a7b172965c59377c896d9fdaf48048f617bc1ba1b8241ab2bf8cef",
+        "currentImplementationSha256": "89ad3a12e9cbe3044cdb545d7bbcc37d0ab01c08b95034049d5db258079d1fdb",
+        "reuseKind": "unchanged-proof-dependencies",
+        "intermediateImplementations": {
+          "1f0d8a89d853b8fcf87144652e2ccd3e1f7b43bfff2f07ecec3eae13d94064f9": "unchanged-proof-dependencies"
+        }
+      }
+    },
+    "derivedProofs": {
+      "players": {
+        "currentImplementationSha256": "9a0d20a65864db999d4f58e8dc69fdcdecac8868cfd6947e19049b86f09c5d32",
+        "previousImplementationSha256s": [
+          "63685767387f78c49ca9a281a220eb112e9865b7f4091258d6338560386d983a",
+          "6eb5b95bb1407ba625cc7ab8c79b820a9c319df54f0acca68d39f192d20b4f7a",
+          "9521779b5b3afa1e5cec80b0e5dc0a11ce1bf6e720a82e4fce467bc601501345",
+          "ee47ac2a25ee6ffd539e81ad818109c930b405ee1e03a7aa2df3bb72043a6d0c",
+          "9f58d035a0d434e5bfe76349175ab08d3a7fb0ecf6d0ac637303f509aee07fb3",
+          "00f8f09956279b8bb95966515e91fbebfb555d6ef3991b0b0a64377554a8ca58",
+          "7ba7320d5c9195c49ce72758ab73c946eb7df2fcb4770750c633e12f06ba2a7e",
+          "ca31dad08c268a7fa61290b2a2e4c483970dba3f654365e1766c5faa07b32188",
+          "3329578061027f412565a856a9adb24a0ab67f546b024d5afa3b9d34deb268a6",
+          "a723e52c7401d066de4bbf6c806e5963aae7941b489d667838362c1f4bc6179f",
+          "473a63dcf30285e0e0519e2b39e59280511d7134fa68df1ffe1d30ce41aa40dd",
+          "47bd0ca37edd941dec44cdefc51b3b4fd5aab22e3e0e69fadd546add1e5b9413",
+          "60ead0fa218c5e9c5b15c4a841ef9b766bc3013fbfd3d5eabca7debed2213c49",
+          "e8a2a971b24efbbd8e606d921f1f8d0e06775e60c6fd5389d38c649e61660bd0",
+          "343befe7a01fe3da57ee7b843b909c7882390d7dbca38e0b3ba2ed916c4138aa",
+          "0ea85bfbe665fc0a4b7cff986614076bdbc4e64d726d99b48b8fb3489617c806",
+          "d2a169e02913fd13902df3a4ecb9988251619a51478c264f545079ff7447eb1a",
+          "75b8c08f446b482c66e0b3159bba776af196f8fc8c7cd25401a5e45a33d53eaa",
+          "8cb765a70f37e8dc2570cafd8ccd86a5b5cd0ab14761593d29469d7301fafe6c",
+          "9503a9efedaae32a7234d9635d511af30c0f06824376029fe99a4f302d243bfa",
+          "fe9cfe7f2defc663fc065fb567bee78c15d5e3a2be41e4e156b6107f8a6c2bc7",
+          "e4f1dca7cc98bda644809cbc6ca39ac4d5201ef16253afb0605abd2396e3c1d3",
+          "eb0b1235f409be7ada5d7363f21b1f93d6442ee3b3bca55eeed3fcd39157a1db",
+          "d6dc3c4e7ccec61482df5fea7076aeab341aa6bcede3cf090cbb5d497b752234",
+          "8d1c41bf3f91c83ad45b968c2597630699257980a73eb0dbd81332dec36d02a6",
+          "af37a2c0e325d82303bd98b5b3a4a7853a1832de4194ec40f7644f338ac9697b",
+          "f1ee38368f44ad5d5543a6d6022af4d49f2952b3e8721582efd48698b92a72b8",
+          "0591aa9fc37c993b542defee9b7a006f643e6126dbf8c514c1b4af0f48e5605f",
+          "9630ad5d1891142d65c081a0ce0844871127d41583fa4c8a3e5a9ec844c1cb37",
+          "3bdba40753642a7d6e5e4a30630d465fcc57c74c1d6a59c8b1e425291b021051",
+          "ea53cf17db11939b03f52047923fc322462b9090cc37827faf3fadf2f6b3e43d",
+          "df540b869db8c02ab3b9d58317de8fcb227c8223e0418378b53768deea48cbfd",
+          "ff3ee02cf238f48d6831fd5b60a3bee763694791d7eb9cd68432cf75e6935da9",
+          "e275ed04756c05c8fb8abed9662722ea98ab5b84601a982deba90964078943b0",
+          "eec79277b51bd8ee75abadd782b9d595e7cdde37c5305e15fef5c7162d4226e4",
+          "50aa783f28c5846f60be79dadb25ab5bf9d906bfcfa4572f3f1cf2ebfed9f08e",
+          "f6c6ab2040b1cf3a497e1445c314e15e35824dc64ce8ec666ac6a4cd463d0094"
+        ]
+      },
+      "pa": {
+        "currentImplementationSha256": "22ab87eda31605ad266c2b5e11b23ed2fcdbbcc066353254074aac890b621346",
+        "previousImplementationSha256s": [
+          "d2b0289238fc052c76d84418d6c35c325958819cc8d40069fe29d6bc8cbdddce",
+          "e42fa636889576fd94a6efe954f968893c2b3cf7027f010abe21cda3902c0aee",
+          "6f7a1b89bcdb35e9f8c3dbfec89c77adf2564af8df95db3d0e4dd8760fdba9e1",
+          "b935c134f4d360f3fe218746ffaacf562225e1ee3b04e2afb8da9677ba43f389",
+          "94d1ece87fd1806c704def4d1e1ab1e3d1f2dad0243f67a05c3107b88df0b315",
+          "ea72214244f0de97b5a420729df1a7d2929c991c6e84b0cbf31bfdcf3847ccc9",
+          "e7f06c09b92049d3cfd07414963cf70850d5885610d41ec9c6334462a9789f76",
+          "e30e9ce9475f2b83ac20006f012f7e8f2fb68247a707fe049ac6245fd7a07ce0",
+          "98d9c00deae915d9d6f19fcb3336149293625373386d15d2d331110c0f0f8c77",
+          "725b4cfd75994b22c7ab89d13f859f5cd8c87e57262eb8f3f1cc4802793fd54f",
+          "692b0798271f1363c53237a113ba570a7c346d4633f26e8ca4c26fe4ee23e3d8",
+          "174abdce90b669f67e50ef859fa98e5dbaf5c4abbf3acfaa18404f01d5ce7866",
+          "8817a0d99eda10dee596ee502fd7676ea7d7513eff4e17b119030c0d11bf871c",
+          "9c449239f98787ba2d8cdd0c9c9aec15f70258ed773940ab8da042ec10476817",
+          "267640d5196076214f7ec9b0ad954ac976554617047c8240e4cd005fb6046c0c",
+          "bbb6201c711d0ffd55f129ed0c78be81e9a15a3921dbf6eb038420b8c31195c4",
+          "e3bfc417a834bf1df788f81eb772da9ed32615b285369d550262e4f4915941a5",
+          "0307e78e35666d96b8623fce676aabb0d523191b4193b4f9dcd1de28e8516785",
+          "313d39b781b4f18dd1143cf2157e32046ee9db60bb6a39f7800042a85d602357",
+          "35b9acd9dad4814acd432930d0afab6433591855abe75c46d0df4d674a31c146",
+          "cd674a03f35fce820f3ec2f4bb40d7d3c2e2b951c898cc975a36f70d0263b128",
+          "ffbf4f7c0487ad1636c8bfae3032c11f63738b9592ea2e492c649cebd0cfdf84",
+          "ca9e059a256a0d23ee937391bffd3076170a64f88b5ab065740e6734803039e2",
+          "233815f267bb8f92a2bcd006aa74e9d0f1bb3c06c6698bff37ecdc68b687a06a",
+          "5dc50818a5a9f24c8f3b45c7c2d7c2d72eaee7a390a686cef89cc46d4c33e596",
+          "78836179c8fef71636dd00b083f3331e377aad47f97a0e419c51f080acdcffa4",
+          "84d73443f688a138975799102170d17af88e28583116fdc52837946112313544",
+          "28ac65202e48dfec58cab9807d3e101cf744b75f08031fd12c00a91e7bc39d90",
+          "4394aa6c44721748f27bb373c3c8ed5c0f119dc8df4c9a201bed18abbd86c3de",
+          "d20f35699a24ec5009e473902a6d3a690b8b93114584e3d69735ff3702aa9fe5",
+          "28ae860bd0d01aedf5545469ba19c8cc9e8c039d7b6298d7cb834af1ae16c6a2",
+          "2b5ec76b132a89331c77b48f168d37a66872d3b9f52420a4dedc76a838748651"
+        ]
+      },
+      "c2pa": {
+        "currentImplementationSha256": "a11b93bc3b650d4d267872678aac94b264dd3fa6464de223429856ee7d3ced15",
+        "previousImplementationSha256s": [
+          "598de7efd4ddb0503f947e3b6c28232b9f49378be12ed942406e8e9579732451",
+          "df69b66c1fa6cfba49a414aa3a9d898e7c56328df2548e1e30943cd93f0ce15b",
+          "42ae641e5cea4070ad951f0351f8984af55aa20ceabd6a6efaa41305a61def6a",
+          "42819ae35f0a0416906bc7a297ea191d25fc5eadf197c59617f7da8ad6c7eae7",
+          "d4a0e82332c271af33926e05138ec40d48b6217fc33615b0c4cd85a5c0610b96"
+        ]
+      },
+      "retained-batting": {
+        "currentImplementationSha256": "cc7cf903f5df19c76c5dfe6d8d35624dc087a10aa0f3df7bafbbb497c259a78b",
+        "previousImplementationSha256s": [
+          "6cd9771e78ab1d228001e709783d0fdfbccf1a34bef1d12a212459f677c4cfa7",
+          "93830c336234446d1aed479a733ca13d0ce6ff42954c48bf6ec38ee50b4b3554",
+          "697df5bcca0eaafe72ed2f9b94c423896a9893e061172debdf0073e2c4d4212a",
+          "f5fdda27e16859956529203f58f19b5b176c551f68ff26da50ab5d8140d43477",
+          "419d577535c5e230123dc6c13de9fc4b9664fde5fba2c8b1952f30020d04f3dc",
+          "e93b9cfb9cf384deb7954f56dd3f208adc0e285439bbebf4d6d54eab04662cb0",
+          "639d5b7f8878156fb069bae5c02fd70f0da3d3368b1368a57dbc432c19951c5c",
+          "8772b7763e9268fad5fd97cacfa16e8d1db8b08cabcec959129351012726e6a6",
+          "aeb4b85652358a0e5acaf1c7a53bfb6d66b6e2fee292d59950d73bc9401c0687",
+          "af822c1783cf5fe65f9481bf5abd0713c7286b0feac6244954b16d98c89337a1",
+          "4f9f6da0305a7de7ae16e1dcd97d9aa0b46237fb6958e4ccc69feb7161fd3376"
+        ]
+      }
+    },
+    "independentProofs": {
+      "batting": {
+        "currentImplementationSha256": "af536ee14c5af4ae3537e62b08847bf98c1cc27f2317f5dab0cb04da9681ab03",
+        "previous": [
+          {
+            "previousImplementationSha256": "55159c0c91f1994321a64b2e94218d06363bc9087c34a52aa226b9b3bb7e0f4f",
+            "previousSourceProducerSha256": "b8ac6e1a8e024f52b5b8dc6715ddf24c99a5d59765458a4ab35759011a4731a4",
+            "requiresOriginalAdmission": true
+          },
+          {
+            "previousImplementationSha256": "b33eec919b050f0047338c65a5ede395cc67ce8d4a56a2577621dce75cc70e58",
+            "previousSourceProducerSha256": "149666c4ac0a293d15b51089e954831d83b41d01d9b0f3fe7bf98b8f683126e2",
+            "requiresOriginalAdmission": true
+          }
+        ],
+        "requiresOriginalAdmission": true
+      },
+      "scoring-run": {
+        "currentImplementationSha256": "1a3261ee9db16cee5a1d72898826f50b14cc0b63830bf1ff674e917d91b5781e",
+        "previous": [
+          {
+            "previousImplementationSha256": "0a5c3a99a266e3a21ec6ba515f248940b695d2513a762b4c2a1789d61f367a41",
+            "previousSourceProducerSha256": "a2a64557e7d0c2dd62b838581fd7e33365a6d9b0d3c90bb76dc8658018da0202",
+            "requiresOriginalAdmission": false
+          },
+          {
+            "previousImplementationSha256": "762c7ea29c13ff7dadb81aa4a923502bfe5ede4fa267138f4b1bec0b82d80fe5",
+            "previousSourceProducerSha256": "182e6af12bfbebf7bc6659bc6c66ca74913e55fe158dabf211cb29128a452ca1",
+            "requiresOriginalAdmission": false
+          }
+        ],
+        "requiresOriginalAdmission": false
+      },
+      "runner-resolution": {
+        "currentImplementationSha256": "66e77c9462f7288a9b143a611be8a4048c444b2b88bafc4d9e64e398aba25512",
+        "previous": [
+          {
+            "previousImplementationSha256": "9b130fc0573afc8ee40cdfc1616aa9ceac55d8436f21fb5d633f0469edf52bc4",
+            "previousSourceProducerSha256": "fc0de213e6c2f03f7f574f8d492aa2f3016e2558ec0dc46cd1d2fc582f7e699d",
+            "requiresOriginalAdmission": false
+          },
+          {
+            "previousImplementationSha256": "06463955b433db3a8d184219d0da9b20854c843d9eb3b4a1a2adeac24eac0658",
+            "previousSourceProducerSha256": "0df9bcd6a48b9cdb2aafa0493df880c9735535e8d31bd8fe0fda711b65f5768b",
+            "requiresOriginalAdmission": false
+          }
+        ],
+        "requiresOriginalAdmission": false
+      },
+      "pitch-count": {
+        "currentImplementationSha256": "518c37630ee5e80d6144388572beb3df1840511874300c2af469d85ab95fd466",
+        "previous": [
+          {
+            "previousImplementationSha256": "24b701f79fb94569981c63ca649370b67e4c114358f0dff6b0bfdb74abb7abf0",
+            "previousSourceProducerSha256": "b1f8194969e29ef3909fb2b0a22963b752cf09fe9e0e374f141a9adb799147d3",
+            "requiresOriginalAdmission": false
+          },
+          {
+            "previousImplementationSha256": "0e1c028d5edbfbf3982d6d48eca6aeb9d5363a89590ed6516c35a1562dbe2fd4",
+            "previousSourceProducerSha256": "962555c68e45707284091314b1fc8525b1935a090d9b32f1dc150553718dc405",
+            "requiresOriginalAdmission": false
+          }
+        ],
+        "requiresOriginalAdmission": false
+      },
+      "runner-boundary": {
+        "currentImplementationSha256": "4decb13a8827fa23a8c33572e6e5dff71705edc2aacbf92ec1a27ada7c3266c4",
+        "previous": [
+          {
+            "previousImplementationSha256": "0efd942fdd6b92054eef82e072d37b26058b043fd4f0a807b27adaf513d4ee61",
+            "previousSourceProducerSha256": "e120352e3f81c1db2a5c1854556112186d53858f03c57970c478b7af7cba0b20",
+            "requiresOriginalAdmission": false
+          },
+          {
+            "previousImplementationSha256": "716b3efabb9a18db8c471cf74bc1f4556d7ef950bed6708989b2bce56d50b6bb",
+            "previousSourceProducerSha256": "f11303a8a2849f70e0bbedd6d840172a41bf515ecce3e5376b328af4c336f98a",
+            "requiresOriginalAdmission": false
+          }
+        ],
+        "requiresOriginalAdmission": false
+      },
+      "defensive": {
+        "currentImplementationSha256": "a813e13f518881c8d6d0af0c51e6a49a9e9ce4c1408be438d3c69112fe611fd9",
+        "previous": [
+          {
+            "previousImplementationSha256": "63b4fccb1ab68c97171b9a3710ef0b1f630abdb5d4e15b94b2386320ff503579",
+            "previousSourceProducerSha256": "b9fcdd8a44a7b172965c59377c896d9fdaf48048f617bc1ba1b8241ab2bf8cef",
+            "requiresOriginalAdmission": false
+          },
+          {
+            "previousImplementationSha256": "03811ab82136dbd36591389382345ee7dee5cacdf1fbf612e3e2d73b0bfdfe9e",
+            "previousSourceProducerSha256": "1f0d8a89d853b8fcf87144652e2ccd3e1f7b43bfff2f07ecec3eae13d94064f9",
+            "requiresOriginalAdmission": false
+          }
+        ],
+        "requiresOriginalAdmission": false
+      }
+    },
+    "battingExpectationRepair": {
+      "basis": "Reuse unchanged RML actual-batter participation at an accepted zero-zero replacement boundary and exact current B1 census decisions for retained substituted turns.",
+      "previousProducerSha256": "b8ac6e1a8e024f52b5b8dc6715ddf24c99a5d59765458a4ab35759011a4731a4",
+      "retainedProjectionProducerSha256": "149666c4ac0a293d15b51089e954831d83b41d01d9b0f3fe7bf98b8f683126e2",
+      "currentProducerSha256": "ad36f571742481b049647b61e24d52c48e1a0760244e703c253eee32d36d0b7c"
+    },
+    "notes": [
+      "K3 expands only accepted terminal compound selection. B1 reuses existing exact single-actual-batter identities and zero-zero PH boundaries; current unresolved replacements and multi-batter official-credit gaps stay withheld.",
+      "Retained expectation projection changes only selected rows after current B1 reconciliation, preserving original source identity, roster, counts and unrelated issues. Successful original proofs retain their producer and complete compatibility chain. Older affected negative proofs refresh through their existing owner; no graph regeneration follows fingerprint drift."
+    ]
   }
 }

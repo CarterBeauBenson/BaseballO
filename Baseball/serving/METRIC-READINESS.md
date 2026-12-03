@@ -28,6 +28,28 @@ publication freshness. It does not change the measured counts below. NiFi's
 `serving/dashboard-current.json` contains the independently published snapshots.
 The UI reads those prepared snapshots and labels retained results explicitly.
 
+## December 3: resumed delivery, with Offensive Reach first
+
+The last verified full-season API result still serves the retained October 13
+offense publication: 2,429 regular-season games, 662 Empty Games players and
+11,757 Empty Games, with no population exclusions. Offensive Reach has 210
+scored players, 23 qualified players and 452 excluded players. It is unfinished.
+The qualification rule remains a PA in at least 40% of selected team games;
+Empty Games has no participation minimum.
+
+The [active delivery work](../ROADMAP.md#offensive-reach-delivery-work-december-3)
+tracks reader corrections, approved K2/A2/K3 source additions, official-PA
+checks and the SQL publication repair. Those changes do not establish a new
+population until NiFi publishes it. Its existing owner is processing the work;
+the prior complete Empty Games result remains available during that process.
+
+The separate [Jimmy reference scorecard](JIMMY-SCORECARD.md) is available at
+`http://127.0.0.1:4173/jimmy-scorecard`: ten named players and 35 entered source
+rows, with attributed calculations and source-cell explanations. It reproduces
+the published example, not an automated season population. The user chose to
+keep Jimmy's definitions faithful while finishing BaseballO's existing metrics;
+unverified Jimmy scoring rules remain documented rather than guessed.
+
 ## October 13 at 12:47 UTC: 40% batting-game qualification is live
 
 The [approved participation rule](../archive/design-records/batting-game-qualification-2026-10-13/README.md)

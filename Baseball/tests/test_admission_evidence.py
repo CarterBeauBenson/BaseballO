@@ -203,6 +203,43 @@ class AdmissionEvidence(unittest.TestCase):
         old['implementationSha256']=owner.fingerprint()
         self.assertFalse(owner.needs_compound_refresh(old))
 
+    def test_retained_replacement_reuses_only_b1_resolved_turns(self):
+        owner=E.PLAYER_PARTICIPATION
+        issues=[dict(code='OFFENSIVE_REPLACEMENT_WITHIN_TURN',atBatIndex=i,eventIndex=2) for i in (1,2)]
+        old=dict(implementationSha256='earlier',eligiblePlayers=[],rosterComplete=True,
+            players=[dict(status='withheld',issues=issues)])
+        self.assertTrue(owner.needs_compound_refresh(old))
+        with tempfile.TemporaryDirectory() as temp:
+            state=Path(temp);promotion=dict(gamePk='1',rawSha256='original',authoritativeRdfSha256='rdf')
+            game=owner.B.BASE+'data/game/1';player=owner.B.BASE+'data/player/1'
+            source=dict(gamePk='1',game=game,sourceSha256='original',sourceConsistency='consistent',
+                implementationSha256='original-producer',status='withheld',interrupted=[],issues=issues,
+                roster=[dict(player=player,team='team',side='home',officialPA=2)],
+                members=[dict(pa=game+'/plate-appearance/'+str(i),player=player,atBatIndex=i,
+                    eventType='single',resultType=owner.B.BASE+'SingleProcess') for i in (1,2)])
+            path=state/'pipeline/evidence/mlb-game/1/old/batting.json'
+            E.atomic(path.with_suffix('.source.json'),source)
+            E.atomic(path,dict(gamePk='1',sourceSha256='original',authoritativeRdfSha256='rdf',
+                implementationSha256=owner.B.fingerprint(),sourceCensusSha256=E.sha(path.with_suffix('.source.json'))))
+            marker=dict(battingAdmission=str(path),battingAdmissionSha256=E.sha(path))
+            raw=state/'retained.json';E.atomic(raw,{'gamePk':1})
+            current=dict(source,sourceSha256=E.sha(raw),issues=[issues[1]])
+            with patch.object(E,'checked_marker',return_value=marker), \
+                 patch.object(E,'retained_raw_witness',return_value=dict(path=str(raw),sha256=E.sha(raw))), \
+                 patch.object(owner.B,'census',return_value=current):
+                projected,witness=owner.retained_source(E,state,promotion)
+            self.assertEqual(projected['issues'],[issues[1]])
+            self.assertEqual(projected['retainedCensusProjection']['indices'],[1])
+            self.assertEqual(projected['roster'],source['roster'])
+            self.assertEqual(projected['members'],source['members'])
+            self.assertEqual(projected['sourceSha256'],'original')
+            self.assertEqual(projected['implementationSha256'],'original-producer')
+            self.assertEqual(witness['additionalSourceEvidence']['sha256'],E.sha(raw))
+            with self.assertRaisesRegex(ValueError,'unresolved source observations'):
+                owner.B.project_census(source,current,{2})
+        old['implementationSha256']=owner.fingerprint()
+        self.assertFalse(owner.needs_compound_refresh(old))
+
     def test_ambiguous_roster_does_not_starve_independent_families_or_become_admitted(self):
         with tempfile.TemporaryDirectory() as temp:
             state=Path(temp);promotion=dict(gamePk='1',promotionManifestSha256='promotion')

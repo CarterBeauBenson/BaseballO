@@ -12,6 +12,9 @@ W=importlib.util.module_from_spec(spec);spec.loader.exec_module(W)
 ROOT=W.ROOT
 DECISION='archive/design-records/mlb-game-strikeout-double-play/review.json'
 COMPLETION_DECISION='archive/design-records/mlb-game-compound-selection-completion/review.json'
+TERMINAL_DECISION='archive/design-records/mlb-game-terminal-compound-selection/review.json'
+SACRIFICE_DECISION='archive/design-records/mlb-game-empty-game-final-boundaries/review.json'
+SOURCE_RECOVERY='archive/design-records/metric-repair-scope-2026-09-30/answers.md'
 CASES={'823327':(46,802139),'823489':(6,641355),'824301':(40,672695),
        '824302':(17,694249),'824866':(42,663886)}
 FOLLOWUP=HERE/'compound-repair-candidates.json'
@@ -43,13 +46,27 @@ def completed(previous,game_pk):
 def decisions(game_pk):
     result=dict(decision=DECISION)
     if game_pk not in CASES:result['scopeDecision']=W.read(FOLLOWUP)['scopeDecision']
-    if retained_hashes(game_pk):result['selectionDecision']=COMPLETION_DECISION
+    selected={row.get('selectionDecision') for row in W.read(FOLLOWUP)['cases'] if row['gamePk']==game_pk}
+    if COMPLETION_DECISION in selected:result['selectionDecision']=COMPLETION_DECISION
+    if TERMINAL_DECISION in selected:result['terminalSelectionDecision']=TERMINAL_DECISION
+    if any(row['gamePk']==game_pk and row.get('sourceEventType')=='sac_fly_double_play'
+            for row in W.read(FOLLOWUP)['cases']):result['sacrificeFlyDecision']=SACRIFICE_DECISION
     return result
 
 
 def retained_hashes(game_pk):
     return {row['retainedSourceSha256'] for row in W.read(FOLLOWUP)['cases']
-        if row['gamePk']==game_pk and row.get('selectionDecision')==COMPLETION_DECISION}
+        if row['gamePk']==game_pk and row.get('selectionDecision') in {COMPLETION_DECISION,TERMINAL_DECISION}}
+
+
+def retained_label(game_pk):
+    return 'K3' if any(row['gamePk']==game_pk and row.get('selectionDecision')==TERMINAL_DECISION
+        for row in W.read(FOLLOWUP)['cases']) else 'K2'
+
+
+def recovery_rows(game_pk):
+    return [row for row in W.read(FOLLOWUP)['cases'] if row['gamePk']==game_pk
+        and row.get('sourceRecoveryDecision')==SOURCE_RECOVERY]
 
 
 def approved(game_pk):
@@ -61,7 +78,7 @@ def select(raw,game_pk):
     approved(game_pk)
     pinned=retained_hashes(game_pk)
     if pinned and hashlib.sha256(raw).hexdigest() not in pinned:
-        raise ValueError('K2 input differs from the accepted retained response')
+        raise ValueError(retained_label(game_pk)+' input differs from the accepted retained response')
     doc=json.loads(raw)
     if str(doc.get('gamePk'))!=game_pk:raise ValueError('K1 response game differs')
     source=W.C.B.SOURCE.reconcile(raw,game_pk)
@@ -72,7 +89,18 @@ def select(raw,game_pk):
         plays=[p for p in doc['liveData']['plays']['allPlays'] if p['atBatIndex']==pa]
         if len(plays)!=1 or plays[0]['matchup']['batter']['id']!=batter:
             raise ValueError('K1 selected participant or PA changed')
-        parts=C.compound_double_play_parts(plays[0])
+        expected=next((r['sourceEventType'] for r in recovery_rows(game_pk) if r['atBatIndex']==pa),None)
+        if expected is not None and plays[0]['result']['eventType']!=expected:
+            raise ValueError('Recovered compound classification differs from the recorded turn')
+        if expected is not None:
+            # These three recovery jobs retain EG6C's original source boundary.
+            # K3's five retrospective cases do not authorize filtering earlier
+            # runner rows from another historical play.
+            events=plays[0].get('playEvents',[])
+            if not events or any(r.get('details',{}).get('playIndex')!=events[-1].get('index')
+                    for r in plays[0].get('runners',[])):
+                raise ValueError('Recovered sacrifice-fly PA '+str(pa)+' needs K3 terminal-row filtering outside this recovery scope')
+        parts=C.compound_double_play_parts(plays[0],document=doc)
         if len(parts)!=2:raise ValueError('K1 selected compound play is unsupported: '+str(pa))
         selections.append(dict(pa=game+'/plate-appearance/'+str(pa),
             result=game+'/plate-appearance/'+str(pa)+'/result',parts=parts,
@@ -80,7 +108,9 @@ def select(raw,game_pk):
     selected=dict(gamePk=game_pk,plateAppearances=selections,
         parts=[part for selection in selections for part in selection['parts']],
         sourceSha256=hashlib.sha256(raw).hexdigest())
-    if pinned:selected['battingCensus']=W.C.B.census(raw,game_pk)
+    # Every selected sacrifice-fly repair needs its reconciled B1 expectation
+    # retained before raw retirement, including separately authorized recovery.
+    if pinned or any(s['sacrificeFly'] for s in selections):selected['battingCensus']=W.C.B.census(raw,game_pk)
     return selected
 
 
@@ -170,9 +200,9 @@ def acquire(state,game_pk):
         if not source.is_file() or W.sha(source)!=witness['sha256']:
             raise ValueError('K1 retained acquisition changed')
         if pinned and witness['sha256'] not in pinned:
-            raise ValueError('K2 retained acquisition is outside the accepted source hashes')
+            raise ValueError(retained_label(game_pk)+' retained acquisition is outside the accepted source hashes')
         return witness
-    retained=None;url=f'https://statsapi.mlb.com/api/v1.1/game/{game_pk}/feed/live'
+    retained=None;attempt=None;url=f'https://statsapi.mlb.com/api/v1.1/game/{game_pk}/feed/live'
     if source.is_file():
         raw=source.read_bytes()  # Resume an interrupted copy/acquisition.
         retained=dict(path=str(source),sha256=W.sha(source))
@@ -185,30 +215,55 @@ def acquire(state,game_pk):
         if candidates:
             raw=candidates[0].read_bytes();retained=dict(path=str(candidates[0]),sha256=hashlib.sha256(raw).hexdigest())
         else:
-            if pinned:raise ValueError('K2 approved retained input is unavailable; acquisition is outside this scope')
+            if pinned:raise ValueError(retained_label(game_pk)+' approved retained input is unavailable; acquisition is outside this scope')
+            recovery=recovery_rows(game_pk)
+            if recovery:
+                # Standing September 30 authority, separate from K2's retained-
+                # input package. A worker fingerprint change cannot reset GETs.
+                directory.mkdir(parents=True,exist_ok=True)
+                attempts_path=directory/'acquisition-attempts.json'
+                identity=dict(gamePk=game_pk,selectedTurns=[list(v) for v in cases()[game_pk]],
+                    sourceRecoveryDecision=SOURCE_RECOVERY)
+                attempts=W.read(attempts_path) if attempts_path.is_file() else dict(identity,attempts=[])
+                if any(attempts.get(k)!=v for k,v in identity.items()):
+                    raise ValueError('Compound source recovery attempt scope changed')
+                if len(attempts['attempts'])>=2:raise ValueError('Compound recovery exhausted its two network attempts')
+                attempt=dict(number=len(attempts['attempts'])+1,startedAtUtc=W.TX.now(),status='started')
+                attempts['attempts'].append(attempt);W.atomic(attempts_path,attempts)
             request=urllib.request.Request(url,headers={'Accept':'application/json'})
-            with urllib.request.urlopen(request,timeout=60) as response:raw=response.read()
+            try:
+                with urllib.request.urlopen(request,timeout=60) as response:raw=response.read()
+            except OSError as error:
+                if attempt is not None:
+                    attempt.update(status='failed',error=str(error),finishedAtUtc=W.TX.now());W.atomic(attempts_path,attempts)
+                raise
     if pinned and hashlib.sha256(raw).hexdigest() not in pinned:
-        raise ValueError('K2 interrupted input differs from the accepted retained response')
+        raise ValueError(retained_label(game_pk)+' interrupted input differs from the accepted retained response')
     doc=json.loads(raw)
     if str(doc.get('gamePk'))!=game_pk:raise ValueError('Acquired source identity differs')
     directory.mkdir(parents=True,exist_ok=True)
-    # A hash-named temporary file is replaced atomically; no existing raw bytes
+    # A sibling temporary file is replaced atomically; no existing raw bytes
     # are rewritten, including an acquisition interrupted before its manifest.
     if source.exists():
         if source.read_bytes()!=raw:raise ValueError('K1 interrupted acquisition retained different source bytes')
     else:
-        temporary=directory/'input.pending';temporary.write_bytes(raw);temporary.replace(source)
+        W.TX.atomic_bytes(source,raw)
     witness=dict(kind='retained-response-copy' if retained else 'targeted-reacquisition',path=str(source),sha256=W.sha(source),
         url=url,gamePk=game_pk,**decisions(game_pk),acquiredAtUtc=W.TX.now())
     if retained:witness['retainedSource']=retained
+    if recovery_rows(game_pk):witness['sourceRecoveryDecision']=SOURCE_RECOVERY
     if game_pk not in CASES:witness['repairManifestSha256']=W.sha(FOLLOWUP)
-    W.atomic(manifest,witness);return witness
+    W.atomic(manifest,witness)
+    if attempt is not None:
+        attempt.update(status='retained',sha256=witness['sha256'],finishedAtUtc=W.TX.now());W.atomic(attempts_path,attempts)
+    return witness
 
 
 def fingerprint():
     return hashlib.sha256(Path(__file__).read_bytes()+FOLLOWUP.read_bytes()+SHAPE.read_bytes()+W.fingerprint().encode()
-        +(ROOT/DECISION).read_bytes()+(ROOT/COMPLETION_DECISION).read_bytes()).hexdigest()
+        +(ROOT/DECISION).read_bytes()+(ROOT/COMPLETION_DECISION).read_bytes()
+        +(ROOT/TERMINAL_DECISION).read_bytes()+(ROOT/SACRIFICE_DECISION).read_bytes()
+        +(ROOT/SOURCE_RECOVERY).read_bytes()).hexdigest()
 
 
 def next_game(state):

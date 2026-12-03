@@ -302,7 +302,101 @@ def runner_episode_evidence(play: dict, at_bat_index: str) -> dict[str, list[dic
     return products
 
 
-def compound_double_play_parts(play: dict) -> list[dict]:
+def compound_terminal_rows(play):
+    """K3A: retain row identities while reconciling earlier running actions."""
+    events, rows = play.get('playEvents', []), play.get('runners', [])
+    indices = [event.get('index') for event in events]
+    if (not events or any(type(i) is not int for i in indices)
+            or indices != sorted(set(indices))): return None
+    grouped = defaultdict(list)
+    for index, row in enumerate(rows):
+        event_index = row.get('details', {}).get('playIndex')
+        if type(event_index) is not int or event_index not in indices: return None
+        grouped[event_index].append((index, row))
+    terminal = events[-1]
+    if not any(grouped[index] for index in indices[:-1]):
+        return grouped[terminal['index']]
+    outs = events[0].get('count', {}).get('outs')
+    if type(outs) is not int or not 0 <= outs <= 2: return None
+    positions = {}
+    independent = {'pickoff_1b', 'pickoff_2b', 'pickoff_3b',
+                   'stolen_base_2b', 'stolen_base_3b', 'stolen_base_home'}
+    for position, event in enumerate(events[:-1]):
+        selected = grouped[event['index']]
+        after = event.get('count', {})
+        if not selected:
+            if after.get('outs') != outs: return None
+            continue
+        before = events[position-1].get('count', {}) if position else {}
+        players = [row.get('details', {}).get('runner', {}).get('id') for _, row in selected]
+        if (not position or before.get('outs') != outs or len(set(players)) != len(players)
+                or any(type(player) is not int for player in players)
+                or any(row.get('details', {}).get('eventType') not in independent for _, row in selected)
+                or counted_foul_running_prefix(None, play, event,
+                    (before.get('balls'), before.get('strikes'))) is None): return None
+        for _, row in selected:
+            player = row['details']['runner']['id']; movement = row['movement']
+            if player in positions and positions[player] != movement.get('start'): return None
+            if movement.get('start') not in {'1B', '2B', '3B'}: return None
+            positions[player] = 'terminated' if movement['isOut'] or movement['end']=='score' else movement['end']
+        outs = after['outs']
+    if terminal.get('count', {}).get('outs') != outs: return None
+    final = grouped[terminal['index']]
+    for player, base in positions.items():
+        following = [row for _, row in final if row.get('details', {}).get('runner', {}).get('id') == player]
+        if following and (base == 'terminated' or sum(row.get('movement', {}).get('start') == base for row in following) != 1):
+            return None
+    return final
+
+
+def compound_steal_out_chain(play, terminal_rows, running, description, strikeout, document):
+    """K3B's explicit steal-to-second then caught-at-third history pattern."""
+    if document is None or len(terminal_rows) != 3: return False
+    other = running['details']['runner']; player = str(other['id'])
+    safe = [(i, row) for i, row in terminal_rows if row.get('movement', {}).get('isOut') is False]
+    if len(safe) != 1: return False
+    index, row = safe[0]; movement, detail = row['movement'], row.get('details', {})
+    if (detail.get('runner', {}).get('id') != other['id'] or detail.get('eventType') != 'stolen_base_2b'
+            or movement.get('start') != '1B' or movement.get('end') != '2B'
+            or movement.get('outNumber') is not None or detail.get('isScoringEvent') is not False
+            or running['details'].get('eventType') != 'caught_stealing_3b'
+            or running['movement'].get('start') != '2B' or running['movement'].get('outBase') != '3B'):
+        return False
+    narrative = strikeout + r'\.\s+' + re.escape(other['fullName']) + r' steals(?: \(\d+\))? 2nd base\.'
+    if re.fullmatch(narrative, description.strip(), flags=re.I) is None: return False
+    history = document.get(CONTEXT_KEY, {}).get('runnerHistoryReconciliation')
+    if history is None:
+        history = personal_runner_histories(json.dumps(document).encode())
+    about = play['about']; pa = str(play['atBatIndex']); terminal = play['playEvents'][-1]
+    halves = [half for half in history.get('halves', [])
+              if half['inning'] == about['inning'] and half['half'] == about['halfInning']]
+    if (history.get('sourceConsistency') != 'consistent' or len(halves) != 1
+            or halves[0].get('status') != 'reconciled' or halves[0].get('issues')): return False
+    histories = [item for item in history.get('histories', []) if item.get('runnerId') == player
+        and item.get('inning') == str(about['inning']) and item.get('half') == about['halfInning']
+        and item.get('terminal') == 'out' and item.get('terminationAnchor') == terminal['playId']]
+    if len(histories) != 1: return False
+    out_index = next(i for i, candidate in terminal_rows if candidate is running)
+    expected = [dict(atBatIndex=pa, runnerIndex=str(i), runnerId=player, resolutionKind=kind)
+                for i, kind in ((index, 'advance'), (out_index, 'out'))]
+    episodes = histories[0].get('episodes', [])
+    positions = [i for i, episode in enumerate(episodes) if episode == expected[0]]
+    if len(positions) != 1 or positions[0] == 0: return False
+    position = positions[0]
+    if episodes[position:] != expected: return False
+    prior = episodes[position-1]
+    plays = [item for item in document.get('liveData', {}).get('plays', {}).get('allPlays', [])
+             if str(item.get('atBatIndex')) == prior.get('atBatIndex')]
+    if len(plays) != 1: return False
+    try: prior_row = plays[0]['runners'][int(prior['runnerIndex'])]
+    except (IndexError, KeyError, ValueError, TypeError): return False
+    return (prior_row.get('details', {}).get('runner', {}).get('id') == other['id']
+        and prior_row.get('movement', {}).get('isOut') is False and prior_row['movement'].get('end') == '1B'
+        and (plays[0]['atBatIndex'] < play['atBatIndex'] or
+             (plays[0]['atBatIndex'] == play['atBatIndex'] and prior_row['details'].get('playIndex', terminal['index']) < terminal['index'])))
+
+
+def compound_double_play_parts(play: dict, *, document=None) -> list[dict]:
     """K1: reconcile the compound whole with two existing counted outs.
 
     This selects existing result/out identities, never a Strikeout constituent
@@ -331,6 +425,14 @@ def compound_double_play_parts(play: dict) -> list[dict]:
                 and terminal.get('index') not in reviews['events'])):
         return []
     outs = [(i, row) for i, row in enumerate(runners) if row.get('movement', {}).get('isOut') is True]
+    terminal_rows = None
+    # Preserve K1's existing two-terminal-out branch, including other safe
+    # movements. Reconcile earlier rows only when K3 must isolate a final play
+    # or use one of its newly reviewed narrative/chain branches.
+    if len(outs) != 2 or any(row.get('details', {}).get('playIndex') != terminal.get('index') for _, row in outs):
+        terminal_rows = compound_terminal_rows(play)
+        if terminal_rows is None: return []
+        outs = [(i, row) for i, row in terminal_rows if row.get('movement', {}).get('isOut') is True]
     batter = play.get('matchup', {}).get('batter', {})
     if len(outs) != 2 or len({r.get('details', {}).get('runner', {}).get('id') for _, r in outs}) != 2:
         return []
@@ -350,35 +452,54 @@ def compound_double_play_parts(play: dict) -> list[dict]:
     names = [batter.get('fullName'), other.get('fullName')]
     if not all(isinstance(n, str) and n.strip() for n in names):
         return []
-    # Bound the accepted selector to explicit K-and-caught-stealing wording.
-    narrative = (re.escape(names[0]) + r' (?:strikes out (?:swinging|looking|on a foul tip)|called out on strikes) and '
-                 + re.escape(names[1]) + r' caught stealing (?:2nd|3rd|home)(?:[, .]|$)')
+    strikeout = re.escape(names[0]) + r' (?:strikes out (?:swinging|looking|on a foul tip)|called out on strikes)'
+    narrative = strikeout + r' and ' + re.escape(names[1]) + r' caught stealing (?:2nd|3rd|home)(?:[, .]|$)'
     description=result.get('description','')
     if reviews.get('accountedFieldReview'):
         while REVIEW_DESCRIPTION.match(description):
             description=REVIEW_DESCRIPTION.sub('',description,count=1).strip()
     elif reviews['events']:
         description=REVIEW_DESCRIPTION.sub('',description,count=1).strip()
-    if not re.match(narrative, description, flags=re.I):
-        return []
-    if (re.match(re.escape(names[0])+r' strikes out on a foul tip and ',description,flags=re.I)
+    if (re.match(re.escape(names[0])+r' strikes out on a foul tip(?: and |[,.])',description,flags=re.I)
             and terminal.get('details',{}).get('call',{}).get('code')!='T'):
         return []
-    if running[0]['details'].get('eventType') not in {'caught_stealing_2b', 'caught_stealing_3b', 'caught_stealing_home'}:
-        return []
+    runner = running[0]; kind = runner['details'].get('eventType')
+    joined = (re.match(narrative, description, flags=re.I) is not None
+              and kind in {'caught_stealing_2b', 'caught_stealing_3b', 'caught_stealing_home'})
+    if joined:
+        return [dict(atBatIndex=str(play['atBatIndex']), runnerIndex=str(i),
+                     runnerId=str(r['details']['runner']['id'])) for i, r in outs]
+    if terminal_rows is None:
+        terminal_rows = compound_terminal_rows(play)
+        if terminal_rows is None: return []
+    pickoff_base = {'pickoff_1b': ('1B', '1st'), 'pickoff_2b': ('2B', '2nd'), 'pickoff_3b': ('3B', '3rd')}.get(kind)
+    pickoff = (pickoff_base is not None and runner['movement'].get('start') == pickoff_base[0]
+        and runner['movement'].get('outBase') == pickoff_base[0]
+        and re.match(strikeout+r' and '+re.escape(names[1])+r' (?:was )?picked off '+pickoff_base[1]+r'(?:[, .]|$)',
+                     description, flags=re.I) is not None)
+    out_base = {'1B': '1st', '2B': '2nd', '3B': '3rd', 'score': 'home'}.get(runner['movement'].get('outBase'))
+    interference = (out_base is not None and kind == 'strikeout_double_play'
+        and batting[0]['details'].get('eventType') == 'strikeout_double_play'
+        and re.fullmatch(strikeout+r', catcher [\w .\'-]+\.\s+'+re.escape(names[1])+r' out at '+out_base+r'\.\s+'
+            +re.escape(names[0])+r' out on batter interference\.', description.strip(), flags=re.I) is not None)
+    if not ((len(terminal_rows) == 2 and (pickoff or interference))
+            or compound_steal_out_chain(play, terminal_rows, runner, description, strikeout, document)): return []
     return [dict(atBatIndex=str(play['atBatIndex']), runnerIndex=str(i),
                  runnerId=str(r['details']['runner']['id'])) for i, r in outs]
 
 
 def sacrifice_fly_double_play_parts(play):
     """EG6: explicit compound scoring result, counted run and two numbered outs."""
-    events=play.get('playEvents',[]);rows=play.get('runners',[])
+    events=play.get('playEvents',[])
     if (play.get('about',{}).get('isComplete') is not True or not events
             or accounted_runner_history_reviews(play)['issues']):return []
     contacts=[e for e in events if e.get('isPitch') is True and e.get('details',{}).get('isInPlay') is True]
     if len(contacts)!=1:return []
     terminal=contacts[0];before=terminal.get('count',{}).get('outs');after=play.get('count',{}).get('outs')
-    outs=[(i,r) for i,r in enumerate(rows) if r.get('movement',{}).get('isOut') is True]
+    terminal_rows=compound_terminal_rows(play)
+    if terminal_rows is None:return []
+    rows=[row for _,row in terminal_rows]
+    outs=[(i,r) for i,r in terminal_rows if r.get('movement',{}).get('isOut') is True]
     runs=[r for r in rows if r.get('movement',{}).get('end')=='score' and r['movement'].get('isOut') is False
           and r.get('details',{}).get('isScoringEvent') is True]
     if (terminal is not events[-1] or not SAFE_IRI_SEGMENT.fullmatch(str(terminal.get('playId') or ''))
@@ -3701,7 +3822,7 @@ def main() -> None:
 
     root_context['pitcherRoleBearers'] = [dict(playerId=pid) for pid in sorted(pitcher_role_ids)]
     metric_pitch_context(document)
-    root_context['compoundDoublePlayParts'] = [part for play in plays for part in compound_double_play_parts(play)]
+    root_context['compoundDoublePlayParts'] = [part for play in plays for part in compound_double_play_parts(play, document=document)]
     previous_defense = None
     if args.previous_defensive_evidence:
         previous_manifest = json.loads(args.previous_defensive_evidence.read_text(encoding='utf-8-sig'))

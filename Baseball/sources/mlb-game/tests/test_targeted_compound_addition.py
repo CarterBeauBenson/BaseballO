@@ -1,6 +1,7 @@
 """K1 preserves existing identities and rejects mismatched out evidence."""
 import copy
 import importlib.util
+import io
 import json
 import tempfile
 import unittest
@@ -21,6 +22,78 @@ def fixture():
 
 
 class CompoundAddition(unittest.TestCase):
+    def test_k3_retained_scope_and_separate_recovery_inventory(self):
+        expected={'822981':(47,676356),'823289':(34,694362),'823398':(5,696285),
+            '823542':(29,665862),'823770':(19,668930)}
+        for pk,turn in expected.items():
+            self.assertIn(turn,K.cases()[pk])
+            self.assertEqual(K.decisions(pk)['terminalSelectionDecision'],K.TERMINAL_DECISION)
+            self.assertTrue(K.retained_hashes(pk))
+            self.assertEqual(K.recovery_rows(pk),[])
+        for pk,turn in {'824311':(38,691023),'824533':(15,624585),'825039':(56,814439)}.items():
+            self.assertEqual(K.cases()[pk],[turn])
+            self.assertEqual(K.retained_hashes(pk),set())
+            self.assertEqual(K.recovery_rows(pk)[0]['sourceRecoveryDecision'],K.SOURCE_RECOVERY)
+            self.assertEqual(K.decisions(pk)['sacrificeFlyDecision'],K.SACRIFICE_DECISION)
+            self.assertNotIn('selectionDecision',K.decisions(pk))
+            self.assertNotIn('terminalSelectionDecision',K.decisions(pk))
+
+    def test_k3_missing_changed_or_manifest_pinned_inputs_never_acquire(self):
+        with tempfile.TemporaryDirectory() as directory,patch.object(K.urllib.request,'urlopen',
+                side_effect=AssertionError('K3 must not acquire')):
+            state=Path(directory)
+            for pk in ('822981','823289','823398','823542','823770'):
+                with patch.object(K,'ROOT',state/'repo'),patch.object(K,'approved'), \
+                        self.assertRaisesRegex(ValueError,'K3 approved retained input is unavailable'):
+                    K.acquire(state,pk)
+                path=K.input_directory(state,pk)/'input.json';path.parent.mkdir(parents=True)
+                path.write_text('{}')
+                with self.assertRaisesRegex(ValueError,'K3 interrupted input differs'):
+                    K.acquire(state,pk)
+                K.W.atomic(path.with_name('acquisition.json'),dict(path=str(path),sha256=K.W.sha(path)))
+                with self.assertRaisesRegex(ValueError,'K3 retained acquisition is outside'):
+                    K.acquire(state,pk)
+
+    def test_separate_sacrifice_recovery_reuses_bytes_and_bounds_failed_fetches(self):
+        with tempfile.TemporaryDirectory() as directory:
+            state=Path(directory);raw=b'{"gamePk":824311}'
+            with patch.object(K.urllib.request,'urlopen',side_effect=[OSError('disconnect'),io.BytesIO(raw)]) as http:
+                with self.assertRaisesRegex(OSError,'disconnect'):K.acquire(state,'824311')
+                witness=K.acquire(state,'824311')
+                self.assertEqual(witness['sourceRecoveryDecision'],K.SOURCE_RECOVERY)
+                self.assertEqual(K.acquire(state,'824311'),witness)
+                self.assertEqual(http.call_count,2)
+                self.assertEqual(Path(witness['path']).read_bytes(),raw)
+            with patch.object(K.urllib.request,'urlopen',side_effect=OSError('disconnect')) as http:
+                for _ in range(2):
+                    with self.assertRaises(OSError):K.acquire(state,'824533')
+                with patch.object(K,'fingerprint',return_value='changed-worker'), \
+                        self.assertRaisesRegex(ValueError,'two network attempts'):
+                    K.acquire(state,'824533')
+                self.assertEqual(http.call_count,2)
+
+    def test_unpinned_sacrifice_retains_census_and_passes_complete_document(self):
+        raw=(ROOT/'data/raw/samples/2026-08-10/822780.json').read_bytes()
+        with patch.object(K,'retained_hashes',return_value=set()), \
+                patch.object(K.C,'compound_double_play_parts',wraps=K.C.compound_double_play_parts) as selector:
+            selected=K.select(raw,'822780')
+        self.assertIn('battingCensus',selected)
+        self.assertEqual(selector.call_args.kwargs['document'],json.loads(raw))
+        self.assertEqual(selected['battingCensus']['sourceSha256'],K.W.sha(ROOT/'data/raw/samples/2026-08-10/822780.json'))
+
+    def test_recovery_keeps_prior_eg6_boundary_without_k3_filtering(self):
+        raw=(ROOT/'data/raw/samples/2026-08-10/822780.json').read_bytes()
+        recovery=[dict(atBatIndex=54,sourceEventType='sac_fly_double_play')]
+        with patch.object(K,'retained_hashes',return_value=set()),patch.object(K,'recovery_rows',return_value=recovery):
+            self.assertTrue(K.select(raw,'822780')['plateAppearances'][0]['sacrificeFly'])
+            document=json.loads(raw);play=next(p for p in document['liveData']['plays']['allPlays'] if p['atBatIndex']==54)
+            play['runners'][0]['details']['playIndex']=play['playEvents'][-1]['index']-1
+            with patch.object(K.W.C.B.SOURCE,'reconcile',return_value={'blockingIssues':[]}), \
+                    patch.object(K.C,'compound_double_play_parts') as selector, \
+                    self.assertRaisesRegex(ValueError,'outside this recovery scope'):
+                K.select(json.dumps(document).encode(),'822780')
+            selector.assert_not_called()
+
     def test_k2_completed_field_reviews_and_foul_tip_keep_terminal_requirements(self):
         play=fixture()['liveData']['plays']['allPlays'][22]
         expected=K.C.compound_double_play_parts(play)
@@ -66,9 +139,9 @@ class CompoundAddition(unittest.TestCase):
         self.assertEqual(provenance['sourceSha256'],selected['sourceSha256'])
         self.assertEqual(provenance['selectionDecision'],K.COMPLETION_DECISION)
 
-    def test_k2_proof_bridge_keeps_exact_original_producers(self):
+    def test_compound_proof_bridge_keeps_exact_original_producers(self):
         evidence=K.W.C.B.module(K.HERE/'admission-evidence.py','k2_proof_compatibility')
-        bridge=evidence.read(evidence.COMPATIBILITY_PATH)['compoundSelectionCompletion']
+        bridge=evidence.read(evidence.COMPATIBILITY_PATH)['terminalCompoundSelection']
         self.assertEqual(evidence.sha(ROOT/'scripts/pipeline/prepare-rml-context.py'),bridge['currentContextSha256'])
         for family,entry in bridge['families'].items():
             adapter=evidence.module(K.HERE/(family+'-admission.py'),'k2_'+family.replace('-','_'))

@@ -217,7 +217,10 @@
       "retainedCensusSha256": "00cabf7df6eecd1dda9d57d8bb68ef6122d8c7edab8d66687f22061b890c7276",
       "originalSourceSha256": "f3988be97cbd8b5d1db9d98b599af313ec5c0eba45e4d586711d6ee14a3479eb",
       "recordedFailure": "PLAYER_GRAPH_CONFORMANCE: retained SPARQL result has BaseballInstitutionalProcess but lacks DoublePlayProcess",
-      "requiredDependencies": "Both existing out identities, participants and adjudications must pass the unchanged compound-result SHACL before promotion."
+      "requiredDependencies": "Both existing out identities, participants and adjudications must pass the unchanged compound-result SHACL before promotion.",
+      "selectionDecision": "archive/design-records/mlb-game-terminal-compound-selection/review.json",
+      "selectionSlice": "K3A",
+      "retainedSourceSha256": "339e1239410451fedcc01f00482f2b5b79a003f07130bb7537d5421d24c77208"
     },
     {
       "gamePk": "822988",
@@ -351,7 +354,10 @@
       "retainedCensusSha256": "e33d1924b0efc77cb72cd9637bed796c64db37be1781f5c9054421abac5d4a5d",
       "originalSourceSha256": "ae88ad369e7dfb74804dae0243d379a4d587fff733adcb9d0294d9d5ab28b550",
       "recordedFailure": "PLAYER_GRAPH_CONFORMANCE: retained SPARQL result has BaseballInstitutionalProcess but lacks DoublePlayProcess",
-      "requiredDependencies": "Both existing out identities, participants and adjudications must pass the unchanged compound-result SHACL before promotion."
+      "requiredDependencies": "Both existing out identities, participants and adjudications must pass the unchanged compound-result SHACL before promotion.",
+      "selectionDecision": "archive/design-records/mlb-game-terminal-compound-selection/review.json",
+      "selectionSlice": "K3A",
+      "retainedSourceSha256": "9c074d93ef4329bac49842d36c66b8f29c4d931562ce3c66469a854873911dd2"
     },
     {
       "gamePk": "823301",
@@ -595,7 +601,10 @@
       "retainedCensusSha256": "dbaf8595e6c13433c48148a4f10fb8a05fc9b54f448a892990d2d2c3a4c7b2c4",
       "originalSourceSha256": "997e53c44e28ffa138ccea7c9ac0ff6293c79bac58680dd03dc973f430d1edb8",
       "recordedFailure": "PLAYER_GRAPH_CONFORMANCE: retained SPARQL result has BaseballInstitutionalProcess but lacks DoublePlayProcess",
-      "requiredDependencies": "Both existing out identities, participants and adjudications must pass the unchanged compound-result SHACL before promotion."
+      "requiredDependencies": "Both existing out identities, participants and adjudications must pass the unchanged compound-result SHACL before promotion.",
+      "selectionDecision": "archive/design-records/mlb-game-terminal-compound-selection/review.json",
+      "selectionSlice": "K3B",
+      "retainedSourceSha256": "26eaac5deb7dcee939709cf1b8eb5b14319d689865064f8a4fc042194096487d"
     },
     {
       "gamePk": "823780",
@@ -1268,6 +1277,76 @@
       "requiredDependencies": "Both existing out identities, participants and adjudications must pass the unchanged compound-result SHACL before promotion.",
       "selectionDecision": "archive/design-records/mlb-game-compound-selection-completion/review.json",
       "retainedSourceSha256": "1f48a3e9ae1f98c921cdffa74de6ea9092e9cac8c42411fb0a130c45fb852f15"
+    },
+    {
+      "gamePk": "824311",
+      "atBatIndex": 38,
+      "batterId": 691023,
+      "sourceEventType": "sac_fly_double_play",
+      "basePromotionManifest": "pipeline/evidence/nifi/game-promotion/824311/bb437a22f63d4ba38a9f7e388f9b2e69.json",
+      "basePromotionManifestSha256": "2a6ef04b7c174522cac371241ef3f19ecae304ea465487fec30fed33422da996",
+      "retainedCensus": "pipeline/evidence/mlb-game/824311/bb437a22f63d4ba38a9f7e388f9b2e69/batting-admission.source.json",
+      "retainedCensusSha256": "df9539b89ad06d27487b1206b5a078e6debfda1f26d06e162200b32264d83019",
+      "originalSourceSha256": "a5a272516634d7f8048d2f67c99e3eacfba3277a4b3e41989d7c5fe78fae77a0",
+      "recordedFailure": "UNRESOLVED_COMPLETED_RESULT and PLAYER_PA_MISMATCH; original B1 census has no resultType for this exact batter/turn, with PLAYER_GRAPH_CONFORMANCE in the individual proof.",
+      "requiredDependencies": "Unchanged EG6C selector must reconcile the unique contact, counted scoring run and two distinct numbered outs. Existing result/out identities, participants and adjudications must pass the unchanged compound-result SHACL; unsupported source or missing graph dependencies remain unresolved.",
+      "semanticDecision": "archive/design-records/mlb-game-empty-game-final-boundaries/review.json",
+      "sourceRecoveryDecision": "archive/design-records/metric-repair-scope-2026-09-30/answers.md",
+      "sourceRecovery": "Retained raw response unavailable in the bounded December 3 check. Recover only this named game, at most two network attempts for this selected turn. Keep the original EG6C boundary: all runner rows join the final contact. Earlier rows requiring K3 filtering remain unresolved; no K2/K3 retained-only scope or new selector is implied."
+    },
+    {
+      "gamePk": "824533",
+      "atBatIndex": 15,
+      "batterId": 624585,
+      "sourceEventType": "sac_fly_double_play",
+      "basePromotionManifest": "pipeline/evidence/nifi/game-promotion/824533/7f88f27c927e4711a515ca93ed6f477f.json",
+      "basePromotionManifestSha256": "53ef79de831b24d505f506d3f7dba5aad4772a6c41dea0591d3b07bb95e8f966",
+      "retainedCensus": "pipeline/evidence/mlb-game/824533/7f88f27c927e4711a515ca93ed6f477f/batting-admission.source.json",
+      "retainedCensusSha256": "428e2a5b30c15c4dc7e4aa929474df5ab09b18a69979c54e5158f454918a4568",
+      "originalSourceSha256": "da1a977d9d832e5be305f4292e0d2ad3b3692983c187b1a6e75e13c209b84a74",
+      "recordedFailure": "UNRESOLVED_COMPLETED_RESULT and PLAYER_PA_MISMATCH; original B1 census has no resultType for this exact batter/turn, with PLAYER_GRAPH_CONFORMANCE in the individual proof.",
+      "requiredDependencies": "Unchanged EG6C selector must reconcile the unique contact, counted scoring run and two distinct numbered outs. Existing result/out identities, participants and adjudications must pass the unchanged compound-result SHACL; unsupported source or missing graph dependencies remain unresolved.",
+      "semanticDecision": "archive/design-records/mlb-game-empty-game-final-boundaries/review.json",
+      "sourceRecoveryDecision": "archive/design-records/metric-repair-scope-2026-09-30/answers.md",
+      "sourceRecovery": "Retained raw response unavailable in the bounded December 3 check. Recover only this named game, at most two network attempts for this selected turn. Keep the original EG6C boundary: all runner rows join the final contact. Earlier rows requiring K3 filtering remain unresolved; no K2/K3 retained-only scope or new selector is implied."
+    },
+    {
+      "gamePk": "825039",
+      "atBatIndex": 56,
+      "batterId": 814439,
+      "sourceEventType": "sac_fly_double_play",
+      "basePromotionManifest": "pipeline/evidence/nifi/game-promotion/825039/056da59584da4e4ead85b8c84fe699ad.json",
+      "basePromotionManifestSha256": "82060c41e61fb0b332e4b8fa66ce852ecb43fe04ead2afa7268e95f924a56589",
+      "retainedCensus": "pipeline/evidence/mlb-game/825039/a536478d171c463fbf93485dfe6a3191/batting-admission.source.json",
+      "retainedCensusSha256": "8872c60660428e504c24e0cfd2bccd1502a2cfdbb71cf6597f96b75baba5ccb9",
+      "originalSourceSha256": "3aa5ac1f5d0d7537420690281d8ad775fc0fb0df0dc19bd114b6c670de8d444b",
+      "recordedFailure": "UNRESOLVED_COMPLETED_RESULT and PLAYER_PA_MISMATCH; original B1 census has no resultType for this exact batter/turn, with PLAYER_GRAPH_CONFORMANCE in the individual proof.",
+      "requiredDependencies": "Unchanged EG6C selector must reconcile the unique contact, counted scoring run and two distinct numbered outs. Existing result/out identities, participants and adjudications must pass the unchanged compound-result SHACL; unsupported source or missing graph dependencies remain unresolved.",
+      "semanticDecision": "archive/design-records/mlb-game-empty-game-final-boundaries/review.json",
+      "sourceRecoveryDecision": "archive/design-records/metric-repair-scope-2026-09-30/answers.md",
+      "sourceRecovery": "Retained raw response unavailable in the bounded December 3 check. Recover only this named game, at most two network attempts for this selected turn. Keep the original EG6C boundary: all runner rows join the final contact. Earlier rows requiring K3 filtering remain unresolved; no K2/K3 retained-only scope or new selector is implied."
+    },
+    {
+      "gamePk": "823398",
+      "atBatIndex": 5,
+      "batterId": 696285,
+      "sourceEventType": "strikeout_double_play",
+      "recordedFailure": "Existing compound result remains unresolved under its prior terminal selection; use only the accepted K3 retained witness.",
+      "requiredDependencies": "Preserve original runner row indexes; existing exact result and two numbered terminal Out identities, participants, adjudications, decisions and records must pass unchanged compound SHACL. Earlier events remain unrelated.",
+      "selectionDecision": "archive/design-records/mlb-game-terminal-compound-selection/review.json",
+      "selectionSlice": "K3A",
+      "retainedSourceSha256": "f2fa618a7489518e2c396ad51f2fee29f7d3d9af4e621367d0cadbf508cec12c"
+    },
+    {
+      "gamePk": "823542",
+      "atBatIndex": 29,
+      "batterId": 665862,
+      "sourceEventType": "sac_fly_double_play",
+      "recordedFailure": "Existing compound result remains unresolved under its prior terminal selection; use only the accepted K3 retained witness.",
+      "requiredDependencies": "Preserve original runner row indexes; existing exact result and two numbered terminal Out identities, participants, adjudications, decisions and records must pass unchanged compound SHACL. Earlier events remain unrelated.",
+      "selectionDecision": "archive/design-records/mlb-game-terminal-compound-selection/review.json",
+      "selectionSlice": "K3A",
+      "retainedSourceSha256": "2a67a65156b4e9aa1f3a708dc54d81786153b1603438950338179650b629461e"
     }
   ]
 }
