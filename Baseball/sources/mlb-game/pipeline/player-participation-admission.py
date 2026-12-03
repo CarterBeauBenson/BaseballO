@@ -351,13 +351,9 @@ def retained_source(evidence,state,promotion):
     return compound_expectations(source),retained
 
 
-def load(evidence,state,promotion):
-    path=proof_path(evidence,state,promotion);receipt=path.with_suffix('.receipt.json')
-    version=fingerprint()
-    for prior in [*evidence.prior_versions('players',version),PREVIOUS_IMPLEMENTATION]:
-        if receipt.is_file():break
-        path=evidence.refresh_path(state,promotion,'players',prior)
-        receipt=path.with_suffix('.receipt.json');version=prior
+def load_version(evidence,state,promotion,version):
+    path=evidence.refresh_path(state,promotion,'players',version)
+    receipt=path.with_suffix('.receipt.json')
     if not receipt.is_file():return None
     record=evidence.read(receipt)
     if record.get('promotionManifestSha256')!=promotion['promotionManifestSha256'] or record.get('proofSha256')!=evidence.sha(path):
@@ -369,15 +365,48 @@ def load(evidence,state,promotion):
     if any(proof.get(k)!=v for k,v in expected.items()):raise ValueError('Player participation belongs to another graph')
     for suffix,key in (('.source.json','sourceCensusSha256'),('.shapes.ttl','shapeSha256'),('.report.ttl','reportSha256')):
         if evidence.sha(path.with_suffix(suffix))!=proof.get(key):raise ValueError('Player participation artifact changed')
-    try:
-        PA.verify(evidence,state,promotion,proof.get('paBoundaries'))
-    except PA.LinkedProofChanged:
-        # Refuse the parent whose child evidence changed. Returning no usable
-        # proof lets the existing bounded owner regenerate this game's linked
-        # check; SQL can continue reading unrelated valid games meanwhile.
-        return None
+    PA.verify(evidence,state,promotion,proof.get('paBoundaries'))
     evidence.checked_marker(promotion)
     return dict(proof,proofSha256=record['proofSha256'])
+
+
+def unused_roster_omission(original,later):
+    """The same participation and counts, with an unused zero omitted later."""
+    if any(original.get(k)!=later.get(k) for k in ('gamePk','game','members','teamTotals')):
+        return False
+    old={r['player']:r for r in original['roster']};new={r['player']:r for r in later['roster']}
+    if (len(old)!=len(original['roster']) or len(new)!=len(later['roster'])
+            or not new.keys()<old.keys() or any(old[p]!=r for p,r in new.items())):
+        return False
+    participants={r['player'] for r in original['members']}
+    participants.update(B.BASE+'data/player/'+a['playerId']
+        for r in original['members'] for a in r.get('actualBatters',[]))
+    return all(old[p].get('officialPA')==0 and p not in participants for p in old.keys()-new.keys())
+
+
+def load(evidence,state,promotion):
+    current=fingerprint();fallback=None;fallback_source=None
+    for version in dict.fromkeys([current,*evidence.prior_versions('players',current),PREVIOUS_IMPLEMENTATION]):
+        try:proof=load_version(evidence,state,promotion,version)
+        except ValueError as error:
+            # A bad or unsupported child is never accepted. Another independently
+            # verified compatible proof can still serve this exact promotion.
+            if isinstance(error,PA.LinkedProofChanged) or str(error)=='PA boundary producer is not compatible':continue
+            raise
+        if proof is None:continue
+        path=evidence.refresh_path(state,promotion,'players',version).with_suffix('.source.json')
+        if fallback is None:
+            if proof.get('rosterComplete') is not False:return proof
+            fallback=proof;fallback_source=evidence.read(path)
+        elif (proof.get('rosterComplete') is True
+                and fallback.get('retainedSourceEvidence',{}).get('kind')=='retained-source-response'
+                and fallback.get('validationSourceSha256')!=promotion.get('rawSha256')
+                and proof.get('validationSourceSha256')==promotion.get('rawSha256')):
+            original=evidence.read(path)
+            if (original.get('sourceSha256')==promotion.get('rawSha256')
+                    and unused_roster_omission(original,fallback_source)):
+                return proof
+    return fallback
 
 
 def prove(evidence,state,promotion,retained,java,classpath,endpoint):

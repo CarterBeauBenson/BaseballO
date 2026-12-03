@@ -193,11 +193,19 @@ The retained 822918/48 developer fixture produces 44 new triples and conforms to
 the composed owning SHACL, preserving all old triples and both Crawford swings.
 The implementation does not establish runtime completion: NiFi still owns
 addition, admission and publication of the affected rate rows.
+NiFi completed 822918's retained identity projection at 19:00 UTC on December 3.
+That final handoff changed proof references only; its graph facts were already
+present. This completes the worked game's identity repair, not the matching
+family's published metric population.
 Successful rate repairs now receive one prompt offense build before normal
 family rotation resumes; a failed build consumes that priority too.
 An offense build waiting for participation evidence now yields until its inputs
 change instead of repeating the same blocked build. Actual admission receipts
 wake the existing SQL owner; independent metric families can continue meanwhile.
+The shared resource owner also gives source repairs their existing ten-minute
+window after a blocked or failed SQL build, not only after publication. This
+prevents a second dashboard family from immediately consuming the slot needed
+by the first family's missing participation checks.
 
 The December 3 full-season API assessment serves 2,429 regular-season games:
 seven of nineteen original leaderboards have qualified players, and only Empty

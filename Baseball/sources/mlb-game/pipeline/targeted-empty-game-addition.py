@@ -23,6 +23,7 @@ E=W.module(HERE/'admission-evidence.py','eg1_evidence')
 K=W.module(HERE/'targeted-compound-addition.py','eg1_compound')
 CONTACT=W.module(HERE/'contact-continuation-admission.py','eg1_contact')
 SCORING=W.module(HERE/'scoring-admission.py','eg1_scoring')
+ATTRIBUTION=W.module(HERE/'targeted-offensive-attribution-addition.py','eg1_attribution_mechanics')
 DECISION='archive/design-records/mlb-game-empty-game-completion/review.json'
 BALK_DECISION='archive/design-records/mlb-game-balk-runner-attribution/review.json'
 WALK_DECISION='archive/design-records/mlb-game-automatic-ball-walk-award/review.json'
@@ -73,10 +74,40 @@ def legacy_helper():
     return W.module(LEGACY_PATH,'eg1_legacy_batter')
 
 
+def repair_evidence(state):
+    """Read prepared source evidence even while offense publication is held.
+
+    The working database is only a discovery input. It never becomes a serving
+    publication, and every repair still binds its current promoted graph.
+    """
+    database=ATTRIBUTION.working_database(state)
+    if database.is_file():
+        with closing(sqlite3.connect(database.as_uri()+'?mode=ro',uri=True)) as db:
+            db.execute('BEGIN')
+            names={r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+            required={'dashboard_checkpoint','dashboard_player_admission',
+                'dashboard_player_metric','dashboard_player_game','game_dimension'}
+            if required<=names and db.execute('SELECT 1 FROM dashboard_checkpoint LIMIT 1').fetchone():
+                identity=hashlib.sha256()
+                for query in ('SELECT graph_iri,input_sha256 FROM dashboard_checkpoint ORDER BY graph_iri',
+                        'SELECT graph_iri,proof_sha256 FROM dashboard_player_admission ORDER BY graph_iri'):
+                    for row in db.execute(query):identity.update(json.dumps(row,separators=(',',':')).encode())
+                return dict(buildId='prepared-'+identity.hexdigest(),databasePath=str(database),evidenceMode='prepared',
+                    preparedEvidenceSha256=identity.hexdigest())
+    pointer=state/'serving/dashboard-current.json'
+    return W.read(pointer) if pointer.is_file() else None
+
+
+def open_repair_evidence(evidence):
+    options='?mode=ro' if evidence.get('evidenceMode')=='prepared' else '?mode=ro&immutable=1'
+    db=sqlite3.connect(Path(evidence['databasePath']).as_uri()+options,uri=True)
+    db.execute('BEGIN')
+    return db
+
+
 def legacy_promotion(state,game_pk):
     """Reuse the current promotion owner; never export or reconstruct RDF."""
-    utility=W.module(HERE/'targeted-offensive-attribution-addition.py','eg1_retained_utilities')
-    promotion=utility.latest_promotion(state,game_pk)
+    promotion=ATTRIBUTION.latest_promotion(state,game_pk)
     path=Path(promotion['path']);marker=W.read(path)
     checked=W.I.validated_promotion_record(state,path,game_pk,W.I.query_index_contract_admission())
     if checked['authoritativeRdfSha256']!=promotion['authoritativeRdfSha256']:
@@ -107,13 +138,13 @@ def legacy_requests(state,publication,connection,version,excluded):
     cases={}
     for game_pk,graph,player in connection.execute(query):
         if game_pk not in excluded:cases.setdefault(game_pk,dict(gamePk=game_pk,graph=graph,players=[]))['players'].append(player)
-    helper=legacy_helper();utility=W.module(HERE/'targeted-offensive-attribution-addition.py','eg1_legacy_retained')
+    helper=legacy_helper()
     requests=[];held=[]
     for game_pk,case in cases.items():
         try:
             promotion=legacy_promotion(state,game_pk)
             if promotion['graph']!=case['graph']:raise ValueError('Q4L prepared graph differs from current promotion')
-            witnesses=utility.retained_witnesses(state,game_pk)
+            witnesses=ATTRIBUTION.retained_witnesses(state,game_pk)
             # The accepted worked witness is independently hash-pinned even
             # when its old quarantine receipt was not an EG1 repair receipt.
             if initial_credit_case(game_pk):
@@ -185,11 +216,10 @@ def official_credit_turns(state,case,connection=None,*,individual=None,counts=No
     not reopen a completed Empty Game or authorize another mapping family.
     """
     if connection is None:
-        pointer=state/'serving/dashboard-current.json'
-        if not pointer.is_file():return {}
-        publication=W.read(pointer)
+        publication=repair_evidence(state)
+        if publication is None:return {}
         if publication['buildId']<=W.read(INVENTORY)['publicationId']:return {}
-        with closing(sqlite3.connect(Path(publication['databasePath']).as_uri()+'?mode=ro&immutable=1',uri=True)) as db:
+        with closing(open_repair_evidence(publication)) as db:
             return official_credit_turns(state,case,db)
     if individual is None:
         row=connection.execute('SELECT proof_json FROM dashboard_player_admission WHERE graph_iri=?',
@@ -222,13 +252,12 @@ def official_credit_turns(state,case,connection=None,*,individual=None,counts=No
 
 
 def outstanding(state,case,connection=None,*,include_credit=True):
-    """Read the latest publication; never turn an older diagnostic into work."""
+    """Read latest prepared evidence, with the published snapshot as fallback."""
     if connection is None:
-        pointer=state/'serving/dashboard-current.json'
-        if not pointer.is_file():return None
-        publication=W.read(pointer)
+        publication=repair_evidence(state)
+        if publication is None:return None
         if publication['buildId']<=W.read(INVENTORY)['publicationId']:return None
-        with closing(sqlite3.connect(Path(publication['databasePath']).as_uri()+'?mode=ro&immutable=1',uri=True)) as db:
+        with closing(open_repair_evidence(publication)) as db:
             return outstanding(state,case,db,include_credit=include_credit)
     proof=connection.execute('SELECT proof_json FROM dashboard_player_admission WHERE graph_iri=?',
             (case['graph'],)).fetchone()
@@ -839,7 +868,7 @@ def repair_plan(state,publication,version,excluded=None):
     groups={};held=[];resolved=[]
     inventory=W.read(INVENTORY)
     excluded=W.A.SCOPE.excluded_games(state) if excluded is None else excluded
-    with closing(sqlite3.connect(Path(publication['databasePath']).as_uri()+'?mode=ro&immutable=1',uri=True)) as db:
+    with closing(open_repair_evidence(publication)) as db:
         legacy,legacy_held=legacy_requests(state,publication,db,version,excluded)
         held.extend(legacy_held)
         if legacy:groups['Q4L-legacy-batter-identity']=legacy
@@ -879,16 +908,18 @@ def repair_plan(state,publication,version,excluded=None):
 
 def next_game(state,*,rediscovered=False):
     version=fingerprint()
-    pointer=state/'serving/dashboard-current.json'
-    if not pointer.is_file():return None
-    publication=W.read(pointer)
+    publication=repair_evidence(state)
+    if publication is None:return None
     if publication['buildId']<=W.read(INVENTORY)['publicationId']:return None
     path=state/'pipeline/control/mlb-game/empty-game-repair-plan.json'
     plan=W.read(path) if path.is_file() else {}
     excluded=W.A.SCOPE.excluded_games(state)
     scope_sha=hashlib.sha256(json.dumps(excluded,sort_keys=True).encode()).hexdigest()
-    if plan.get('requiresRediscovery') or (plan.get('publicationId'),plan.get('implementationSha256'),plan.get('activeScopeSha256'))!=(publication['buildId'],version,scope_sha):
-        plan=repair_plan(state,publication,version,excluded);plan['activeScopeSha256']=scope_sha;W.atomic(path,plan)
+    if plan.get('requiresRediscovery') or (plan.get('publicationId'),plan.get('implementationSha256'),plan.get('activeScopeSha256'),plan.get('preparedEvidenceSha256'))!=(publication['buildId'],version,scope_sha,publication.get('preparedEvidenceSha256')):
+        plan=repair_plan(state,publication,version,excluded)
+        plan.update(activeScopeSha256=scope_sha,evidenceMode=publication.get('evidenceMode','published'),
+            preparedEvidenceSha256=publication.get('preparedEvidenceSha256'))
+        W.atomic(path,plan)
     for group in plan['families']:
         for item in group['games']:
             game_pk=item['gamePk']

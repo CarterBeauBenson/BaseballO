@@ -1,4 +1,5 @@
 """The same B1 constraints can pass or fail independently for each player."""
+import copy
 import importlib.util
 import unittest
 import tempfile
@@ -15,6 +16,34 @@ E=P.B.module(ROOT/'sources/mlb-game/pipeline/admission-evidence.py','participati
 
 
 class PlayerParticipation(unittest.TestCase):
+    def test_compatible_original_proof_survives_only_unused_roster_omission_or_bad_child(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            state=Path(temporary);marker=state/'marker.json';E.atomic(marker,{'gamePk':'1'})
+            promotion=dict(gamePk='1',promotionManifest=str(marker),promotionManifestSha256=E.sha(marker),
+                authoritativeGraph='graph',authoritativeRdfSha256='rdf',rawSha256='original-source')
+            original,_=fixture();original.update(gamePk='1',sourceSha256='original-source',teamTotals={'home':1})
+            later=copy.deepcopy(original);later['roster'].pop();later['sourceSha256']='later-source'
+            def save(version,source,complete,child=None):
+                path=E.refresh_path(state,promotion,'players',version)
+                proof=dict(artifactType='baseballo-player-participation-admission',contractVersion=1,
+                    gamePk='1',graph='graph',authoritativeRdfSha256='rdf',implementationSha256=version,
+                    validationSourceSha256=source['sourceSha256'],rosterComplete=complete,paBoundaries=child,
+                    retainedSourceEvidence=dict(kind='retained-b1-census' if complete else 'retained-source-response'))
+                for suffix,key in (('.source.json','sourceCensusSha256'),('.shapes.ttl','shapeSha256'),('.report.ttl','reportSha256')):
+                    E.atomic(path.with_suffix(suffix),source if suffix=='.source.json' else dict(artifact=key))
+                    proof[key]=E.sha(path.with_suffix(suffix))
+                E.atomic(path,proof);E.atomic(path.with_suffix('.receipt.json'),dict(
+                    promotionManifestSha256=promotion['promotionManifestSha256'],proofSha256=E.sha(path)))
+            save('prior',original,True);save('current',later,False)
+            with patch.object(P,'fingerprint',return_value='current'),patch.object(E,'prior_versions',return_value=['prior']):
+                self.assertEqual(P.load(E,state,promotion)['implementationSha256'],'prior')
+                # Changed credit/count evidence cannot be hidden by an older success.
+                changed=copy.deepcopy(later);changed['roster'][0]['officialPA']=2
+                save('current',changed,False)
+                self.assertEqual(P.load(E,state,promotion)['implementationSha256'],'current')
+                save('current',later,False,dict(implementationSha256='unsupported-child'))
+                self.assertEqual(P.load(E,state,promotion)['implementationSha256'],'prior')
+
     def test_changed_child_is_refused_and_exact_game_refresh_can_resume(self):
         with tempfile.TemporaryDirectory() as temporary:
             state=Path(temporary);marker=state/'marker.json';E.atomic(marker,{'gamePk':'1'})

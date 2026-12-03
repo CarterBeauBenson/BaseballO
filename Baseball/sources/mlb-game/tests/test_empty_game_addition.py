@@ -41,6 +41,45 @@ class EmptyGameAddition(unittest.TestCase):
             play=copy.deepcopy(self.play);mutate(play)
             self.assertEqual(E.BK.C.balk_runner_evidence(play,'12'),[])
 
+    def test_prepared_evidence_unblocks_repairs_without_publishing_or_ignoring_wal(self):
+        with tempfile.TemporaryDirectory() as directory:
+            state=Path(directory);database=state/'working.sqlite';player='urn:player'
+            case=dict(gamePk='1',graph='urn:graph',excludedPlayerGames=[dict(player=player)])
+            proof=dict(implementationSha256=E.E.PLAYER_PARTICIPATION.fingerprint(),eligiblePlayers=[],rosterComplete=True,
+                players=[dict(player=player,status='withheld',issues=[dict(code='PLAYER_GRAPH_CONFORMANCE'),
+                    dict(code='OFFENSIVE_REPLACEMENT_WITHIN_TURN',atBatIndex=45)])])
+            old=dict(buildId='20261010',databasePath=str(state/'published-old.sqlite'))
+            pointer=state/'serving/dashboard-current.json';E.W.atomic(pointer,old);published=pointer.read_bytes()
+            with closing(sqlite3.connect(database)) as writer:
+                writer.execute('PRAGMA journal_mode=WAL')
+                writer.executescript('CREATE TABLE game_dimension(game_pk,graph_iri,season,game_set);'
+                    'CREATE TABLE dashboard_build(singleton,build_id);'
+                    'CREATE TABLE dashboard_checkpoint(graph_iri,input_sha256);'
+                    'CREATE TABLE dashboard_player_admission(graph_iri,proof_json,proof_sha256);'
+                    'CREATE TABLE dashboard_player_game(graph_iri,player,plate_appearances);'
+                    'CREATE TABLE dashboard_player_metric(graph_iri,player,metric_id,complete,reason);')
+                writer.execute('INSERT INTO dashboard_build VALUES (1,?)',('20261203-prepared',))
+                writer.execute('INSERT INTO dashboard_checkpoint VALUES (?,?)',(case['graph'],'one'))
+                writer.execute('INSERT INTO dashboard_player_admission VALUES (?,?,?)',(case['graph'],json.dumps(proof),'proof'))
+                writer.execute('INSERT INTO dashboard_player_game VALUES (?,?,NULL)',(case['graph'],player))
+                writer.executemany('INSERT INTO dashboard_player_metric VALUES (?,?,?,?,?)',[
+                    (case['graph'],player,'empty-game-rate',1,None),(case['graph'],player,'offensive-reach',0,'OFFICIAL_PA_POPULATION')])
+                writer.commit()
+                helper=SimpleNamespace(working_database=lambda state:database)
+                with patch.object(E,'ATTRIBUTION',helper),patch.object(E,'fingerprint',return_value='version'),\
+                        patch.object(E.W.A.SCOPE,'excluded_games',return_value={}),\
+                        patch.object(E,'repair_plan',side_effect=lambda state,evidence,version,excluded:dict(publicationId=evidence['buildId'],
+                            implementationSha256='version',families=[])) as plan:
+                    first=E.repair_evidence(state)
+                    self.assertEqual(first['evidenceMode'],'prepared')
+                    self.assertEqual(E.outstanding(state,case),[player])
+                    self.assertIsNone(E.next_game(state));self.assertIsNone(E.next_game(state))
+                    self.assertEqual(plan.call_count,1)
+                    writer.execute('UPDATE dashboard_checkpoint SET input_sha256=?',('two',));writer.commit()
+                    self.assertNotEqual(E.repair_evidence(state)['preparedEvidenceSha256'],first['preparedEvidenceSha256'])
+                    self.assertIsNone(E.next_game(state));self.assertEqual(plan.call_count,2)
+                    self.assertEqual(pointer.read_bytes(),published)
+
     def test_whole_game_pa_admission_needs_no_redundant_individual_proof(self):
         with tempfile.TemporaryDirectory() as directory:
             state=Path(directory);database=state/'published.sqlite';player='urn:player'
@@ -369,7 +408,7 @@ class EmptyGameAddition(unittest.TestCase):
             utility=SimpleNamespace(retained_witnesses=lambda state,pk:[witness])
             helper=SimpleNamespace(select=lambda raw,pk,graph,indices=None:copy.deepcopy(selection))
             with patch.object(E,'legacy_promotion',return_value=promotion) as promoted,\
-                    patch.object(E,'legacy_helper',return_value=helper),patch.object(E.W,'module',return_value=utility),\
+                    patch.object(E,'legacy_helper',return_value=helper),patch.object(E,'ATTRIBUTION',utility),\
                     patch.object(E.urllib.request,'urlopen',side_effect=AssertionError('No Q4L acquisition')):
                 requests,held=E.legacy_requests(state,dict(buildId='first'),db,'version',{})
                 self.assertEqual(held,[]);self.assertEqual([r['gamePk'] for r in requests],['9001'])
