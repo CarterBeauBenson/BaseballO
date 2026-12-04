@@ -75,6 +75,11 @@ The RML launcher now preserves complete context-generator stderr and its exit
 code in NiFi's existing log. Windows PowerShell previously stopped at the first
 `Traceback` line, hiding the cause. A focused regression covers successful stderr
 output and a failing multiline traceback. No new diagnostic gate was added.
+The quarantine request's existing `afterServingBuild` handoff also now accepts
+current dashboard-family build IDs and reads their owning progress/evidence,
+instead of accepting only the retired report-build ID format. It waits on the
+exact named build and rejects another build's status. Two focused readiness
+tests passed; NiFi retains the request asynchronously while the build is active.
 
 | Existing owner | Recorded batch / next execution |
 | --- | --- |

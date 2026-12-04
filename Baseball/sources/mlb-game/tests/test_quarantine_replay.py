@@ -332,6 +332,30 @@ class QuarantineReplayTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 MODULE.serving_build_ready(Path('state'), build_id)
 
+    def test_replay_waits_for_named_dashboard_build_and_uses_its_terminal_evidence(self) -> None:
+        build_id = '20261204T131926Z-dashboard-offense-b64b4e8a'
+        with tempfile.TemporaryDirectory() as temporary:
+            state = Path(temporary)
+            path = state / 'serving/dashboard/progress-offense.json'
+            write_json(path, dict(buildId=build_id, status='running'))
+            self.assertFalse(MODULE.serving_build_ready(state, build_id))
+            for status in ('published', 'failed', 'waiting-for-source'):
+                write_json(path, dict(buildId=build_id, status=status))
+                self.assertTrue(MODULE.serving_build_ready(state, build_id))
+            # Another run's terminal state must not release this dependency.
+            write_json(path, dict(buildId='newer-build', status='published'))
+            with self.assertRaises(FileNotFoundError):
+                MODULE.serving_build_ready(state, build_id)
+            evidence = state / 'serving/evidence' / (build_id + '.json')
+            write_json(evidence, dict(buildId=build_id, status='published'))
+            self.assertTrue(MODULE.serving_build_ready(state, build_id))
+            write_json(evidence, dict(buildId='wrong-build', status='published'))
+            with self.assertRaisesRegex(ValueError, 'requested build'):
+                MODULE.serving_build_ready(state, build_id)
+            for invalid in ('../'+build_id, build_id+'/../outside', '20261204T131926Z-dashboard-unknown-abcd'):
+                with self.assertRaisesRegex(ValueError, 'Invalid serving build ID'):
+                    MODULE.serving_build_ready(state, invalid)
+
     def test_resolution_removes_only_game_local_inputs_after_matching_promotion(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
             state = Path(temporary)

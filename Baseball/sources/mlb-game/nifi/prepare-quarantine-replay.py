@@ -622,14 +622,31 @@ def emit_latest_remainder(state_root: Path, game_pks: list[str] | None = None) -
 
 def serving_build_ready(state_root: Path, build_id: str) -> bool:
     """One readiness observation. NiFi retains and penalizes the queued request."""
-    if not re.fullmatch(r"[0-9]{8}T[0-9]{6}Z-[0-9a-f]+", build_id):
+    dashboard = re.fullmatch(
+        r"[0-9]{8}T[0-9]{6}Z-dashboard-(?:(offense|defense|combined|other)-)?[0-9a-f]+", build_id
+    )
+    if dashboard:
+        family = dashboard[1]
+        name = f"progress-{family}.json" if family else "progress.json"
+        path = state_root / "serving" / "dashboard" / name
+        progress = read_object(path)
+        if progress.get("buildId") != build_id:
+            # A later family attempt can replace its live progress. Reuse only
+            # the named build's retained evidence, never the newer run's status.
+            path = state_root / "serving" / "evidence" / (build_id + ".json")
+            progress = read_object(path)
+    elif re.fullmatch(r"[0-9]{8}T[0-9]{6}Z-[0-9a-f]+", build_id):
+        path = state_root / "serving" / "builds" / (build_id + ".progress.json")
+        progress = read_object(path)
+    else:
         raise ValueError("Invalid serving build ID")
-    path = state_root / "serving" / "builds" / (build_id + ".progress.json")
-    progress = read_object(path)
     if progress.get("buildId") != build_id:
         raise ValueError("Serving progress does not identify the requested build")
     status = progress.get("status")
-    if status in {"validated", "ready-for-promotion", "failed", "invalidated", "interrupted"}:
+    terminal = {"validated", "ready-for-promotion", "failed", "invalidated", "interrupted"}
+    if dashboard:
+        terminal |= {"published", "waiting-for-source", "unchanged"}
+    if status in terminal:
         return True
     if status != "running":
         raise ValueError("Unknown serving progress state: " + str(status))
