@@ -108,9 +108,21 @@ original named retrospective inventory. The user explicitly accepted the
 [H8R package](archive/design-records/mlb-game-h8-retrospective-history-inventory/README.md)
 on December 4: only those four exact retained additions, with their pinned source
 hashes (26 candidate triples through three unchanged maps). The acceptance is
-recorded before implementation; execution is not yet recorded. Other authorized
-repair families continue independently. This inventory extension changes no
-mapping selector, ontology term or acquisition scope.
+published in `a54d5b61` before implementation. The history owner now binds this
+inventory to the exact retained source hashes and history keys, refuses source
+acquisition, and selects only the three approved personal-history maps. It keeps
+the original input receipts and includes H8R in its execution evidence. Its
+existing one-minute NiFi timer and worker are running and valid; no new lane or
+schedule is needed. Completed matching repairs remain complete. The ordinary
+bounded metadata inspection discovers the inventory extension; it does not
+request a corpus remap. Execution is not yet recorded. Other authorized repair
+families continue independently. No mapping selector, ontology term or
+acquisition scope changes.
+
+Seven focused discovery/execution checks passed: retained receipt reuse,
+missing or changed input refusal without network access, exact history/map
+limits, already-present history handling, and the existing source-reuse paths.
+No corpus transformation or aggregate gate was run as a developer check.
 
 ### 2. Complete shared inputs and publish their dependent products
 

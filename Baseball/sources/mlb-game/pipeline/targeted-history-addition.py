@@ -191,6 +191,28 @@ def history_maps(delta_context, independent_acts=()):
     return tuple(maps)
 
 
+def checked_execution_scope(case):
+    scope=DISCOVERY.retained_execution_scope(SimpleNamespace(**globals()),case['gamePk'])
+    if scope and (case.get('retrospectiveExecution')!=scope
+            or case.get('sourceSha256')!=scope['sourceSha256']
+            or not set(case.get('selectedHistoryKeys',[]))<=set(scope['historyKeys'])):
+        raise ValueError('History case differs from its named retained execution scope')
+    return scope
+
+
+def execution_inputs(game_pk, history, delta_context, raw, scope=None):
+    if scope:
+        if (not {h['lifetimeKey'] for h in delta_context['histories']}<=set(scope['historyKeys'])
+                or delta_context.get('placementAdjudications')
+                or any(h.get('gameEndInstantIri') for h in delta_context['histories'])):
+            raise ValueError('Named history scope exceeds its three existing maps')
+        # H8R supplies existing episode nodes; unrelated D2 dependencies in the
+        # same response do not enlarge its exact personal-history addition.
+        return dict(gamePk=int(game_pk),_baseballO=dict(runnerHistoryReconciliation=delta_context)),[],MAPS
+    document,independent=history_execution_context(game_pk,history,delta_context,raw)
+    return document,independent,history_maps(delta_context,independent)
+
+
 def subset_mapping(game_pk, destination, maps=MAPS):
     """Slice existing map descriptions without authoring new predicates."""
     full = Graph().parse(MAPPING, format='turtle')
@@ -529,6 +551,7 @@ def add_game(state, game_pk, java, mapper, classpath):
     case = next((c for c in cases(state) if c['gamePk'] == game_pk), None)
     if case is None:
         raise ValueError('Game is outside the approved Q7 additions')
+    execution=checked_execution_scope(case)
     decision = ('archive/design-records/metric-source-c1-operation-2026-09-14/review.json'
                 if case.get('selectionRepair') in {'H2','H3'} else DECISION)
     if read(ROOT / decision)['status'] != 'accepted':
@@ -585,10 +608,10 @@ def add_game(state, game_pk, java, mapper, classpath):
     evidence = state / 'pipeline/evidence/mlb-game' / game_pk / run
     evidence.mkdir(parents=True)
     context = evidence / 'game-context.json'
-    document, independent = history_execution_context(game_pk, history, delta_context, raw)
+    document, independent, maps = execution_inputs(game_pk, history, delta_context, raw, execution)
     atomic(context, document)
     mapping = evidence / 'history.rml.ttl'
-    subset_mapping(game_pk,mapping,history_maps(delta_context, independent))
+    subset_mapping(game_pk,mapping,maps)
     delta_path = evidence / 'history-addition.ttl'
     command([java, '-Xmx256m', '-jar', mapper, '-m', mapping, '-o', delta_path,
         '-s', 'turtle', '-b', manifest['mappingBaseIri'], '--strict'], evidence, evidence / 'rml.log')
@@ -625,7 +648,8 @@ def add_game(state, game_pk, java, mapper, classpath):
         contextBuilderSha256=sha(ROOT / 'scripts/pipeline/prepare-rml-context.py'),
         addedHistories=len(delta_context['histories']), addedTriples=len(combined) - len(base),
         baseTripleCount=len(base), resultingTripleCount=len(combined),
-        mutation='additive-graph-store-post', acquiredInputs=int(witness is not None and witness['kind']=='targeted-reacquisition'))
+        mutation='additive-graph-store-post', acquiredInputs=int(not execution and witness is not None and witness['kind']=='targeted-reacquisition'))
+    if execution:addition['retrospectiveExecution']=execution
     if independent:
         addition['independentRunningDependencies'] = dict(
             decision='archive/design-records/mlb-game-defensive-indifference-running/review.json',

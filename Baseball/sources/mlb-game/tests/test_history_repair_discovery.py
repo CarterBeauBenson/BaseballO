@@ -12,6 +12,122 @@ D=H.DISCOVERY
 
 
 class HistoryRepairDiscovery(unittest.TestCase):
+    def h8r_scope(self,source_sha,keys):
+        return dict(decision='archive/design-records/mlb-game-h8-retrospective-history-inventory/review.json',
+            sourceSha256=source_sha,historyKeys=sorted(keys),mapNames=list(H.MAPS),retainedOnly=True)
+
+    def test_h8r_reuses_unchanged_acquisition_receipt_under_new_execution_scope(self):
+        with tempfile.TemporaryDirectory() as temp:
+            state=Path(temp);api=SimpleNamespace(**vars(H));pk='42';digest='a'*64
+            promotion=dict(gamePk=pk,promotionManifestSha256=digest)
+            request=D.inventory_path(state).parent/pk/'original.json'
+            H.atomic(request,dict(promotion,contextBuilderSha256='unchanged-context',scopeDecision=D.SCOPE))
+            source=state/'pipeline/quarantine/mlb-game'/pk/('targeted-history-'+digest[:16])/'input.json'
+            source.parent.mkdir(parents=True);source.write_bytes(b'{"gamePk":42}')
+            witness=dict(gamePk=pk,path=str(source),sha256=H.sha(source),kind='retained-response-copy',
+                acquisitionRequest=str(request),acquisitionRequestSha256=H.sha(request))
+            receipt=source.with_name('acquisition.json');H.atomic(receipt,witness)
+            before={p:p.read_bytes() for p in (request,receipt,source)}
+            scope=self.h8r_scope(witness['sha256'],['b'*64])
+            with patch.object(D,'retained_execution_scope',return_value=scope), \
+                    patch.object(D.urllib.request,'urlopen') as fetch:
+                self.assertEqual(D.source(api,state,promotion,request),witness)
+                self.assertEqual(D.source(api,state,promotion,request),witness)
+                fetch.assert_not_called()
+            for path,raw in before.items():self.assertEqual(path.read_bytes(),raw)
+
+    def test_h8r_missing_bytes_or_stale_acquisition_intent_never_fetches(self):
+        for scenario in ('missing-source','missing-receipted-bytes','stale-network-intent','wrong-retained-hash'):
+            with self.subTest(scenario=scenario),tempfile.TemporaryDirectory() as temp:
+                state=Path(temp);api=SimpleNamespace(**vars(H));pk='42';digest='a'*64;raw=b'{"gamePk":42}'
+                promotion=dict(gamePk=pk,promotionManifestSha256=digest)
+                request=D.inventory_path(state).parent/pk/'original.json';H.atomic(request,promotion)
+                directory=state/'pipeline/quarantine/mlb-game'/pk/('targeted-history-'+digest[:16])
+                source=directory/'input.json';scope=self.h8r_scope(H.hashlib.sha256(raw).hexdigest(),['b'*64])
+                retained=None
+                if scenario in {'missing-receipted-bytes','wrong-retained-hash'}:
+                    if scenario=='wrong-retained-hash':
+                        source.parent.mkdir(parents=True);source.write_bytes(b'{"gamePk":42,"changed":true}')
+                    H.atomic(directory/'acquisition.json',dict(gamePk=pk,path=str(source),
+                        sha256=H.sha(source) if source.exists() else scope['sourceSha256'],
+                        acquisitionRequest=str(request),acquisitionRequestSha256=H.sha(request)))
+                if scenario=='stale-network-intent':
+                    other=directory.parent/'existing-retained/input.json';other.parent.mkdir(parents=True);other.write_bytes(raw)
+                    retained=dict(path=str(other),sha256=H.sha(other),kind='retained-response-copy')
+                    H.atomic(directory/'acquisition-intent.json',dict(kind='targeted-reacquisition'))
+                api.module=lambda *a:SimpleNamespace(retained_raw_witness=lambda *a:retained)
+                with patch.object(D,'retained_execution_scope',return_value=scope), \
+                        patch.object(D.urllib.request,'urlopen') as fetch:
+                    with self.assertRaises((FileNotFoundError,ValueError)):
+                        D.source(api,state,promotion,request)
+                    fetch.assert_not_called()
+                if scenario=='stale-network-intent':self.assertEqual(other.read_bytes(),raw)
+
+    def test_h8r_discovery_selects_only_named_keys_among_other_missing_histories(self):
+        with tempfile.TemporaryDirectory() as temp:
+            state=Path(temp);raw,approved,manifest,promotion,witness=self.setup_case(state)
+            value=H.read(manifest);original=value['runnerHistoryReconciliation']
+            unrelated=original['histories'].pop()
+            original['episodeMembership']=[e for e in original['episodeMembership']
+                if e['lifetimeKey']!=unrelated['lifetimeKey']]
+            H.atomic(manifest,value)
+            marker=state/'pipeline/evidence/nifi/game-promotion/824087/marker.json'
+            recorded=H.read(marker);recorded['rmlManifestSha256']=H.sha(manifest);H.atomic(marker,recorded)
+            promotion['promotionManifestSha256']=H.sha(marker)
+            scope=self.h8r_scope(witness['sha256'],[approved['lifetimeKey']])
+            self.missing.return_value=[approved['lifetimeKey'],unrelated['lifetimeKey']]
+            api=SimpleNamespace(**vars(H))
+            with patch.object(H.I,'retained_artifact',return_value=manifest), \
+                    patch.object(H.I,'validated_promotion_record',return_value=promotion), \
+                    patch.object(D,'source',return_value=witness), \
+                    patch.object(D,'retained_execution_scope',return_value=scope):
+                self.assertEqual(D.discover(api,state,set()),'824087')
+            case=D.cases(api,state)[0]
+            self.assertEqual(case['selectedHistoryKeys'],[approved['lifetimeKey']])
+            self.assertEqual(case['retrospectiveExecution'],scope)
+            self.assertEqual([h['lifetimeKey'] for h in self.missing.call_args.args[2]],scope['historyKeys'])
+            _,delta=H.select_history(value,case,raw)
+            self.assertEqual(delta['histories'],[approved])
+            self.assertNotIn(unrelated['lifetimeKey'],case['selectedHistoryKeys'])
+            self.assertEqual(H.read(manifest),value)
+
+    def test_h8r_present_named_history_produces_no_mapping_selection(self):
+        with tempfile.TemporaryDirectory() as temp:
+            state=Path(temp);_,approved,manifest,promotion,witness=self.setup_case(state)
+            scope=self.h8r_scope(witness['sha256'],[approved['lifetimeKey']])
+            api=SimpleNamespace(**vars(H))
+            with patch.object(H.I,'retained_artifact',return_value=manifest), \
+                    patch.object(H.I,'validated_promotion_record',return_value=promotion), \
+                    patch.object(D,'source',return_value=witness), \
+                    patch.object(D,'retained_execution_scope',return_value=scope), \
+                    patch.object(H,'select_history') as select:
+                self.assertEqual(D.discover(api,state,set()),'824087')
+                case=D.cases(api,state)[0]
+                self.assertEqual(case['selectedHistoryKeys'],[])
+                self.assertEqual(case['retrospectiveExecution'],scope)
+                select.assert_not_called()
+
+    def test_h8r_execution_rejects_extra_scope_and_excludes_independent_overlay(self):
+        key='a'*64;scope=self.h8r_scope('b'*64,[key])
+        case=dict(gamePk='42',sourceSha256=scope['sourceSha256'],selectedHistoryKeys=[key],retrospectiveExecution=scope)
+        with patch.object(D,'retained_execution_scope',return_value=scope):
+            self.assertEqual(H.checked_execution_scope(case),scope)
+            for change in ({'sourceSha256':'c'*64},{'selectedHistoryKeys':[key,'c'*64]},
+                    {'retrospectiveExecution':dict(scope,mapNames=list(H.MAPS)+['DefensiveIndifferenceAttemptOverlayMap'])}):
+                with self.subTest(change=change),self.assertRaisesRegex(ValueError,'named retained execution scope'):
+                    H.checked_execution_scope(dict(case,**change))
+        delta=dict(histories=[dict(lifetimeKey=key)],episodeMembership=[dict(lifetimeKey=key)],placementAdjudications=[])
+        with patch.object(H,'history_execution_context',side_effect=AssertionError('unrelated D2 selector must not run')) as independent:
+            document,acts,maps=H.execution_inputs('42',{},delta,b'unrelated whole-game source',scope)
+            self.assertEqual(document,dict(gamePk=42,_baseballO=dict(runnerHistoryReconciliation=delta)))
+            self.assertEqual(acts,[]);self.assertEqual(maps,H.MAPS);independent.assert_not_called()
+            invalid=(dict(delta,histories=delta['histories']+[dict(lifetimeKey='c'*64)]),
+                dict(delta,placementAdjudications=[dict(lifetimeKey=key)]),
+                dict(delta,histories=[dict(lifetimeKey=key,gameEndInstantIri='urn:game-end')]))
+            for value in invalid:
+                with self.subTest(delta=value),self.assertRaisesRegex(ValueError,'three existing maps'):
+                    H.execution_inputs('42',{},value,b'unrelated whole-game source',scope)
+
     def test_completed_fixed_repair_does_not_hide_a_different_missing_history(self):
         with tempfile.TemporaryDirectory() as temp:
             state=Path(temp);fixed=[dict(gamePk='1'),dict(gamePk='2')]

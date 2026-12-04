@@ -53,12 +53,28 @@ def conflict_details(owner,raw,original,current):
         nextAction='Reconcile the retained source with existing identities before retrying; preserve promoted RDF.')
 
 
+def retained_execution_scope(owner, game_pk):
+    """Read a named retained-only execution inventory, not another selector."""
+    scopes=[row for review in owner.read(owner.SELECTION).get('boundedSelectionReviews',{}).values()
+        if (row:=review.get('games',{}).get(str(game_pk),{})).get('retainedOnly')]
+    if not scopes:return None
+    if len(scopes)!=1:raise ValueError('Retained history execution scope is not unique')
+    row=scopes[0]
+    if (owner.read(owner.ROOT/row['executionDecision']).get('status')!='accepted'
+            or row['mapNames']!=list(owner.MAPS)):
+        raise ValueError('Retained history execution differs from its accepted scope')
+    return dict(decision=row['executionDecision'],sourceSha256=row['sourceSha256'],
+        historyKeys=sorted(row['historyKeys']),mapNames=row['mapNames'],retainedOnly=True)
+
+
 def source(owner,state,promotion,request_path):
     """The persisted request identifies the one game before any acquisition."""
     request=owner.read(request_path);pk=promotion['gamePk']
     if request.get('gamePk')!=pk or request.get('promotionManifestSha256')!=promotion['promotionManifestSha256']:
         raise ValueError('History acquisition request belongs to another game or promotion')
+    scope=retained_execution_scope(owner,pk)
     recovery=request.get('recoverRetainedSourceSha256')
+    if scope and recovery:raise ValueError('Named retained history scope prohibits source recovery')
     if recovery and (not isinstance(recovery,str) or len(recovery)!=64
             or any(c not in '0123456789abcdef' for c in recovery)):
         raise ValueError('History recovery requires an exact source hash')
@@ -78,12 +94,21 @@ def source(owner,state,promotion,request_path):
                 or not path.is_file() or owner.sha(path)!=witness['sha256']):
             raise ValueError('Discovered history input differs from its acquisition receipt')
         original_request=owner.read(acquired_request)
-        scope=lambda value:{k:v for k,v in value.items() if k!='contextBuilderSha256'}
-        if scope(original_request)!=scope(request):
+        request_scope=lambda value:{k:v for k,v in value.items() if k!='contextBuilderSha256'}
+        if request_scope(original_request)!=request_scope(request):
             raise ValueError('Retained history acquisition belongs to a different repair scope')
+        if scope and witness['sha256']!=scope['sourceSha256']:
+            raise ValueError('Retained history input differs from its approved source hash')
         return witness
     evidence=owner.module(owner.HERE/'admission-evidence.py','history_discovery_evidence')
     retained=None if recovery else evidence.retained_raw_witness(state,promotion)
+    if scope:
+        if not retained or retained['sha256']!=scope['sourceSha256']:
+            retained=next((dict(kind='retained-source-response',path=str(p),sha256=scope['sourceSha256'])
+                for p in sorted((state/'pipeline/quarantine/mlb-game'/pk).glob('*/input.json'))
+                if owner.sha(p)==scope['sourceSha256']),None)
+        if retained is None:
+            raise FileNotFoundError('Named history scope requires its exact retained source; acquisition is prohibited')
     isolation = request.get('retainedSourceIssueIsolation')
     if isolation:
         if recovery or retained != isolation['sourceWitness']:
@@ -94,6 +119,8 @@ def source(owner,state,promotion,request_path):
     origin=(owner.read(intent) if intent.is_file() else dict(
         kind='retained-response-copy' if retained else 'targeted-reacquisition',
         **(dict(copiedFrom=retained) if retained else {})))
+    if scope and not path.is_file() and not origin.get('copiedFrom'):
+        raise ValueError('Named retained history scope cannot resume an acquisition intent')
     if not intent.is_file():owner.atomic(intent,origin)
     if path.is_file():raw=path.read_bytes()  # Recover an interrupted receipt write.
     elif origin.get('copiedFrom'):
@@ -104,6 +131,8 @@ def source(owner,state,promotion,request_path):
         with urllib.request.urlopen(urllib.request.Request(url,headers={'Accept':'application/json'}),timeout=60) as response:
             raw=response.read()
     if str(owner.json.loads(raw).get('gamePk'))!=pk:raise ValueError('History source game identity differs')
+    if scope and owner.hashlib.sha256(raw).hexdigest()!=scope['sourceSha256']:
+        raise ValueError('Retained history input differs from its approved source hash')
     directory.mkdir(parents=True,exist_ok=True)
     if not path.is_file():
         pending=directory/'input.pending';pending.write_bytes(raw);pending.replace(path)
@@ -433,6 +462,7 @@ def discover(owner,state,excluded,limit=25,priority_only=False):
             witness=source(owner,state,promotion,request_path)
             record.update(sourceWitness=witness,identity=[record['identity'][0],version])
             raw=Path(witness['path']).read_bytes()
+            execution=retained_execution_scope(owner,pk)
             if legacy:
                 selected=[]  # Evidence-only: no old census, no RML selection.
             else:
@@ -440,10 +470,15 @@ def discover(owner,state,excluded,limit=25,priority_only=False):
                 owner.H.CONTEXT.verify_runner_history_correction(history,original)
                 previous={h['lifetimeKey'] for h in original['histories']}
                 eligible, outside = bounded_repair_histories(owner.read(owner.SELECTION),pk,witness['sha256'],history,original)
+                if execution:
+                    if not set(execution['historyKeys'])<={h['lifetimeKey'] for h in eligible}:
+                        raise ValueError('Named retained history selection no longer supplies its exact keys')
+                    eligible=[h for h in eligible if h['lifetimeKey'] in execution['historyKeys']]
                 if outside:record['outsideRetrospectiveScope']=outside
                 else:record.pop('outsideRetrospectiveScope',None)
                 absent=missing_graph_histories(owner,promotion,eligible)
-                selected=[h for h in eligible if h['lifetimeKey'] not in previous or h['lifetimeKey'] in absent]
+                selected=[h for h in eligible if h['lifetimeKey'] in absent
+                    or (not execution and h['lifetimeKey'] not in previous)]
                 if outside and not selected:
                     record.update(status='not-applicable',reason='outside-named-history-repair-scope')
                     owner.atomic(inventory_path(state),data)
@@ -456,6 +491,7 @@ def discover(owner,state,excluded,limit=25,priority_only=False):
             if legacy:case['legacyHistoryEvidence']=True
             else:case['graphHistoryInspection']=dict(promotionManifestSha256=record['identity'][0],
                 absentHistoryKeys=absent,inspectedHistoryKeys=sorted(h['lifetimeKey'] for h in history['histories']))
+            if execution:case['retrospectiveExecution']=execution
             if selected:owner.select_history(manifest,case,raw)
             record.update(status='selected',case=case,checkedAtUtc=owner.TX.now())
             for key in ('error','diagnostics','diagnosticError'):record.pop(key,None)

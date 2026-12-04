@@ -5230,6 +5230,34 @@
             "ad675c97af1d6fa4f957add48e5db4453582e37225a0d8b6c9f8914badabe273",
             "f3a99447ce121f087b02395153f49419bd34c6487f8feb00a7e5f7861f8c2da5"
           ]
+        },
+        "823555": {
+          "sourceSha256": "e4a76965e3be691bb6ca114135c06ff95eb55609cc5ed129d5dbb30776e9bae7",
+          "historyKeys": [
+            "72bf017be41151d1295736ed2b142a344fc45c57cd99ab81ea9492ef4e67aec5"
+          ],
+          "executionDecision": "archive/design-records/mlb-game-h8-retrospective-history-inventory/review.json",
+          "retainedOnly": true,
+          "mapNames": [
+            "PersonalRunnerProcessMap",
+            "PersonalRunnerIntervalMap",
+            "PersonalRunnerMembershipMap"
+          ]
+        },
+        "823897": {
+          "sourceSha256": "7071858af06a7687a311e9008607f36cf2e51e4af945ab16d2dc3feee08e8345",
+          "historyKeys": [
+            "22106649b0efb3895df6521d7693fcfba0de63ab19fef027d25b7986e8c07d36",
+            "8e3ce73db3107588dc614b141f6f4830db4cfb02f5d314d3600c30547488a1f7",
+            "95fabfc83b25f3e9ab55f3615561b88a45cac73bfa944073c2b69ed72bcd435b"
+          ],
+          "executionDecision": "archive/design-records/mlb-game-h8-retrospective-history-inventory/review.json",
+          "retainedOnly": true,
+          "mapNames": [
+            "PersonalRunnerProcessMap",
+            "PersonalRunnerIntervalMap",
+            "PersonalRunnerMembershipMap"
+          ]
         }
       }
     },
