@@ -11,6 +11,7 @@ it. Use [`../../ROADMAP.md`](../../ROADMAP.md), the active subsystem READMEs,
 and machine-readable contracts for current behavior. The list below highlights
 important records but is not intended to enumerate every archived package.
 
+- [H8R](mlb-game-h8-retrospective-history-inventory/README.md), accepted December 4, 2026: four exact retained histories in games 823555 and 823897 through three unchanged maps; bounded inventory extension only, no acquisition or rebuild.
 - [D3](mlb-game-defensive-indifference-completion/README.md), accepted December 3, 2026: retained-input completion of existing defensive-indifference classifications outside EG1's old fixed inventory; no acquisition or selector change.
 - [A3, A2R and A3R](mlb-game-contact-membership-completion/README.md), accepted December 3, 2026: scoped offensive-source completion under the exact retained review.
 - [H6A–D](mlb-game-history-selection-completion/README.md), accepted December 3, 2026: scoped offensive-source completion under the exact retained review.

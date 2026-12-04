@@ -1,14 +1,16 @@
 # H8R: four retained histories using the accepted H8 selection
 
-Status: **draft; no approval or execution recorded**. Prepared December 4, 2026.
+Status: **accepted December 4, 2026**. The user explicitly answered
+"Approve H8R targeted additions." This record precedes implementation;
+acceptance is not execution or promotion evidence.
 
-Approve extending only H8's retrospective execution inventory to the four
+The accepted scope extends only H8's retrospective execution inventory to the four
 history keys in [source-evidence.json](source-evidence.json), in games **823555
 and 823897**, using their exact retained source hashes. The existing generic
 selector already supports them. This changes no context selector, RML map,
 ontology term, identity rule, clock policy or analytical meaning.
 
-The [accepted H8B decision](../../archive/design-records/mlb-game-final-review-effect-completion/README.md)
+The [accepted H8B decision](../mlb-game-final-review-effect-completion/README.md)
 recognizes an upheld first-base pickoff review with no movement, unchanged
 counts and a supported stable event identity. H8 limited retrospective execution
 to three named games; discovery correctly recorded these two other games as
@@ -34,7 +36,7 @@ subjects. The evidence file binds those observations to exact files and hashes.
 This is a review-only source preview and graph comparison, not an RML run,
 SHACL result, promotion or populated metric result.
 
-After separate acceptance, extend the existing history owner's bounded H8
+Implementation may extend the existing history owner's bounded H8
 inventory with these exact game/source/key entries and the H8R decision record.
 NiFi may add only absent facts from `PersonalRunnerProcessMap`,
 `PersonalRunnerIntervalMap` and `PersonalRunnerMembershipMap`, using its existing
@@ -48,11 +50,11 @@ Source review fields, counts, IDs and runner rows are **already supplied**;
 history keys and episode allocation are **deterministically derived** by the
 accepted selector. There is no additional field or source. Original review calls,
 review eligibility and review-dependent metric claims are outside this scope.
-The existing [C1/C3 diagram](../../archive/design-records/mlb-game-runner-review-completion/source-independent-mermaid.md)
-and [H8 pattern](../../archive/design-records/mlb-game-final-review-effect-completion/README.md#field-selection-and-existing-pattern)
+The existing [C1/C3 diagram](../mlb-game-runner-review-completion/source-independent-mermaid.md)
+and [H8 pattern](../mlb-game-final-review-effect-completion/README.md#field-selection-and-existing-pattern)
 remain unchanged: a personal Process occupies its Temporal Interval and has
 the already represented Runner Resolution Episodes as parts. The pickoff
 review supplies reconciliation evidence; H8R does not add it as a history part.
 
-**Decision requested:** approve H8R's four exact retained history additions and
-the corresponding bounded execution-inventory update, preserving these limits.
+**Decision recorded:** H8R's four exact retained history additions and the
+corresponding bounded execution-inventory update are accepted with these limits.

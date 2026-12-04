@@ -103,13 +103,14 @@ to stopped and the owning queue accepted it. This records asynchronous
 submission, not successful RML, SHACL or promotion. Discovery/logging changes
 are published in `ee02be96`; the dashboard readiness handoff is `857a544d`.
 
-Four otherwise supported H8 histories in 823555 and 823897 are outside H8's
-original named retrospective inventory. The prepared
-[H8R package](proposals/mlb-game-h8-retrospective-history-inventory/README.md)
-requests only those four exact retained additions (26 candidate triples through
-three unchanged maps). It is published in `2b664992`, with a named decision
-requested and no execution recorded. Other authorized repair families continue
-independently; do not treat this inventory limit as a new mapping failure.
+Four otherwise supported H8 histories in 823555 and 823897 were outside H8's
+original named retrospective inventory. The user explicitly accepted the
+[H8R package](archive/design-records/mlb-game-h8-retrospective-history-inventory/README.md)
+on December 4: only those four exact retained additions, with their pinned source
+hashes (26 candidate triples through three unchanged maps). The acceptance is
+recorded before implementation; execution is not yet recorded. Other authorized
+repair families continue independently. This inventory extension changes no
+mapping selector, ontology term or acquisition scope.
 
 ### 2. Complete shared inputs and publish their dependent products
 

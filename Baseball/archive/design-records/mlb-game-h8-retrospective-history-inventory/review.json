@@ -1,0 +1,49 @@
+{
+  "$schema": "../../../governance/proposal-review.schema.json",
+  "artifactType": "baseballo-semantic-proposal-review",
+  "schemaVersion": 1,
+  "proposalId": "mlb-game-h8-retrospective-history-inventory",
+  "title": "H8R: four retained histories using the accepted H8 selection",
+  "status": "accepted",
+  "proposedIris": [],
+  "artifacts": {
+    "competencyQuestions": [
+      {
+        "path": "README.md",
+        "sha256": "2ba4312d84a9fdfe2ce35c641bfe3f117ff86c58d34f77954d4bbe41a7f78ecd"
+      }
+    ],
+    "sourceEvidence": [
+      {
+        "path": "README.md",
+        "sha256": "2ba4312d84a9fdfe2ce35c641bfe3f117ff86c58d34f77954d4bbe41a7f78ecd"
+      },
+      {
+        "path": "source-evidence.json",
+        "sha256": "6635970134c54bb87482572ced57915f8266d22c5a7e95939a439e35a16c6805"
+      }
+    ],
+    "fieldSelectionInventory": [
+      {
+        "path": "README.md",
+        "sha256": "2ba4312d84a9fdfe2ce35c641bfe3f117ff86c58d34f77954d4bbe41a7f78ecd"
+      }
+    ],
+    "sourceIndependentMermaid": [
+      {
+        "path": "README.md",
+        "sha256": "2ba4312d84a9fdfe2ce35c641bfe3f117ff86c58d34f77954d4bbe41a7f78ecd"
+      }
+    ]
+  },
+  "ontologistDecision": {
+    "disposition": "accepted",
+    "decidedBy": "Carter Beau Benson",
+    "decidedAt": "2026-12-04",
+    "rationale": "User explicitly answered \"Approve H8R targeted additions\" in the current conversation. Accept only the four history keys in games 823555 and 823897 at the retained source hashes pinned in this package, through PersonalRunnerProcessMap, PersonalRunnerIntervalMap and PersonalRunnerMembershipMap. Authorize the existing history owner's bounded execution-inventory update and necessary engineering integration. Recheck absence before additive promotion; preserve unrelated RDF, episodes, identities and raw source bytes. No new terms, semantic selection changes, acquisition, removals, whole-game replacement or rebuild. Acceptance is recorded and published before implementation.",
+    "authorizedArtifacts": [
+      "Baseball/sources/mlb-game/pipeline/history-repair-discovery.py",
+      "Baseball/sources/mlb-game/pipeline/targeted-history-addition.py"
+    ]
+  }
+}
