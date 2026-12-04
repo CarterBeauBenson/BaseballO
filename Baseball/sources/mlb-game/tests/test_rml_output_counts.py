@@ -15,6 +15,37 @@ from test_rmlmapper_iterator_compatibility import installed_tools
 
 
 class RmlOutputCounts(unittest.TestCase):
+    def test_context_diagnostics_preserve_full_native_stderr_and_exit_code(self):
+        harness=(ROOT/'scripts/pipeline/run-rml.ps1').read_text(encoding='utf-8')
+        start=harness.index('    $previousContextErrorPreference =')
+        end=harness.index('    if (-not (Test-Path -LiteralPath $stageContext',start)
+        with tempfile.TemporaryDirectory() as temp:
+            work=Path(temp);source=work/'context.py';script=work/'context.ps1'
+            script.write_text('''param($ContextScript)
+Set-StrictMode -Version Latest
+$ErrorActionPreference = 'Stop'
+$gamePk = 'diagnostic'
+$contextArguments = @($ContextScript)
+try {
+'''+harness[start:end]+'''
+} finally { Write-Output ("restored=" + $ErrorActionPreference) }
+''',encoding='utf-8')
+            for exit_code in (0,7):
+                with self.subTest(exit_code=exit_code):
+                    source.write_text('import sys\n'
+                        'print("context stdout")\n'
+                        'sys.stderr.write("Traceback header\\ncontext frame\\nValueError: retained cause\\n")\n'
+                        f'sys.exit({exit_code})\n',encoding='utf-8')
+                    result=subprocess.run(['powershell.exe','-NoProfile','-ExecutionPolicy','Bypass','-File',
+                        str(script),str(source)],capture_output=True,text=True,encoding='utf-8',errors='replace',timeout=30)
+                    for line in ('context stdout','Traceback header','context frame','ValueError: retained cause','restored=Stop'):
+                        self.assertIn(line,result.stdout,result.stderr)
+                    if exit_code:
+                        self.assertNotEqual(result.returncode,0)
+                        self.assertIn('exit code 7',result.stderr)
+                    else:
+                        self.assertEqual(result.returncode,0,result.stderr)
+
     def test_utf8_context_and_raw_reads_preserve_names_in_retained_evidence(self):
         sample=json.loads((ROOT/'data/raw/samples/2026-08-25/822693.json').read_bytes())
         description=next(p['result']['description'] for p in sample['liveData']['plays']['allPlays']

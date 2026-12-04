@@ -32,7 +32,14 @@ INDEPENDENT_DECISION = 'archive/design-records/mlb-game-defensive-indifference-c
 ERROR_MAPS = tuple(name for name in SCORING.MAPS if name.startswith('SecondaryError') or name == 'ErrorRuleMap')
 AWARD_MAPS = W.MAPS + W.DEPENDENCY_MAPS
 GAPS = {'UNRESOLVED_PROGRESS_ATTRIBUTION', 'UNRESOLVED_ERROR_ATTRIBUTION', 'COMPLETE_CONSEQUENCE_COALESCENCE'}
-METRICS = ('offensive-reach', 'hidden-help-rate')
+# A2 starts with Reach/Help; its accepted discovery scope is offensive
+# exclusions. A binary result can be complete while these same PA facts still
+# withhold another offensive result. Keep the explicit PA/affected-player gap
+# join below; metric incompleteness alone never selects source facts.
+METRICS = ('offensive-reach', 'hidden-help-rate', 'tfs', 'rally-kill-rate',
+           'rally-kill-severity', 'opportunity-erosion', 'empty-game-damage',
+           'contribution-path-diversity', 'run-construction-depth', 'run-construction-breadth',
+           'empty-game-rate')
 CONTROL = 'pipeline/control/mlb-game/offensive-attribution-addition'
 SUCCESS = R.SUCCESS | {'not-applicable', 'no-supported-addition'}
 
@@ -63,20 +70,26 @@ def working_database(state):
 def candidates(connection):
     """Discover only current offensive exclusions with explicit PA gaps."""
     result = []
-    query = '''SELECT DISTINCT g.game_pk,g.graph_iri,s.state_json,s.state_sha256,
+    marks = ','.join('?' for _ in METRICS)
+    query = f'''SELECT DISTINCT g.game_pk,g.graph_iri,s.state_json,s.state_sha256,
         a.proof_json,a.proof_sha256,c.input_sha256
-        FROM game_dimension g JOIN dashboard_player_metric p USING(graph_iri)
-        JOIN metric_suite_input_state s USING(graph_iri)
+        FROM game_dimension g JOIN metric_suite_input_state s USING(graph_iri)
         JOIN metric_suite_admission a USING(graph_iri)
         JOIN dashboard_checkpoint c USING(graph_iri)
-        WHERE g.season=2026 AND g.game_set='regular_season' AND p.complete=0
-        AND p.metric_id IN (?,?) AND s.family='progress' ORDER BY g.game_pk'''
+        WHERE g.season=2026 AND g.game_set='regular_season' AND s.family='progress'
+        AND EXISTS (SELECT 1 FROM dashboard_player_metric p WHERE p.graph_iri=g.graph_iri
+            AND p.complete=0 AND p.metric_id IN ({marks})) ORDER BY g.game_pk'''
     for pk, graph, text, state_sha, proof_text, proof_sha, input_sha in connection.execute(query, METRICS):
         state = checked_json(text, state_sha); proof = checked_json(proof_text, proof_sha)
-        excluded = {r[0] for r in connection.execute('''SELECT player FROM dashboard_player_metric
-            WHERE graph_iri=? AND complete=0 AND metric_id IN (?,?)''', (graph, *METRICS))}
+        excluded = {r[0] for r in connection.execute(f'''SELECT player FROM dashboard_player_metric
+            WHERE graph_iri=? AND complete=0 AND metric_id IN ({marks})''', (graph, *METRICS))}
+        # A PA can already have a settled batter result while its explicit
+        # runner remains unresolved. A finite prepared affected-player list
+        # can locate that repair; an absent/unknown list supplies no identity.
+        # This chooses source inspection, never positive metric credit.
         rows = [r for r in state.get('unresolvedPlateAppearances', [])
-                if r.get('player') in excluded and GAPS.intersection(r.get('gaps', []))]
+                if excluded.intersection({r.get('player'), *(r.get('possiblePositivePlayers') or [])})
+                and GAPS.intersection(r.get('gaps', []))]
         pas = sorted({r['plateAppearance'] for r in rows})
         if not pas or not proof.get('authoritativeRdfSha256'): continue
         result.append(dict(gamePk=pk, graph=graph, plateAppearances=pas, unresolved=rows,

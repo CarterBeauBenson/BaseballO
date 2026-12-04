@@ -224,9 +224,22 @@ try {
     if ($null -ne $resolvedScheduleEvidencePath) {
         $contextArguments += @('--schedule-evidence', $resolvedScheduleEvidencePath)
     }
-    & python @contextArguments
-    if ($LASTEXITCODE -ne 0) {
-        throw "RML execution-context generation failed for game $gamePk."
+    # Windows PowerShell can turn the first native stderr line into a terminating
+    # error before the rest of a Python traceback reaches NiFi's stage log.
+    # Capture the complete process output, restore the caller's policy, then
+    # emit plain text and fail on the actual exit code.
+    $previousContextErrorPreference = $ErrorActionPreference
+    try {
+        $ErrorActionPreference = 'Continue'
+        $contextOutput = @(& python @contextArguments 2>&1)
+        $contextExitCode = $LASTEXITCODE
+    }
+    finally {
+        $ErrorActionPreference = $previousContextErrorPreference
+    }
+    $contextOutput | ForEach-Object { Write-Output ([string]$_) }
+    if ($contextExitCode -ne 0) {
+        throw "RML execution-context generation failed for game $gamePk with exit code $contextExitCode."
     }
     if (-not (Test-Path -LiteralPath $stageContext -PathType Leaf)) {
         throw "RML execution-context generation produced no file for game $gamePk."

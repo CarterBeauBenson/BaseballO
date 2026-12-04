@@ -16,9 +16,11 @@ This is the current work queue. It takes precedence over priority wording in
 the dated December 3 narrative below. Keep this checklist current instead of
 creating another plan. The detailed inventory remains the requirements reference.
 
-**Next action:** fix Empty Game Damage's qualification-row isolation, then resolve
-the remaining Empty Games classification. Continue shared offensive inputs next;
-review integration and defensive diagnosis can proceed independently.
+**Current user priority:** bulk RML repair, using shared accepted patterns and
+targeted additions. Complete the source work below before returning to Empty
+Game Damage's qualification-row isolation and the remaining Empty Games
+classification. Independent review integration and defensive diagnosis can
+proceed without delaying the source workers.
 
 Use the first actionable unchecked repair below. Read the existing published
 exclusions and the owning stage's terminal evidence for that task; do not repeat
@@ -42,10 +44,52 @@ required. A recorded regression reopens only the affected box/dependents.
 
 - [x] Catalog all nineteen public metrics and the companion/legacy/Jimmy products, including inputs, formulas, qualification and owners. Inventory published in `afef8820`.
 - [x] Record the December 4, 08:13 Eastern baseline: 2,429 selected games, five populated leaderboards, zero complete public populations. This is a dated measurement, not a completed metric.
+- [ ] **Bulk RML repair, December 4:** let the existing NiFi owners complete the approved matching attribution, compound and history additions; retry the five retained games that never reached their first promotion. Consume resulting source evidence and publish affected metric products. The implementation/submission record below is intermediate progress, not closure of source or metric populations.
 - [ ] **Empty Game Damage qualification:** fix the query builder so unknown participation excludes only the affected rows. Publish the supported qualifiers under the unchanged 40% rule; the baseline has eleven such players and two rows suppressing the board. Owner: `web/query-builder/metric-suite-query-builder.js` and prepared participation projection.
 - [ ] **Empty Games classification:** diagnose the one excluded player in the current publication, repair its actual failing owner and publish the complete eligible population, including zero counts and no appearance minimum. Owners: M1/M2 and offense publication. This also closes its metric box below once delivered.
 - [ ] **Review prepared integration:** connect existing review reducers to player/game/mechanism SQL and range readers, replacing `REVIEW_PLAYER_POPULATION` only for supported products. Deliver available supported results with accurate coverage; full review population completion remains in sections 2 and 3. Owners: `serving/player_ranges.py`, `serving/player_range_query.py` and the existing family build.
 - [ ] **Combined publication handoff:** resolve the recorded "PA boundary admission changed" failure in its owning evidence/build handoff and publish the supported combined product through bounded retry. Preserve the retained snapshot while pending. Full PAQ tie-breaker population remains open below.
+
+#### Bulk RML repair implementation, December 4
+
+The existing A2/A3/D3 owner previously discovered only Reach/Help exclusions.
+Its accepted scope covers prepared offensive exclusions, with Reach/Help as the
+initial consumers. Discovery now also reads contribution, loss/erosion, damage,
+channel, run-construction and Empty Games exclusions. It still requires the
+same explicit PA-level attribution gap and excluded affected person. A finite
+`possiblePositivePlayers` list may identify an affected runner for inspection;
+it does not grant credit. Unchanged source selectors and existing graph/SHACL
+checks decide which absent facts can be added. No mapping, context, ontology,
+semantic freeze, source-acquisition scope or accepted interpretation changes.
+
+One consistent prepared-data snapshot expanded actor-matched candidates from
+618 PAs in 537 games to 815 PAs in 680 games: **197 additional PAs and 143
+additional games**. Four independently recorded runner-only PA candidates are
+also now discoverable. These are discovery opportunities, not claims of missing
+triples or successful additions. A retained 822717/25 witness selects an actual
+secondary-error addition. Seven focused discovery/retry tests passed, including
+dispatch after the binary metrics pass, exact affected-runner matching, and
+negative cases for unrelated people, defensive failures and generic gaps.
+
+The RML launcher now preserves complete context-generator stderr and its exit
+code in NiFi's existing log. Windows PowerShell previously stopped at the first
+`Traceback` line, hiding the cause. A focused regression covers successful stderr
+output and a failing multiline traceback. No new diagnostic gate was added.
+
+| Existing owner | Recorded batch / next execution |
+| --- | --- |
+| Offensive attribution | Discover matching A2/A3/D3 facts across the expanded offensive consumers; retain bounded requests, source hashes, existing retries and additive promotion. |
+| Compound results | 52 accepted candidate games have no checkpoint; `--next` selects 823857. Actual NiFi timer and worker are running/valid. An old configuration file saying `timerEnabled:false` is not the runtime state. |
+| Runner histories | 228 requests await execution/preparation: 192 have history-owned inputs/receipts; 36 have another retained quarantine input. Four separately selected jobs were waiting for memory with no consumed attempt. None was a recorded mapper failure. |
+| First ingestion of retained quarantines | 849809, 849812, 849813, 849820 and 849831 have no promotion records. Their earlier failures occurred in context preparation before RMLMapper. Current context preparation for 849809 succeeds. Use the existing explicit five-game replay request, with no remainder and no existing game-graph replacement. |
+| Completed or superseded work | All thirteen named H6-H10 priority games have successful owner outcomes. Current defense/foul checkpoints contain no failed jobs. The three historical EG1 failures are in the latest plan's resolved games. Do not remap these based on old failure labels. |
+
+The recorded active SQL build `20261204T131926Z-dashboard-offense-b64b4e8a`
+currently holds up repair execution through `serving-worker-active`; source
+timers remain enabled and retry after that owner releases the work slot. Keep
+the memory reserve, single-writer lease, optional-work deferral and 05:00
+acquisition schedule intact. NiFi owns execution; do not manually loop over the
+candidate games or turn the bulk request into a season rebuild.
 
 ### 2. Complete shared inputs and publish their dependent products
 

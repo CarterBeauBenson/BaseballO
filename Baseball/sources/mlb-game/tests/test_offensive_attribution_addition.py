@@ -165,6 +165,63 @@ class DiscoveryAndRetry(unittest.TestCase):
             c.execute("UPDATE metric_suite_evidence SET binding_sha256='wrong' WHERE graph_iri='urn:graph:42'")
             with self.assertRaisesRegex(ValueError, 'hash differs'): A.with_movements(c, cases[0])
 
+    def test_other_offensive_exclusion_dispatches_exact_award_after_binary_results_complete(self):
+        source = ROOT/'data/raw/samples/2026-07-18/824169.json'
+        raw = source.read_bytes(); pk = '824169'; census = A.R.P.R.census(raw, pk)
+        pa = census['game']+'/plate-appearance/9'; graph = 'urn:graph:'+pk
+        movement = binding(next(r for r in census['resolutions'] if r['pa'] == pa))
+        with self.sql() as c, tempfile.TemporaryDirectory() as temporary:
+            self.put(c, pk, metric='contribution-path-diversity')
+            player = movement['runner']
+            c.execute('UPDATE dashboard_player_metric SET player=? WHERE graph_iri=?', (player, graph))
+            for metric in ('offensive-reach', 'hidden-help-rate'):
+                c.execute('INSERT INTO dashboard_player_metric VALUES(?,?,?,1)', (graph, player, metric))
+            state = json.dumps(dict(unresolvedPlateAppearances=[dict(player=player,
+                plateAppearance=pa, gaps=['UNRESOLVED_PROGRESS_ATTRIBUTION'])]))
+            c.execute('UPDATE metric_suite_input_state SET state_json=?,state_sha256=? WHERE graph_iri=?',
+                (state, hashlib.sha256(state.encode()).hexdigest(), graph))
+            text = json.dumps(movement)
+            c.execute('UPDATE metric_suite_evidence SET binding_json=?,binding_sha256=? WHERE graph_iri=?',
+                (text, hashlib.sha256(text.encode()).hexdigest(), graph))
+            # An unrelated excluded player, a defensive result, and a PA
+            # without this owner's recorded gap must not widen the selection.
+            self.put(c, '43', metric='tfs')
+            c.execute("UPDATE dashboard_player_metric SET player='urn:other' WHERE graph_iri='urn:graph:43'")
+            self.put(c, '44', metric='resolution-depth')
+            self.put(c, '45', metric='empty-game-damage', gaps=['OFFICIAL_PA_POPULATION'])
+            self.assertEqual([case['gamePk'] for case in A.candidates(c)], [pk])
+            with patch.object(A, 'METRICS', ('offensive-reach', 'hidden-help-rate')):
+                self.assertEqual(A.candidates(c), [])
+            witness = dict(kind='retained-response', path=str(source), sha256=A.W.sha(source))
+            with patch.object(A, 'fingerprint', return_value='v'), \
+                    patch.object(A.W.A.SCOPE, 'active', return_value=True), \
+                    patch.object(A, 'latest_promotion', return_value=dict(authoritativeRdfSha256='rdf')), \
+                    patch.object(A, 'retained_witnesses', return_value=[witness]), \
+                    patch.object(A.W.urllib.request, 'urlopen', side_effect=AssertionError('No acquisition')):
+                result = A.discover(Path(temporary), c, limit=25)
+            self.assertEqual(result['gamePk'], pk)
+            request = A.W.read(Path(temporary)/A.CONTROL/(pk+'.request.json'))
+            self.assertEqual(request['case']['plateAppearances'], [pa])
+            self.assertEqual([(p['atBatIndex'], len(p['awardAdvances']))
+                for p in request['selected']['awards']], [('9', 1)])
+            self.assertNotIn('recoveryScopes', request)
+
+    def test_runner_exclusion_requires_explicit_affected_person_in_the_same_pa_gap(self):
+        for possible, expected in [(['urn:runner'], ['42']), (None, []), ([], []), (['urn:other'], [])]:
+            with self.subTest(possible=possible), self.sql() as c:
+                self.put(c, metric='contribution-path-diversity', gaps=['COMPLETE_CONSEQUENCE_COALESCENCE'])
+                c.execute("UPDATE dashboard_player_metric SET player='urn:runner'")
+                value = json.loads(c.execute('SELECT state_json FROM metric_suite_input_state').fetchone()[0])
+                value['unresolvedPlateAppearances'][0]['possiblePositivePlayers'] = possible
+                text = json.dumps(value)
+                c.execute('UPDATE metric_suite_input_state SET state_json=?,state_sha256=?',
+                    (text, hashlib.sha256(text.encode()).hexdigest()))
+                self.assertEqual([case['gamePk'] for case in A.candidates(c)], expected)
+                if expected:
+                    # Preserve actual batter identity; do not relabel the PA
+                    # or convert a possible runner contribution into a score.
+                    self.assertEqual(A.candidates(c)[0]['unresolved'][0]['player'], 'urn:player')
+
     def test_retained_original_copy_requires_prior_owner_hash_and_not_context(self):
         with tempfile.TemporaryDirectory() as temporary:
             state = Path(temporary); raw = b'{"gamePk":42,"liveData":{}}'
