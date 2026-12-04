@@ -745,32 +745,164 @@ unrelated performance optimization.
 
 ### Nineteen-card accountability
 
-All rows remain open. "Partial" refers to the last recorded populated card,
-not complete coverage; "no ranking" is not proof that its RDF is absent. All
-rows include M0 diagnosis and M9 live delivery. Public names and IDs come from
-[metric presentation](web/metric-presentation.json).
+This is the complete requirements inventory requested on December 4, including
+implemented and populated metrics. It replaces the earlier undated status
+table; earlier dated completion records remain historical evidence.
+It records dependencies and delivery work, not a new semantic policy or gate.
+All nineteen definitions are accepted. All rows include M0 query/consumer
+diagnosis and M9 SQL/API/UI delivery. Names come from
+[metric presentation](web/metric-presentation.json); calculation contracts come
+from the [metric catalog](sparql/metrics/metric-catalog.json),
+[batch policy](sparql/metrics/batch-release-policy.json), and their executing
+[reducers](serving/metric_suite.py) and [player projections](serving/player_ranges.py).
 
-| Public metric | Stable ID | Published state | Work | Required selected-range result |
+#### Shared requirements, including what already exists
+
+| Requirement | What must exist | Existing implementation/evidence | Remaining delivery obligation |
+| --- | --- | --- | --- |
+| Selected population and identities (M1) | Complete regular-season schedule; game dates; player/team identities and names; team exposure for the entire selected range; trades and substitutions | Schedule/participation owners and prepared labels exist. The December 4 snapshot verifies 2,429/2,429 selected games. | Preserve full denominators and names through each family; schedule completeness does not establish every player's exact PA or metric observation count. |
+| PA eligibility and ownership (M1) | Official PA recipient/count; actual batter/runner participants separately; interrupted-turn and adjudicated-count facts; applicable versus inapplicable observations | B1, EG4/EG4N and Q4L patterns and consumers exist. | Consume current admitted facts at their supported scope; propagate exact PA and batting-game counts. Never substitute final batter for official credit. |
+| Offensive attribution (M2) | Contact/award-to-movement links; batting versus independent running; error/FC exclusions; terminal-out treatment; complete positive channels and exact identities | Existing A2/A3, EG, D3 and related accepted patterns/reducers; four populated offensive/history cards plus Empty Games | Complete remaining applicable attribution and reader coverage. Binary positivity can be known when distance is unknown. D3 concerns defensive-indifference running, not fielding completeness. |
+| Runner states and numeric contributions (M3) | Original path start; immediate preconsequence bases/outs; supported continuous movements; final safe/scored/out/stranded state; attributed distinct outs; actual-end-state erosion | C1/C2 history/boundary contracts, contribution math and approved H6-H10 repairs exist. | Finish affected observations and consume valid scoped evidence. Preserve unmeasured intervals; do not fabricate clocks, strategy or hit/error distances. |
+| Counted-run histories (M4) | Every counted Run, complete personal history, exact state-changing members and their contributors where required | Counted-run/history owners; both run-construction player producers are populated. | Account for every applicable run. A missing contributor must not suppress a supported history length. |
+| Pitch/count histories (M5) | Delivered pitches; adjudicated count changes; operative foul/review/substitution effects; first two-strike state; nonterminal extensions and terminal event | Existing count/foul/award mappings, admission and recovery reducer | Complete applicable count histories and their consumer. Automatic awards are count changes, not delivered pitches. |
+| Defensive observations (M6) | Complete applicable batted-play inventory; distinct field/throw/catch/tag acts, actual agents, realized roles and play membership | D1/Q6 patterns, defensive owner and numerical reducers exist. | Reconcile source, admitted population and consumer failures. Missing published values do not prove missing provider facts. Distinct counts need no strict act ordering. |
+| Review observations (M7) | Resolved review census and all review-eligible decision census; affected player; mechanism; original/operative result; decision-time availability; actual outcome dependence | Review RDF/query patterns and player reducers exist. | Complete both different populations and wire prepared player/game/mechanism SQL. Neither review card is in the prepared-player producer set yet. |
+| Four reference populations (M8) | Complete accepted season/cutoff observations for PAQ, situational PAQ, two-strike rank and PAQ tie-breakers; exact ties and applicability | Reference-product code exists. | Populate each reference from its own complete inputs before display filtering. Do not rank only passing PAs/games or the displayed leaders. |
+| Prepared results and publication (M9) | Player/game sums, numerators, denominators, channel counts, applicability, qualification counts and localized exclusions; compatible immutable family publications | Incremental SQL builds, range readers and family publication are implemented. | Finish missing review integration; fix qualification propagation/isolation; refresh only affected derived products. Combined family has a recorded boundary-admission failure, not a demonstrated need to remap RDF. |
+| Presentation (M9) | Automatic full-season top five; selected-range averages/rates, Empty Games count, pooled Contribution Mix; all qualifying names on expansion; descending values/ties, units and denominator explanation | Nineteen cards, automatic range loading, qualified ranking/detail routes exist. | Populate every applicable player, preserve supported zero values and distinguish unknown, inapplicable and below minimum. No live SPARQL, source recovery or season scoring on UI requests. |
+
+#### All nineteen public metrics
+
+Live snapshot: **December 4, 2026, 08:13 Eastern (13:13 UTC)**, selected regular
+season March 25-September 27, 2,429 games. **Five populated leaderboards; zero
+complete applicable-player populations.** This snapshot supersedes older
+population counts, including the earlier complete Empty Games publication.
+
+The counts column is **scored / listed / incomplete excluded players**. Scored
+means a numeric selected-range result, not a zero-observation roster entry.
+Listed means qualified and exposed by the leaderboard; Empty Games has no
+minimum. A dash means the API does not enumerate the incomplete population for
+that unavailable product. Excluded counts can include unresolved applicability;
+they must not be read as established counts of otherwise eligible players.
+
+| Public metric / stable ID | Required calculation and denominator | Required facts beyond the shared population | Scored / listed / excluded | Remaining work in the existing owners |
 | --- | --- | --- | --- | --- |
-| Empty Games | `empty-game-rate` | Partial | M1, M2 | Every eligible player's game count, including zero; no minimum |
-| Offensive Reach | `offensive-reach` | Partial | M1, M2 | Average distinct credited runner histories per eligible PA |
-| Help Without Advancing | `hidden-help-rate` | Partial | M1, M2 | Credited help rate among PAs with no batter progress |
-| Contribution Mix | `contribution-path-diversity` | No ranking | M2 | Accepted diversity of pooled per-play channel counts |
-| Plate Appearance Contribution | `tfs` | No ranking | M1, M3 | Mean accepted net contribution per PA |
-| Runner Out Rate | `rally-kill-rate` | No ranking | M1, M3 | Rate among PAs starting with runners aboard |
-| Runner Loss per PA | `rally-kill-severity` | No ranking | M1, M3 | Mean weighted existing-runner loss across applicable PAs, including zero-loss PAs |
-| Scoring Opportunity Lost | `opportunity-erosion` | No ranking | M1, M3 | Mean attributed opportunity loss per eligible PA |
-| Empty Game Damage | `empty-game-damage` | No ranking | M1, M2, M3 | Average complete damage per eligible Empty Game |
-| Scoring History Length | `run-construction-depth` | Partial | M4 | Average state-changing episodes per scored run |
-| Run Contributors | `run-construction-breadth` | Partial | M2 attribution, M4 | Average distinct supported contributors per scored run |
-| Plate Appearance Quality | `paq-2` | No ranking | M1, M3, M8 | Average eligible PA percentiles from the complete season reference |
-| Situation-Adjusted PAQ | `paq-a` | No ranking | M1, M3, M8 | Average eligible situation-adjusted PA percentiles |
-| Two-Strike Extension Rank | `recovery-quality` | No ranking | M1, M5, M8 | Average eligible two-strike extension percentiles |
-| Defensive Acts | `resolution-depth` | No ranking | M6 | Average distinct act count in complete plays where the player acted |
-| Defenders Involved | `defender-breadth` | No ranking | M6 | Average distinct defender count in complete plays where the player acted |
-| PAQ with Tie-Breakers | `paq-2.1` | No ranking | M1, M3, M5, M6, M8 | Average eligible lexicographic PA percentiles |
-| Replay Overturn Rate | `adjudication-volatility` | Unfinished integration | M7 | Reversed/resolved player-linked reviews, separated by mechanism |
-| Outcomes Changed by Review | `review-dependence-rate` | Unfinished integration | M7 | Review-dependent/eligible player-linked decisions, separated by mechanism |
+| Plate Appearance Contribution / `tfs` | Mean attributed progress minus direct destruction minus erosion per PA | Affected runner census; path origins; credited distances; terminal states; operative outs and attribution | 49 / 0 / 613 | M1/M3: complete numeric contributions, boundaries and credit. The 49 scored players are below the existing minimum. |
+| Plate Appearance Quality / `paq-2` | Mean individual TFS percentile, 0-100 | Complete eligible regular-season TFS reference through cutoff; exact ties; PA-to-reference join | 0 / 0 / - | M1/M3/M8: finish contributions and prepare full reference/ranks. Display dates do not shrink the reference. |
+| Situation-Adjusted PAQ / `paq-a` | Mean TFS percentile within the matching base/out situation | TFS reference plus occupied bases/outs immediately before the consequence, after intervening events | 0 / 0 / - | M1/M3/M8: finish immediate situation cohorts and ranks; fewer than two reference observations cannot yield a percentile. |
+| Offensive Reach / `offensive-reach` | Mean distinct positively helped runner histories per PA | Positive batting attribution; exact distinct histories, including batter's own; actual and credited batter identities | 389 / 150 / 273 | M1/M2: finish affected PA/attribution/history coverage. H10B binary credit does not require invented numeric hit/error allocation. |
+| Help Without Advancing / `hidden-help-rate` | PAs helping another runner divided by PAs with zero batter progress | Known absence of batter progress; positive batter-attributed teammate progress; exact applicable PA census | 439 / 186 / 220 | M1/M2: complete binary decisions and denominator; independent running does not become batting help. |
+| Runner Out Rate / `rally-kill-rate` | PAs directly putting an existing runner out divided by PAs starting with runners aboard | PA-start runner presence; final distinct outs; batter attribution; batter/existing-runner distinction | 48 / 0 / 611 | M1/M3: complete out and denominator coverage. Count each PA once; unrelated unknown positive distance need not block a known out decision. |
+| Runner Loss per PA / `rally-kill-severity` | Weighted existing-runner destruction divided by all runner-aboard PAs, including zero-loss PAs | Runner Out Rate facts plus lost trajectory's original start and accepted weight | 48 / 0 / 611 | M1/M3: complete origin/path joins and destruction; do not average only damaging plays. |
+| Scoring Opportunity Lost / `opportunity-erosion` | Mean attributed erosion per eligible PA | Actual terminal runner states; outs before consequence; attributed outs; stranded survivors at inning end | 72 / 0 / 590 | M1/M3: complete boundary/state coverage. Scored or directly out runners have no survivor erosion. |
+| Empty Games / `empty-game-rate` | Count games with an official PA and no qualifying positive offense | Official eligibility plus binary batting/running classification; complete potentially positive inventory when no positive is known | 661 / 661 / 1 | M1/M2: resolve the one current incomplete classification. Preserve zero counts and no appearance minimum; known positive settles non-emptiness. |
+| Empty Game Damage / `empty-game-damage` | Mean negative PA/independent-running damage per Empty Game | Complete empty classification; negative contribution components; shared-out/teammate erosion allocation without duplication | 143 / 0 / 505 | M1/M2/M3 plus M9: finish numeric coverage and isolate two rows with unknown participation instead of suppressing the board. Eleven known scored rows already meet the unchanged minimum. |
+| Contribution Mix / `contribution-path-diversity` | Normalized entropy of pooled positive channel counts | Batter-to-self, batter-to-other and independent-runner-to-self, once per play/channel; running participation census | 69 / 0 / 780 | M2: complete channels and independent episodes. Pool counts across the range; do not average daily entropy. |
+| Two-Strike Extension Rank / `recovery-quality` | Mean percentile of nonterminal delivered pitches after the first two-strike state | Complete ordered operative counts; delivered pitch identities; terminal event; two-strike applicability; full season reference | 0 / 0 / - | M1/M5/M8: complete histories and reference. Terminal pitch and automatic count awards do not inflate extension. |
+| Defensive Acts / `resolution-depth` | Mean distinct act count in complete plays where the player acted | Complete play/act census; supported field/throw/catch/tag identities, actual agents, role realization and membership | 0 / 0 / 1,486 | M6: complete/consume defensive populations and player products. Overlapping acts count; a catch also typed fielding counts once. Ordering is unnecessary. |
+| Defenders Involved / `defender-breadth` | Mean distinct defender count in complete plays where the player acted | Same complete play structure, counting agents rather than acts | 0 / 0 / 1,486 | M6: finish distinct-agent coverage and projection. Scorebook credit alone is not a complete agent inventory. |
+| Scoring History Length / `run-construction-depth` | Mean state-changing episodes per run scored by the player | Counted-run census; complete personal history and exact episode membership including scoring | 564 / 244 / 114 | M4: complete remaining scoring histories. Held-base episodes add zero; unknown contributor need not block depth. |
+| Run Contributors / `run-construction-breadth` | Mean distinct offensive contributors per run scored by the player | Complete scoring histories plus supported attribution of each advancing episode to actual contributors | 202 / 21 / 476 | M2/M4: complete contact/award/independent-running attribution. Include scorer's own contribution; repeated person counts once. |
+| Replay Overturn Rate / `adjudication-volatility` | Reversed divided by explicitly resolved reviews affecting the player | Complete resolved-review census; actual affected player; mechanism; original/operative decision and disposition | 0 / 0 / - | M7/M9: connect existing reducers to prepared SQL/player readers and complete census. Keep mechanisms separate. |
+| Outcomes Changed by Review / `review-dependence-rate` | Review-dependent outcomes divided by all legally review-eligible decisions | Never-reviewed decisions too; affected player; legal availability at initiation; mechanism and actual final-outcome dependence | 0 / 0 / - | M7/M9: complete denominator and missing prepared integration. A review happening does not establish dependence. |
+| PAQ with Tie-Breakers / `paq-2.1` | Mean lexicographic PA percentile: contribution, then extension, then defensive act count | Same-PA TFS/recovery/defense; known two-strike and defensive applicability; separate complete season reference | 0 / 0 / - | M1/M3/M5/M6/M8/M9: finish inputs/reference and combined publication. Unknown applicability is not inapplicability; this cannot block ordinary PAQ. |
+
+The concrete serving defects are independent of any remaining RDF gaps:
+
+- Both review IDs are absent from the prepared-player producer set;
+  `player_ranges.query` returns `REVIEW_PLAYER_POPULATION`. Existing review
+  reducers need build-time projection and range-reader integration.
+- Empty Game Damage's two rows with unknown PA/batting-game participation make
+  the query builder reject the whole leaderboard. Preserve their exclusion and
+  expose supported qualified rows. This requires no changed qualification rule.
+- The combined family's latest recorded failure is "PA boundary admission
+  changed" (December 3, 16:57 UTC). Its older publication is retained pending
+  retry. Diagnose the owning handoff; do not equate this failure with absent RDF.
+
+Source requirements remain shared work, not nineteen individual repair queues.
+Accepted A2/A3/D3 and H6-H10 scopes cover targeted cases; a candidate inventory
+is not a census of facts still absent. In particular, binary H10B credit does
+not resolve numeric hit/error distance. Unsupported strategy cannot be inferred
+from simultaneous strikeout/caught-stealing observations. Current owner evidence
+must distinguish absent facts, stale proof, consumer omission and an unpublished
+derived product before selecting the repair layer.
+
+#### Qualification and arithmetic that must be preserved
+
+Let `G` be the selected full team-game exposure under the existing trade policy:
+the greater of the relevant teams' selected schedule totals and the player's
+evidenced exposure. It must not shrink to successfully processed player games.
+The [qualification configuration](web/leaderboard-qualification.json) and
+[query builder](web/query-builder/metric-suite-query-builder.js) own these rules.
+
+| Product | Existing ranking minimum |
+| --- | --- |
+| Empty Games count | None; every eligible player with a complete count, including zero |
+| Batting averages/rates, including Empty Game Damage | At least one official PA in `ceil(0.4 * G)` games; walks count |
+| Two-Strike Extension Rank and PAQ with Tie-Breakers | Batting minimum and `max(3, ceil(G / 5))` applicable PAs |
+| Contribution Mix | Batting minimum or `max(3, ceil(G / 10))` independent-running episodes |
+| Defensive Acts and Defenders Involved | `max(3, ceil(G / 10))` applicable defensive resolutions |
+| Scoring History Length and Run Contributors | `max(2, ceil(G / 5))` runs scored; no separate batting minimum |
+| Replay Overturn Rate | `max(3, ceil(G / 40))` resolved reviews for each mechanism |
+| Outcomes Changed by Review | Traditional replay: `max(3, ceil(G / 2))` eligible decisions; ball/strike: `max(10, G)` |
+
+Keep exact fractions until display and equal-score percentile ties equal. Pool
+numerators/denominators or sums/counts over the selected range; never average
+daily rates or rounded averages. Contribution Mix is the accepted exception:
+compute entropy from pooled channel counts, using approximate logarithms.
+Percentile references remain season/cutoff populations independent of display
+dates. A complete product with no players above its minimum is a valid empty
+leaderboard; an unknown applicable observation is not a zero or a reason to
+silently discard a game.
+
+#### Other existing calculations and products
+
+These are included so the inventory does not omit existing work. They are not
+additional members of the nineteen-card completion target, and this catalog
+does not authorize new cards, definitions or source acquisition.
+
+| Existing product | Everything it needs | Current boundary / remaining obligation |
+| --- | --- | --- |
+| Roles Played (`role-realization-breadth`) | Distinct Batter, Baserunner, Pitcher and Fielder roles actually realized in each player-game; act-to-role-to-bearer evidence | Twentieth catalog calculation, intentionally backend-only. Do not count roster assignments or generic parent roles or add a user-facing role card. |
+| Independent advancement, damage and net contribution | Complete distinct running episodes, participants, original/terminal states, attribution and shared-out ownership; gain weights first-to-second 1/3, second-to-third 1/2, third-to-home 1; damage is destruction plus teammate erosion; net is gain minus damage | Calculations support existing metrics; no separate public-card/prepared-player integration. Terminal-out paths retain no positive advance. Zero-PA runners remain eligible under the running minimum. |
+| PAQ/Reach distribution summaries | Complete underlying PA scores/history counts, exact aggregates, median, quartiles and distribution or multi-history rate | Reuse the same observations. Do not average rounded daily summaries or introduce another source requirement. |
+| Legacy PAQ-1 and Good At Bat | Official result, explicit PA/batter, pitch/swing/contact/foul counts and situational runner evidence; preserve the legacy versioned formula and threshold | Existing Explorer product; not PAQ-2. Its historical assumptions are not replacement definitions for the nineteen metrics. |
+| Legacy Empty Game Explorer and damage analyses | Eligible player-games, accepted legacy classifications, team/pitcher grouping, ordered games for streaks and versioned damage inputs | Existing counts/ratios/streak views; legacy damage/start-state behavior is separate from settled Empty Game Damage. Do not silently relabel or merge them. |
+| Jimmy reference scorecard | Published sheet cells/provenance, BAT/MOV/RUN and AV; reproduce `100 * sum(BAT + MOV + RUN) / sum(AV)` with `AV = 6 + 4*n1 + 3*n2 + 2*n3` and source allocation | Reference tool exists for 10 players/35 AV entries. Preserve attribution and faithful example output; this is not season population. |
+| Automated Jimmy season collection | Faithful rules for FC/errors, MOV versus RUN, AV state/timing, later running/substitutions/zero-PA runners and auxiliary 7+/quality-out/two-strike-foul measures | Rules remain incompletely established in accessible material. Keep original metrics independent; do not substitute TFS, fixed 17-times-PA or another site's conventions. See [Jimmy scorecard](serving/JIMMY-SCORECARD.md). |
+
+The [legacy advanced catalog](sparql/advanced/advanced-query-catalog.json) also
+contains the following query products. Their query implementations exist; this
+inventory does not claim fresh full-season population or SQL admission for them.
+Use their declared grains and supported observation coverage when maintaining
+their existing routes.
+
+| Legacy query product | Required inputs / particular condition |
+| --- | --- |
+| PAQ-1 / plate-appearance fingerprint | Versioned outcome, grind and situation inputs described above; components remain visible |
+| Grinder Index | Explicit PA pitch, swing, contact and foul counts |
+| Swing-to-result funnel | Correctly joined pitch, swing, contact, terminal contact, hit and out populations |
+| Whiff/take profiles | Complete pitch-to-swing/contact coverage; absence in a partial graph cannot establish a take or whiff |
+| Batter-pitcher matchups | Actual batter/pitcher identities on the relevant acts and PA outcomes; substitution boundaries |
+| Productive non-hit PAs | Non-hit result plus supported other-runner safe advance/run association; do not claim official RBI or settled batting causation from association |
+| Contact conversion | Terminal contact chain and explicit institutional result, without multiplied joins |
+| Half-inning rally anatomy | Complete declared batting/runner-event population and half-inning membership |
+| Game action density | Explicit event counts and valid game interval/duration; invalid clocks cannot become numeric rates |
+| Scorer classification profiles | Actual official-scorer judgments, agents and judged processes |
+| Umpire call profiles | Actual umpire pitch decisions; separate original calls and operative review outcomes |
+| Review outcome profiles | Initial decision, optional challenge, review, operative decision and final result; unsupported families remain unclassified |
+| Hit diversity | Four explicit hit-result classes and player identity over the selected scope |
+| Base destination profiles | Supported base-touching participants, safe/scored destinations and successors |
+| Steal-attempt efficiency | Complete declared attempt census and explicit outcomes; unresolved attempts stay exposed, not failures |
+| Unproductive-contact games | Eligible contact-game inventory and complete reviewed positive-contribution coverage before asserting absence |
+| Event-chain integrity | Event/result/adjudication links and generic-only terminal gaps; diagnostic findings, not a player metric |
+
+Older blocked ideas in that catalog (win probability/leverage, numeric pitch or
+spray location, broader official run accounting and exploratory exact-count
+analytics) are not promised existing dashboard metrics. Their old gap labels
+must be reconciled with current accepted patterns before any future extension;
+this inventory creates no work to implement those ideas.
 
 ### Progress, estimates and continuation
 
