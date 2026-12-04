@@ -1,0 +1,504 @@
+{
+  "artifactType": "baseballo-h8-retrospective-history-review-evidence",
+  "observedOn": "2026-12-04",
+  "scope": "Four retained histories; review-only inventory extension, no runtime work",
+  "acceptedPattern": "archive/design-records/mlb-game-final-review-effect-completion/review.json",
+  "contextBuilder": {
+    "path": "scripts/pipeline/prepare-rml-context.py",
+    "sha256": "77d5cfcf480fff1183de1863c074e5dcc6c558c549080c77c167308e3ca0c0b0"
+  },
+  "mapping": {
+    "path": "sources/mlb-game/mapping/mlb-game.rml.ttl",
+    "sha256": "19c11e8214fe231a206458afdc36fed9307322015e241d09828dadbda84569ea",
+    "mapNames": [
+      "PersonalRunnerProcessMap",
+      "PersonalRunnerIntervalMap",
+      "PersonalRunnerMembershipMap"
+    ]
+  },
+  "games": [
+    {
+      "gamePk": "823555",
+      "sourceWitness": {
+        "path": "pipeline/quarantine/mlb-game/823555/targeted-history-d55dd1f453eac16b/input.json",
+        "sha256": "e4a76965e3be691bb6ca114135c06ff95eb55609cc5ed129d5dbb30776e9bae7",
+        "kind": "retained-response-copy",
+        "acquisitionReceipt": {
+          "path": "pipeline/quarantine/mlb-game/823555/targeted-history-d55dd1f453eac16b/acquisition.json",
+          "sha256": "7dd3a6c6639143c6e12f527ee98e7eccccfbe672d96d34020e5e11bdd883295d"
+        }
+      },
+      "recordedDiscovery": {
+        "status": "not-applicable",
+        "reason": "outside-named-history-repair-scope",
+        "checkedAtUtc": "2026-12-03T20:59:50.804944Z",
+        "promotionManifestSha256": "d55dd1f453eac16b2159485e59fe7ca741fd12c983877038e7b1bba888e2442f",
+        "inspectionImplementationSha256": "d3de77cd1fe542e163b2425dfb2c01d72d1511ec0a3e82156f5534cd6185e0cf",
+        "outsideRetrospectiveScope": [
+          {
+            "lifetimeKey": "72bf017be41151d1295736ed2b142a344fc45c57cd99ab81ea9492ef4e67aec5",
+            "decisions": [
+              "H8"
+            ]
+          }
+        ]
+      },
+      "promotion": {
+        "path": "pipeline/evidence/nifi/game-promotion/823555/e87e2bace35a4711b36d1db8c113bfb6.json",
+        "sha256": "d55dd1f453eac16b2159485e59fe7ca741fd12c983877038e7b1bba888e2442f",
+        "promotedAtUtc": "2026-10-07T01:39:47.994632Z",
+        "rmlManifest": {
+          "path": "pipeline/manifests/game-823555-rml.json",
+          "sha256": "ff58e99c5836c17e22d3af1d3f05814f90d485b40cf8e2529e15d9808b19898f"
+        },
+        "authoritativeRdf": {
+          "path": "pipeline/evidence/mlb-game/823555/e87e2bace35a4711b36d1db8c113bfb6/authoritative-with-addition.nt",
+          "sha256": "c344b357986343d27127b8674ef3266bda24211bab364a18572883f66727631c",
+          "tripleCount": 36001
+        }
+      },
+      "reviewEvidence": {
+        "acceptedSelection": "H8B",
+        "atBatIndex": 1,
+        "eventIndex": 1,
+        "result": {
+          "type": "atBat",
+          "event": "Flyout",
+          "eventType": "field_out",
+          "description": "Adley Rutschman flies out to center fielder Trent Grisham.",
+          "rbi": 0,
+          "awayScore": 0,
+          "homeScore": 0,
+          "isOut": true
+        },
+        "event": {
+          "details": {
+            "description": "Pickoff Attempt 1B",
+            "code": "1",
+            "isOut": false,
+            "hasReview": true,
+            "fromCatcher": false,
+            "disengagementNum": 1
+          },
+          "count": {
+            "balls": 1,
+            "strikes": 0,
+            "outs": 0
+          },
+          "index": 1,
+          "playId": "01847353-56b8-3997-a355-ac41911bf639",
+          "startTime": "2026-05-03T17:42:41.041Z",
+          "endTime": "2026-05-03T17:42:47.428Z",
+          "isPitch": false,
+          "type": "pickoff",
+          "reviewDetails": {
+            "isOverturned": false,
+            "inProgress": false,
+            "reviewType": "MF",
+            "challengeTeamId": 147
+          }
+        },
+        "precedingEvent": {
+          "details": {
+            "call": {
+              "code": "*B",
+              "description": "Ball In Dirt"
+            },
+            "description": "Ball In Dirt",
+            "code": "*B",
+            "ballColor": "rgba(39, 161, 39, 1.0)",
+            "trailColor": "rgba(0, 34, 255, 1.0)",
+            "isInPlay": false,
+            "isStrike": false,
+            "isBall": true,
+            "type": {
+              "code": "CU",
+              "description": "Curveball"
+            },
+            "isOut": false,
+            "hasReview": false
+          },
+          "count": {
+            "balls": 1,
+            "strikes": 0,
+            "outs": 0
+          },
+          "pitchData": {
+            "startSpeed": 71.5,
+            "endSpeed": 65.8,
+            "strikeZoneTop": 3.253,
+            "strikeZoneBottom": 1.642,
+            "strikeZoneWidth": 17.0,
+            "strikeZoneDepth": 8.5,
+            "coordinates": {
+              "aY": 20.800969754748028,
+              "aZ": -42.46078568705313,
+              "pfxX": -5.205819677741915,
+              "pfxZ": -9.586944597699663,
+              "pX": -0.09251784181752139,
+              "pZ": 0.11193991299077355,
+              "vX0": -1.3352294752304728,
+              "vY0": -103.99193613510013,
+              "vZ0": -1.5257500017804544,
+              "x": 120.53,
+              "y": 235.76,
+              "x0": 1.2375924478558964,
+              "y0": 50.00427763453593,
+              "z0": 5.986843715394692,
+              "aX": -5.584012397018038
+            },
+            "breaks": {
+              "breakAngle": 7.2,
+              "breakLength": 16.8,
+              "breakY": 24.0,
+              "breakVertical": -71.8,
+              "breakVerticalInduced": -17.4,
+              "breakHorizontal": 9.8,
+              "spinRate": 2773,
+              "spinDirection": 328
+            },
+            "zone": 13,
+            "typeConfidence": 2.0,
+            "plateTime": 0.5309241607046125,
+            "extension": 6.541826806471142
+          },
+          "index": 0,
+          "playId": "9a7015cc-0b7a-3e3a-b086-24ea5ffc52d3",
+          "pitchNumber": 1,
+          "startTime": "2026-05-03T17:42:16.085Z",
+          "endTime": "2026-05-03T17:42:19.879Z",
+          "isPitch": true,
+          "type": "pitch"
+        },
+        "matchingMovementRows": []
+      },
+      "sourceSelection": {
+        "sourceConsistency": "consistent",
+        "priorHistoryCount": 32,
+        "currentHistoryCount": 33,
+        "priorKeysPreserved": true,
+        "selectedHistoryKeys": [
+          "72bf017be41151d1295736ed2b142a344fc45c57cd99ab81ea9492ef4e67aec5"
+        ],
+        "selectedHistories": [
+          {
+            "runnerId": "621493",
+            "inning": "1",
+            "half": "top",
+            "entryAnchor": "dc406de4-ffdb-34e9-b98a-bee31b5773d2",
+            "earliestStartBound": "2026-05-03T17:41:43.965Z",
+            "episodes": [
+              {
+                "atBatIndex": "0",
+                "runnerIndex": "0",
+                "resolutionKind": "reach",
+                "runnerId": "621493"
+              }
+            ],
+            "lifetimeKey": "72bf017be41151d1295736ed2b142a344fc45c57cd99ab81ea9492ef4e67aec5",
+            "terminationAnchor": "4dd8c287-03f5-3141-804a-f369390bc66c",
+            "terminal": "stranded",
+            "latestEndBound": "2026-05-03T17:51:34.781Z"
+          }
+        ],
+        "selectionDependencies": [
+          {
+            "decision": "H8",
+            "historyKeys": [
+              "72bf017be41151d1295736ed2b142a344fc45c57cd99ab81ea9492ef4e67aec5"
+            ]
+          }
+        ]
+      },
+      "existingGraphSupport": [
+        {
+          "lifetimeKey": "72bf017be41151d1295736ed2b142a344fc45c57cd99ab81ea9492ef4e67aec5",
+          "history": "https://baseballontology.org/data/game/823555/runner-trajectory/72bf017be41151d1295736ed2b142a344fc45c57cd99ab81ea9492ef4e67aec5",
+          "interval": "https://baseballontology.org/data/game/823555/runner-trajectory/72bf017be41151d1295736ed2b142a344fc45c57cd99ab81ea9492ef4e67aec5/temporal-interval",
+          "historyOrIntervalSubjectTriples": 0,
+          "existingEpisodes": [
+            {
+              "episode": "https://baseballontology.org/data/game/823555/runner-episode/0/0",
+              "existingTriples": [
+                "<https://baseballontology.org/data/game/823555/runner-episode/0/0> <http://purl.obolibrary.org/obo/BFO_0000117> <https://baseballontology.org/data/game/823555/runner-act/movement/0/0> .",
+                "<https://baseballontology.org/data/game/823555/runner-episode/0/0> <http://purl.obolibrary.org/obo/BFO_0000117> <https://baseballontology.org/data/game/823555/runner-resolution/reach/0/0> .",
+                "<https://baseballontology.org/data/game/823555/runner-episode/0/0> <http://purl.obolibrary.org/obo/BFO_0000132> <https://baseballontology.org/data/game/823555/plate-appearance/0> .",
+                "<https://baseballontology.org/data/game/823555/runner-episode/0/0> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://baseballontology.org/RunnerResolutionEpisode> ."
+              ]
+            }
+          ]
+        }
+      ],
+      "candidateAdditionCounts": {
+        "histories": 1,
+        "structuralTriples": 5,
+        "episodeMembershipTriples": 1
+      }
+    },
+    {
+      "gamePk": "823897",
+      "sourceWitness": {
+        "path": "pipeline/quarantine/mlb-game/823897/targeted-history-c936a020ce746508/input.json",
+        "sha256": "7071858af06a7687a311e9008607f36cf2e51e4af945ab16d2dc3feee08e8345",
+        "kind": "retained-response-copy",
+        "acquisitionReceipt": {
+          "path": "pipeline/quarantine/mlb-game/823897/targeted-history-c936a020ce746508/acquisition.json",
+          "sha256": "5edfc64072cdfaec7526c7f7508df47d162ca3d53c1d088e5840a7b304d7fe51"
+        }
+      },
+      "recordedDiscovery": {
+        "status": "not-applicable",
+        "reason": "outside-named-history-repair-scope",
+        "checkedAtUtc": "2026-12-03T21:04:18.241713Z",
+        "promotionManifestSha256": "c936a020ce746508f776dc070d5f47a76aab180e714e5e3574a3acb15b45ab10",
+        "inspectionImplementationSha256": "d3de77cd1fe542e163b2425dfb2c01d72d1511ec0a3e82156f5534cd6185e0cf",
+        "outsideRetrospectiveScope": [
+          {
+            "lifetimeKey": "8e3ce73db3107588dc614b141f6f4830db4cfb02f5d314d3600c30547488a1f7",
+            "decisions": [
+              "H8"
+            ]
+          },
+          {
+            "lifetimeKey": "95fabfc83b25f3e9ab55f3615561b88a45cac73bfa944073c2b69ed72bcd435b",
+            "decisions": [
+              "H8"
+            ]
+          },
+          {
+            "lifetimeKey": "22106649b0efb3895df6521d7693fcfba0de63ab19fef027d25b7986e8c07d36",
+            "decisions": [
+              "H8"
+            ]
+          }
+        ]
+      },
+      "promotion": {
+        "path": "pipeline/evidence/nifi/game-promotion/823897/40846946e0ae42c090fb5e6e386d2ce4.json",
+        "sha256": "c936a020ce746508f776dc070d5f47a76aab180e714e5e3574a3acb15b45ab10",
+        "promotedAtUtc": "2026-10-07T08:13:44.010017Z",
+        "rmlManifest": {
+          "path": "pipeline/manifests/game-823897-rml.json",
+          "sha256": "6ca36728625f4a77c569ba205f5c9b353bca707cf6ab67a9803e32397215013c"
+        },
+        "authoritativeRdf": {
+          "path": "pipeline/evidence/mlb-game/823897/40846946e0ae42c090fb5e6e386d2ce4/authoritative-with-addition.nt",
+          "sha256": "6d9bffa0f89dc2da096db1ae0098fd310e5ea281efaf4577bbe688973478e693",
+          "tripleCount": 31897
+        }
+      },
+      "reviewEvidence": {
+        "acceptedSelection": "H8B",
+        "atBatIndex": 3,
+        "eventIndex": 0,
+        "result": {
+          "type": "atBat",
+          "event": "Strikeout",
+          "eventType": "strikeout",
+          "description": "Ty France strikes out swinging.",
+          "rbi": 0,
+          "awayScore": 0,
+          "homeScore": 0,
+          "isOut": true
+        },
+        "event": {
+          "details": {
+            "description": "Pickoff Attempt 1B",
+            "code": "1",
+            "isOut": false,
+            "hasReview": true,
+            "fromCatcher": false,
+            "disengagementNum": 1
+          },
+          "count": {
+            "balls": 0,
+            "strikes": 0,
+            "outs": 2
+          },
+          "index": 0,
+          "playId": "c33ec0d0-562c-355b-a324-a20ea0071ad0",
+          "startTime": "2026-09-23T02:14:22.950Z",
+          "endTime": "2026-09-23T02:14:27.937Z",
+          "isPitch": false,
+          "type": "pickoff",
+          "reviewDetails": {
+            "isOverturned": false,
+            "inProgress": false,
+            "reviewType": "MF",
+            "challengeTeamId": 119
+          }
+        },
+        "precedingEvent": null,
+        "matchingMovementRows": []
+      },
+      "sourceSelection": {
+        "sourceConsistency": "consistent",
+        "priorHistoryCount": 22,
+        "currentHistoryCount": 25,
+        "priorKeysPreserved": true,
+        "selectedHistoryKeys": [
+          "22106649b0efb3895df6521d7693fcfba0de63ab19fef027d25b7986e8c07d36",
+          "8e3ce73db3107588dc614b141f6f4830db4cfb02f5d314d3600c30547488a1f7",
+          "95fabfc83b25f3e9ab55f3615561b88a45cac73bfa944073c2b69ed72bcd435b"
+        ],
+        "selectedHistories": [
+          {
+            "runnerId": "665487",
+            "inning": "1",
+            "half": "top",
+            "entryAnchor": "c9bbb942-4450-32c7-bba9-6ba168cfe267",
+            "earliestStartBound": "2026-09-23T02:11:00.357Z",
+            "episodes": [
+              {
+                "atBatIndex": "0",
+                "runnerIndex": "0",
+                "resolutionKind": "reach",
+                "runnerId": "665487"
+              },
+              {
+                "atBatIndex": "1",
+                "runnerIndex": "0",
+                "resolutionKind": "out",
+                "runnerId": "665487"
+              }
+            ],
+            "lifetimeKey": "8e3ce73db3107588dc614b141f6f4830db4cfb02f5d314d3600c30547488a1f7",
+            "terminationAnchor": "09115ab5-e272-32f5-92c1-564505257c54",
+            "terminal": "out",
+            "latestEndBound": "2026-09-23T02:12:11.254Z"
+          },
+          {
+            "runnerId": "687957",
+            "inning": "1",
+            "half": "top",
+            "entryAnchor": "09115ab5-e272-32f5-92c1-564505257c54",
+            "earliestStartBound": "2026-09-23T02:12:00.133Z",
+            "episodes": [
+              {
+                "atBatIndex": "1",
+                "runnerIndex": "1",
+                "resolutionKind": "reach",
+                "runnerId": "687957"
+              },
+              {
+                "atBatIndex": "2",
+                "runnerIndex": "0",
+                "resolutionKind": "out",
+                "runnerId": "687957"
+              }
+            ],
+            "lifetimeKey": "95fabfc83b25f3e9ab55f3615561b88a45cac73bfa944073c2b69ed72bcd435b",
+            "terminationAnchor": "53cbe800-fccb-3c2a-820e-47bc7d42b1e1",
+            "terminal": "out",
+            "latestEndBound": "2026-09-23T02:13:56.312Z"
+          },
+          {
+            "runnerId": "592518",
+            "inning": "1",
+            "half": "top",
+            "entryAnchor": "53cbe800-fccb-3c2a-820e-47bc7d42b1e1",
+            "earliestStartBound": "2026-09-23T02:13:43.698Z",
+            "episodes": [
+              {
+                "atBatIndex": "2",
+                "runnerIndex": "1",
+                "resolutionKind": "reach",
+                "runnerId": "592518"
+              }
+            ],
+            "lifetimeKey": "22106649b0efb3895df6521d7693fcfba0de63ab19fef027d25b7986e8c07d36",
+            "terminationAnchor": "0349194a-84ea-3d6d-aa48-385d4de15d39",
+            "terminal": "stranded",
+            "latestEndBound": "2026-09-23T02:17:22.441Z"
+          }
+        ],
+        "selectionDependencies": [
+          {
+            "decision": "H8",
+            "historyKeys": [
+              "22106649b0efb3895df6521d7693fcfba0de63ab19fef027d25b7986e8c07d36",
+              "8e3ce73db3107588dc614b141f6f4830db4cfb02f5d314d3600c30547488a1f7",
+              "95fabfc83b25f3e9ab55f3615561b88a45cac73bfa944073c2b69ed72bcd435b"
+            ]
+          }
+        ]
+      },
+      "existingGraphSupport": [
+        {
+          "lifetimeKey": "8e3ce73db3107588dc614b141f6f4830db4cfb02f5d314d3600c30547488a1f7",
+          "history": "https://baseballontology.org/data/game/823897/runner-trajectory/8e3ce73db3107588dc614b141f6f4830db4cfb02f5d314d3600c30547488a1f7",
+          "interval": "https://baseballontology.org/data/game/823897/runner-trajectory/8e3ce73db3107588dc614b141f6f4830db4cfb02f5d314d3600c30547488a1f7/temporal-interval",
+          "historyOrIntervalSubjectTriples": 0,
+          "existingEpisodes": [
+            {
+              "episode": "https://baseballontology.org/data/game/823897/runner-episode/0/0",
+              "existingTriples": [
+                "<https://baseballontology.org/data/game/823897/runner-episode/0/0> <http://purl.obolibrary.org/obo/BFO_0000117> <https://baseballontology.org/data/game/823897/runner-act/movement/0/0> .",
+                "<https://baseballontology.org/data/game/823897/runner-episode/0/0> <http://purl.obolibrary.org/obo/BFO_0000117> <https://baseballontology.org/data/game/823897/runner-resolution/reach/0/0> .",
+                "<https://baseballontology.org/data/game/823897/runner-episode/0/0> <http://purl.obolibrary.org/obo/BFO_0000132> <https://baseballontology.org/data/game/823897/plate-appearance/0> .",
+                "<https://baseballontology.org/data/game/823897/runner-episode/0/0> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://baseballontology.org/RunnerResolutionEpisode> ."
+              ]
+            },
+            {
+              "episode": "https://baseballontology.org/data/game/823897/runner-episode/1/0",
+              "existingTriples": [
+                "<https://baseballontology.org/data/game/823897/runner-episode/1/0> <http://purl.obolibrary.org/obo/BFO_0000117> <https://baseballontology.org/data/game/823897/runner-act/movement/1/0> .",
+                "<https://baseballontology.org/data/game/823897/runner-episode/1/0> <http://purl.obolibrary.org/obo/BFO_0000117> <https://baseballontology.org/data/game/823897/runner-resolution/out/1/0> .",
+                "<https://baseballontology.org/data/game/823897/runner-episode/1/0> <http://purl.obolibrary.org/obo/BFO_0000132> <https://baseballontology.org/data/game/823897/plate-appearance/1> .",
+                "<https://baseballontology.org/data/game/823897/runner-episode/1/0> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://baseballontology.org/RunnerResolutionEpisode> ."
+              ]
+            }
+          ]
+        },
+        {
+          "lifetimeKey": "95fabfc83b25f3e9ab55f3615561b88a45cac73bfa944073c2b69ed72bcd435b",
+          "history": "https://baseballontology.org/data/game/823897/runner-trajectory/95fabfc83b25f3e9ab55f3615561b88a45cac73bfa944073c2b69ed72bcd435b",
+          "interval": "https://baseballontology.org/data/game/823897/runner-trajectory/95fabfc83b25f3e9ab55f3615561b88a45cac73bfa944073c2b69ed72bcd435b/temporal-interval",
+          "historyOrIntervalSubjectTriples": 0,
+          "existingEpisodes": [
+            {
+              "episode": "https://baseballontology.org/data/game/823897/runner-episode/1/1",
+              "existingTriples": [
+                "<https://baseballontology.org/data/game/823897/runner-episode/1/1> <http://purl.obolibrary.org/obo/BFO_0000117> <https://baseballontology.org/data/game/823897/runner-act/movement/1/1> .",
+                "<https://baseballontology.org/data/game/823897/runner-episode/1/1> <http://purl.obolibrary.org/obo/BFO_0000117> <https://baseballontology.org/data/game/823897/runner-resolution/reach/1/1> .",
+                "<https://baseballontology.org/data/game/823897/runner-episode/1/1> <http://purl.obolibrary.org/obo/BFO_0000132> <https://baseballontology.org/data/game/823897/plate-appearance/1> .",
+                "<https://baseballontology.org/data/game/823897/runner-episode/1/1> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://baseballontology.org/RunnerResolutionEpisode> ."
+              ]
+            },
+            {
+              "episode": "https://baseballontology.org/data/game/823897/runner-episode/2/0",
+              "existingTriples": [
+                "<https://baseballontology.org/data/game/823897/runner-episode/2/0> <http://purl.obolibrary.org/obo/BFO_0000117> <https://baseballontology.org/data/game/823897/runner-act/movement/2/0> .",
+                "<https://baseballontology.org/data/game/823897/runner-episode/2/0> <http://purl.obolibrary.org/obo/BFO_0000117> <https://baseballontology.org/data/game/823897/runner-resolution/out/2/0> .",
+                "<https://baseballontology.org/data/game/823897/runner-episode/2/0> <http://purl.obolibrary.org/obo/BFO_0000132> <https://baseballontology.org/data/game/823897/plate-appearance/2> .",
+                "<https://baseballontology.org/data/game/823897/runner-episode/2/0> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://baseballontology.org/RunnerResolutionEpisode> ."
+              ]
+            }
+          ]
+        },
+        {
+          "lifetimeKey": "22106649b0efb3895df6521d7693fcfba0de63ab19fef027d25b7986e8c07d36",
+          "history": "https://baseballontology.org/data/game/823897/runner-trajectory/22106649b0efb3895df6521d7693fcfba0de63ab19fef027d25b7986e8c07d36",
+          "interval": "https://baseballontology.org/data/game/823897/runner-trajectory/22106649b0efb3895df6521d7693fcfba0de63ab19fef027d25b7986e8c07d36/temporal-interval",
+          "historyOrIntervalSubjectTriples": 0,
+          "existingEpisodes": [
+            {
+              "episode": "https://baseballontology.org/data/game/823897/runner-episode/2/1",
+              "existingTriples": [
+                "<https://baseballontology.org/data/game/823897/runner-episode/2/1> <http://purl.obolibrary.org/obo/BFO_0000117> <https://baseballontology.org/data/game/823897/runner-act/movement/2/1> .",
+                "<https://baseballontology.org/data/game/823897/runner-episode/2/1> <http://purl.obolibrary.org/obo/BFO_0000117> <https://baseballontology.org/data/game/823897/runner-resolution/reach/2/1> .",
+                "<https://baseballontology.org/data/game/823897/runner-episode/2/1> <http://purl.obolibrary.org/obo/BFO_0000132> <https://baseballontology.org/data/game/823897/plate-appearance/2> .",
+                "<https://baseballontology.org/data/game/823897/runner-episode/2/1> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://baseballontology.org/RunnerResolutionEpisode> ."
+              ]
+            }
+          ]
+        }
+      ],
+      "candidateAdditionCounts": {
+        "histories": 3,
+        "structuralTriples": 15,
+        "episodeMembershipTriples": 5
+      }
+    }
+  ]
+}

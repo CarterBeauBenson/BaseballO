@@ -25,6 +25,13 @@ their rejection rationale so they cannot be accidentally revived.
 
 ## Accepted decisions and implementation status
 
+The December 4 bulk-repair review adds one pending execution-inventory extension:
+[H8R: four retained histories](mlb-game-h8-retrospective-history-inventory/README.md)
+in games 823555 and 823897. It reuses the accepted H8B selector and three existing
+history maps for 26 candidate missing triples. H8's original retrospective
+inventory excludes these games; H8R remains draft pending its named decision.
+No new meaning, vocabulary, acquisition or rebuild is proposed.
+
 EG2-EG5 were explicitly accepted on October 9 and moved to the
 [design-record archive](../archive/design-records/README.md). The
 [active roadmap](../ROADMAP.md#empty-games-complete-population-execution-plan)
