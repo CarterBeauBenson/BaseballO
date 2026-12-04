@@ -1,11 +1,126 @@
 # BaseballO roadmap
 
-This is the ordered continuation plan. Current metric gaps and the last verified
-publication are in [metric readiness](serving/METRIC-READINESS.md). Runtime
-queues and build progress belong to NiFi's owner records, not this work queue.
+This is the ordered continuation plan. Start with the
+[active execution checklist](#december-4-active-execution-checklist), using the
+[requirements inventory](#nineteen-card-accountability) for each metric's inputs,
+formula, qualification and dated population baseline. Publication evidence belongs
+in [metric readiness](serving/METRIC-READINESS.md); runtime queues and build progress
+belong to NiFi's owner records, not this work queue.
 The [previous roadmap](archive/operational-history/2026-09-23/ROADMAP.md) is
 retained as history; its completed setup tasks and superseded design questions
 are not instructions to repeat that work.
+
+## December 4 active execution checklist
+
+This is the current work queue. It takes precedence over priority wording in
+the dated December 3 narrative below. Keep this checklist current instead of
+creating another plan. The detailed inventory remains the requirements reference.
+
+**Next action:** fix Empty Game Damage's qualification-row isolation, then resolve
+the remaining Empty Games classification. Continue shared offensive inputs next;
+review integration and defensive diagnosis can proceed independently.
+
+Use the first actionable unchecked repair below. Read the existing published
+exclusions and the owning stage's terminal evidence for that task; do not repeat
+a full audit at every continuation. If a task is waiting on NiFi or a genuinely
+new semantic decision, leave its box open, record the exact dependency beside it,
+and continue an independent task. Do not poll healthy runs or reopen accepted
+definitions. Existing named repair approvals retain their scope.
+
+Check a repair box when its stated result is delivered. Code, a focused test or
+a submitted NiFi job may be recorded beneath an open box but does not close it.
+For a metric delivery box, require every applicable observation/player to be
+accounted for, zero unresolved applicable exclusions, the accepted calculation
+and denominator, and supported published SQL results agreeing with API/card/detail
+for the selected range. Preserve zero values and qualification rules. A complete
+population with no qualifiers is a valid result; unknown applicability is not.
+Record a short dated completion note with the commit/build, population and link
+to existing evidence. No additional report, validation gate or proof package is
+required. A recorded regression reopens only the affected box/dependents.
+
+### 1. Fix the known delivery defects
+
+- [x] Catalog all nineteen public metrics and the companion/legacy/Jimmy products, including inputs, formulas, qualification and owners. Inventory published in `afef8820`.
+- [x] Record the December 4, 08:13 Eastern baseline: 2,429 selected games, five populated leaderboards, zero complete public populations. This is a dated measurement, not a completed metric.
+- [ ] **Empty Game Damage qualification:** fix the query builder so unknown participation excludes only the affected rows. Publish the supported qualifiers under the unchanged 40% rule; the baseline has eleven such players and two rows suppressing the board. Owner: `web/query-builder/metric-suite-query-builder.js` and prepared participation projection.
+- [ ] **Empty Games classification:** diagnose the one excluded player in the current publication, repair its actual failing owner and publish the complete eligible population, including zero counts and no appearance minimum. Owners: M1/M2 and offense publication. This also closes its metric box below once delivered.
+- [ ] **Review prepared integration:** connect existing review reducers to player/game/mechanism SQL and range readers, replacing `REVIEW_PLAYER_POPULATION` only for supported products. Deliver available supported results with accurate coverage; full review population completion remains in sections 2 and 3. Owners: `serving/player_ranges.py`, `serving/player_range_query.py` and the existing family build.
+- [ ] **Combined publication handoff:** resolve the recorded "PA boundary admission changed" failure in its owning evidence/build handoff and publish the supported combined product through bounded retry. Preserve the retained snapshot while pending. Full PAQ tie-breaker population remains open below.
+
+### 2. Complete shared inputs and publish their dependent products
+
+These are shared repairs, not a requirement to finish all source families before
+publishing any metric. Use existing RDF first; distinguish missing facts, stale
+admission evidence, query/consumer defects and unpublished derived products.
+Publish supported improvements as they become available, then close each metric
+only at its full-population finish line. Take the first failed layer through its
+existing owner; one substantive defect gets the smallest useful developer check.
+
+- [ ] **M1 - Eligibility and denominators:** complete official PA recipients, actual participants, exact PA/batting-game counts and team exposure for every applicable player-game. Consume accepted substitution/interrupted-turn evidence and propagate qualification counts to all dependent products.
+- [ ] **M2 - Positive offense and channels:** complete contact/award attribution, binary help decisions and independent-running episodes/channels. Reuse supported binary positivity without inventing numeric distance; preserve error/FC exclusions and one positive per play/channel. Deliver Reach, Help, Mix and Empty Games through their own requirements.
+- [ ] **M3 - Numeric contribution and damage:** complete original paths, immediate base/out states, credited distance where needed, final states, attributed outs and stranded survivors; allocate shared-out/independent damage once. Preserve unsupported hit/error distance or strategy as explicit gaps. Deliver Contribution, Runner Out/Loss, Opportunity Lost and Empty Game Damage independently where their inputs suffice.
+- [ ] **M4 - Scoring histories:** account for every counted run, complete personal history and state-changing episode. Resolve contributor ownership separately, so supported history length does not wait on unknown contributors. Deliver both run-construction products.
+- [ ] **M5 - Pitch/count histories:** complete the applicable ordered count/pitch population through accepted foul, review, substitution and count-award patterns. Identify first two-strike state, nonterminal physical pitches and terminal event; awards must not become invented pitches.
+- [ ] **M6 - Defensive populations:** identify the actual failing source/admission/query layer; complete applicable play, act and agent coverage and player projection. Count distinct supported acts/agents without requiring strict act chronology or treating scorebook credits as a complete act inventory.
+- [ ] **M7 - Review populations:** complete resolved reviews for overturn rate and all legally eligible decisions for dependence rate, including never-reviewed decisions. Resolve affected players, mechanism, decision-time availability and actual final-outcome dependence; keep mechanisms separate.
+- [ ] **M8 - Season references:** prepare each of the four complete references as its own dependencies finish: contribution for PAQ; contribution plus immediate situation for adjusted PAQ; count histories for extension rank; contribution plus applicable extension/defense for tie-breakers. Preserve exact ties and season/cutoff populations independently of display dates.
+
+### 3. Deliver all nineteen public metrics
+
+Every box is currently open under the recorded December 4 baseline. Each uses
+the full requirements in its [inventory row](#all-nineteen-public-metrics) and
+the delivery rule above. This is the authoritative completion checklist; repair
+boxes above do not substitute for it. M9 publication is part of every delivery.
+
+- [ ] **Empty Games** - every eligible player's complete game count, including zero; no appearance minimum. Dependencies: M1/M2.
+- [ ] **Offensive Reach** - complete average distinct positively helped histories per PA. Dependencies: M1/M2.
+- [ ] **Help Without Advancing** - complete helping numerator and zero-batter-progress PA denominator. Dependencies: M1/M2.
+- [ ] **Contribution Mix** - complete pooled play/channel counts and batting-or-running qualification. Dependencies: M2.
+- [ ] **Plate Appearance Contribution** - complete mean attributed progress minus destruction and erosion per PA. Dependencies: M1/M3.
+- [ ] **Runner Out Rate** - complete directly damaging PA count and runner-aboard PA denominator. Dependencies: M1/M3.
+- [ ] **Runner Loss per PA** - complete weighted direct runner loss, including zero-loss applicable PAs. Dependencies: M1/M3.
+- [ ] **Scoring Opportunity Lost** - complete actual-end-state erosion per eligible PA. Dependencies: M1/M3.
+- [ ] **Empty Game Damage** - complete average damage per Empty Game and correctly isolated participation exclusions. Dependencies: M1/M2/M3 and qualification repair.
+- [ ] **Scoring History Length** - complete mean state-changing episodes per counted run scored by the player. Dependencies: M4.
+- [ ] **Run Contributors** - complete mean distinct supported offensive contributors per run scored by the player. Dependencies: M2/M4.
+- [ ] **Plate Appearance Quality** - complete player means of season-reference PA contribution percentiles. Dependencies: M1/M3/M8.
+- [ ] **Situation-Adjusted PAQ** - complete player means of immediate-base/out-cohort percentiles. Dependencies: M1/M3/M8.
+- [ ] **Two-Strike Extension Rank** - complete applicable extension percentiles and specialized participation qualification. Dependencies: M1/M5/M8.
+- [ ] **Defensive Acts** - complete distinct-act averages for players who actually acted in applicable plays. Dependencies: M6.
+- [ ] **Defenders Involved** - complete distinct-agent averages for those applicable plays/players. Dependencies: M6.
+- [ ] **Replay Overturn Rate** - complete affected-player resolved/reversed review results, separated by mechanism. Dependencies: M7 and prepared integration.
+- [ ] **Outcomes Changed by Review** - complete affected-player dependent/eligible decision results, separated by mechanism. Dependencies: M7 and prepared integration.
+- [ ] **PAQ with Tie-Breakers** - complete applicable lexicographic reference and player averages from a current combined publication. Dependencies: M1/M3/M5/M6/M8 and combined handoff repair.
+
+### 4. Finish the selected-range experience
+
+Use the existing component/API/browser checks when the corresponding behavior
+changes; these items are delivery requirements, not a new aggregate test suite.
+Do not withhold a correct population publication for unrelated optimization.
+
+- [ ] **Range correctness:** published results pool exact sums/counts or numerators/denominators for the selected period; Empty Games stays a count, Mix uses pooled channels, and percentile references stay fixed to season/cutoff. Preserve full qualification denominators through trades and incomplete data.
+- [ ] **Visible delivery:** automatic full-season load shows top fives and opens all qualified players on card selection; names, values, units, descending ties, dates and card/detail totals agree. Supported zero, inapplicable, incomplete and below-minimum states remain distinct.
+- [ ] **Range changes:** existing full-season, month/week, custom cross-month and empty-range behavior works; obsolete responses cannot overwrite a newer selection. Inspect only the relevant existing smoke coverage and live behavior.
+- [ ] **Prepared serving:** UI requests only read/filter/lightly aggregate prepared SQL; no source recovery, SPARQL, history reconstruction or season scoring. Record measured first-load/warm response times against the existing five-/two-second targets and repair measured bottlenecks.
+- [ ] **Full delivery:** all nineteen metric boxes are closed, all applicable players are accounted for, and the existing readiness record links the actual published population and range results. No completion claim based solely on code, tests, graph totals or submitted jobs.
+
+### 5. Preserve and finish the other existing products within their scope
+
+Additional product deliverables remain tracked separately and do not block the
+nineteen-card suite; shared inputs required by those metrics remain necessary
+under M2/M3. These items concern existing formulas/routes and confirmed defects;
+they do not add new
+cards, source acquisition or season-wide SQL migration. Use the
+[additional-product inventory](#other-existing-calculations-and-products) for
+the full legacy query list and requirements.
+
+- [ ] **Independent running components:** complete advancement, damage and net inputs needed by dependent metrics, including zero-PA runners and shared-out ownership; retain their existing presentation scope.
+- [ ] **Roles Played:** preserve the four actually realized role kinds in backend products through affected changes; no public role card or assignment-based counting.
+- [ ] **PAQ/Reach summaries:** feed existing medians, quartiles, distributions and multi-history rates from complete underlying observations without rounded/daily-summary averaging.
+- [ ] **Legacy Explorer products:** reconcile shared changes with PAQ-1/Good At Bat, Empty Game analyses and all seventeen cataloged query contracts; fix confirmed breaks in their existing owners/routes and retain versioned meanings. Record any product-specific unresolved limitation explicitly rather than declaring the whole catalog complete.
+- [x] **Jimmy reference scorecard:** attributed ten-player/35-entry source example is implemented and documented in `serving/JIMMY-SCORECARD.md`. This closes only the reference-example deliverable.
+- [ ] **Jimmy rules:** establish faithful FC/error allocation, MOV/RUN split, available-value timing, running attachment/substitution and auxiliary metric rules from primary material; document any remaining ambiguity without importing BaseballO or another site's rules.
+- [ ] **Jimmy automation:** after the faithful rules and any genuinely required modeling decisions are settled, implement and publish the supported collection through the existing architecture with full applicable-player coverage. Missing Jimmy rules do not block original metrics.
 
 ## December 3 direction: Jimmy's metrics and BaseballO's metrics
 
@@ -909,8 +1024,10 @@ this inventory creates no work to implement those ideas.
 Update the existing readiness record after a publication with the build/code
 identity, populated/complete card totals, complete and qualified player counts,
 remaining applicable exclusions and their owners, and live range/detail results.
-Use those outcomes to close the table above. Submitted jobs, passed unit tests,
-repair counts and nonzero leaderboards are intermediate evidence only.
+Use those outcomes to close the relevant active-checklist boxes; keep dated
+inventory snapshots identified as historical measurements. Submitted jobs,
+passed unit tests, repair counts and nonzero leaderboards are intermediate
+evidence only.
 
 The earlier 18-30 hour estimate concerned queued repair processing, not full UI
 delivery. Re-estimate from net remaining cases and the next published exclusion
