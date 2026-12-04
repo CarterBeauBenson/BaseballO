@@ -96,6 +96,21 @@ the memory reserve, single-writer lease, optional-work deferral and 05:00
 acquisition schedule intact. NiFi owns execution; do not manually loop over the
 candidate games or turn the bulk request into a season rebuild.
 
+Submission recorded December 4 at 13:48 UTC: `Quarantine Replay Request`
+emitted one FlowFile for exactly 849809, 849812, 849813, 849820 and 849831,
+with `afterServingBuild` bound to the build above. The request processor returned
+to stopped and the owning queue accepted it. This records asynchronous
+submission, not successful RML, SHACL or promotion. Discovery/logging changes
+are published in `ee02be96`; the dashboard readiness handoff is `857a544d`.
+
+Four otherwise supported H8 histories in 823555 and 823897 are outside H8's
+original named retrospective inventory. The prepared
+[H8R package](proposals/mlb-game-h8-retrospective-history-inventory/README.md)
+requests only those four exact retained additions (26 candidate triples through
+three unchanged maps). It is published in `2b664992`, with a named decision
+requested and no execution recorded. Other authorized repair families continue
+independently; do not treat this inventory limit as a new mapping failure.
+
 ### 2. Complete shared inputs and publish their dependent products
 
 These are shared repairs, not a requirement to finish all source families before
