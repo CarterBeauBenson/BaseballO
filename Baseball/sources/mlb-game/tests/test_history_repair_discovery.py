@@ -12,6 +12,87 @@ D=H.DISCOVERY
 
 
 class HistoryRepairDiscovery(unittest.TestCase):
+    def test_h6c_receipt_reuses_exact_sample_copy_without_changing_scope_or_provenance(self):
+        with tempfile.TemporaryDirectory() as temp:
+            state=Path(temp);api=SimpleNamespace(**vars(H));pk='42';promotion=dict(gamePk=pk,promotionManifestSha256='a'*64)
+            sample=state/'sample.json';sample.write_bytes(b'{"gamePk":42}')
+            copied=dict(kind='retained-source-response',path=str(sample),sha256=H.sha(sample))
+            isolation=dict(decision='archive/design-records/mlb-game-history-selection-completion/review.json',
+                sourceWitness=copied,excludedSourceHalves=[dict(inning=6,half='bottom')])
+            original=D.inventory_path(state).parent/pk/'original.json'
+            request=dict(promotion,rmlManifestSha256='manifest',scopeDecision=D.SCOPE,
+                historyFailures=[dict(code='CALLED_FINAL_HALF_SOURCE_INCOMPLETE')],
+                retainedSourceIssueIsolation=isolation)
+            H.atomic(original,request)
+            source=state/'pipeline/quarantine/mlb-game'/pk/('targeted-history-'+'a'*16)/'input.json'
+            source.parent.mkdir(parents=True);source.write_bytes(sample.read_bytes())
+            receipt=source.with_name('acquisition.json')
+            witness=dict(promotion,path=str(source),sha256=H.sha(source),kind='retained-response-copy',copiedFrom=copied,
+                acquisitionRequest=str(original),acquisitionRequestSha256=H.sha(original))
+            H.atomic(receipt,witness)
+            current=original.with_name('current.json')
+            relocated=copy.deepcopy(request);relocated['retainedSourceIssueIsolation']['sourceWitness']['path']=str(source)
+            H.atomic(current,relocated)
+            before={p:p.read_bytes() for p in (sample,source,original,receipt,current)}
+            with patch.object(D.urllib.request,'urlopen') as fetch:
+                self.assertEqual(D.source(api,state,promotion,current,require_receipt=True),witness)
+                for field,value in [('sha256','b'*64),('path',str(state/'unrelated-copy.json'))]:
+                    changed=copy.deepcopy(relocated)
+                    changed['retainedSourceIssueIsolation']['sourceWitness'][field]=value
+                    H.atomic(current,changed)
+                    with self.assertRaisesRegex(ValueError,'different repair scope'):
+                        D.source(api,state,promotion,current,require_receipt=True)
+                for field,value in [('excludedSourceHalves',[]),('decision','another-decision')]:
+                    changed=copy.deepcopy(relocated);changed['retainedSourceIssueIsolation'][field]=value
+                    H.atomic(current,changed)
+                    with self.assertRaisesRegex(ValueError,'different repair scope'):
+                        D.source(api,state,promotion,current,require_receipt=True)
+                changed=dict(relocated,rmlManifestSha256='different-manifest');H.atomic(current,changed)
+                with self.assertRaisesRegex(ValueError,'different repair scope'):
+                    D.source(api,state,promotion,current,require_receipt=True)
+                H.atomic(current,relocated);source.write_bytes(b'{"gamePk":42,"changed":true}')
+                with self.assertRaisesRegex(ValueError,'differs from its acquisition receipt'):
+                    D.source(api,state,promotion,current,require_receipt=True)
+                source.write_bytes(before[source]);receipt.unlink()
+                with self.assertRaisesRegex(FileNotFoundError,'existing receipt'):
+                    D.source(api,state,promotion,current,require_receipt=True)
+                fetch.assert_not_called()
+            receipt.write_bytes(before[receipt])
+            for path,raw in before.items():self.assertEqual(path.read_bytes(),raw)
+
+    def test_receipt_scope_failure_reopens_once_without_reinspecting_other_identities(self):
+        with tempfile.TemporaryDirectory() as temp:
+            state=Path(temp);api=SimpleNamespace(**vars(H));records={}
+            for pk,status,error in [('42','failed',D.RECEIPT_SCOPE_ERROR),('43','failed','different failure'),('44','selected',None)]:
+                marker=state/'pipeline/evidence/nifi/game-promotion'/pk/'marker.json'
+                H.atomic(marker,dict(gamePk=pk,promotedAtUtc='now'))
+                records[pk]=dict(identity=[H.sha(marker),'inspection'],status=status,error=error)
+            H.atomic(D.inventory_path(state),dict(games=records))
+            def inspect(owner,state,path,contract,previous):
+                return dict(identity=previous['identity'],status='awaiting-source')
+            with patch.object(D,'fingerprint',return_value='inspection'), \
+                    patch.object(D,'checked_context'),patch.object(D,'inspect_record',side_effect=inspect) as call:
+                self.assertEqual(D.inspect_promotions(api,state,set())['inspectedGames'],1)
+                rows=D.inventory(api,state)['games']
+                self.assertEqual(rows['42']['receiptScopeRetry'],'retained-source-copy-v1')
+                self.assertEqual(rows['43'],records['43']);self.assertEqual(rows['44'],records['44'])
+                rows['42'].update(status='failed',error=D.RECEIPT_SCOPE_ERROR)
+                H.atomic(D.inventory_path(state),dict(games=rows))
+                self.assertEqual(D.inspect_promotions(api,state,set())['inspectedGames'],0)
+                self.assertEqual(call.call_count,1)
+
+    def test_receipt_scope_retry_prepares_only_through_existing_receipt(self):
+        with tempfile.TemporaryDirectory() as temp:
+            state=Path(temp);_,_,manifest,promotion,witness=self.setup_case(state)
+            marker=state/'pipeline/evidence/nifi/game-promotion/824087/marker.json';api=SimpleNamespace(**vars(H))
+            record=dict(identity=[H.sha(marker),D.fingerprint(api)],status='failed',error=D.RECEIPT_SCOPE_ERROR)
+            H.atomic(D.inventory_path(state),dict(games={'824087':record}))
+            with patch.object(H.I,'retained_artifact',return_value=manifest), \
+                    patch.object(H.I,'validated_promotion_record',return_value=promotion), \
+                    patch.object(D,'source',return_value=witness) as source:
+                self.assertEqual(D.discover(api,state,set()),'824087')
+                self.assertEqual(source.call_args.kwargs,dict(require_receipt=True))
+
     def h8r_scope(self,source_sha,keys):
         return dict(decision='archive/design-records/mlb-game-h8-retrospective-history-inventory/review.json',
             sourceSha256=source_sha,historyKeys=sorted(keys),mapNames=list(H.MAPS),retainedOnly=True)

@@ -164,7 +164,11 @@ def census(raw, game_pk):
                         for v in (new_id,old_id)))
             # Reuse RML's actual-participation decision, rather than a second
             # allowlist of administrative event names before a 0-0 PH.
-            single_actual=(source['status']=='consistent' and len(actual)==1
+            # A missing inning total does not turn a verified initial PH into
+            # a mid-turn replacement. Keep the source diagnostic above; the
+            # actual-participation owner still rejects unsupported multi-batter
+            # chains when source membership is unresolved.
+            single_actual=(len(actual)==1
                 and actual[0]['playerId']==str(play['matchup']['batter']['id'])
                 and actual[0]['actIri']==pa+'/batter-act')
             neutral_prefix = single_actual and all(

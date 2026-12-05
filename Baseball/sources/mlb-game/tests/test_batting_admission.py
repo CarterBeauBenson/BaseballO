@@ -140,6 +140,26 @@ class SourceAdmission(unittest.TestCase):
                 else:e['count'].pop('balls')
                 self.assertIn('OFFENSIVE_REPLACEMENT_WITHIN_TURN',{i['code'] for i in census(changed)['issues']},fault)
 
+    def test_missing_inning_total_preserves_verified_initial_pinch_hitter(self):
+        doc=raw();original=census(doc)
+        self.assertTrue(any(e.get('position',{}).get('abbreviation')=='PH'
+            for p in doc['liveData']['plays']['allPlays'] for e in p['playEvents']))
+        doc['liveData']['linescore']['innings'][-1]['away'].pop('runs')
+        result=census(doc)
+        self.assertEqual(result['status'],'withheld')
+        self.assertEqual(result['sourceConsistency'],'inconsistent')
+        self.assertEqual(result['members'],original['members'])
+        self.assertEqual(result['roster'],original['roster'])
+        self.assertEqual(len(result['issues']),1)
+        self.assertEqual(result['issues'][0]['code'],'SOURCE_RECONCILIATION')
+        self.assertEqual(result['issues'][0]['detail']['code'],'INNING_RUN_TOTAL_MISMATCH')
+        self.assertIsNone(result['issues'][0]['detail']['reported'])
+        # A real count before the replacement is still not a pristine prefix.
+        ph=doc['liveData']['plays']['allPlays'][53]['playEvents'][0]
+        ph['count']['strikes']=1
+        self.assertIn('OFFENSIVE_REPLACEMENT_WITHIN_TURN',
+            {i['code'] for i in census(doc)['issues']})
+
     def test_positive_real_source_and_interrupted_turn(self):
         source=census(raw());self.assertEqual(source['issues'],[])
         self.assertEqual(sum(p['officialPA'] for p in source['roster']),77)

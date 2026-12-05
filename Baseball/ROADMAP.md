@@ -46,7 +46,7 @@ required. A recorded regression reopens only the affected box/dependents.
 - [x] Record the December 4, 08:13 Eastern baseline: 2,429 selected games, five populated leaderboards, zero complete public populations. This is a dated measurement, not a completed metric.
 - [ ] **Bulk RML repair, December 4:** let the existing NiFi owners complete the approved matching attribution, compound and history additions; retry the five retained games that never reached their first promotion. Consume resulting source evidence and publish affected metric products. The implementation/submission record below is intermediate progress, not closure of source or metric populations.
 - [ ] **Empty Game Damage qualification:** fix the query builder so unknown participation excludes only the affected rows. Publish the supported qualifiers under the unchanged 40% rule; the baseline has eleven such players and two rows suppressing the board. Owner: `web/query-builder/metric-suite-query-builder.js` and prepared participation projection.
-- [ ] **Empty Games classification:** diagnose the one excluded player in the current publication, repair its actual failing owner and publish the complete eligible population, including zero counts and no appearance minimum. Owners: M1/M2 and offense publication. This also closes its metric box below once delivered.
+- [ ] **Empty Games classification:** clear the seven player exclusions in the December 5 publication (six in 823082, one in 824295), repair their actual failing owners and publish the complete eligible population, including zero counts and no appearance minimum. Owners: M1/M2 and offense publication. This also closes its metric box below once delivered.
 - [ ] **Review prepared integration:** connect existing review reducers to player/game/mechanism SQL and range readers, replacing `REVIEW_PLAYER_POPULATION` only for supported products. Deliver available supported results with accurate coverage; full review population completion remains in sections 2 and 3. Owners: `serving/player_ranges.py`, `serving/player_range_query.py` and the existing family build.
 - [ ] **Combined publication handoff:** resolve the recorded "PA boundary admission changed" failure in its owning evidence/build handoff and publish the supported combined product through bounded retry. Preserve the retained snapshot while pending. Full PAQ tie-breaker population remains open below.
 
@@ -184,6 +184,37 @@ progress. Two focused existing regressions confirm that a later publication
 preserves the earlier terminal record and the replay readiness lookup can still
 resolve it. This fixes the shared status handoff without changing calculations,
 source semantics, schedules or the retained five-game scope.
+
+December 5 investigation: all five first-ingestion replays have now promoted
+successfully, between 12:57 and 12:59 UTC. The existing promotion records contain
+30,352 triples for 849809; 33,279 for 849812; 29,906 for 849813; 31,717 for
+849820; and 27,591 for 849831. These were first promotions of the retained games,
+not replacement of existing game graphs.
+
+824807's history retry now recognizes only the original receipt's explicit
+same-hash copy from the sample to its owned quarantine input. All other request
+scope fields and original provenance remain exact. One bounded receipt-only
+retry addresses the recorded comparison failure without acquisition or another
+history mapping. Five focused receipt/retry checks passed.
+
+824295's B1 census now uses the already accepted actual-batter selection for a
+verified initial pinch hitter even when an unrelated inning total is missing.
+The source remains inconsistent and the null-total diagnostic remains present;
+the accepted EG6C called-final exception can now recognize it. PA identities and
+roster are unchanged. Three focused checks passed; the retained-input comparison
+confirmed the exception, not a fabricated zero or full source admission. Its
+existing admission owner must refresh the affected proof before publication.
+
+823082's six-player regression is a missing defensive-indifference type on its
+existing PA 64 runner act. The D3 owner did not discover the exact C2 conformance
+failure because it previously looked only for later analytical attribution gaps.
+The unchanged D3 selector supports the retained row; this is a dispatch defect,
+not an unsupported baseball pattern.
+
+824785's separate PA 47 rejection is a source revision from single to fielding
+error. The additive request must not attach ErrorProcess to the existing
+SingleProcess result. Preserve that graph and report the correction separately;
+independent supported PA 70 running work need not claim that PA 47 is repaired.
 
 ### 2. Complete shared inputs and publish their dependent products
 

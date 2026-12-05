@@ -11,6 +11,7 @@ import re
 import urllib.request
 
 SCOPE='archive/design-records/metric-repair-scope-2026-09-30/answers.md'
+RECEIPT_SCOPE_ERROR='Retained history acquisition belongs to a different repair scope'
 
 
 def inventory_path(state):
@@ -67,7 +68,24 @@ def retained_execution_scope(owner, game_pk):
         historyKeys=sorted(row['historyKeys']),mapNames=row['mapNames'],retainedOnly=True)
 
 
-def source(owner,state,promotion,request_path):
+def acquisition_scope_matches(original, current, receipt):
+    """Recognize only a receipt's explicit retained-source copy as the same input."""
+    old={k:v for k,v in original.items() if k!='contextBuilderSha256'}
+    new={k:v for k,v in current.items() if k!='contextBuilderSha256'}
+    if old==new:return True
+    isolation=old.get('retainedSourceIssueIsolation',{})
+    copied=receipt.get('copiedFrom',{})
+    owned=dict(kind='retained-source-response',path=receipt.get('path'),sha256=receipt.get('sha256'))
+    if (receipt.get('kind')!='retained-response-copy'
+            or isolation.get('decision')!='archive/design-records/mlb-game-history-selection-completion/review.json'
+            or not receipt.get('sha256') or copied.get('sha256')!=receipt['sha256']
+            or isolation.get('sourceWitness')!=copied
+            or new.get('retainedSourceIssueIsolation',{}).get('sourceWitness')!=owned):
+        return False
+    return dict(old,retainedSourceIssueIsolation=dict(isolation,sourceWitness=owned))==new
+
+
+def source(owner,state,promotion,request_path,*,require_receipt=False):
     """The persisted request identifies the one game before any acquisition."""
     request=owner.read(request_path);pk=promotion['gamePk']
     if request.get('gamePk')!=pk or request.get('promotionManifestSha256')!=promotion['promotionManifestSha256']:
@@ -81,6 +99,8 @@ def source(owner,state,promotion,request_path):
     suffix=('-recovery-'+recovery[:12]) if recovery else ''
     directory=state/'pipeline/quarantine/mlb-game'/pk/('targeted-history-'+promotion['promotionManifestSha256'][:16]+suffix)
     path=directory/'input.json';receipt=directory/'acquisition.json';intent=directory/'acquisition-intent.json'
+    if require_receipt and not receipt.is_file():
+        raise FileNotFoundError('History receipt-scope retry requires its existing receipt; acquisition is prohibited')
     if receipt.is_file():
         witness=owner.read(receipt)
         # A new approved selector needs a new repair request, not new source
@@ -94,9 +114,8 @@ def source(owner,state,promotion,request_path):
                 or not path.is_file() or owner.sha(path)!=witness['sha256']):
             raise ValueError('Discovered history input differs from its acquisition receipt')
         original_request=owner.read(acquired_request)
-        request_scope=lambda value:{k:v for k,v in value.items() if k!='contextBuilderSha256'}
-        if request_scope(original_request)!=request_scope(request):
-            raise ValueError('Retained history acquisition belongs to a different repair scope')
+        if not acquisition_scope_matches(original_request,request,witness):
+            raise ValueError(RECEIPT_SCOPE_ERROR)
         if scope and witness['sha256']!=scope['sourceSha256']:
             raise ValueError('Retained history input differs from its approved source hash')
         return witness
@@ -393,10 +412,14 @@ def inspect_promotions(owner,state,excluded,limit=100):
         if not markers:continue
         marker_path=max(markers,key=lambda p:(owner.read(p)['promotedAtUtc'],p.name))
         identity=[owner.sha(marker_path),version]
-        if data['games'].get(pk,{}).get('identity')==identity:continue
+        previous=data['games'].get(pk,{})
+        receipt_retry=(previous.get('status')=='failed' and previous.get('error')==RECEIPT_SCOPE_ERROR
+            and not previous.get('receiptScopeRetry'))
+        if previous.get('identity')==identity and not receipt_retry:continue
         inspected+=1
         try:
             data['games'][pk]=inspect_record(owner,state,marker_path,contract,data['games'].get(pk,{}))
+            if receipt_retry:data['games'][pk]['receiptScopeRetry']='retained-source-copy-v1'
         except Exception as error:
             data['games'][pk]=dict(identity=identity,checkedAtUtc=owner.TX.now(),status='failed',error=str(error))
         if inspected>=limit:break
@@ -459,7 +482,8 @@ def discover(owner,state,excluded,limit=25,priority_only=False):
                 if not recovery_path.is_file():owner.atomic(recovery_path,record['sourceRecovery'])
                 elif owner.read(recovery_path)!=record['sourceRecovery']:raise ValueError('History recovery evidence changed')
                 owner.atomic(inventory_path(state),data)  # Named scope precedes the one new acquisition.
-            witness=source(owner,state,promotion,request_path)
+            witness=source(owner,state,promotion,request_path,
+                **({'require_receipt':True} if record.get('receiptScopeRetry') else {}))
             record.update(sourceWitness=witness,identity=[record['identity'][0],version])
             raw=Path(witness['path']).read_bytes()
             execution=retained_execution_scope(owner,pk)
