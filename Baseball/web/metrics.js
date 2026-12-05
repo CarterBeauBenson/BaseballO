@@ -22,7 +22,7 @@ export function formatMetricValue(value, unit) {
 export function resultHeadline(result, unit) {
   if (result.status === 'available') return result.value ? formatMetricValue(result.value, unit) :
     Number.isFinite(result.approximateValue) ? result.approximateValue.toFixed(3) : 'Unavailable';
-  const count = result.consequences?.length ?? 0;
+  const count = result.consequences?.length ?? result.detailSummary?.consequences?.count ?? 0;
   return count ? `${count} supported award consequence${count === 1 ? '' : 's'}` : 'Unavailable';
 }
 
@@ -37,16 +37,18 @@ export function freshnessLabel(freshness) {
 
 export function resultPresentation(payload, metric) {
   const result = payload.metric, coverage = result.coverage ?? {};
+  const runs = result.runs?.length ?? result.detailSummary?.runs?.count ?? 0;
+  const consequences = result.consequences?.length ?? result.detailSummary?.consequences?.count ?? 0;
   if ((coverage.games ?? payload.graphCount) === 0) return { state: 'empty', badge: 'No games selected',
     headline: 'No games in this date range', message: 'Choose dates within the loaded range shown below.' };
   if (result.status === 'available') return { state: 'available', badge: 'Result available',
     headline: resultHeadline(result, metric.unit), message: 'Result ready for the stated evidence population.' };
-  if (result.runs?.length) return { state: 'partial', badge: 'Complete individual run results',
-    headline: result.runs.length === 1 ? formatMetricValue(result.runs[0].value, metric.unit) : `${result.runs.length} run results`,
-    message: `Showing ${result.runs.length} complete scoring histories. Other observed runs may remain unresolved.` };
-  if (result.consequences?.length) return { state: 'partial', badge: 'Limited play results',
-    headline: result.consequences.length === 1 ? formatMetricValue(result.consequences[0].value, metric.unit) : resultHeadline(result, metric.unit),
-    message: `Showing ${result.consequences.length} supported award play${result.consequences.length === 1 ? '' : 's'}.` };
+  if (runs) return { state: 'partial', badge: 'Complete individual run results',
+    headline: runs === 1 ? formatMetricValue(result.runs?.[0].value ?? result.detailSummary?.runs?.singleValue, metric.unit) : `${runs} run results`,
+    message: `Showing ${runs} complete scoring histories. Other observed runs may remain unresolved.` };
+  if (consequences) return { state: 'partial', badge: 'Limited play results',
+    headline: consequences === 1 ? formatMetricValue(result.consequences?.[0].value ?? result.detailSummary?.consequences?.singleValue, metric.unit) : resultHeadline(result, metric.unit),
+    message: `Showing ${consequences} supported award play${consequences === 1 ? '' : 's'}.` };
   return { state: 'unavailable', badge: 'Evidence incomplete', headline: 'Result unavailable',
     message: result.gaps?.includes('EMPTY_DENOMINATOR') ? 'No eligible resolved evidence is available for this calculation in the selection.' :
       'The selected evidence does not support a score yet. The remaining requirements are listed below.' };
@@ -268,11 +270,6 @@ function choose(metric) {
   renderExamples();
   document.querySelectorAll('#metric-list button').forEach(button => button.setAttribute('aria-current', String(button.dataset.id === metric.id)));
   saveSelection();
-  const result = dashboardResult?.metrics.find(result => result.metricId === metric.id);
-  if (result) {
-    const { metrics, ...context } = dashboardResult;
-    showResult({ ...context, metric: result });
-  }
 }
 
 export function unresolvedRunRows(results = []) {
@@ -371,7 +368,7 @@ export function metricCardPresentation(payload, metric) {
     hasGaps:!complete,noQualifiers:complete && !hasPlayers};
   if (hasPlayers) return {...state,state:complete ? 'available' : 'partial',
     badge:complete ? 'Player results available' : 'Some player results available',
-    headline:`${board.rows.length} ${board.summaryKind === 'count' ? '' : 'qualified '}${board.groups ? 'player entries' : 'players'}`,
+    headline:`${board.qualifiedRows ?? board.rows.length} ${board.summaryKind === 'count' ? '' : 'qualified '}${board.groups ? 'player entries' : 'players'}`,
     message:complete ? (board.summaryKind === 'count' ? 'Player counts are ready for this period. No appearance minimum.' : 'Qualified player results are ready for this period.') : board.coverageMessage ||
       (board.groups ? 'Player results are available for some review mechanisms; others remain incomplete.' :
         'Rankings cover complete player records. Other players remain excluded for this period.')};
@@ -440,6 +437,7 @@ export function metricRanking(payload, metric) {
   const board = result?.leaderboard;
   return { rows: board?.status === 'available' ? board.rows.map(row => ({ ...row,
     context: row.qualificationLabel ?? `${row.battingGames} batting games · minimum ${row.minimumBattingGames} · ${row.plateAppearances} PA` })) : [],
+    qualifiedRows:board?.qualifiedRows ?? board?.rows?.length ?? 0,
     groups: board?.groups ?? [],
     coverageMessage: board?.coverageMessage ?? '',
     scope: board?.summaryKind === 'count' ? 'players' : 'qualified players', order: board?.order ?? '', qualification: board?.qualification?.rule ?? '',
@@ -483,7 +481,7 @@ function rankingPreview(payload, metric) {
     score.title = display.title;
     line.append(node('span', String(row.rank)), person, score); list.append(line);
   }
-  list.append(node('small', `${ranking.order} · ${ranking.rows.length} ${ranking.scope}`));
+  list.append(node('small', `${ranking.order} · ${ranking.qualifiedRows} ${ranking.scope}`));
   if (ranking.coverageMessage) list.append(node('small', ranking.coverageMessage));
   return list;
 }
@@ -532,8 +530,10 @@ function renderList() {
     const question = node('p', metric.presentation.question); question.className = 'card-question';
     button.append(category, node('span', metric.label), question);
     button.setAttribute('aria-current', String(selected?.id === metric.id));
-    const scope = result?.consequences?.length ? `${result.consequences.length} award play${result.consequences.length === 1 ? '' : 's'}` :
-      result?.runs?.length ? `${result.runs.length} complete scoring histories` :
+    const consequences = result?.consequences?.length ?? result?.detailSummary?.consequences?.count ?? 0;
+    const runs = result?.runs?.length ?? result?.detailSummary?.runs?.count ?? 0;
+    const scope = consequences ? `${consequences} award play${consequences === 1 ? '' : 's'}` :
+      runs ? `${runs} complete scoring histories` :
       result?.coverage?.resolvedReviews !== undefined ? `${result.coverage.resolvedReviews} resolved mapped reviews` : metric.presentation.scopeLabel;
     if (!hasLeaders) button.append(node('strong', presentation?.headline ?? 'Not loaded'),
       node('small', presentation?.badge ?? 'Load selected-game evidence'),
@@ -542,8 +542,9 @@ function renderList() {
     const freshness = freshnessLabel(result?.freshness);
     if (freshness) button.append(node('small', freshness));
     const more = node('small', 'View all results and evidence →'); more.className = 'card-more'; button.append(more);
-    button.addEventListener('click', () => {
+    button.addEventListener('click', event => {
       choose(metric); byId('metric-detail').focus({ preventScroll: true }); byId('metric-detail').scrollIntoView({ block: 'start' });
+      void inspect(event);
     });
     return [button];
   });

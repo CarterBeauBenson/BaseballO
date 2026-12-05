@@ -854,7 +854,8 @@ export function createBaseballServer({
     };
     if (result.metrics) {
       const metrics = result.metrics.filter(metric => definitions.has(metric.metricId)).map(ranked).map(dashboardMetricResult);
-      return {...result, metrics, display, dashboardReadiness:dashboardReadiness(metrics, [...definitions.keys()])};
+      const {labels:unusedLabels, ...displaySource} = display;
+      return {...result, metrics, display:displaySource, dashboardReadiness:dashboardReadiness(metrics, [...definitions.keys()])};
     }
     return {...result, metric:ranked(result.metric), display};
   }

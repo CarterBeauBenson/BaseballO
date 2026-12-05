@@ -4,7 +4,7 @@ import { readFile } from 'node:fs/promises';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { createBaseballServer } from '../server.mjs';
-import { metricCatalog, validateMetricRequest, validateDashboardRequest, compileMetricEvidenceQuery, metricDisplayTargets, compileMetricDisplayQuery, normalizeMetricDisplayLabels, labelMetricPlayers, automaticMinimumBattingGames, automaticMinimumObservations, playerLeaderboard, playerSummaryValue, publicMetricResult, dashboardReadiness } from '../query-builder/metric-suite-query-builder.js';
+import { metricCatalog, validateMetricRequest, validateDashboardRequest, compileMetricEvidenceQuery, metricDisplayTargets, compileMetricDisplayQuery, normalizeMetricDisplayLabels, labelMetricPlayers, automaticMinimumBattingGames, automaticMinimumObservations, playerLeaderboard, playerSummaryValue, publicMetricResult, dashboardMetricResult, dashboardReadiness } from '../query-builder/metric-suite-query-builder.js';
 import { displayFraction, resultHeadline, movementEvidenceLabel, consequencePresentation, runMetricPresentation, formatMetricValue, resultPresentation, resultDateLabel, selectionFromUrl, displayPlayer, exampleAnswer, dashboardSummary, matchesMetric, metricRanking, dashboardLoadStatus, dashboardCoverageLabel, metricCardPresentation, metricVisible, resultScopeLabel, unresolvedRunRows } from '../metrics.js';
 import { freshnessLabel } from '../metrics.js';
 
@@ -645,12 +645,117 @@ test('dashboard and expanded metric ranks receive prepared SQL names with no gra
       assert.equal(board.rows[0].name,'Scoring Player');
       assert.equal(graphRequests,0);
       assert.deepEqual(board.rows[0].value,{numerator:'5',denominator:'2'});
-      assert.deepEqual(displayed.playerResults[0].aggregate,row.aggregate);
-      assert.deepEqual(displayed.playerResults[0].graphs,dashboard?undefined:[graph]);
+      if (dashboard) {
+        assert.equal(displayed.playerResults,undefined);
+        assert.deepEqual(body.display,{source:'prepared-sql-labels'});
+      } else {
+        assert.deepEqual(displayed.playerResults[0].aggregate,row.aggregate);
+        assert.deepEqual(displayed.playerResults[0].graphs,[graph]);
+        assert.deepEqual(body.display,result.display);
+      }
     });
   }
   assert.equal(row.playerLabel,'Player 1');
   assert.deepEqual(row.graphs,[graph]);
+});
+
+test('dashboard previews five players with full counts while detail retains every player and evidence', async t => {
+  const metricId='empty-game-rate', graphs=Array.from({length:7},(_,i)=>`https://w3id.org/baseball/graph/game/${824000+i}`);
+  const players=Array.from({length:655},(_,i)=>playerScore(i+1,i%8,{metricId,graphs,
+    aggregate:{kind:'count',count:i%8,eligibleGames:7}}));
+  const metric={metricId,status:'available',components:{emptyGames:players.reduce((sum,row)=>sum+row.aggregate.count,0),eligibleGames:4585},
+    playerPopulationComplete:false,playerRecordsComplete:true,playerResults:players,
+    rankingCoverage:{policy:'complete-player-selected-range-v1',completePlayers:655,excludedPlayers:7,
+      rosteredPlayers:662,exclusionReasons:{COMPLETE_PA_PROGRESS:7}},
+    coverage:{games:7,populationComplete:false},playerSummaryGaps:['COMPLETE_PA_PROGRESS'],
+    progressEvidence:{plateAppearances:players.map(row=>({player:row.player,graph:graphs[0]}))},
+    diagnostics:players.map(row=>({player:row.player,complete:true}))};
+  const display={source:'prepared-sql-labels',labels:players.flatMap(row=>graphs.map(graph=>({graph,entity:row.player,label:`Named ${row.player.split('/').at(-1)}`})))};
+  const context={execution:'materialized-sql',dateScope:leaderboardScope,graphCount:7,display};
+  let graphRequests=0;
+  await withServer({servingExecutor:async input=>({...context,...(input.view==='dashboard'?{metrics:[metric]}:{metric})}),
+    fetchImpl:async()=>{graphRequests++;throw Error('No graph requests');}},async url=>{
+    const post=async(route,body)=>(await fetch(url+'/api/metrics/'+route,{method:'POST',body:JSON.stringify(body)})).json();
+    const overview=await post('dashboard',{}), detail=await post('query',{metricId});
+    const card=overview.metrics[0], full=detail.metric;
+    assert.equal(card.leaderboard.rows.length,5);
+    assert.equal(card.leaderboard.qualifiedRows,655);
+    assert.deepEqual(card.leaderboard.rows,full.leaderboard.rows.slice(0,5));
+    assert.equal(full.leaderboard.rows.length,655);
+    assert.equal(full.playerResults.length,655);
+    assert.deepEqual(full.progressEvidence,metric.progressEvidence);
+    assert.deepEqual(full.diagnostics,metric.diagnostics);
+    assert.deepEqual(detail.display,display);
+    assert.equal(card.playerResults,undefined); assert.equal(card.progressEvidence,undefined);
+    assert.equal(card.diagnostics,undefined); assert.deepEqual(overview.display,{source:'prepared-sql-labels'});
+    assert.deepEqual(card.rankingCoverage,metric.rankingCoverage);
+    assert.deepEqual(card.coverage,metric.coverage);
+    assert.equal(card.leaderboard.excludedPlayers,7);
+    assert.equal(card.leaderboard.populationComplete,false);
+    assert.equal(overview.dashboardReadiness.cards.find(row=>row.metricId===metricId).qualifiedRows,655);
+    assert.equal(metricCardPresentation(overview,{id:metricId}).headline,'655 players');
+    assert.equal(metricRanking(overview,{id:metricId}).qualifiedRows,655);
+    assert.equal(metricRanking(overview,{id:metricId}).rows.length,5);
+    assert.equal(graphRequests,0);
+    const {metric:unusedMetric,...previousContext}=detail;
+    const previous={...previousContext,metrics:[{...full,playerResults:full.playerResults.map(({graphs,...row})=>row)}],
+      dashboardReadiness:overview.dashboardReadiness};
+    const before=Buffer.byteLength(JSON.stringify(previous)), after=Buffer.byteLength(JSON.stringify(overview));
+    assert.ok(after<before/10,`Expected a compact preview: ${after} versus ${before} bytes`);
+    t.diagnostic(`655-player / seven-game fixture overview: ${before} -> ${after} bytes (${(100*(1-after/before)).toFixed(1)}% smaller)`);
+  });
+  assert.equal(metric.playerResults.length,655); assert.equal(metric.playerResults[0].graphs.length,7);
+  assert.equal(display.labels.length,4585);
+});
+
+test('dashboard previews retain every mechanism count, qualification, exclusions and event summary', () => {
+  const metric={id:'review-dependence-rate',unit:'proportion'};
+  const group=(mechanism,count)=>({playerPopulationComplete:false,playerRecordsComplete:true,
+    rankingCoverage:{policy:'complete-player-selected-range-v1',excludedPlayers:2},
+    playerResults:Array.from({length:count+1},(_,i)=>playerScore(i+1,i+1,{metricId:metric.id,mechanism,
+      aggregate:{kind:'mean',count:i===count?1:25,sum:{numerator:String(i+1),denominator:'1'}}}))});
+  const result={metricId:metric.id,byMechanism:{'traditional-replay':group('traditional-replay',7),
+    'ball-strike-challenge':group('ball-strike-challenge',8)}};
+  result.leaderboard=playerLeaderboard(result,metric,leaderboardScope);
+  const preview=dashboardMetricResult(result), board=preview.leaderboard;
+  assert.equal(board.qualifiedRows,15); assert.equal(board.rows.length,10);
+  assert.deepEqual(board.groups.map(g=>g.rows.length),[5,5]);
+  assert.deepEqual(board.groups.map(g=>g.qualifiedRows),[7,8]);
+  assert.deepEqual(board.groups.map(g=>g.belowMinimum),[1,1]);
+  assert.deepEqual(board.groups.map(g=>g.excludedPlayers),[2,2]);
+  assert.deepEqual(board.groups.map(g=>g.qualification),result.leaderboard.groups.map(g=>g.qualification));
+  assert.deepEqual(dashboardReadiness([preview],[metric.id]),dashboardReadiness([result],[metric.id]));
+  assert.equal(metricCardPresentation({graphCount:7,metric:preview},metric).headline,'15 qualified player entries');
+  assert.ok(Object.values(preview.byMechanism).every(g=>g.playerResults===undefined));
+  for (const key of ['runs','consequences']) for (const count of [1,6]) {
+    const evidence={status:'unavailable',coverage:{games:7},[key]:Array.from({length:count},()=>({value:{numerator:'3',denominator:'2'}}))};
+    const compact=dashboardMetricResult(evidence);
+    assert.equal(compact[key],undefined);
+    assert.deepEqual(resultPresentation({metric:compact},{unit:'players'}),resultPresentation({metric:evidence},{unit:'players'}));
+  }
+});
+
+test('dashboard replaces detail inventories with counts and gaps without losing coverage', () => {
+  const missing=[{graph:'game-1',gaps:['MISSING_HISTORY']},{graph:'game-2',gaps:['MISSING_HISTORY','UNKNOWN_ACTOR']}];
+  const source={metricId:'tfs',status:'unavailable',gaps:['COMPLETE_PA_CONTRIBUTIONS'],
+    unresolvedRuns:missing,unresolvedPlateAppearances:missing,
+    coverage:{games:7,observedRunsWithoutResult:2,runGapCounts:{MISSING_HISTORY:2,UNKNOWN_ACTOR:1},byGame:missing,
+      battingParticipation:{observedPlateAppearances:34,players:[{player:'one'},{player:'two'}]}},
+    rankingCoverage:{excludedPlayers:2,exclusionReasons:{MISSING_HISTORY:2},excludedPlayerGames:missing}};
+  const before=structuredClone(source), compact=dashboardMetricResult(source);
+  assert.equal(compact.unresolvedRuns,undefined); assert.equal(compact.unresolvedPlateAppearances,undefined);
+  assert.equal(compact.coverage.byGame,undefined); assert.equal(compact.coverage.battingParticipation.players,undefined);
+  assert.equal(compact.coverage.battingParticipation.playerCount,2);
+  assert.equal(compact.coverage.battingParticipation.observedPlateAppearances,34);
+  assert.equal(compact.coverage.games,7); assert.equal(compact.coverage.observedRunsWithoutResult,2);
+  assert.deepEqual(compact.coverage.runGapCounts,source.coverage.runGapCounts);
+  assert.equal(compact.rankingCoverage.excludedPlayerGames,undefined);
+  assert.equal(compact.rankingCoverage.excludedPlayerGameCount,2);
+  assert.equal(compact.rankingCoverage.excludedPlayers,2);
+  assert.deepEqual(compact.rankingCoverage.exclusionReasons,source.rankingCoverage.exclusionReasons);
+  for (const key of ['unresolvedRuns','unresolvedPlateAppearances','byGame','excludedPlayerGames'])
+    assert.deepEqual(compact.detailSummary[key],{count:2,gapCounts:{MISSING_HISTORY:2,UNKNOWN_ACTOR:1}});
+  assert.deepEqual(source,before);
 });
 
 test('runner boundary labels remain optional and do not manufacture a metric score', async () => {

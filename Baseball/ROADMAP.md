@@ -418,6 +418,24 @@ classify 84 and 85 PAs, with 45 and 34 two-strike-eligible PAs. Full-season
 reference completeness and publication remain required; these examples do not
 establish a complete reference population.
 
+The dashboard overview now carries five named rows per leaderboard/mechanism,
+with the full qualified-player count, qualification and exclusion summaries.
+Opening a card fetches its complete ranking and evidence; automatic overview
+loading no longer downloads that detail. The live pre-change overview was
+2,352,415 bytes and took 22.06 seconds under severe host memory pressure.
+Nine focused checks preserve full detail results, counts and separate mechanisms;
+the 655-player fixture shrinks from 1,233,073 to 5,950 bytes. This is a serving
+improvement, not a new metric population or a production latency claim.
+
+The review integration check confirms a prerequisite before SQL wiring: the
+accepted MLB-game producer supplies mapped dispositions and exact pitch-subject
+attribution, but not a mechanism census, complete resolved-review population,
+or all eligible decisions with decision-time availability and actual outcome
+dependence. The existing reducers correctly require those inputs. Complete the
+owning review contract and supported query inputs before connecting player rates;
+mapped-review diagnostics cannot stand in for an admitted population. This does
+not establish that the original provider lacks the evidence.
+
 ### 2. Complete shared inputs and publish their dependent products
 
 These are shared repairs, not a requirement to finish all source families before

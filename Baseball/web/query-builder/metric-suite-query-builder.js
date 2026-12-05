@@ -60,11 +60,49 @@ export function publicMetricResult(result) {
 }
 
 export function dashboardMetricResult(result) {
-  // Names, qualification and ranking have already consumed graph membership.
-  // The overview retains exact aggregates and full leaderboards; repeated
-  // per-player graph lists remain available from the individual metric route.
-  return {...result,
-    ...(result.playerResults ? {playerResults:result.playerResults.map(({graphs, ...row}) => row)} : {}),
+  // Qualification and ranking consume the full records before this projection.
+  // Cards need five named rows and the full counts; inspection fetches details.
+  const {playerResults, diagnostics, progressEvidence, reviewEvidence, evidence,
+    runnerBoundaryStates, runs, consequences, unresolvedRuns, unresolvedPlateAppearances,
+    unresolvedEmptyGames, ...summary} = result;
+  const inventory = rows => {
+    const gapCounts = {};
+    for (const row of rows) for (const gap of new Set(row?.gaps ?? (row?.gap ? [row.gap] : [])))
+      gapCounts[gap] = (gapCounts[gap] ?? 0) + 1;
+    return {count:rows.length, ...(Object.keys(gapCounts).length ? {gapCounts} : {})};
+  };
+  const details = {...result.detailSummary};
+  for (const [key, rows] of Object.entries({playerResults, diagnostics, reviewEvidence, evidence,
+    runnerBoundaryStates, runs, consequences, unresolvedRuns, unresolvedPlateAppearances, unresolvedEmptyGames})) {
+    if (Array.isArray(rows)) details[key] = {...inventory(rows),
+      ...(['runs','consequences'].includes(key) && rows.length === 1 ? {singleValue:rows[0].value} : {})};
+  }
+  if (progressEvidence) details.progressEvidence = Object.fromEntries(
+    Object.entries(progressEvidence).filter(([, rows]) => Array.isArray(rows)).map(([key, rows]) => [key, inventory(rows)]));
+  if (result.coverage) {
+    const {byGame, ...coverage} = result.coverage;
+    if (Array.isArray(byGame)) details.byGame = inventory(byGame);
+    if (coverage.battingParticipation) {
+      const {players, ...participation} = coverage.battingParticipation;
+      coverage.battingParticipation = {...participation,
+        ...(Array.isArray(players) ? {playerCount:players.length} : {})};
+    }
+    summary.coverage = coverage;
+  }
+  if (Array.isArray(result.rankingCoverage?.excludedPlayerGames)) {
+    const {excludedPlayerGames, ...coverage} = result.rankingCoverage;
+    summary.rankingCoverage = {...coverage, excludedPlayerGameCount:excludedPlayerGames.length};
+    details.excludedPlayerGames = inventory(excludedPlayerGames);
+  }
+  const preview = board => {
+    const groups = board.groups?.map(preview);
+    return {...board, qualifiedRows:board.qualifiedRows ?? board.rows?.length ?? 0,
+      rows:groups ? groups.flatMap(group => group.rows) : (board.rows ?? []).slice(0, 5),
+      ...(groups ? {groups} : {})};
+  };
+  return {...summary,
+    ...(result.leaderboard ? {leaderboard:preview(result.leaderboard)} : {}),
+    detailSummary:details,
     ...(result.byMechanism ? {byMechanism:Object.fromEntries(Object.entries(result.byMechanism)
       .map(([key, group]) => [key, dashboardMetricResult(group)]))} : {})};
 }
@@ -195,13 +233,13 @@ export function dashboardReadiness(metrics, expectedIds) {
     const groups = board?.groups ?? [board];
     const populationComplete = groups.length > 0 && groups.every(group =>
       ['available', 'empty'].includes(group?.status) && group.populationComplete !== false);
-    const qualifiedRows = board?.status === 'available' ? board.rows?.length ?? 0 : 0;
+    const qualifiedRows = board?.status === 'available' ? board.qualifiedRows ?? board.rows?.length ?? 0 : 0;
     return {metricId, status:qualifiedRows ? 'populated' : populationComplete ? 'no-qualifiers' : 'unavailable',
       populationComplete, qualifiedRows,
       gaps:[...new Set([...(metric?.playerSummaryGaps ?? []), ...(board?.gaps ?? []),
         ...(metric ? [] : [matches.length ? 'DUPLICATE_METRIC_RESULT' : 'MISSING_METRIC_RESULT'])])],
       ...(board?.groups ? {mechanisms:board.groups.map(group => ({mechanism:group.mechanism,
-        status:group.status, qualifiedRows:group.rows?.length ?? 0, gaps:group.gaps ?? []}))} : {})};
+        status:group.status, qualifiedRows:group.qualifiedRows ?? group.rows?.length ?? 0, gaps:group.gaps ?? []}))} : {})};
   });
   const populatedLeaderboards = cards.filter(card => card.status === 'populated').length;
   const completePopulations = cards.filter(card => card.populationComplete).length;
