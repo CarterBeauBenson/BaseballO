@@ -59,6 +59,23 @@ class RecordedDefensiveServing(unittest.TestCase):
                 self.assertTrue(result['unboundedDefect'])
                 self.assertEqual(result['recordedContactCoverage']['unrecordedContacts'],0)
 
+    def test_checked_recorded_defense_is_independent_of_an_absent_inning_run_total(self):
+        admission=proof(self.source)
+        issue=dict(code='SOURCE_RECONCILIATION',detail=dict(code='INNING_RUN_TOTAL_MISMATCH',
+            reported=None,observedScoringRows=0,path='/liveData/linescore/innings/8/away'))
+        admission.update(sourceReconciled=False,graphSourceReconciled=True,
+                         issues=[*admission['issues'],issue])
+        before=copy.deepcopy(admission)
+        self.assertEqual(summary(self.source,admission=admission)['playerResults'],
+                         summary(self.source)['playerResults'])
+        self.assertEqual(admission,before)
+        self.assertFalse(M.defensive_game_inputs(self.source,graph=G1,admission=admission)['complete'])
+        for change in (dict(reported=1),dict(code='INCOMPLETE_SOURCE_PLAY'),dict(code='OTHER_SOURCE_ERROR')):
+            bad=copy.deepcopy(admission);bad['issues'][-1]['detail'].update(change)
+            self.assertEqual(summary(self.source,admission=bad)['playerResults'],[])
+        for field in ('graphConforms','graphSourceReconciled'):
+            self.assertEqual(summary(self.source,admission=dict(admission,**{field:False}))['playerResults'],[])
+
     def test_defective_recorded_play_withholds_its_agents_across_the_range(self):
         source=copy.deepcopy(self.source);p3='https://baseballontology.org/data/player/3'
         contact=next(r for r in source if r.get('defensiveAct'))

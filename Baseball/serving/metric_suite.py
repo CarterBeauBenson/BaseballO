@@ -1414,10 +1414,20 @@ RECORDED_CONTACT_FIELDS = ('totalContacts','recordedContacts','unrecordedContact
 
 def recorded_defensive_admission(admission):
     """Recognize D1's retained selected-inventory evidence without upgrading it."""
-    return (admission.get('sourceReconciled') is True and admission.get('graphConforms') is True
+    issues=admission.get('issues',[])
+    source_issues=[i.get('detail',{}) for i in issues if i.get('code')=='SOURCE_RECONCILIATION']
+    # Q6 already checks independent RDF when an inning aggregate is absent.
+    # D4 uses that exact selected-act/agent/contact census, not the scoring
+    # population. Keep its original withheld status and every other refusal.
+    absent_run_total=(admission.get('graphSourceReconciled') is True and bool(source_issues)
+        and all(i.get('code')=='INNING_RUN_TOTAL_MISMATCH' and 'reported' in i
+                and i['reported'] is None for i in source_issues))
+    return ((admission.get('sourceReconciled') is True or absent_run_total)
+        and admission.get('graphConforms') is True
         and admission.get('status') in {'admitted','withheld'}
         and all(admission.get(k) for k in ('sourceCensusSha256','shapeSha256','reportSha256'))
-        and all(i.get('code')=='INCOMPLETE_DEFENSIVE_POPULATION' for i in admission.get('issues',[]))
+        and all(i.get('code')=='INCOMPLETE_DEFENSIVE_POPULATION'
+                or (absent_run_total and i.get('code')=='SOURCE_RECONCILIATION') for i in issues)
         and type(admission.get('selectedActCount')) is int and admission['selectedActCount']>=0
         and type(admission.get('contactPlayCount')) is int and admission['contactPlayCount']>=0)
 

@@ -22,6 +22,14 @@ eleven of nineteen cards, with zero minimum exclusions. Contribution's five-row
 preview matches its 47-player detail. [The measured counts](serving/METRIC-READINESS.md#december-5-eleven-populated-leaderboards-after-removing-minimums)
 record this presentation delivery; full metric populations remain open.
 
+The remaining-card repair now keeps D4's checked recorded-act inventory
+independent of an absent inning run aggregate. It requires the existing Q6
+`graphSourceReconciled` result and current D1 selected-act conformance, preserves
+the original withheld proof, and still rejects incomplete plays, contradictory
+totals and every other source or graph defect. Strict defense and PAQ-2.1 are
+unchanged. Two focused checks cover the supported case and retained refusals;
+NiFi must still publish the defensive products.
+
 ## December 4 active execution checklist
 
 This is the current work queue. It takes precedence over priority wording in
