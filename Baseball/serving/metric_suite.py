@@ -874,7 +874,7 @@ def public_catalog():
     return result
 
 
-def evidence_query(graphs, *, prior_empty_game=False, prior_placement=False):
+def evidence_query(graphs, *, prior_empty_game=False, prior_placement=False, prior_review_subject=False):
     """Compose accepted inventories within explicit promoted game graphs."""
     graph_list = sorted(set(graphs))
     if any(not isinstance(g, str) or not re.fullmatch(r'https://w3id\.org/baseball/graph/game/[0-9]+', g)
@@ -901,6 +901,21 @@ def evidence_query(graphs, *, prior_empty_game=False, prior_placement=False):
             start=source.index('    } UNION {\n      # C4 reads an institutional base assignment')
             end=source.index('    } UNION {\n      # Q5: source-owned award records',start)
             source=source[:start]+source[end:]
+        if prior_review_subject and name=='suite-evidence.rq':
+            # Exact prior query for independent families retaining their original
+            # binding provenance; review products must use the current extractor.
+            start=source.index('          # Accepted reviewed-pitch records identify')
+            end=source.index('          OPTIONAL {\n            # The existing graph',start)
+            source=source[:start]+'''          # Accepted M2 CQ7: identify the affected batter through the common
+          # reviewed motion, its exact pitch and actual batting participation.
+          # This is subject attribution, not review mechanism/eligibility.
+          ?original cco:ont00001808 ?reviewMotion .
+          ?operative cco:ont00001808 ?reviewMotion .
+          ?reviewMotion a base:PitchBallMotionProcess ; obo:BFO_0000132 ?reviewPA ;
+              obo:BFO_0000062 ?reviewPitch .
+          ?reviewPitch a base:PitchAct ; obo:BFO_0000132 ?reviewPA .
+          ?reviewRecord cco:ont00001808 ?reviewPitch .
+'''+source[end:]
         # Both canonical files name the same OBO namespace with different
         # aliases. Use one alias in the composed query for RDFLib/Jena parity.
         source = source.replace('bfo:', 'obo:')
@@ -1653,7 +1668,7 @@ def summarize_paq21_players(reference_observations, *, expected_reference, selec
 
 
 def review_player_evidence(rows):
-    """M2 subject attribution from existing RDF, never a population proof.
+    """Exact reviewed-pitch attribution from existing RDF, not a population proof.
 
     The source/graph review census and mechanism evidence are independent
     prerequisites for player rates. Unknown or conflicting subjects retain
@@ -1675,7 +1690,7 @@ def review_player_evidence(rows):
             gap = 'OPERATIVE_REVIEW'
         elif len(subjects) != 1:
             gap = 'CONFLICTING_REVIEW_SUBJECT'
-        elif not all(next(iter(subjects))):
+        elif not all(next(iter(subjects))[i] for i in (0, 1, 3, 4)):
             gap = 'AFFECTED_PLAYER_EVIDENCE'
         item = dict(graph=graph, review=review, affectedPlayer=None,
                     attributionStatus='withheld' if gap else 'supported', gaps=[gap] if gap else [])

@@ -1,9 +1,11 @@
 """Accepted M2 subject attribution survives canonical extraction and SQL."""
 import copy
+import hashlib
 import json
+from pathlib import Path
 import unittest
 
-from rdflib import Namespace, RDF
+from rdflib import Dataset, Namespace, RDF, URIRef
 
 from test_metric_suite_serving import M, G1, PREFIX, bindings, database, pitch_review_fixture
 
@@ -43,16 +45,43 @@ class ReviewPlayerEvidence(unittest.TestCase):
         self.assertTrue(all('mechanism' not in r for r in rows))
 
     def test_missing_subject_link_does_not_fall_back_to_pa_or_challenger(self):
-        for triple in ((EX.pitchOriginal0,CCO.ont00001808,EX.motion0),
-                       (EX.pitchOperative0,CCO.ont00001808,EX.motion0),
-                       (EX.motion0,BFO.BFO_0000062,EX.pitch0),
-                       (EX.pitchRecord0,CCO.ont00001808,EX.pitch0),
+        for triple in ((EX.pitchRecord0,CCO.ont00001808,EX.pitch0),
+                       (EX.pitch0,BFO.BFO_0000132,EX.pa),
                        (EX.act,BFO.BFO_0000057,EX.player)):
             data=supported_fixture();g=data.graph(G1);g.remove(triple)
             g.add((EX.pitchReview0,CCO.ont00001833,EX.challenger))
             row=next(r for r in evidence(data) if r['review']==str(EX.pitchReview0))
             self.assertIsNone(row['affectedPlayer'])
             self.assertEqual(row['gaps'],['AFFECTED_PLAYER_EVIDENCE'])
+
+    def test_legacy_overturn_822773_15_uses_recorded_pitch_without_requiring_m2_motion_links(self):
+        graph='https://w3id.org/baseball/graph/game/822773'
+        root='https://baseballontology.org/data/game/822773/'
+        data=Dataset();g=data.graph(graph)
+        g.parse(Path(__file__).parent/'fixtures/review-822773-15.ttl',format='turtle')
+        raw=bindings(data,[graph]);rows=M.normalize_bindings(raw,[graph])
+        item,=M.review_player_evidence(rows)
+        self.assertEqual(item['review'],root+'review/15/act')
+        self.assertEqual(item['affectedPlayer'],'https://baseballontology.org/data/player/695600')
+        self.assertEqual(item['reviewPitch'],root+'pitch/bd0c549f-a5ca-3da7-a2e5-cd181bd3e484')
+        self.assertEqual(item['decision'],'reversed')
+        self.assertIsNone(item['reviewMotion'])
+        self.assertNotIn('mechanism',item)
+        # Old retained bindings stay unresolved until this family refreshes;
+        # the reader must not invent a pitch missing from its saved evidence.
+        old=json.loads(data.query(M.evidence_query([graph],prior_review_subject=True)).serialize(format='json'))['results']['bindings']
+        previous,=M.review_player_evidence(M.normalize_bindings(old,[graph]))
+        self.assertIsNone(previous['affectedPlayer'])
+        self.assertEqual(previous['gaps'],['AFFECTED_PLAYER_EVIDENCE'])
+        # A second actual batting stint makes this pitch's actor ambiguous.
+        g.add((URIRef(root+'plate-appearance/15/other-batter-act'),RDF.type,BASE.BatterAct))
+        g.add((URIRef(root+'plate-appearance/15/other-batter-act'),BFO.BFO_0000132,URIRef(root+'plate-appearance/15')))
+        ambiguous,=M.review_player_evidence(M.normalize_bindings(bindings(data,[graph]),[graph]))
+        self.assertIsNone(ambiguous['affectedPlayer'])
+
+    def test_previous_review_query_keeps_exact_binding_provenance_for_independent_families(self):
+        self.assertEqual(hashlib.sha256(M.evidence_query([G1],prior_review_subject=True).encode()).hexdigest(),
+            '40696ad1ea1d3d68ec9c1273af1fb310e6dacf1f5c09ba61ed39e33678645437')
 
     def test_multiple_batting_stints_never_choose_the_final_batter(self):
         data=supported_fixture();g=data.graph(G1)

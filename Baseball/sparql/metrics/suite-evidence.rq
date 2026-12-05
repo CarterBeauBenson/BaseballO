@@ -230,15 +230,17 @@ WHERE {
           (base:OverturningBaseballReplayReviewDispositionICE "reversed")
         }
         OPTIONAL {
-          # Accepted M2 CQ7: identify the affected batter through the common
-          # reviewed motion, its exact pitch and actual batting participation.
-          # This is subject attribution, not review mechanism/eligibility.
-          ?original cco:ont00001808 ?reviewMotion .
-          ?operative cco:ont00001808 ?reviewMotion .
-          ?reviewMotion a base:PitchBallMotionProcess ; obo:BFO_0000132 ?reviewPA ;
-              obo:BFO_0000062 ?reviewPitch .
-          ?reviewPitch a base:PitchAct ; obo:BFO_0000132 ?reviewPA .
+          # Accepted reviewed-pitch records identify the exact subject pitch.
+          # Legacy overturns need not duplicate M2's shared-motion links to
+          # establish its unique actual batter. Mechanism/eligibility is separate.
           ?reviewRecord cco:ont00001808 ?reviewPitch .
+          ?reviewPitch a base:PitchAct ; obo:BFO_0000132 ?reviewPA .
+          OPTIONAL {
+            ?original cco:ont00001808 ?reviewMotion .
+            ?operative cco:ont00001808 ?reviewMotion .
+            ?reviewMotion a base:PitchBallMotionProcess ; obo:BFO_0000132 ?reviewPA ;
+                obo:BFO_0000062 ?reviewPitch .
+          }
           OPTIONAL {
             # The existing graph has no pitch-to-taking-act relation. A PA
             # with several batting stints therefore remains unassigned here.

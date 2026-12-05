@@ -45,6 +45,14 @@ The former changes the comparison question; the latter includes narrowly scoped
 agency corrections, so neither is disguised as an ordinary SQL repair. Review
 mechanism and legally eligible decision populations remain distinct open inputs.
 
+Existing review extraction now attributes the retained 822773/15 overturned
+pitch to Carter Jensen through its exact event record and sole actual batter.
+It no longer requires an additional motion link; ambiguous batting stints stay
+unassigned. The review family refreshes its bindings while the other three
+families reuse unchanged answers with their original query provenance. Nine
+review checks and two family-reuse checks passed; this fixes attribution, not
+the still missing complete review populations.
+
 ## December 4 active execution checklist
 
 This is the current work queue. It takes precedence over priority wording in

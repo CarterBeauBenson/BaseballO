@@ -459,6 +459,33 @@ class DashboardFamilies(unittest.TestCase):
             self.assertEqual(db.execute('SELECT query_sha256 FROM dashboard_evidence_checkpoint').fetchone(),(old,))
             self.assertIsNone(owner.retained_rows(D,db,graph,dict(authoritativeRdfSha256='changed'),None,current,None,family='defense'))
 
+    def test_review_subject_extension_refreshes_only_its_family(self):
+        owner=D.module(D.ROOT/'serving/family_build.py','review_subject_retained_answers')
+        graph=self.graphs[0];m=D.METRICS
+        current=D.digest(m.evidence_query([graph]))
+        row=dict(kind='plate_appearance',entity='pa',player='batter',paResultType='https://baseballontology.org/SingleProcess')
+        with closing(sqlite3.connect(':memory:')) as db:
+            db.execute('CREATE TABLE dashboard_evidence_checkpoint (graph_iri,rdf_sha256,query_sha256,row_count)')
+            db.execute('CREATE TABLE metric_suite_evidence (graph_iri,binding_sha256,binding_json)')
+            text=m._json(row);db.execute('INSERT INTO metric_suite_evidence VALUES (?,?,?)',(graph,m._hash(text),text))
+            for prior_empty in (False,True):
+                for prior_placement in (False,True):
+                    old=D.digest(m.evidence_query([graph],prior_empty_game=prior_empty,
+                        prior_placement=prior_placement,prior_review_subject=True))
+                    self.assertNotEqual(old,current)
+                    db.execute('DELETE FROM dashboard_evidence_checkpoint')
+                    db.execute('INSERT INTO dashboard_evidence_checkpoint VALUES (?,?,?,?)',(graph,'rdf',old,1))
+                    for family in ('offense','defense','combined','other'):
+                        with self.subTest(family=family,empty=prior_empty,placement=prior_placement):
+                            result=owner.retained_rows(D,db,graph,dict(authoritativeRdfSha256='rdf'),None,
+                                current,None,family=family)
+                            # The review fix cannot waive the older placement boundary.
+                            permitted=family=='defense' or (family in {'offense','combined'} and not prior_placement)
+                            self.assertEqual(result,[row] if permitted else None)
+                    self.assertEqual(db.execute('SELECT query_sha256 FROM dashboard_evidence_checkpoint').fetchone(),(old,))
+                    self.assertIsNone(owner.retained_rows(D,db,graph,dict(authoritativeRdfSha256='changed'),None,
+                        current,None,family='defense'))
+
     def test_c4_no_placement_reuses_offense_answers_with_original_query_provenance(self):
         query=D.METRICS.evidence_query
         with patch.object(D.METRICS,'evidence_query',side_effect=lambda graphs:query(graphs,prior_placement=True)):

@@ -1,0 +1,96 @@
+# Reduced asserted-RDF witness: game 822773, PA 15, promoted 2026-12-03.
+# Source: f624dbd2b76c490ebb7dbb9aa826ff76/authoritative-with-addition.nt
+# Source SHA-256: eb06dca6a66abed7a63197044154c08ea2a47db5d3ba6c2acc8d53a6bc3077df
+# Selected explicit triples only; no inference, remapping or added graph claims.
+@prefix base: <https://baseballontology.org/> .
+@prefix cco: <https://www.commoncoreontologies.org/> .
+@prefix obo: <http://purl.obolibrary.org/obo/> .
+
+<https://baseballontology.org/data/game/822773/event-record/review/15> a base:BaseballReplayReviewEventRecord ;
+    cco:ont00001765 "Brandon Valenzuela challenged (pitch result), call on the field was overturned: Carter Jensen called out on strikes." ;
+    cco:ont00001808 <https://baseballontology.org/data/game/822773/pitch/bd0c549f-a5ca-3da7-a2e5-cd181bd3e484>,
+        <https://baseballontology.org/data/game/822773/plate-appearance/15/judgment/result>,
+        <https://baseballontology.org/data/game/822773/review/15/act>,
+        <https://baseballontology.org/data/game/822773/review/15/challenge>,
+        <https://baseballontology.org/data/game/822773/review/15/decision/on-field>,
+        <https://baseballontology.org/data/game/822773/review/15/decision/replay>,
+        <https://baseballontology.org/data/game/822773/review/15/judgment/on-field>,
+        <https://baseballontology.org/data/game/822773/review/15/result> .
+
+<https://baseballontology.org/data/game/822773/plate-appearance/15/batter-act> a base:BatterAct ;
+    obo:BFO_0000055 <https://baseballontology.org/data/player/695600/role/batter> ;
+    obo:BFO_0000057 <https://baseballontology.org/data/player/695600> ;
+    obo:BFO_0000132 <https://baseballontology.org/data/game/822773/plate-appearance/15> .
+
+<https://baseballontology.org/data/game/822773> a base:BaseballGame .
+
+<https://baseballontology.org/data/game/822773/inning/2> a base:Inning ;
+    obo:BFO_0000132 <https://baseballontology.org/data/game/822773> .
+
+<https://baseballontology.org/data/game/822773/inning/2/top> a base:HalfInning ;
+    obo:BFO_0000132 <https://baseballontology.org/data/game/822773/inning/2> .
+
+<https://baseballontology.org/data/game/822773/pitch/bd0c549f-a5ca-3da7-a2e5-cd181bd3e484> a base:PitchAct ;
+    obo:BFO_0000055 <https://baseballontology.org/data/player/453286/role/pitcher> ;
+    obo:BFO_0000057 <https://baseballontology.org/data/game/822773/artifact/baseball/bd0c549f-a5ca-3da7-a2e5-cd181bd3e484>,
+        <https://baseballontology.org/data/player/453286> ;
+    obo:BFO_0000063 <https://baseballontology.org/data/game/822773/process/pitch-ball-motion/bd0c549f-a5ca-3da7-a2e5-cd181bd3e484> ;
+    obo:BFO_0000132 <https://baseballontology.org/data/game/822773/plate-appearance/15> .
+
+<https://baseballontology.org/data/game/822773/plate-appearance/15/result> a base:BaseballInstitutionalProcess,
+        base:StrikeoutProcess ;
+    obo:BFO_0000057 <https://baseballontology.org/data/player/453286>,
+        <https://baseballontology.org/data/player/695600> ;
+    obo:BFO_0000132 <https://baseballontology.org/data/game/822773/plate-appearance/15> .
+
+<https://baseballontology.org/data/game/822773/review/15/challenge> a base:ChallengeAct,
+        base:PlayerChallengeAct ;
+    obo:BFO_0000057 <https://baseballontology.org/data/player/678218> ;
+    obo:BFO_0000063 <https://baseballontology.org/data/game/822773/review/15/act> .
+
+<https://baseballontology.org/data/game/822773/review/15/judgment/on-field> a base:ReviewedOnFieldUmpireJudgmentAct ;
+    obo:BFO_0000055 <https://baseballontology.org/data/person/547380/role/umpire> ;
+    obo:BFO_0000057 <https://baseballontology.org/data/person/547380> ;
+    obo:BFO_0000063 <https://baseballontology.org/data/game/822773/review/15/act> ;
+    obo:BFO_0000132 <https://baseballontology.org/data/game/822773/review/15/process/on-field> ;
+    cco:ont00001986 <https://baseballontology.org/data/game/822773/review/15/decision/on-field> .
+
+<https://baseballontology.org/data/game/822773/review/15/result> a base:BaseballReplayReviewDispositionICE,
+        base:OverturningBaseballReplayReviewDispositionICE ;
+    cco:ont00001808 <https://baseballontology.org/data/game/822773/review/15/decision/on-field>,
+        <https://baseballontology.org/data/game/822773/review/15/decision/replay> ;
+    cco:ont00001816 <https://baseballontology.org/data/game/822773/review/15/act> .
+
+<https://baseballontology.org/data/player/695600/role/batter> a base:BatterRole ;
+    obo:BFO_0000197 <https://baseballontology.org/data/player/695600> .
+
+<https://baseballontology.org/data/game/822773/plate-appearance/15/judgment/result> a base:BaseballAdjudicationAct,
+        base:OutJudgmentAct ;
+    obo:BFO_0000132 <https://baseballontology.org/data/game/822773/plate-appearance/15/result> ;
+    cco:ont00001921 <https://baseballontology.org/data/rule/out> ;
+    cco:ont00001986 <https://baseballontology.org/data/game/822773/plate-appearance/15/decision/result> .
+
+<https://baseballontology.org/data/game/822773/review/15/process/on-field> a base:BaseballInstitutionalProcess .
+
+<https://baseballontology.org/data/game/822773/review/15/process/replay> a base:BaseballInstitutionalProcess .
+
+<https://baseballontology.org/data/game/822773/plate-appearance/15> a base:PlateAppearance ;
+    obo:BFO_0000057 <https://baseballontology.org/data/player/453286>,
+        <https://baseballontology.org/data/player/686555>,
+        <https://baseballontology.org/data/player/695600> ;
+    obo:BFO_0000132 <https://baseballontology.org/data/game/822773/inning/2/top> .
+
+<https://baseballontology.org/data/game/822773/review/15/decision/replay> a base:BaseballReplayDecisionICE,
+        base:StrikeDecisionICE ;
+    cco:ont00001808 <https://baseballontology.org/data/game/822773/review/15/process/replay> ;
+    cco:ont00001816 <https://baseballontology.org/data/game/822773/review/15/act> .
+
+<https://baseballontology.org/data/game/822773/review/15/decision/on-field> a base:ReviewedOnFieldBaseballDecisionICE ;
+    cco:ont00001808 <https://baseballontology.org/data/game/822773/review/15/process/on-field> .
+
+<https://baseballontology.org/data/game/822773/review/15/act> a base:BaseballReplayReviewAct,
+        base:ChallengedBaseballReplayReviewAct ;
+    obo:BFO_0000063 <https://baseballontology.org/data/game/822773/plate-appearance/15/judgment/result> ;
+    obo:BFO_0000132 <https://baseballontology.org/data/game/822773/review/15/process/replay> ;
+    cco:ont00001921 <https://baseballontology.org/data/game/822773/review/15/decision/on-field> ;
+    cco:ont00001986 <https://baseballontology.org/data/game/822773/review/15/decision/replay> .

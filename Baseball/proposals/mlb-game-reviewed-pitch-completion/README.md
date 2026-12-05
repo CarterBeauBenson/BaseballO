@@ -90,6 +90,27 @@ removals in the owning targeted transaction. Preserve all other RDF, counted
 processes, player identities and raw source bytes. This is not an additive-only
 claim and does not authorize replacement of a game graph.
 
+For the two retained 822773 witnesses, the exact removal inventory is four
+triples. In this table `J` is
+`data/game/822773/judgment/ball/{pitchId}` under
+`https://baseballontology.org/`:
+
+| Pitch ID | Predicate removed from J | Existing object preserved on its distinct original judgment |
+| --- | --- | --- |
+| `97ecd7ea-ec47-31af-a5fd-fcb3c0d8ac9d` | `obo:BFO_0000057` (has participant) | `data/person/547380` |
+| `97ecd7ea-ec47-31af-a5fd-fcb3c0d8ac9d` | `obo:BFO_0000055` (realizes) | `data/person/547380/role/umpire` |
+| `89aa22eb-c486-3ed7-b43c-2dd82469d059` | `obo:BFO_0000057` (has participant) | `data/person/547380` |
+| `89aa22eb-c486-3ed7-b43c-2dd82469d059` | `obo:BFO_0000055` (realizes) | `data/person/547380/role/umpire` |
+
+No `cco:ont00001833` (has agent) triple exists on either witnessed operative
+judgment. For another otherwise matching retained case, the same scoped
+transfer may include that predicate only when it identifies the independently
+supported original on-field umpire. Do not transfer an arbitrary participant,
+remove independently supported review agency, reidentify the final Ball Call
+Act, or remove any counted-process, decision-output or pitch link. The original
+judgment uses M2's `review/pitch/{pitchId}/judgment/on-field` identity unless a
+reconciled existing PA review already provides its canonical identity.
+
 ## Field selection and execution scope
 
 | Source field or fact | Classification | Use |
