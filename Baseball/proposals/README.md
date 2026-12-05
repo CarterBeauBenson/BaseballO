@@ -23,6 +23,15 @@ to continue, lack of objection, or implementation speed. Accepted proposals
 move to `archive/design-records/`; rejected proposals remain archived with
 their rejection rationale so they cannot be accidentally revived.
 
+## Metric decisions prepared December 5
+
+These drafts have no approval or executable implementation.
+
+| Package | Decision and boundary |
+| --- | --- |
+| [C4: placement metric anchor](metric-placement-boundary-anchor/README.md) | Use the existing adjudicated second-base placement as a zero-credit analytical anchor when order and the complete history support it. No physical location inference; pinch-runner transfer remains separate. |
+| [D4: recorded defensive observations](recorded-defensive-observation-products/README.md) | Offer explicitly labeled recorded-act and recorded-defender averages on the two public cards, with sample coverage and separate identities. Preserve strict metrics and the PAQ-2.1 tie-breaker. This answers a narrower question, not completion of the exhaustive-action population. |
+
 ## Accepted decisions and implementation status
 
 [SR1: separate scoring judgments](../archive/design-records/mlb-game-revised-official-result/README.md)

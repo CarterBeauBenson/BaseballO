@@ -1,0 +1,22 @@
+{
+  "$schema": "../../governance/proposal-review.schema.json",
+  "artifactType": "baseballo-semantic-proposal-review",
+  "schemaVersion": 1,
+  "proposalId": "recorded-defensive-observation-products",
+  "title": "D4: recorded defensive observations for the two public cards",
+  "status": "draft",
+  "proposedIris": [],
+  "artifacts": {
+    "competencyQuestions": [
+      {"path": "README.md", "sha256": "5649b9c8829b3db61d46273552637cc345676d6a9ad07aa6161b61e2f5af98cd"}
+    ],
+    "sourceEvidence": [
+      {"path": "README.md", "sha256": "5649b9c8829b3db61d46273552637cc345676d6a9ad07aa6161b61e2f5af98cd"}
+    ],
+    "fieldSelectionInventory": [
+      {"path": "README.md", "sha256": "5649b9c8829b3db61d46273552637cc345676d6a9ad07aa6161b61e2f5af98cd"}
+    ],
+    "sourceIndependentMermaid": []
+  },
+  "ontologistDecision": null
+}
