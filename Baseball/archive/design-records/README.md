@@ -11,6 +11,8 @@ it. Use [`../../ROADMAP.md`](../../ROADMAP.md), the active subsystem READMEs,
 and machine-readable contracts for current behavior. The list below highlights
 important records but is not intended to enumerate every archived package.
 
+- [PQA1](paq-a-start-state-comparison/README.md), accepted December 5, 2026: uniform PA-opening comparison cohorts for PAQ-A; existing contribution scoring and complete reference population preserved.
+- [RV1](mlb-game-reviewed-pitch-completion/README.md), accepted December 5, 2026: explicitly overturned called-pitch reviews through the existing M2 policy, with scoped agency transfers and retained-input targeted completion.
 - [C4](metric-placement-boundary-anchor/README.md), accepted December 5, 2026: zero-credit metric projection from supported adjudicated placement, preserving physical-location and order requirements.
 - [D4](recorded-defensive-observation-products/README.md), accepted December 5, 2026: separately identified recorded-act/agent means for the public defensive cards; preserve strict products and PAQ-2.1.
 - [H8R](mlb-game-h8-retrospective-history-inventory/README.md), accepted December 4, 2026: four exact retained histories in games 823555 and 823897 through three unchanged maps; bounded inventory extension only, no acquisition or rebuild.

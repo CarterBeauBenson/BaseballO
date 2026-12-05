@@ -1,7 +1,7 @@
 # RV1: complete explicitly overturned pitch reviews
 
-Status: draft for ontologist review. No executable changes or approval are
-recorded here. This extends the [accepted M2 pitch-review pattern](../../archive/design-records/mlb-game-metric-mapping-completion/mapping-contract.md#m2-affirmed-pitch-reviews)
+Status: accepted by Carter Beau Benson on December 5, 2026, before implementation.
+See [the decision](user-decision.md). The accepted scope extends the [accepted M2 pitch-review pattern](../mlb-game-metric-mapping-completion/mapping-contract.md#m2-affirmed-pitch-reviews)
 to explicit completed overturns. It does not change either review metric's
 denominator or treat a mapped subset as a complete player record.
 
@@ -9,9 +9,9 @@ denominator or treat a mapped subset as a complete player record.
 
 The retained game 822773 response contains the following distinct observations.
 Its original bytes remain at
-[`data/raw/samples/2026-08-25/822773.json`](../../data/raw/samples/2026-08-25/822773.json),
+[`data/raw/samples/2026-08-25/822773.json`](../../../data/raw/samples/2026-08-25/822773.json),
 SHA-256 `fa98482cc0ddb8760e77864cd7225ecac498ba8ee86b5a7bfcb8a1753483353d`.
-The checked-in [review inventory](../../benchmarks/metrics/defensive-paq21-adapters-2026-09-16/review-inventory.json)
+The checked-in [review inventory](../../../benchmarks/metrics/defensive-paq21-adapters-2026-09-16/review-inventory.json)
 records their exact source pointers.
 
 | Observation | Existing evidence | Current defect / boundary |

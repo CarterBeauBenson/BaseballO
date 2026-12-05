@@ -23,15 +23,16 @@ to continue, lack of objection, or implementation speed. Accepted proposals
 move to `archive/design-records/`; rejected proposals remain archived with
 their rejection rationale so they cannot be accidentally revived.
 
-## Remaining-card decisions prepared December 5
+## Remaining-card decisions accepted December 5
 
-These packages are review-only. They do not delay independent repairs to
-existing graph queries, proof reuse or prepared SQL publication.
+PQA1 and RV1 were explicitly accepted December 5 and moved to the design-record
+archive. Their decision records are published before implementation. They do
+not accept other open metric or source decisions.
 
 | Package | Exact decision |
 | --- | --- |
-| [PQA1: PAQ-A opening-state comparison](paq-a-start-state-comparison/README.md) | Use one consistent admitted PA-start comparison boundary for every PAQ-A observation; contribution scoring and the complete reference population stay unchanged. The existing immediate boundary remains an alternative, with its documented unresolved ordering. |
-| [RV1: explicitly overturned pitch reviews](mlb-game-reviewed-pitch-completion/README.md) | Extend the accepted M2 pattern to completed overturns, leaving unknown original content generic. Reuse the operative counted judgment and disclose the narrowly scoped original-umpire agency transfers/removals. This does not settle review mechanism or legal-eligibility denominators. |
+| [PQA1: PAQ-A opening-state comparison](../archive/design-records/paq-a-start-state-comparison/README.md) | Use one consistent admitted PA-start comparison boundary for every PAQ-A observation; contribution scoring and the complete reference population stay unchanged. The existing immediate boundary remains an alternative, with its documented unresolved ordering. |
+| [RV1: explicitly overturned pitch reviews](../archive/design-records/mlb-game-reviewed-pitch-completion/README.md) | Extend the accepted M2 pattern to completed overturns, leaving unknown original content generic. Reuse the operative counted judgment and disclose the narrowly scoped original-umpire agency transfers/removals. This does not settle review mechanism or legal-eligibility denominators. |
 
 ## Metric decisions accepted December 5
 

@@ -1,0 +1,46 @@
+{
+  "$schema": "../../../governance/proposal-review.schema.json",
+  "artifactType": "baseballo-semantic-proposal-review",
+  "schemaVersion": 1,
+  "proposalId": "paq-a-start-state-comparison",
+  "title": "PQA1: PAQ-A comparison by admitted plate-appearance opening state",
+  "status": "accepted",
+  "proposedIris": [],
+  "artifacts": {
+    "competencyQuestions": [
+      {
+        "path": "README.md",
+        "sha256": "df8e9e8e09209cf88d7d541eb6bfa56ad1c6c688898fc45a230f38e9ba743726"
+      },
+      {
+        "path": "user-decision.md",
+        "sha256": "3f2b9234a9992505dc660b6e8395ad78175ba4449342676fc9efc661bf1f446d"
+      }
+    ],
+    "sourceEvidence": [
+      {
+        "path": "README.md",
+        "sha256": "df8e9e8e09209cf88d7d541eb6bfa56ad1c6c688898fc45a230f38e9ba743726"
+      }
+    ],
+    "fieldSelectionInventory": [
+      {
+        "path": "README.md",
+        "sha256": "df8e9e8e09209cf88d7d541eb6bfa56ad1c6c688898fc45a230f38e9ba743726"
+      }
+    ],
+    "sourceIndependentMermaid": [
+      {
+        "path": "README.md",
+        "sha256": "df8e9e8e09209cf88d7d541eb6bfa56ad1c6c688898fc45a230f38e9ba743726"
+      }
+    ]
+  },
+  "ontologistDecision": {
+    "disposition": "accepted",
+    "decidedBy": "Carter Beau Benson",
+    "decidedAt": "2026-12-05",
+    "rationale": "The user replied \"approve\" to the immediately preceding PQA1 and RV1 requests. Use the admitted plate-appearance opening base/out state consistently for every PAQ-A comparison cohort. Preserve contribution scores, exact percentile calculation, complete season reference population, selected-period averages and the no-minimum rule. Unknown or conflicting opening states remain unavailable. This supersedes C2 only for the PAQ-A comparison boundary and changes no RDF, RML, ontology, predicates or other scoring semantics. Acceptance is recorded and published before implementation; see user-decision.md.",
+    "authorizedArtifacts": []
+  }
+}

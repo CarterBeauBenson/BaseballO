@@ -1,6 +1,8 @@
 # PQA1: compare PAQ-A within the admitted PA-start state
 
-Status: under review; no decision or implementation is implied.
+Status: accepted by Carter Beau Benson on December 5, 2026, before implementation.
+See [the decision](user-decision.md). The reviewed alternatives remain below;
+the accepted choice is the uniform PA-start comparison boundary.
 
 ## Decision
 
@@ -99,7 +101,7 @@ boundary. No strategy-based timing inference is proposed.
    and references from existing graph answers. No new term, predicate, source,
    lane, RML assertion, source validation relaxation, or RDF rebuild is needed.
 
-The accepted [C2 boundary rule](../../archive/design-records/runner-continuity-boundary-projection/reviewed-design.md)
+The accepted [C2 boundary rule](../runner-continuity-boundary-projection/reviewed-design.md)
 currently requires independently supported immediate pre-consequence state.
 PQA1 would supersede that comparison-boundary choice **only for PAQ-A**.
 

@@ -37,10 +37,11 @@ remain intact. Game 823369 now loads both original admitted checks instead of
 falling through to a retired raw-input lookup. No proof or RDF was rewritten;
 the existing NiFi owner discovers the changed reader and retries its pending work.
 
-Two concrete remaining-card decisions are prepared, not implemented:
-[PQA1](proposals/paq-a-start-state-comparison/README.md) would use a consistent
-PA-opening comparison state for PAQ-A; [RV1](proposals/mlb-game-reviewed-pitch-completion/README.md)
-would extend the accepted M2 review pattern to explicitly overturned pitches.
+PQA1 and RV1 were explicitly approved December 5; their decision records are
+published before implementation. [PQA1](archive/design-records/paq-a-start-state-comparison/README.md)
+uses a consistent PA-opening comparison state for PAQ-A;
+[RV1](archive/design-records/mlb-game-reviewed-pitch-completion/README.md) extends
+the accepted M2 review pattern to explicitly overturned pitches.
 The former changes the comparison question; the latter includes narrowly scoped
 agency corrections, so neither is disguised as an ordinary SQL repair. Review
 mechanism and legally eligible decision populations remain distinct open inputs.
@@ -93,6 +94,8 @@ to existing evidence. No additional report, validation gate or proof package is
 required. A recorded regression reopens only the affected box/dependents.
 
 ### 1. Fix the known delivery defects
+
+- [ ] **PQA1 and RV1, approved December 5:** implement the uniform PA-opening comparison context and complete explicitly overturned pitch reviews within their archived scopes. Publish affected prepared results through existing NiFi owners; preserve unknown review mechanisms, legal-decision denominators and strict PAQ-2.1.
 
 - [ ] **C4 and D4, approved December 5:** implement the [placement metric anchor](archive/design-records/metric-placement-boundary-anchor/README.md) and [recorded defensive products](archive/design-records/recorded-defensive-observation-products/README.md) after publishing their decision record. Preserve supported-order requirements, zero placement credit, recorded-inventory integrity and strict PAQ-2.1. Apply the subsequent no-minimum leaderboard decision to all products. Deliver the separate recorded products through the existing NiFi/SQL/UI owners; no source rebuild or RML changes.
 - [x] Catalog all nineteen public metrics and the companion/legacy/Jimmy products, including inputs, formulas, qualification and owners. Inventory published in `afef8820`.

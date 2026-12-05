@@ -1,0 +1,46 @@
+{
+  "$schema": "../../../governance/proposal-review.schema.json",
+  "artifactType": "baseballo-semantic-proposal-review",
+  "schemaVersion": 1,
+  "proposalId": "mlb-game-reviewed-pitch-completion",
+  "title": "RV1: explicitly overturned pitch reviews with unknown original content",
+  "status": "accepted",
+  "proposedIris": [],
+  "artifacts": {
+    "competencyQuestions": [
+      {
+        "path": "README.md",
+        "sha256": "a8ddb1e6f662ce62e53ac90d7d9fe42c4968ea68cf5c45a5773e62e6017b596b"
+      },
+      {
+        "path": "user-decision.md",
+        "sha256": "1797cfe9cda2f4d3b6bc799b9addd981bde45cfedc73b4eba08bb4d248a11298"
+      }
+    ],
+    "sourceEvidence": [
+      {
+        "path": "README.md",
+        "sha256": "a8ddb1e6f662ce62e53ac90d7d9fe42c4968ea68cf5c45a5773e62e6017b596b"
+      }
+    ],
+    "fieldSelectionInventory": [
+      {
+        "path": "README.md",
+        "sha256": "a8ddb1e6f662ce62e53ac90d7d9fe42c4968ea68cf5c45a5773e62e6017b596b"
+      }
+    ],
+    "sourceIndependentMermaid": [
+      {
+        "path": "README.md",
+        "sha256": "a8ddb1e6f662ce62e53ac90d7d9fe42c4968ea68cf5c45a5773e62e6017b596b"
+      }
+    ]
+  },
+  "ontologistDecision": {
+    "disposition": "accepted",
+    "decidedBy": "Carter Beau Benson",
+    "decidedAt": "2026-12-05",
+    "rationale": "The user replied \"approve\" to the immediately preceding PQA1 and RV1 requests. Extend the existing M2 pattern to explicitly completed overturned called-pitch reviews with exact reconciled pitch/PA identity. Preserve the operative Ball/Strike judgment and counted process; keep original unknown content generic. Apply only the disclosed on-field-umpire agency and role transfers/removals, preserving unrelated RDF. Cover generic future selection and bounded matching 2026 regular-season retrospective repairs using retained verified inputs. No new terms, object properties, acquisition or rebuild. Review mechanism and legally eligible decision denominators remain separately unresolved. Acceptance is recorded and published before implementation; see user-decision.md.",
+    "authorizedArtifacts": []
+  }
+}
