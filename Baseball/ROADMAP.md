@@ -254,10 +254,12 @@ qualified players and Help at 248. This change does not complete those populatio
 
 History 824807's existing owner completed its receipt retry at 13:17 UTC with
 `evidence-refreshed` and no error. Its histories were already present. The
-remaining changed single/error assertion is documented in the draft
-[SR1 package](proposals/mlb-game-revised-official-result/README.md): four
-conflicting type/rule assertions plus an unresolved judgment/source-record
-identity decision. No correction or source-record rewrite is authorized.
+remaining changed single/error assertion is documented in the
+[SR1 package](archive/design-records/mlb-game-revised-official-result/README.md).
+The user chose separate scoring judgments on December 5: retain the hit judgment
+and its original evidence, and represent the error judgment separately. The
+in-place judgment/decision replacement is not authorized. Implementation follows
+the separately published decision and the accepted graph-pattern constraints.
 NiFi separately completed 824785's PA 70 D3 addition at 13:25 UTC: one triple,
 with PA 47's source conflict retained explicitly in its successful receipt.
 

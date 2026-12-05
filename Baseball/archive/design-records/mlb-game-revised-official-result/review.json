@@ -1,36 +1,46 @@
 {
-  "$schema": "../../governance/proposal-review.schema.json",
+  "$schema": "../../../governance/proposal-review.schema.json",
   "artifactType": "baseballo-semantic-proposal-review",
   "schemaVersion": 1,
   "proposalId": "mlb-game-revised-official-result",
-  "title": "SR1: changed official result in game 824785, PA 47",
-  "status": "draft",
+  "title": "SR1: preserve separate scoring judgments for game 824785, PA 47",
+  "status": "accepted",
   "proposedIris": [],
   "artifacts": {
     "competencyQuestions": [
       {
         "path": "README.md",
-        "sha256": "5f273f578b05309f4ad5c39dc1ed02bdc1c261779c8698c6ab790bc2d132cdc9"
+        "sha256": "3f905c26994d4cbc2da18abd219d4833cb239786f484d176c559d43a43162ae6"
+      },
+      {
+        "path": "user-decision.md",
+        "sha256": "e06c78cabcd7b3f4bffd3df54e992777ef4ee5b087f2d4cef4d01a3ccbaf9b46"
       }
     ],
     "sourceEvidence": [
       {
         "path": "README.md",
-        "sha256": "5f273f578b05309f4ad5c39dc1ed02bdc1c261779c8698c6ab790bc2d132cdc9"
+        "sha256": "3f905c26994d4cbc2da18abd219d4833cb239786f484d176c559d43a43162ae6"
       }
     ],
     "fieldSelectionInventory": [
       {
         "path": "README.md",
-        "sha256": "5f273f578b05309f4ad5c39dc1ed02bdc1c261779c8698c6ab790bc2d132cdc9"
+        "sha256": "3f905c26994d4cbc2da18abd219d4833cb239786f484d176c559d43a43162ae6"
       }
     ],
     "sourceIndependentMermaid": [
       {
         "path": "README.md",
-        "sha256": "5f273f578b05309f4ad5c39dc1ed02bdc1c261779c8698c6ab790bc2d132cdc9"
+        "sha256": "3f905c26994d4cbc2da18abd219d4833cb239786f484d176c559d43a43162ae6"
       }
     ]
   },
-  "ontologistDecision": null
+  "ontologistDecision": {
+    "disposition": "accepted",
+    "decidedBy": "Carter Beau Benson",
+    "decidedAt": "2026-12-05",
+    "rationale": "User explicitly selected \"Preserve separate scoring judgments\" in response to the named SR1 question for game 824785, PA 47. Preserve the original hit judgment, its decision and original source evidence; represent the corrected error judgment separately using existing accepted terms. The in-place judgment/decision retyping alternative was not selected. This acceptance precedes implementation. It does not authorize invented agents, times, relations, a new process identity policy by implication, new ontology terms, acquisition, whole-game replacement or a corpus rebuild. Any exact remaining graph-pattern gap stays unresolved. See user-decision.md for the original question and answer.",
+    "authorizedArtifacts": []
+  }
 }

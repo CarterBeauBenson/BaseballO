@@ -1,8 +1,17 @@
 # SR1: changed official result in game 824785, PA 47
 
-Draft for ontologist review. No correction is authorized by this package.
-The existing additive repair now isolates this PA and can complete the
-independent defensive-indifference fact at PA 70 without changing PA 47.
+The user accepted **separate scoring judgments** on December 5, 2026. Preserve
+the original hit judgment and its decision; represent the corrected error
+judgment separately, retaining the earlier source evidence. See the exact
+[user decision](user-decision.md). Record and publish this acceptance before
+implementing its consequences. Existing pattern constraints still govern the
+result, judgment, decision and provenance links; the choice does not authorize
+invented agents, times, relations or a corpus rebuild.
+
+The existing additive repair has already completed the independent
+defensive-indifference fact at PA 70 without changing PA 47. The analysis below
+retains the alternatives originally presented; the in-place judgment-retyping
+alternative was not selected.
 
 ## Recorded difference
 
@@ -40,7 +49,7 @@ not an accepted identity decision or executable update.
 | --- | --- | --- | --- |
 | `pa:result` | `rdf:type` | `base:SingleProcess` | `base:ErrorProcess` |
 | `pa:judgment/result` | `rdf:type` | `base:HitJudgmentAct` | `base:ErrorJudgmentAct` |
-| `pa:judgment/result` | `cco:ont00001921` (is prescribed by) | `data:rule/hit` | `data:rule/error` |
+| `pa:judgment/result` | `cco:ont00001921` (has input) | `data:rule/hit` | `data:rule/error` |
 | `pa:decision/result` | `rdf:type` | `base:HitDecisionICE` | `base:ErrorDecisionICE` |
 
 There are no mapped RBI-assignment judgments in this retained game to remove.
@@ -62,7 +71,7 @@ by the existing scoped mapper after the identity decision below.
 | Contact memberships | Existing accepted pattern; bounded completion can follow resolution of the changed result |
 | Date, identity and agent of a later rescoring act | Not established by the difference between API responses; do not invent them |
 
-## Modeling decision still needed
+## Identity decision and implementation boundary
 
 The accepted IRI policy supplies one result identity per PA and separates the
 result process, scoring judgment, decision ICE and source record. It does not
@@ -71,14 +80,17 @@ remain distinct: a correction to our inaccurate representation of one judgment,
 and a genuine later scoring judgment with a different decision. The response
 difference alone does not decide between them.
 
-The ontologist needs to decide how this changed official result is to be
-represented while retaining the earlier source evidence. An in-place type
-replacement cannot be assumed to preserve the identity of a real judgment.
-A later judgment likewise cannot receive an invented time, agent or supersession
-relation. No new object property is proposed.
+The ontologist chose distinct judgments while retaining the earlier evidence.
+Do not apply the table's three judgment/decision replacements: the original
+Hit Judgment, its Hit Decision and hit-rule input must remain. The error
+judgment and its decision must be distinct. The result classification and
+its links must be checked against the accepted pattern before implementation;
+the choice does not authorize a new process identity policy by implication.
+No invented time, named agent or supersession relation is licensed. No new
+object property is proposed.
 
-The existing source-independent pattern is shown for reference. It does not
-assert that either candidate identity treatment has been approved:
+The existing source-independent pattern is shown for reference; each distinct
+judgment has its own decision. It does not settle unrepresented chronology:
 
 ```mermaid
 flowchart LR
@@ -87,7 +99,7 @@ flowchart LR
   judgment -->|occurrent part of| result
   judgment -->|has output| decision[Scoring decision ICE]
   decision -->|is about| result
-  judgment -->|is prescribed by| rule[Scoring rule]
+  judgment -->|has input| rule[Scoring rule]
 ```
 
 Any eventual SR1 execution must use the retained inputs and this PA only,
@@ -96,7 +108,7 @@ and refresh only affected source proofs, indexes and metric products through
 NiFi. It does not authorize acquisition, whole-game replacement, a database
 rebuild, new terms, or a general rescoring identity policy by implication.
 
-## Questions for review
+## Original review questions
 
 1. Should a source revision be represented as a correction of the existing
    judgment/decision, or should the earlier judgment remain and the changed
@@ -104,5 +116,8 @@ rebuild, new terms, or a general rescoring identity policy by implication.
 2. What accepted source-record identity/provenance treatment should distinguish
    the old and revised accounts without rewriting or conflating their text?
 
-Until those questions are settled, only the independent already-authorized
-additive work proceeds. This package does not claim PA 47 is repaired.
+The response settles the first question in favor of separate judgments and
+requires preservation of earlier source evidence. Engineering must reuse
+accepted provenance patterns or record an exact remaining modeling gap; it may
+not silently overwrite the old source record. This package does not claim
+PA 47 is repaired.
