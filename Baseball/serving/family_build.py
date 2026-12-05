@@ -199,6 +199,31 @@ def participation_gaps(db, family):
     return sorted(missing)
 
 
+def pending_batting_participation(d, state, snapshot, metadata):
+    """Identify absent participation inputs before expensive metric preparation.
+
+    This only schedules an existing source wait. An available individual check
+    still goes through the ordinary player projection and publication checks.
+    """
+    dimensions=[(row,d.dimension_values(row,snapshot['inventory']['games'][
+        d.SOURCE.lexical(row,'graph').rsplit('/',1)[-1]],metadata))
+        for row in snapshot['live']['dimensions']]
+    season=max((values[5] for _,values in dimensions if values[6]=='regular_season'),default=None)
+    pending=[]
+    with d.admission_versions():
+        for dimension,values in dimensions:
+            if values[6]!='regular_season' or values[5]!=season:continue
+            graph=d.SOURCE.lexical(dimension,'graph')
+            promotion=snapshot['inventory']['games'][graph.rsplit('/',1)[-1]]
+            with d.admission_reads():
+                batting=d.ADMISSION_EVIDENCE.load(d.ADMISSIONS['batting_admission'],state,promotion,'batting')
+                if d.METRICS.complete_batting_admission(batting):continue
+                individual=d.ADMISSION_EVIDENCE.player_admission(state,promotion)
+            if not individual or individual.get('rosterComplete') is not True:
+                pending.append(graph)
+    return sorted(pending)
+
+
 def build(d, args, state, serving, work):
     f=d.module(d.ROOT/'serving/metric_families.py','dashboard_metric_families')
     m=d.METRICS;release=d.RELEASE.own_descriptor(d.ROOT)
@@ -240,6 +265,27 @@ def build(d, args, state, serving, work):
         snapshot=d.SOURCE.corpus_snapshot(state,args.endpoint,args.timeout,args.max_games)
         captured=now();metadata=d.SOURCE.official_metadata(state)
         checkpoint(sourceSnapshotCapturedAtUtc=captured,sourceSnapshotPolicy='captured-promotions-with-game-read-locks')
+        prior=published.get(family,{})
+        if family=='offense' and prior:
+            try:
+                prior_root=d.RELEASE.resolve_pointer_release(state,prior)
+                reader=d.module(prior_root/'scripts/pipeline/query-serving-layer.py','preparation_prior_reader') if prior_root else d.SOURCE._reader
+                with reader.dashboard_database(state,prior) as (previous,_):
+                    previously_complete=not participation_gaps(previous,prior.get('family','offense'))
+            except (OSError,ValueError,sqlite3.Error):
+                previously_complete=False  # A damaged publication must remain repairable.
+            if previously_complete:
+                pending=pending_batting_participation(d,state,snapshot,metadata)
+                if pending:
+                    attempt['attempts']=max(0,attempt['attempts']-1)
+                    attempt['status']='waiting-for-source'
+                    d.RELEASE.atomic(attempts_path,attempts)
+                    if not args.no_promote and not args.max_games:
+                        d.RELEASE.atomic(pointer_path,composition(published,attempts))
+                    checkpoint(status='waiting-for-source',phase='participation-inputs',
+                        pendingParticipationGames=pending,reason='Captured game participation checks are pending',
+                        publicationBuildId=prior['buildId'])
+                    return progress
         schema_key=d.digest([d.SCHEMA.read_text(encoding='utf-8'),(d.ROOT/'serving/metric-suite-schema.sql').read_text(encoding='utf-8')])
         database=work/('working-'+schema_key[:16]+'.sqlite')
         db=sqlite3.connect(database,timeout=30)

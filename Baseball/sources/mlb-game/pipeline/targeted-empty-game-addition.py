@@ -886,7 +886,7 @@ def repair_plan(state,publication,version,excluded=None):
     and never turn a successful receipt into proof of metric completion.
     This is an execution work list, not another semantic admission gate.
     """
-    groups={};held=[];resolved=[]
+    groups={};held=[];resolved=[];resolved_checkpoints={}
     inventory=W.read(INVENTORY)
     excluded=W.A.SCOPE.excluded_games(state) if excluded is None else excluded
     with closing(open_repair_evidence(publication)) as db:
@@ -899,7 +899,8 @@ def repair_plan(state,publication,version,excluded=None):
             if game_pk in excluded or game_pk in legacy_games:continue
             path=state/'pipeline/control/mlb-game/empty-game-addition'/(game_pk+'.json')
             try:
-                previous=W.read(path) if path.is_file() else {}
+                checkpoint=path.read_bytes() if path.is_file() else None
+                previous=json.loads(checkpoint.decode('utf-8-sig')) if checkpoint is not None else {}
                 players=outstanding(state,case,db)
                 families=selection_repair_families(state,case,previous,players) if players else []
                 current_case=dict(case,excludedPlayerGames=[p for p in case['excludedPlayerGames'] if p['player'] in (players or [])])
@@ -909,13 +910,16 @@ def repair_plan(state,publication,version,excluded=None):
             if players is None:
                 held.append(dict(gamePk=game_pk,reason='waiting-for-reader'));continue
             if not players:
-                resolved.append(game_pk);continue
+                resolved.append(game_pk)
+                if checkpoint is not None:
+                    resolved_checkpoints[game_pk]=hashlib.sha256(checkpoint).hexdigest()
+                continue
             if previous.get('status') in SUCCESS and not families:
                 held.append(dict(gamePk=game_pk,players=players,reason='no-unapplied-approved-selection'));continue
             if previous.get('implementationSha256')==version and previous.get('attempts',0)>=2:
                 held.append(dict(gamePk=game_pk,players=players,reason='retry-exhausted'))
                 if number==0 and not legacy:return dict(publicationId=publication['buildId'],implementationSha256=version,
-                    families=[],held=held,resolvedGames=resolved,firstRouteFailed=True)
+                    families=[],held=held,resolvedGames=resolved,resolvedCheckpointSha256s=resolved_checkpoints,firstRouteFailed=True)
                 continue
             family='+'.join(sorted(families)) if families else 'EG1-existing-runner-patterns'
             groups.setdefault(family,[]).append(dict(gamePk=game_pk,players=players,firstRoute=number==0))
@@ -924,7 +928,24 @@ def repair_plan(state,publication,version,excluded=None):
               for name,games in groups.items()]
     families.sort(key=lambda g:(not any(item['firstRoute'] for item in g['games']),-g['players'],-g['playerGames'],g['family']))
     return dict(publicationId=publication['buildId'],implementationSha256=version,
-                families=families,held=held,resolvedGames=resolved)
+                families=families,held=held,resolvedGames=resolved,resolvedCheckpointSha256s=resolved_checkpoints)
+
+
+def plan_is_current(plan,publication,version,scope_sha):
+    return not plan.get('requiresRediscovery') and (
+        plan.get('publicationId'),plan.get('implementationSha256'),plan.get('activeScopeSha256'),plan.get('preparedEvidenceSha256'))==(
+        publication['buildId'],version,scope_sha,publication.get('preparedEvidenceSha256'))
+
+
+def current_repair_plan(state):
+    """Read the owner's current work list without discovering or scheduling work."""
+    path=state/'pipeline/control/mlb-game/empty-game-repair-plan.json'
+    if not path.is_file():return None
+    publication=repair_evidence(state)
+    if publication is None or publication['buildId']<=W.read(INVENTORY)['publicationId']:return None
+    plan=W.read(path)
+    scope_sha=hashlib.sha256(json.dumps(W.A.SCOPE.excluded_games(state),sort_keys=True).encode()).hexdigest()
+    return plan if plan_is_current(plan,publication,fingerprint(),scope_sha) else None
 
 
 def next_game(state,*,rediscovered=False):
@@ -936,7 +957,7 @@ def next_game(state,*,rediscovered=False):
     plan=W.read(path) if path.is_file() else {}
     excluded=W.A.SCOPE.excluded_games(state)
     scope_sha=hashlib.sha256(json.dumps(excluded,sort_keys=True).encode()).hexdigest()
-    if plan.get('requiresRediscovery') or (plan.get('publicationId'),plan.get('implementationSha256'),plan.get('activeScopeSha256'),plan.get('preparedEvidenceSha256'))!=(publication['buildId'],version,scope_sha,publication.get('preparedEvidenceSha256')):
+    if not plan_is_current(plan,publication,version,scope_sha):
         plan=repair_plan(state,publication,version,excluded)
         plan.update(activeScopeSha256=scope_sha,evidenceMode=publication.get('evidenceMode','published'),
             preparedEvidenceSha256=publication.get('preparedEvidenceSha256'))

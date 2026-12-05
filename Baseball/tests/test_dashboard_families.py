@@ -125,9 +125,13 @@ class DashboardFamilies(unittest.TestCase):
         self.assertEqual(len(before['playerResults']),1)
         self.fetched.clear()
         with patch.object(D.ADMISSION_EVIDENCE,'load',side_effect=lambda adapter,state,promotion,family:
-                PROOF if family=='scoring-run' else {'status':'withheld'}):
+                PROOF if family=='scoring-run' else {'status':'withheld'}), \
+             patch.object(D.METRICS,'materialize_game',side_effect=AssertionError('missing participation must wait before scoring')), \
+             patch.object(D.PLAYER_RANGES,'prepare_family',side_effect=AssertionError('missing participation must wait before player preparation')):
             pending=D.build(self.args)
         self.assertEqual(pending['status'],'waiting-for-source',pending)
+        self.assertEqual(pending['phase'],'participation-inputs')
+        self.assertEqual(pending['completedGames'],0)
         self.assertEqual(pending['pendingParticipationGames'],self.graphs[:1])
         terminal=self.state/'serving/evidence'/(pending['buildId']+'.json')
         retained_terminal=terminal.read_bytes()
@@ -139,7 +143,7 @@ class DashboardFamilies(unittest.TestCase):
         with closing(sqlite3.connect(self.working())) as db:
             self.assertEqual(db.execute('SELECT MIN(roster_complete) FROM dashboard_player_game').fetchone()[0],1)
             self.assertEqual(db.execute("SELECT DISTINCT reason FROM dashboard_player_metric "
-                "WHERE metric_id='empty-game-rate'").fetchall(),[('OFFENSIVE_ELIGIBILITY',)])
+                "WHERE metric_id='empty-game-rate'").fetchall(),[(None,)])
         ready=D.build(self.args)
         self.assertEqual(ready['status'],'published',ready)
         self.assertEqual(terminal.read_bytes(),retained_terminal)

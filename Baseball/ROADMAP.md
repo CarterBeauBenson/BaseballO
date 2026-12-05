@@ -340,10 +340,31 @@ NiFi B2/PA refresh owns execution; no RML or RDF changes are required.
 At the December 5, 14:14 UTC bounded check, offense build
 `20261205T133047Z-dashboard-offense-fbc23873` was healthy: 2,460/2,460 game
 calculations and 2,200 player-game preparations, with a ten-second-old checkpoint.
-Season-range preparation and publication follow. Available host memory had
-recovered to approximately 1.6 GiB after the user's app cleanup. The last served
-snapshot still had seven populated cards; pending calculations are not recorded
-as delivered player gains.
+It then ended at 14:15 UTC waiting for participation evidence in 2,364 games;
+it did not publish. Available host memory had recovered to approximately 1.6 GiB
+after the user's app cleanup. The existing complete participation publication
+remains served. The builder now checks for definitely absent batting/individual
+participation inputs before expensive calculations when retaining that valid
+publication. Three focused checks cover early waiting, subsequent publication,
+and recovery from a damaged prior snapshot. The normal publication checks remain.
+
+Contribution Mix no longer applies one batter's classified-PA mismatch to every
+player in the game. Full PA inventory, each player's complete PA ownership,
+runner census and affected-participant uncertainty remain mandatory. Retained
+824051 restores 49 of 52 player-game products; its three ambiguous participants
+remain withheld. Four focused checks pass. This is a calculation result, not a
+published season-player gain.
+
+The repair observer now distinguishes exact resolved historical Empty Games
+failures from active work using checkpoint hashes in the existing current plan.
+It preserves the original receipts and rejects stale plans or changed failures;
+four focused checks pass. HISTORY's producer fingerprint now includes only the
+batting-module helpers it actually uses, plus all its existing other dependencies.
+Unrelated future batting-census edits no longer reopen history validation.
+Existing proofs retain their original producers and require the normal refresh;
+no compatibility bridge or admission relabeling was added. The focused history
+component's 24 tests pass. The last served snapshot still has seven populated
+cards; these changes do not close any full-population delivery box.
 
 ### 2. Complete shared inputs and publish their dependent products
 

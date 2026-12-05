@@ -134,6 +134,42 @@ class HistoryAdditionRecovery(unittest.TestCase):
         self.assertFalse(H.same_attempt(dict(status='failed',implementationSha256=before,attempts=2),{},after))
         self.assertTrue(H.completed_case(dict(status='complete',implementationSha256=before),{}))
 
+    def test_history_producer_ignores_unrelated_batting_changes_but_tracks_used_helpers(self):
+        path=H.HERE/'batting-admission.py';original=Path.read_bytes;raw=original(path)
+        before=H.H.fingerprint()
+        case=dict(legacyHistoryEvidence=True)
+        previous=dict(status='evidence-refreshed',historyEvidence=dict(status='withheld'),
+                      historyValidation=dict(implementationSha256=before))
+        for old,new,relevant in (
+                (b'single_actual=(len(actual)==1',b"single_actual=(source['status']=='consistent' and len(actual)==1",False),
+                (b"'single': 'SingleProcess'",b"'single': 'ChangedBattingResult'",False),
+                (b'type(value) is int and value >= 0',b'type(value) is int and value >= 1',True),
+                (b'return str(value)',b'return str(value).strip()',True),
+                (b'return URIRef(value).n3()',b'return URIRef(value).n3(namespace_manager=None)',True),
+                (b"BASE = 'https://baseballontology.org/'",b"BASE = 'https://example.org/'",True),
+                (b'PREFIX base: <https://baseballontology.org/>',b'PREFIX base: <https://example.org/>',True),
+                (b"'b1_source_census'",b"'changed_source_binding'",True)):
+            with self.subTest(change=old):
+                changed=raw.replace(old,new);self.assertNotEqual(changed,raw)
+                with patch.object(Path,'read_bytes',lambda p:changed if p==path else original(p)):
+                    self.assertEqual(H.H.fingerprint()!=before,relevant)
+                    self.assertEqual(H.completed_case(previous,case),not relevant)
+                self.assertEqual(previous['historyValidation']['implementationSha256'],before)
+
+    def test_history_support_dependency_slice_tracks_defaults_and_decorators_and_fails_closed(self):
+        raw=(H.HERE/'batting-admission.py').read_bytes()
+        defaults=raw.replace(b'def integer(value):',b'MINIMUM = 0\ndef integer(value, minimum=MINIMUM):')
+        self.assertNotEqual(H.H.batting_support_bytes(defaults),
+                            H.H.batting_support_bytes(defaults.replace(b'MINIMUM = 0',b'MINIMUM = 1')))
+        decorated=raw.replace(b'def identity(value):',b'def wrap(fn):\n    return fn\n@wrap\ndef identity(value):')
+        self.assertNotEqual(H.H.batting_support_bytes(decorated),
+                            H.H.batting_support_bytes(decorated.replace(b'return fn',b'return bool(fn)')))
+        for changed in (raw.replace(b'def iri(value):',b'def renamed_iri(value):'),
+                        raw+b"\nBASE = 'ambiguous'\n",
+                        raw.replace(b"BASE = 'https://baseballontology.org/'",b"BASE, OTHER = ('unsupported', None)")):
+            with self.subTest(change=changed[-80:]),self.assertRaises(ValueError):
+                H.H.batting_support_bytes(changed)
+
     def test_called_final_half_isolation_keeps_whole_source_withheld(self):
         proof=dict(status='withheld',sourceReconciled=False,
             issues=[dict(code='SOURCE_RECONCILIATION',detail={'code':'INCOMPLETE_SOURCE_PLAY'})])

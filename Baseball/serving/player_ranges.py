@@ -651,14 +651,16 @@ def project(m, *, graph, scope, rows, proofs, inputs, runs, run_people, metric_i
     classified={p['plateAppearance']:p for p in
                 [*progress.get('plateAppearances',[]),*progress.get('unresolvedPlateAppearances',[])]
                 if p.get('officialResult')}
-    all_expected={p['plateAppearance'] for p in q['expectedObservations']}
     # Individually rejected batters do not invalidate another batter's PA
     # census. Their possible running contributions still enter the uncertainty
     # sets above, including uncertainty affecting an admitted player.
-    qualified_classified={pa:r for pa,r in classified.items() if r['player'] in people}
-    progress_census=(set(qualified_classified)==all_expected and
-        all(classified[p]['player']==r['player'] for r in q['expectedObservations'] for p in [r['plateAppearance']]))
-    empty_population=((admitted(proofs['batting']) or individual.get('plateAppearanceInventoryComplete') is True)
+    classified_by_player=defaultdict(set)
+    for pa,row in classified.items():
+        if row['player'] in people:classified_by_player[row['player']].add(pa)
+    progress_census_players={player for player in people if classified_by_player[player]==expected[player]}
+    # Every PA still needs a resolved or explicitly unresolved observation.
+    # An omitted turn has unknown running effects and cannot shrink Mix's scope.
+    progress_population=((admitted(proofs['batting']) or individual.get('plateAppearanceInventoryComplete') is True)
         and {r['entity'] for r in rows if r['kind']=='plate_appearance'}==
             {p['plateAppearance'] for p in [*progress.get('plateAppearances',[]),*progress.get('unresolvedPlateAppearances',[])]})
     resolution_players=resolution_census_players(rows,roster,proofs['resolution'],individual,empty_game=True)
@@ -707,8 +709,8 @@ def project(m, *, graph, scope, rows, proofs, inputs, runs, run_people, metric_i
         empty_eligible=(bool(pa_count) if person is not None else
                         True if player in individual.get('eligiblePlayers',[]) else None)
         empty_known=(empty_eligible is not None and (player in certain_positive or
-                     (player in resolution_players and empty_population
-                      and (player in positive or empty_population and player not in uncertain))))
+                     (player in resolution_players and progress_population
+                      and (player in positive or progress_population and player not in uncertain))))
         for metric in sorted(selected):
             complete=False;aggregate=zero();reason='OFFICIAL_PA_POPULATION'
             if metric in RUNS:
@@ -768,7 +770,8 @@ def project(m, *, graph, scope, rows, proofs, inputs, runs, run_people, metric_i
                         complete=help_ok
                         aggregate=mean(m,[Fraction(p['value']) for p in own_help.values() if p['eligible']])
                 elif metric=='contribution-path-diversity':
-                    complete=(player in channel_census_players and progress_census and player not in mix_uncertain
+                    complete=(progress_population and player in channel_census_players
+                              and player in progress_census_players and player not in mix_uncertain
                               and progress_ok)
                     reason='COMPLETE_CONTRIBUTION_CHANNELS'
                     counts=Counter(c for _,c in channels[player])

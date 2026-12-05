@@ -48,11 +48,16 @@ def foul_source_excerpt(state,pk,record):
         for p in document['liveData']['plays']['allPlays'] if p['atBatIndex'] in indexes]
 
 
-def observe(state,owner,runner_owner=None,current_history_proof=None,current_history_validation=None,empty_game_cases=()):
+def observe(state,owner,runner_owner=None,current_history_proof=None,current_history_validation=None,empty_game_cases=(),current_empty_game_plan=None):
     control=state/'pipeline/control/mlb-game';issues=[];errors=[];queues={};records={}
     spec=importlib.util.spec_from_file_location('status_work_scope',HERE/'work_scope.py')
     scope=importlib.util.module_from_spec(spec);spec.loader.exec_module(scope)
     excluded=scope.excluded_games(state);archived_promoted=[];archived_issues=0
+    empty_plan={};empty_superseded={}
+    if current_empty_game_plan:
+        try:empty_plan=current_empty_game_plan() or {}
+        except (OSError,ValueError,KeyError) as error:
+            errors.append(dict(path=str(control/'empty-game-repair-plan.json'),error=str(error)))
 
     def load(path,default=None):
         try:return read(path)
@@ -74,12 +79,22 @@ def observe(state,owner,runner_owner=None,current_history_proof=None,current_his
         rows={}
         for path in (control/kind).glob('*.json'):
             if not path.stem.isdecimal():continue
-            row=load(path)
+            try:
+                checkpoint=path.read_bytes();row=json.loads(checkpoint.decode('utf-8-sig'))
+            except (OSError,ValueError) as error:
+                errors.append(dict(path=str(path),error=str(error)));continue
             if not isinstance(row,dict):continue
             if path.stem in excluded:
                 archived_issues+=bool(row.get('status') in {'failed','partial','retry-exhausted'} or row.get('familyFailures'))
                 continue
             rows[path.stem]=row
+            if (kind=='empty-game-addition' and row.get('status') in {'failed','partial','retry-exhausted','no-supported-addition'}
+                    and path.stem in empty_plan.get('resolvedGames',[])
+                    and empty_plan.get('resolvedCheckpointSha256s',{}).get(path.stem)==hashlib.sha256(checkpoint).hexdigest()):
+                empty_superseded[path.stem]=dict(gamePk=path.stem,evidence=str(path),
+                    checkpointSha256=hashlib.sha256(checkpoint).hexdigest(),previousStatus=row.get('status'),
+                    publicationId=empty_plan['publicationId'])
+                continue
             if (row.get('status') in {'failed','partial','retry-exhausted','no-supported-addition'}
                     or row.get('familyFailures') or (kind=='empty-game-addition' and row.get('unresolved'))):
                 issue(kind,path.stem,row,path)
@@ -128,6 +143,7 @@ def observe(state,owner,runner_owner=None,current_history_proof=None,current_his
     runner_pending=sorted({case['gamePk'] for case in runner_owner.repair_cases()
         if case['gamePk'] not in excluded and not runner_owner.completed_case(records['runner-addition'].get(case['gamePk'],{}),case)}) if runner_owner else []
     empty_pending=sorted(case['gamePk'] for case in empty_game_cases if case['gamePk'] not in excluded
+        and case['gamePk'] not in empty_superseded
         and records['empty-game-addition'].get(case['gamePk'],{}).get('status') not in
             {'complete','already-complete','already-present','resolved-by-reader','no-supported-addition'})
 
@@ -206,7 +222,7 @@ def observe(state,owner,runner_owner=None,current_history_proof=None,current_his
             awaitingSource=awaiting_source,
             selectedCompleted=selected_complete,selectedPending=sorted(selected_pending),fixedPending=fixed_pending),
         runnerRepair=dict(pendingCurrentScope=runner_pending),
-        emptyGameRepair=dict(pendingCurrentScope=empty_pending),
+        emptyGameRepair=dict(pendingCurrentScope=empty_pending,supersededCheckpoints=list(empty_superseded.values())),
         coverageLimits=coverage,issues=issues,observationErrors=errors,
         promotionDirectoriesWithoutMarker=missing_promotion,
         rmlQuarantine=dict(historicalWithLaterPromotion=quarantine_superseded,
@@ -215,9 +231,10 @@ def observe(state,owner,runner_owner=None,current_history_proof=None,current_his
 
 
 def publish(state,owner):
-    spec=importlib.util.spec_from_file_location('repair_status_runner',HERE/'targeted-runner-addition.py')
-    runner=importlib.util.module_from_spec(spec);spec.loader.exec_module(runner)
-    report=observe(state,owner,runner,
+    spec=importlib.util.spec_from_file_location('repair_status_empty_game',HERE/'targeted-empty-game-addition.py')
+    empty_game=importlib.util.module_from_spec(spec);spec.loader.exec_module(empty_game)
+    report=observe(state,owner,empty_game.R,
+        current_empty_game_plan=lambda:empty_game.current_repair_plan(state),
         empty_game_cases=read(HERE.parents[2]/'archive/design-records/mlb-game-empty-game-completion/candidate-inventory.json')['games'],
         current_history_proof=lambda marker:owner.DISCOVERY.boundary_admission(owner,state,marker),
         current_history_validation=lambda marker,row:owner.legacy_history_validation(state,marker,row))

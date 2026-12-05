@@ -1,6 +1,7 @@
 """C1/C3 exact source-selected history SHACL, independent of PA-start admission."""
 from __future__ import annotations
 import argparse
+import ast
 import importlib.util
 import json
 from pathlib import Path
@@ -15,10 +16,52 @@ SCOPE=B.module(HERE/'graph-source-scope.py','c3_source_scope')
 SHAPE=HERE.parent/'shacl/runner-history-admission.ttl'
 
 
+def batting_support_bytes(raw):
+    """Hash the shared helpers HISTORY uses, not the independent B1 census."""
+    own=ast.parse(Path(__file__).read_bytes())
+    pending={node.attr for node in ast.walk(own) if isinstance(node,ast.Attribute)
+             and isinstance(node.value,ast.Name) and node.value.id=='B'}
+    tree=ast.parse(raw);bindings={};included=set()
+    main_guard=ast.dump(ast.parse("__name__ == '__main__'",mode='eval').body)
+    for node in tree.body:
+        if isinstance(node,(ast.FunctionDef,ast.AsyncFunctionDef,ast.ClassDef)):
+            names=[node.name]
+        elif isinstance(node,(ast.Import,ast.ImportFrom)):
+            if any(alias.name=='*' for alias in node.names):
+                raise ValueError('Unbounded batting support import')
+            names=[alias.asname or (alias.name.split('.')[0] if isinstance(node,ast.Import) else alias.name)
+                   for alias in node.names]
+            if isinstance(node,ast.ImportFrom) and node.module=='__future__':included.add(node)
+        elif isinstance(node,(ast.Assign,ast.AnnAssign)):
+            targets=node.targets if isinstance(node,ast.Assign) else [node.target]
+            if any(not isinstance(target,ast.Name) for target in targets):
+                raise ValueError('Unsupported batting support binding')
+            names=[target.id for target in targets]
+        elif isinstance(node,ast.Expr) and isinstance(node.value,ast.Constant) and isinstance(node.value.value,str):
+            continue
+        elif isinstance(node,ast.If) and ast.dump(node.test)==main_guard and not node.orelse:
+            continue  # The imported support module does not execute its CLI.
+        else:raise ValueError('Unsupported batting support module statement')
+        for name in names:bindings.setdefault(name,[]).append(node)
+    while pending:
+        name=pending.pop();matches=bindings.get(name,[])
+        if len(matches)!=1:raise ValueError('Missing or ambiguous batting support binding: '+name)
+        node=matches[0]
+        if node in included:continue
+        included.add(node)
+        # Walking the full definition includes defaults, annotations and
+        # decorators as well as calls and constants in its body.
+        pending.update(child.id for child in ast.walk(node) if isinstance(child,ast.Name)
+                       and isinstance(child.ctx,ast.Load) and child.id in bindings)
+    tree.body=[node for node in tree.body if node in included]
+    return ast.dump(tree,include_attributes=False).encode()
+
+
 def fingerprint():
     paths=[Path(__file__),SHAPE,HERE/'batting-admission.py',HERE/'reconcile-metric-source.py',HERE/'graph-source-scope.py',
            ROOT/'scripts/pipeline/prepare-rml-context.py',ROOT/'scripts/pipeline/validate-shacl.py']
-    return B.sha('\n'.join(p.relative_to(ROOT).as_posix()+':'+B.sha(p.read_bytes()) for p in paths).encode())
+    return B.sha('\n'.join(p.relative_to(ROOT).as_posix()+':'+B.sha(
+        batting_support_bytes(p.read_bytes()) if p==HERE/'batting-admission.py' else p.read_bytes()) for p in paths).encode())
 
 
 def census(raw,game_pk):

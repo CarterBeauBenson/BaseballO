@@ -50,6 +50,42 @@ class RepairStatus(unittest.TestCase):
                 p.get('repairRequestSha256')==c.get('repairRequestSha256'),
             TX=SimpleNamespace(now=lambda:'now'),atomic=write)
 
+    def test_resolved_empty_game_failure_requires_current_plan_and_exact_checkpoint(self):
+        with tempfile.TemporaryDirectory() as temp:
+            state=Path(temp);control=state/'pipeline/control/mlb-game'
+            marker=state/'pipeline/evidence/nifi/game-promotion/1/marker.json'
+            write(marker,dict(promotedAtUtc='2026-12-05T00:00:00Z'))
+            write(control/'history-discovery/inventory.json',dict(games={
+                '1':dict(status='not-applicable',identity=[S.digest(marker),'worker'])}))
+            record=control/'empty-game-addition/1.json'
+            write(record,dict(status='failed',error='old repair failed',attempts=2))
+            original=record.read_bytes()
+            plan=dict(publicationId='prepared-current',resolvedGames=['1'],resolvedCheckpointSha256s={'1':S.digest(record)})
+            def observe(current):
+                return S.observe(state,self.owner(),empty_game_cases=[dict(gamePk='1')],current_empty_game_plan=lambda:current)
+            report=observe(plan)
+            self.assertTrue(report['recordedWorkClear']);self.assertEqual(report['issues'],[])
+            self.assertEqual(report['emptyGameRepair']['pendingCurrentScope'],[])
+            self.assertEqual(report['queues']['empty-game-addition'],{'failed':1})
+            self.assertEqual(report['emptyGameRepair']['supersededCheckpoints'],[
+                dict(gamePk='1',evidence=str(record),checkpointSha256=S.digest(record),
+                    previousStatus='failed',publicationId='prepared-current')])
+            self.assertEqual(record.read_bytes(),original)
+            for current in (None,dict(plan,resolvedCheckpointSha256s={}),dict(plan,resolvedGames=[])):
+                with self.subTest(current=current):
+                    report=observe(current)
+                    self.assertFalse(report['recordedWorkClear']);self.assertEqual(len(report['issues']),1)
+                    self.assertEqual(report['emptyGameRepair']['pendingCurrentScope'],['1'])
+            write(record,dict(status='failed',error='new repair failed',attempts=1))
+            report=observe(plan)
+            self.assertEqual(report['issues'][0]['error'],'new repair failed')
+            self.assertEqual(report['emptyGameRepair']['supersededCheckpoints'],[])
+            self.assertEqual(report['emptyGameRepair']['pendingCurrentScope'],['1'])
+            def corrupt():raise ValueError('current repair evidence is unreadable')
+            report=S.observe(state,self.owner(),current_empty_game_plan=corrupt)
+            self.assertEqual(report['observationErrors'][0]['error'],'current repair evidence is unreadable')
+            self.assertEqual(len(report['issues']),1)
+
     def test_zero_failures_with_unseen_or_changed_promotion_is_not_clear(self):
         with tempfile.TemporaryDirectory() as temp:
             state=Path(temp);marker=state/'pipeline/evidence/nifi/game-promotion/1/marker.json'

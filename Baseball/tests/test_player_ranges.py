@@ -737,6 +737,44 @@ class PlayerRanges(unittest.TestCase):
                 self.assertEqual(records[(player,'offensive-reach')][3],0,case)
         self.assertNotIn('possiblePositivePlayers',progress['unresolvedPlateAppearances'][0])
 
+    def test_mix_census_isolates_ambiguous_turn_without_dropping_player_observations(self):
+        # 824051/43 has official PA credit but multiple actual batters. Its
+        # absent progress classification must not invalidate every other PA.
+        graph=G+'1';game='game';proof=dict(status='admitted',sourceReconciled=True,graphConforms=True)
+        rows=[dict(kind='player_team_game',entity=U+str(i),player=U+str(i),graph=graph,
+                   game=game,team='team',teamRole='role') for i in range(1,6)]
+        for pa,player in [('pa1',1),('pa2',2),('pa2',3),('pa3',2),('pa4',4),('pa5',5)]:
+            row=dict(kind='plate_appearance',entity=pa,graph=graph,game=game,player=U+str(player),
+                act=pa+'-act-'+str(player),recognizedBattingResult='true',paResult=pa+'-result',
+                paResultType='type',paResultJudgment='judgment',paResultDecision='decision',paResultRecord='record')
+            if pa=='pa2':row.update(creditedPlayer=U+'2',creditJudgment='credit-judgment',
+                creditDecision='credit-decision',creditRecord='credit-record')
+            rows.append(row)
+        progress=dict(plateAppearances=[dict(graph=graph,game=game,plateAppearance=pa,player=U+str(player),
+            officialResult=True,reach=1,batterPositive=True,otherPositivePlayers=[],independentPositive=[],
+            positiveChannels=[dict(player=U+str(player),play=pa,channel='batter_self')],
+            independentEpisodes=[],independentEpisodeGaps=[]) for pa,player in [('pa1',1),('pa3',2),('pa4',4),('pa5',5)]],
+            unresolvedPlateAppearances=[dict(graph=graph,plateAppearance='pa2',gaps=['AMBIGUOUS_BATTING_CONTRIBUTOR'])])
+        individual=dict(rosterComplete=True,plateAppearanceInventoryComplete=True,
+            players=[dict(player=U+str(i),status='admitted') for i in range(1,6)])
+        for case in ('bounded','unknown-runner','omitted-turn'):
+            selected=copy.deepcopy(progress)
+            if case=='omitted-turn':selected['unresolvedPlateAppearances']=[]
+            evidence=copy.deepcopy(rows)+[dict(kind='runner_movement',plateAppearance='pa2',runner=U+'4')]
+            if case=='unknown-runner':evidence[-1].pop('runner')
+            _,records=P.project(M,graph=graph,scope=SCOPE,rows=rows,
+                proofs=dict(batting={},run=proof,resolution=proof,players=individual),
+                inputs=dict(contribution={},progress=selected,
+                    ambiguousProgressPlayers=P.ambiguous_progress_players(evidence,selected)),
+                runs={},run_people={},metric_ids={'contribution-path-diversity'})
+            actual={r[1]:r for r in records}
+            self.assertEqual({p for p,r in actual.items() if r[3]},
+                             {U+'1',U+'5'} if case=='bounded' else set(),case)
+            if case=='bounded':
+                self.assertEqual(json.loads(actual[U+'1'][4])['channelCounts'],[1,0,0])
+                self.assertEqual(json.loads(actual[U+'2'][4])['channelCounts'],[1,0,0])
+                self.assertEqual(actual[U+'2'][3],0)  # Its known PA is not a substitute for both PAs.
+
     def test_ambiguity_upgrade_reuses_unaffected_games_and_reprojects_affected_game(self):
         db=self.db()
         db.execute('CREATE TABLE metric_suite_input_state(graph_iri TEXT,family TEXT,state_json TEXT,state_sha256 TEXT)')

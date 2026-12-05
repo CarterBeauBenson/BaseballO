@@ -146,6 +146,35 @@ class EmptyGameAddition(unittest.TestCase):
                 stored=E.W.read(state/'pipeline/control/mlb-game/empty-game-repair-plan.json')
                 self.assertTrue(any(r['gamePk']=='3' and r['reason']=='selection-error' for r in stored['held']))
 
+    def test_resolved_plan_binds_evaluated_checkpoint_and_read_only_current_identity(self):
+        with tempfile.TemporaryDirectory() as directory:
+            state=Path(directory);inventory=state/'inventory.json';control=state/'pipeline/control/mlb-game'
+            E.W.atomic(inventory,dict(publicationId='20260101',games=[dict(gamePk='1',excludedPlayerGames=[])]))
+            receipt=control/'empty-game-addition/1.json'
+            E.W.atomic(receipt,dict(status='failed',error='old failure'))
+            original=receipt.read_bytes();publication=dict(buildId='prepared-current',preparedEvidenceSha256='prepared')
+            def resolved(*args):
+                E.W.atomic(receipt,dict(status='failed',error='new failure during planning'))
+                return []
+            with patch.object(E,'INVENTORY',inventory),patch.object(E,'fingerprint',return_value='version'),\
+                    patch.object(E,'repair_evidence',return_value=publication),\
+                    patch.object(E.W.A.SCOPE,'excluded_games',return_value={}),\
+                    patch.object(E,'open_repair_evidence',side_effect=lambda _:sqlite3.connect(':memory:')),\
+                    patch.object(E,'legacy_requests',return_value=([],[])),patch.object(E,'outstanding',side_effect=resolved):
+                plan=E.repair_plan(state,publication,'version',excluded={})
+                self.assertEqual(plan['resolvedGames'],['1'])
+                self.assertEqual(plan['resolvedCheckpointSha256s'],{'1':hashlib.sha256(original).hexdigest()})
+                self.assertNotEqual(plan['resolvedCheckpointSha256s']['1'],E.W.sha(receipt))
+                plan.update(activeScopeSha256=hashlib.sha256(b'{}').hexdigest(),preparedEvidenceSha256='prepared')
+                path=control/'empty-game-repair-plan.json';E.W.atomic(path,plan)
+                with patch.object(E,'repair_plan',side_effect=AssertionError('Observation must not plan work')):
+                    self.assertEqual(E.current_repair_plan(state),plan)
+                    for changes in ({'requiresRediscovery':True},{'publicationId':'old'},
+                            {'implementationSha256':'old'},{'activeScopeSha256':'old'},{'preparedEvidenceSha256':'old'}):
+                        with self.subTest(changes=changes):
+                            E.W.atomic(path,dict(plan,**changes));before=path.read_bytes()
+                            self.assertIsNone(E.current_repair_plan(state));self.assertEqual(path.read_bytes(),before)
+
     def test_shared_balk_identity_keeps_both_runners_and_final_batting_result(self):
         play=copy.deepcopy(self.play)
         extra=copy.deepcopy(play['runners'][0]);extra['details']['runner']['id']=123456
