@@ -32,6 +32,12 @@ separately. Implementation follows the separately published decision, using
 accepted terms and supported provenance. PA 70's independent running addition
 has already completed; it does not claim that PA 47 is repaired.
 
+[SR1B: corrected scoring process](mlb-game-revised-scoring-process/README.md)
+proposes the remaining containment and correction-chain pattern. It preserves
+the original scoring history and connects the distinct corrected judgment to
+its predecessor decision using existing input/output relations, without placing
+the correction inside the original PA. It is under review, not implemented.
+
 The December 4 [H8R decision](../archive/design-records/mlb-game-h8-retrospective-history-inventory/README.md)
 is accepted and archived. It extends H8's retrospective inventory by four exact
 retained histories in games 823555 and 823897, using three unchanged maps for

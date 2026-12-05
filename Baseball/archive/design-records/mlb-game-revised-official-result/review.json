@@ -10,7 +10,7 @@
     "competencyQuestions": [
       {
         "path": "README.md",
-        "sha256": "3f905c26994d4cbc2da18abd219d4833cb239786f484d176c559d43a43162ae6"
+        "sha256": "dfbd7875253e46e0a5089e7952cebdcef8d108510e92d370fb69f306fec1341d"
       },
       {
         "path": "user-decision.md",
@@ -20,19 +20,19 @@
     "sourceEvidence": [
       {
         "path": "README.md",
-        "sha256": "3f905c26994d4cbc2da18abd219d4833cb239786f484d176c559d43a43162ae6"
+        "sha256": "dfbd7875253e46e0a5089e7952cebdcef8d108510e92d370fb69f306fec1341d"
       }
     ],
     "fieldSelectionInventory": [
       {
         "path": "README.md",
-        "sha256": "3f905c26994d4cbc2da18abd219d4833cb239786f484d176c559d43a43162ae6"
+        "sha256": "dfbd7875253e46e0a5089e7952cebdcef8d108510e92d370fb69f306fec1341d"
       }
     ],
     "sourceIndependentMermaid": [
       {
         "path": "README.md",
-        "sha256": "3f905c26994d4cbc2da18abd219d4833cb239786f484d176c559d43a43162ae6"
+        "sha256": "dfbd7875253e46e0a5089e7952cebdcef8d108510e92d370fb69f306fec1341d"
       }
     ]
   },

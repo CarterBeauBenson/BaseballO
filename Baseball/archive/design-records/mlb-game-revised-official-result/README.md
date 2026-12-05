@@ -64,7 +64,7 @@ by the existing scoped mapper after the identity decision below.
 | Source field / graph fact | Disposition |
 | --- | --- |
 | `result.eventType`, existing result type | Changed assertion in the same source lane; not a new source or new class |
-| Hit/error judgment, decision and prescribing rule | Existing terms; whether this is correction of one represented judgment or a distinct later judgment remains unresolved |
+| Hit/error judgment, decision and rule input | Existing terms; separate judgments are accepted. Corrected-result identity and containment remain to be settled |
 | `result.description`, runner event text | Existing source-record evidence. Preserve the old strings and bytes; do not overwrite them or silently mix response versions on one ICE |
 | Runner identities, endpoints and two runs | Existing facts; preserve their identities and supported outcomes |
 | `result.rbi = 0` | No positive RBI assertion; do not invent a zero-RBI process or remove nonexistent credit |

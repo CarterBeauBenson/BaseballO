@@ -1,0 +1,36 @@
+{
+  "$schema": "../../governance/proposal-review.schema.json",
+  "artifactType": "baseballo-semantic-proposal-review",
+  "schemaVersion": 1,
+  "proposalId": "mlb-game-revised-scoring-process",
+  "title": "SR1B: separate corrected scoring process and decision-input chain",
+  "status": "under-review",
+  "proposedIris": [],
+  "artifacts": {
+    "competencyQuestions": [
+      {
+        "path": "README.md",
+        "sha256": "17a0a56483834671fd294048538fff1dace37a088601a7ff9ee3be4b0b8ade69"
+      }
+    ],
+    "sourceEvidence": [
+      {
+        "path": "README.md",
+        "sha256": "17a0a56483834671fd294048538fff1dace37a088601a7ff9ee3be4b0b8ade69"
+      }
+    ],
+    "fieldSelectionInventory": [
+      {
+        "path": "README.md",
+        "sha256": "17a0a56483834671fd294048538fff1dace37a088601a7ff9ee3be4b0b8ade69"
+      }
+    ],
+    "sourceIndependentMermaid": [
+      {
+        "path": "README.md",
+        "sha256": "17a0a56483834671fd294048538fff1dace37a088601a7ff9ee3be4b0b8ade69"
+      }
+    ]
+  },
+  "ontologistDecision": null
+}
