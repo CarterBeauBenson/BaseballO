@@ -63,6 +63,34 @@ class RunConstructionBreadth(unittest.TestCase):
             self.assertEqual(result['unresolvedRuns'][0]['gaps'],['UNSUPPORTED_RUN_CONTRIBUTOR'])
             self.assertFalse(summarize(source,evidence=result)['playerPopulationComplete'])
 
+    def test_unattributed_step_cannot_add_an_already_supported_contributor(self):
+        # Like 822854/19 and 823172/43: an intermediate safe advance has no
+        # channel, but both possible owners already have positive witnesses.
+        data=supported_fixture();g=data.graph(G1)
+        g.remove((EX.act1,RDF.type,BASE.StealAttemptAct))
+        source,result=evidence(data);run,=result['runs']
+        self.assertEqual(run['value'],M.exact(2))
+        self.assertEqual(run['contributors'],[str(PLAYER),str(OTHER)])
+        self.assertEqual(len(run['episodes']),3)
+        unknown,=run['unattributedEpisodes']
+        self.assertEqual(unknown['possibleContributors'],[str(PLAYER),str(OTHER)])
+        self.assertNotIn(unknown['episode'],{r['episode'] for r in run['contributions']})
+        self.assertEqual(summarize(source,evidence=result)['playerResults'][0]['value'],M.exact(2))
+        for fault in ('new-actor','missing-actor','missing-result','missing-member'):
+            changed=[dict(row) for row in source]
+            for row in changed:
+                if row['kind']=='runner_movement' and row.get('act')==str(EX.act1):
+                    if fault=='new-actor':row['batter']='https://baseballontology.org/data/player/3'
+                    if fault=='missing-actor':row.pop('batter',None)
+                if fault=='missing-result' and row['kind']=='plate_appearance' and row['entity']==str(EX.pa1):
+                    row['recognizedBattingResult']='false'
+            if fault=='missing-member':
+                changed=[r for r in changed if not(r['kind']=='runner_movement' and r.get('act')==str(EX.act1))]
+            denied=M.run_construction_evidence(changed,metric_id='run-construction-breadth')
+            self.assertEqual(denied['runs'],[],fault)
+            self.assertEqual(denied['unresolvedRuns'][0]['gaps'],
+                ['PERSONAL_HISTORY_MEMBER_COVERAGE' if fault=='missing-member' else 'UNSUPPORTED_RUN_CONTRIBUTOR'],fault)
+
     def test_error_progress_is_excluded_but_independent_steal_still_counts(self):
         data=supported_fixture();g=data.graph(G1)
         for i in (0,2):

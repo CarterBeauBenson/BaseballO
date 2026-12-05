@@ -1893,7 +1893,7 @@ def run_construction_evidence(rows, *, metric_id='run-construction-depth'):
         if set(observed) != expected:
             failures[key] = 'PERSONAL_HISTORY_MEMBER_COVERAGE'
             continue
-        inputs, supporters, trace, runs = [], [], [], []
+        inputs, supporters, trace, runs, unattributed = [], [], [], [], []
         for episode in sorted(expected):
             candidates = observed[episode]
             # Optional paths may have duplicates; conflicting or missing state
@@ -1955,18 +1955,28 @@ def run_construction_evidence(rows, *, metric_id='run-construction-depth'):
                                 and next(iter(types)) in policies()['batterProgressExcludedResultTypes']
                                 and not channels[2])
                 if sum(channels) != 1 and not (sum(channels)==0 and excluded_entry):
-                    failures[key] = 'UNSUPPORTED_RUN_CONTRIBUTOR'
-                    break
-                contributor = runner if channels[2] else row.get('batter')
-                if not contributor:
-                    failures[key] = 'UNSUPPORTED_RUN_CONTRIBUTOR'
-                    break
-                if not channels[2]:
-                    if len(types) != 1:
-                        failures[key] = 'UNSUPPORTED_BATTING_CREDIT_CLASSIFICATION'
+                    # Missing channel attribution cannot change a DISTINCT
+                    # contributor set if every possible batter/runner owner
+                    # is independently supported elsewhere in this history.
+                    # Defer that set check; never credit this episode itself.
+                    if sum(channels)==0 and row.get('batter') and len(types)==1:
+                        unattributed.append(dict(episode=episode,
+                            possibleContributors=sorted({runner,row['batter']})))
+                        contributor=None
+                    else:
+                        failures[key] = 'UNSUPPORTED_RUN_CONTRIBUTOR'
                         break
-                    if next(iter(types)) in policies()['batterProgressExcludedResultTypes']:
-                        contributor = None
+                else:
+                    contributor = runner if channels[2] else row.get('batter')
+                    if not contributor:
+                        failures[key] = 'UNSUPPORTED_RUN_CONTRIBUTOR'
+                        break
+                    if not channels[2]:
+                        if len(types) != 1:
+                            failures[key] = 'UNSUPPORTED_BATTING_CREDIT_CLASSIFICATION'
+                            break
+                        if next(iter(types)) in policies()['batterProgressExcludedResultTypes']:
+                            contributor = None
                 if contributor:
                     supporters.append(dict(key=key[1],episode=episode,supporter=contributor,
                         channel='independent-running' if channels[2] else 'batting',
@@ -1977,6 +1987,10 @@ def run_construction_evidence(rows, *, metric_id='run-construction-depth'):
             if len(runs) != 1:
                 failures[key] = 'SCORING_HISTORY_TERMINAL_COVERAGE'
                 continue
+            known_contributors={s['supporter'] for s in supporters}
+            if any(not set(item['possibleContributors'])<=known_contributors for item in unattributed):
+                failures[key]='UNSUPPORTED_RUN_CONTRIBUTOR'
+                continue
             calculated = (calculate(metric_id, inputs) if metric_id == 'run-construction-depth'
                           else calculate(metric_id, supporters) if supporters else available(0))
             calculated.update(graph=key[0], game=game, trajectory=key[1], runner=runner,
@@ -1984,8 +1998,9 @@ def run_construction_evidence(rows, *, metric_id='run-construction-depth'):
                               scope='complete admitted scoring-runner history',
                               evidence=sorted({key[1], interval, half, *expected, *runs}))
             if metric_id == 'run-construction-breadth':
-                calculated['contributors'] = sorted({s['supporter'] for s in supporters})
+                calculated['contributors'] = sorted(known_contributors)
                 calculated['contributions'] = [{k:v for k,v in s.items() if k!='key'} for s in supporters]
+                if unattributed:calculated['unattributedEpisodes']=unattributed
                 calculated['evidence'] = sorted({*calculated['evidence'],
                     *(s['support'] for s in supporters), *calculated['contributors']})
             results.append(calculated)

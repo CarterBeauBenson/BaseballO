@@ -28,7 +28,9 @@ class DeferredEvidenceQueue(unittest.TestCase):
                     CREATE TABLE dashboard_player_metric(graph_iri TEXT,metric_id TEXT,complete INTEGER);
                     INSERT INTO game_dimension VALUES ('g1','823082','regular_season',2026),
                         ('g2','824295','regular_season',2026),('g3','3','regular_season',2026),
-                        ('g4','4','regular_season',2025),('g5','5','spring_training',2026);
+                        ('g4','4','regular_season',2025),('g5','5','spring_training',2026),
+                        ('g6','823511','regular_season',2026);
+                    INSERT INTO metric_suite_admission VALUES ('g6','{"status":"withheld"}');
                     INSERT INTO dashboard_player_metric VALUES ('g1','empty-game-rate',0),
                         ('g1','empty-game-rate',0),('g2','empty-game-rate',0),
                         ('g3','empty-game-rate',1),('g3','tfs',0),
@@ -39,7 +41,27 @@ class DeferredEvidenceQueue(unittest.TestCase):
                     db.execute('INSERT INTO dashboard_player_admission VALUES (?,?)',(graph,'{}'))
                 db.commit()
             Q.E.atomic(state/'serving/dashboard-current.json',dict(databasePath=str(database)))
-            self.assertEqual(Q.missing_player_games(state),{'823082','824295'})
+            priority=set()
+            self.assertEqual(Q.missing_player_games(state,empty_game_priority=priority),{'823082','824295','823511'})
+            self.assertEqual(priority,{'823082','824295'})
+            control=state/'pipeline/control/mlb-game/admission-evidence'
+            for game,when in [('823511','2026-12-01'),('824295','2026-12-04'),('823082','2026-12-05')]:
+                Q.E.atomic(state/f'pipeline/evidence/nifi/game-promotion/{game}/latest.json',
+                    dict(gamePk=game,promotedAtUtc='2026-12-05T00:00:00Z'))
+                Q.E.atomic(control/(game+'.json'),dict(status='waiting-for-memory',checkedAtUtc=when))
+            inventory=SimpleNamespace(validated_promotion_record=lambda *a:dict(gamePk=a[2]),
+                query_index_contract_admission=lambda:{})
+            def module(path,name):
+                if Path(path).name=='work_scope.py':return SimpleNamespace(excluded_games=lambda state:set())
+                if Path(path).name=='game_promotion_inventory.py':return inventory
+                return SimpleNamespace(fingerprint=lambda:'producer')
+            with patch.object(Q.E,'module',side_effect=module),patch.object(Q.E,'fingerprint',return_value='producer'),\
+                    patch.object(Q.E,'preserve_interrupted_refresh',return_value=[]),\
+                    patch.object(Q.E,'refresh_game',return_value=dict(status='current',refreshed=[])) as refresh,\
+                    patch.object(Q.E,'tick',return_value={'status':'sweep'}) as sweep:
+                self.assertEqual(Q.tick(state,None,None)['resumedGames'],['824295','823082','823511'])
+                self.assertEqual(Q.tick(state,None,None)['status'],'sweep')
+                self.assertEqual(refresh.call_count,3);sweep.assert_called_once()
 
     def test_waiting_candidate_participation_is_visible_before_publication(self):
         with tempfile.TemporaryDirectory() as directory:

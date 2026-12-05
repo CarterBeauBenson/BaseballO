@@ -389,6 +389,22 @@ checks pass. The running one-minute NiFi timer captures committed code on its
 next permitted turn and retains existing derived checkpoints; no manual rebuild
 or processor reconfiguration is required. Family rotation remains independent.
 
+The Empty Games queue now prioritizes its two current-season excluded games
+ahead of general missing-participation maintenance, preserving direct handoffs
+and same-input retry limits. Two focused checks verify 824295 and 823082 run
+before an older unrelated wait. 824295 now has 52/52 admitted participants and
+supported EG6C source conditions; its changed scoped resolution constraints
+still need the existing NiFi check. 823082's D3 addition is already promoted.
+
+Run Contributors now retains an exact distinct-person total when every possible
+owner of an unattributed safe step already has independent positive evidence
+elsewhere in that complete history. The step receives no contribution credit.
+Retained 822854's affected run has breadth two and no remaining unresolved runs;
+823172's affected run has breadth three, with three unrelated missing histories
+still unresolved. Unknown actors, additional possible contributors, conflicting
+channels and missing episodes stay withheld. Five focused checks pass; these
+are calculation results awaiting NiFi publication, not season population gains.
+
 ### 2. Complete shared inputs and publish their dependent products
 
 These are shared repairs, not a requirement to finish all source families before

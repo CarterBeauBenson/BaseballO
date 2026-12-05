@@ -20,7 +20,7 @@ E = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(E)
 
 
-def missing_player_games(state):
+def missing_player_games(state, *, empty_game_priority=None):
     """Published exclusions select work; the source owner still decides it."""
     # A candidate can be waiting on a repaired game's new promotion while
     # the retained publication still contains its old, complete player proof.
@@ -60,10 +60,12 @@ def missing_player_games(state):
         # general fingerprint sweep; unchanged terminal checks remain skipped
         # by tick(), so this does not keep retrying an unsupported case.
         if db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='dashboard_player_metric'").fetchone():
-            missing.update(row[0] for row in db.execute('''SELECT DISTINCT g.game_pk
+            empty_games={row[0] for row in db.execute('''SELECT DISTINCT g.game_pk
                 FROM dashboard_player_metric p JOIN game_dimension g USING(graph_iri)
                 WHERE g.game_set='regular_season' AND p.metric_id='empty-game-rate' AND p.complete=0
-                  AND g.season=(SELECT max(season) FROM game_dimension WHERE game_set='regular_season')'''))
+                  AND g.season=(SELECT max(season) FROM game_dimension WHERE game_set='regular_season')''')}
+            missing.update(empty_games)
+            if empty_game_priority is not None:empty_game_priority.update(empty_games)
         return missing
 
 
@@ -78,7 +80,8 @@ def tick(state, java, classpath, endpoint='http://127.0.0.1:3031/baseball-dev/qu
         raise ValueError('Admission handoff requires numeric game identities')
     # A direct repair handoff belongs to its named games. An older SQL
     # exclusion must not take that slot and leave the new graph unchecked.
-    published_missing = set() if games else missing_player_games(state) - set(excluded)
+    empty_game_priority = set()
+    published_missing = set() if games else missing_player_games(state,empty_game_priority=empty_game_priority) - set(excluded)
     missing = published_missing | submitted
     pending = {}
     for path in control.glob('*.json'):
@@ -98,6 +101,7 @@ def tick(state, java, classpath, endpoint='http://127.0.0.1:3031/baseball-dev/qu
         inventory = E.module(E.ROOT/'scripts/pipeline/game_promotion_inventory.py', 'queued_inventory')
         outcomes = []; started = time.monotonic()
         for _, destination, previous in sorted(pending.values(), key=lambda row:(
+                row[1].stem not in empty_game_priority,
                 row[1].stem not in published_missing, row[1].stem not in submitted,
                 row[1].stem not in missing, row[0], row[1])):
             game = destination.stem
