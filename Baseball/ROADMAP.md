@@ -209,12 +209,36 @@ existing admission owner must refresh the affected proof before publication.
 existing PA 64 runner act. The D3 owner did not discover the exact C2 conformance
 failure because it previously looked only for later analytical attribution gaps.
 The unchanged D3 selector supports the retained row; this is a dispatch defect,
-not an unsupported baseball pattern.
+not an unsupported baseball pattern. Discovery now dispatches D3 from the exact,
+hash-bound C2 PA inventory as well as the existing attribution gaps. That route
+cannot select A2/A3 additions or acquire a missing response. Stale RDF evidence
+and unrelated conformance failures do not authorize a selection.
 
 824785's separate PA 47 rejection is a source revision from single to fielding
 error. The additive request must not attach ErrorProcess to the existing
 SingleProcess result. Preserve that graph and report the correction separately;
 independent supported PA 70 running work need not claim that PA 47 is repaired.
+The attribution owner now records the conflicting result and isolates that PA
+from additive selection. Its retained-input selection contains only PA 70's
+existing D3 pattern; the earlier B1 source and unrelated PA expectations remain
+unchanged. Ten focused checks passed across D3 discovery, source-conflict
+isolation and the existing retry paths. NiFi owns the bounded additions and
+subsequent metric refresh; neither exclusion is declared resolved by code alone.
+
+The full-season custom date range also missed the prepared season result when
+its start was Opening Day rather than January 1, forcing a slow request-time
+aggregation over the same games. The reader now reuses a current prepared result
+only when the selected game set is identical, the schedule is complete, and the
+year and reference cutoff are unchanged. Its focused dashboard/detail regression
+passes, including refusal for partial ranges and stale publications. The existing
+NiFi serving owner must publish the matching reader and prepared result together.
+
+The live default dashboard returned HTTP 200 with nineteen cards in approximately
+eight seconds during this investigation: six cards have populated leaderboards,
+thirteen remain unavailable, and no complete public metric population is claimed.
+Empty Games still serves 655 players until the repaired source/admission evidence
+reaches the next offense publication. This is the observed delivery state, not a
+claim that the custom-range timeout or all metric coverage is already resolved.
 
 ### 2. Complete shared inputs and publish their dependent products
 

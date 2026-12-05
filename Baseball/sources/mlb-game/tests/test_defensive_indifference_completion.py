@@ -1,6 +1,8 @@
 """D3's existing type-only map, retained scope and exact RR expectation update."""
 import copy
+import hashlib
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -10,7 +12,7 @@ import unittest
 from unittest.mock import Mock, patch
 
 from rdflib import Graph, Namespace, RDF
-from test_offensive_attribution_addition import A
+from test_offensive_attribution_addition import A, DiscoveryAndRetry, binding
 
 
 class DefensiveIndifferenceCompletion(unittest.TestCase):
@@ -35,6 +37,84 @@ class DefensiveIndifferenceCompletion(unittest.TestCase):
         for field,value in [('independentStealAct',selected['referents'][0]['act']),('runner','urn:other'),('episode','urn:other')]:
             case=copy.deepcopy(self.case);case['movements'][0][field]=value
             self.assertIsNone(A.select(self.raw,self.pk,case,allow_independent=True))
+
+    def test_c2_failure_dispatches_d3_without_a_progress_gap_or_recovery_scope(self):
+        helper=DiscoveryAndRetry();pa=self.case['plateAppearances'][0];graph='urn:graph:'+self.pk
+        proof=dict(authoritativeRdfSha256='rdf',paResolutions=dict(authoritativeRdfSha256='rdf',
+            plateAppearances=[dict(plateAppearance=pa,status='withheld',
+                issues=[dict(code='PA_RESOLUTION_GRAPH_CONFORMANCE')])]))
+        with helper.sql() as c,tempfile.TemporaryDirectory() as temporary:
+            state=Path(temporary);helper.put(c,self.pk,metric='empty-game-rate',gaps=['OTHER_GAP'])
+            text=json.dumps(proof)
+            c.execute('INSERT INTO dashboard_player_admission VALUES(?,?,?)',(graph,text,hashlib.sha256(text.encode()).hexdigest()))
+            c.execute('DELETE FROM metric_suite_evidence')
+            for row in self.case['movements']:
+                text=json.dumps(row)
+                c.execute('INSERT INTO metric_suite_evidence VALUES(?,?,?)',(graph,text,hashlib.sha256(text.encode()).hexdigest()))
+            case=A.with_movements(c,A.candidates(c)[0])
+            self.assertEqual(case['plateAppearances'],[])
+            self.assertEqual(case['independentPlateAppearances'],[pa])
+            self.assertEqual(A.select(self.raw,self.pk,case,allow_independent=True)['independent'],self.selected()['independent'])
+            self.assertIsNone(A.select(self.raw,self.pk,case))
+            with patch.object(A,'fingerprint',return_value='v'),patch.object(A.W.A.SCOPE,'active',return_value=True),\
+                    patch.object(A,'latest_promotion',return_value=dict(authoritativeRdfSha256='rdf')),\
+                    patch.object(A,'retained_witnesses',return_value=[self.witness]),\
+                    patch.object(A.W.urllib.request,'urlopen',side_effect=AssertionError('No acquisition')):
+                self.assertEqual(A.discover(state,c,limit=25)['gamePk'],self.pk)
+            request=A.W.read(state/A.CONTROL/(self.pk+'.request.json'))
+            self.assertNotIn('recoveryScopes',request)
+            self.assertEqual(request['selected']['awards'],[])
+            self.assertEqual(request['selected']['secondaryErrors'],[])
+            self.assertNotIn('contact',request['selected'])
+            # A C2-only failure with no retained response is not A2R authority.
+            with tempfile.TemporaryDirectory() as empty,patch.object(A,'fingerprint',return_value='v'),\
+                    patch.object(A.W.A.SCOPE,'active',return_value=True),\
+                    patch.object(A,'latest_promotion',return_value=dict(authoritativeRdfSha256='rdf')),\
+                    patch.object(A,'retained_witnesses',return_value=[]):
+                self.assertIsNone(A.discover(Path(empty),c,limit=25))
+                self.assertFalse((Path(empty)/A.CONTROL/(self.pk+'.request.json')).exists())
+            for change in ('stale-rdf','other-issue'):
+                changed=copy.deepcopy(proof)
+                if change=='stale-rdf':changed['paResolutions']['authoritativeRdfSha256']='older-rdf'
+                else:changed['paResolutions']['plateAppearances'][0]['issues']=[dict(code='SOURCE_UNRESOLVED')]
+                text=json.dumps(changed)
+                c.execute('UPDATE dashboard_player_admission SET proof_json=?,proof_sha256=?',(text,hashlib.sha256(text.encode()).hexdigest()))
+                self.assertEqual(A.candidates(c),[])
+
+    def test_changed_result_is_isolated_without_revising_unrelated_b1_evidence(self):
+        state=Path(os.environ.get('LOCALAPPDATA',''))/'BaseballO/state'
+        path=state/'pipeline/quarantine/mlb-game/824785/targeted-offensive-witness-0dff4ae982d466b5d0b0/input.json'
+        prior=state/'pipeline/evidence/mlb-game/824785/2ea5b81403924fd28936d3c8323a5873/batting-admission.source.json'
+        if not path.is_file() or not prior.is_file():self.skipTest('Retained 824785 failure witnesses are not installed')
+        self.assertEqual(A.W.sha(path),'96807725c84fb108099e4da34d1b5026aa93caa11c61c18435d4325ba3b4e0cc')
+        self.assertEqual(A.W.sha(prior),'9a75f3ddf16ed9f21eb20f9a7ca7d10a2f88dbbcaa79cb731548abd270352cb3')
+        raw=path.read_bytes();pk='824785';game=A.W.C.B.BASE+'data/game/'+pk
+        pas=[game+'/plate-appearance/'+n for n in ('47','70')]
+        original=A.W.read(prior);current=A.SCORING.B.census(raw,pk)
+        case=dict(gamePk=pk,plateAppearances=pas,
+            movements=[binding(r) for r in A.R.P.R.census(raw,pk)['resolutions'] if r['pa'] in pas],
+            battingResults=[dict(entity=r['pa'],paResult=r['pa']+'/result',paResultType=r['resultType'],
+                recognizedBattingResult='true') for r in original['members'] if r['pa'] in pas])
+        selected=A.select(raw,pk,case,allow_independent=True)
+        self.assertEqual(selected['independent'],[dict(atBatIndex='70',runnerIndex='0',runnerId='678218')])
+        self.assertEqual(selected['secondaryErrors'],[]);self.assertEqual(selected['awards'],[])
+        self.assertNotIn('contact',selected)
+        self.assertEqual(selected['withheldPlateAppearances'],[dict(plateAppearance=pas[0],
+            code='SOURCE_BATTING_RESULT_CHANGED',retainedResultTypes=[A.W.C.B.BASE+'SingleProcess'],
+            sourceResultTypes=[A.W.C.B.BASE+'ErrorProcess'])])
+        projected=A.SCORING.B.project_census(original,current,[70])
+        self.assertEqual(next(r for r in projected['members'] if r['atBatIndex']==47),
+            next(r for r in original['members'] if r['atBatIndex']==47))
+        # W.revalidate therefore keeps the original B1 source and shapes;
+        # only D3's independent runner type enters the additive mapping.
+        self.assertIsNone(A.project_census('battingAdmission',original,selected))
+        with tempfile.TemporaryDirectory() as temporary:
+            root=Path(temporary);mapping=root/'addition.ttl';context=root/'game-context.json'
+            A.execution_inputs(raw,pk,selected,context,mapping)
+            rr=Namespace('http://www.w3.org/ns/r2rml#');graph=Graph().parse(mapping)
+            self.assertEqual({str(n).rsplit('#',1)[1] for n in graph.subjects(RDF.type,rr.TriplesMap)},set(A.D2.MAPS))
+        with self.assertRaisesRegex(ValueError,'cannot revise retained batting results'):
+            A.select(raw,pk,dict(case,plateAppearances=[pas[0]]),allow_independent=True)
 
     def test_unaccepted_d3_and_eg6_shared_selector_rows_are_not_selected(self):
         selected=self.selected()

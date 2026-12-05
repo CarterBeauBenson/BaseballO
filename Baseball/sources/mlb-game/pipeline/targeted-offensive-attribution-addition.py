@@ -91,26 +91,70 @@ def candidates(connection):
                 if excluded.intersection({r.get('player'), *(r.get('possiblePositivePlayers') or [])})
                 and GAPS.intersection(r.get('gaps', []))]
         pas = sorted({r['plateAppearance'] for r in rows})
-        if not pas or not proof.get('authoritativeRdfSha256'): continue
+        if not proof.get('authoritativeRdfSha256'): continue
+        # A C2 graph failure can precede progress attribution entirely. Its
+        # exact, retained PA inventory may dispatch D3's existing selector,
+        # but does not authorize the other slices or source acquisition.
+        independent_pas = []
+        player_proof_sha = None
+        player_row = connection.execute('''SELECT proof_json,proof_sha256
+            FROM dashboard_player_admission WHERE graph_iri=?''', (graph,)).fetchone()
+        if player_row:
+            player_proof = checked_json(*player_row)
+            resolutions = player_proof.get('paResolutions', {})
+            if (player_proof.get('authoritativeRdfSha256') == proof['authoritativeRdfSha256']
+                    and resolutions.get('authoritativeRdfSha256') == proof['authoritativeRdfSha256']):
+                independent_pas = sorted({r['plateAppearance'] for r in resolutions.get('plateAppearances', [])
+                    if r.get('status') == 'withheld' and any(i.get('code') == 'PA_RESOLUTION_GRAPH_CONFORMANCE'
+                        for i in r.get('issues', []))})
+                if independent_pas: player_proof_sha = player_row[1]
+        if not pas and not independent_pas: continue
         result.append(dict(gamePk=pk, graph=graph, plateAppearances=pas, unresolved=rows,
+            independentPlateAppearances=independent_pas,
             authoritativeRdfSha256=proof['authoritativeRdfSha256'],
-            sqlEvidence=dict(stateSha256=state_sha, admissionSha256=proof_sha, inputSha256=input_sha)))
+            sqlEvidence=dict(stateSha256=state_sha, admissionSha256=proof_sha, inputSha256=input_sha,
+                             playerAdmissionSha256=player_proof_sha)))
     return result
 
 
 def with_movements(connection, case):
-    movements, contacts = [], []
+    movements, contacts, batting = [], [], []
+    requested = set(case['plateAppearances']) | set(case.get('independentPlateAppearances', []))
     for binding, binding_sha in connection.execute('''SELECT binding_json,binding_sha256
             FROM metric_suite_evidence WHERE graph_iri=?''', (case['graph'],)):
         row = checked_json(binding, binding_sha)
-        if row.get('kind') == 'runner_movement' and row.get('plateAppearance') in case['plateAppearances']:
+        if row.get('kind') == 'runner_movement' and row.get('plateAppearance') in requested:
             movements.append(row)
         if row.get('kind') == 'batted_play' and row.get('plateAppearance') in case['plateAppearances']:
             contacts.append(row)
+        if row.get('kind') == 'plate_appearance' and row.get('entity') in requested:
+            value = {key: row[key] for key in ('entity', 'paResult', 'paResultType', 'recognizedBattingResult') if key in row}
+            if value not in batting: batting.append(value)
     movements.sort(key=digest)
     contacts.sort(key=digest)
-    return dict(case, movements=movements, battedPlays=contacts,
-                sqlEvidence=dict(case['sqlEvidence'], movementsSha256=digest(movements), battedPlaysSha256=digest(contacts)))
+    batting.sort(key=digest)
+    return dict(case, movements=movements, battedPlays=contacts, battingResults=batting,
+                sqlEvidence=dict(case['sqlEvidence'], movementsSha256=digest(movements),
+                    battedPlaysSha256=digest(contacts), battingResultsSha256=digest(batting)))
+
+
+def changed_batting_results(raw, game_pk, case):
+    """Keep additive attribution from silently revising a retained B1 result."""
+    retained = {}
+    for row in case.get('battingResults', []):
+        if row.get('recognizedBattingResult') == 'true' and row.get('paResultType'):
+            retained.setdefault(row['entity'], set()).add(row['paResultType'])
+    if not retained: return []
+    conflicts = []
+    # B1 owns source classification, including its reviewed compound cases.
+    # This comparison only isolates a source revision; it does not correct it.
+    for row in SCORING.B.census(raw, game_pk)['members']:
+        types = retained.get(row['pa'], set())
+        current = {row.get('resultType'), row.get('compoundResultType')} - {None}
+        if types - current:
+            conflicts.append(dict(plateAppearance=row['pa'], code='SOURCE_BATTING_RESULT_CHANGED',
+                retainedResultTypes=sorted(types), sourceResultTypes=sorted(current)))
+    return sorted(conflicts, key=lambda row: row['plateAppearance'])
 
 
 def latest_promotion(state, game_pk):
@@ -220,22 +264,26 @@ def select(raw, game_pk, case, *, allow_independent=False):
     if W.C.B.SOURCE.reconcile(raw, game_pk)['blockingIssues']:
         raise ValueError('A2 retained source is not reconciled')
     census = R.P.R.census(raw, game_pk)
-    requested = set(case['plateAppearances']); rows = case['movements']
+    conflicts = changed_batting_results(raw, game_pk, case)
+    blocked = {row['plateAppearance'] for row in conflicts}
+    requested = set(case['plateAppearances']) - blocked; rows = case['movements']
+    independent_requested = (requested | set(case.get('independentPlateAppearances', []))) - blocked
     # H10 preserves each original record while canonicalizing only its world
     # referent. Accept aliases solely from the existing source-owned selector.
     records = {}
     for play in document['liveData']['plays']['allPlays']:
         pa = str(play['atBatIndex'])
-        if census['game']+'/plate-appearance/'+pa not in requested: continue
+        if census['game']+'/plate-appearance/'+pa not in independent_requested: continue
         for row in C.runner_episode_evidence(play, pa).get('runnerEpisodeRecords', []):
             resolution = census['game']+'/runner-resolution/'+row['resolutionKind']+'/'+pa+'/'+row['runnerIndex']
             records.setdefault(resolution, set()).add(census['game']+'/runner-record/'+pa+'/'+row['recordIndex'])
     referents = {r['resolution']: r for r in census['resolutions']
-                 if r['pa'] in requested and matching_referent(r, rows, records.get(r['resolution']))}
+                 if r['pa'] in independent_requested and matching_referent(r, rows, records.get(r['resolution']))}
+    attribution_referents = {key: r for key, r in referents.items() if r['pa'] in requested}
     scoring = SCORING.select(raw, game_pk)
     errors = []
     for row in scoring['secondaryErrors']:
-        if row['resolution'] not in referents: continue
+        if row['resolution'] not in attribution_referents: continue
         current = [r for r in rows if r.get('resolution') == row['resolution']]
         keys = {'secondaryError': 'error', 'errorJudgment': 'judgment', 'errorDecision': 'decision', 'errorContactPlay': 'contactPlay'}
         if any(r.get(k) and r[k] != row.get(v) for r in current for k, v in keys.items()): continue
@@ -259,9 +307,11 @@ def select(raw, game_pk, case, *, allow_independent=False):
         if selected:
             awards.append(dict(atBatIndex=pa, resultClass=W.C.B.RESULTS[result], awardAdvances=selected,
                                **W.selected_dependencies(play, pa, selected)))
-    contact = CONTACT_SLICE.select(owner(), raw, document, case, referents)
+    contact = CONTACT_SLICE.select(owner(), raw, document, case, attribution_referents)
     independent = independent_rows(raw, game_pk, document, referents, rows) if allow_independent and independent_accepted() else []
-    if not errors and not awards and not contact and not independent: return None
+    if not errors and not awards and not contact and not independent:
+        if conflicts: raise ValueError('Additive repair cannot revise retained batting results: '+json.dumps(conflicts, sort_keys=True))
+        return None
     selected_resolutions = {r['resolution'] for r in errors}
     selected_resolutions.update(census['game']+'/runner-resolution/'+r['resolutionKind']+'/'+r['atBatIndex']+'/'+r['runnerIndex']
                                for item in awards for r in item['awardAdvances'])
@@ -275,6 +325,7 @@ def select(raw, game_pk, case, *, allow_independent=False):
     if contact: result['contact'] = contact
     if independent:
         result.update(independent=independent, independentSourceSha256=hashlib.sha256(raw).hexdigest())
+    if conflicts: result['withheldPlateAppearances'] = conflicts
     return result
 
 
@@ -437,7 +488,7 @@ def discover(state, connection, *, limit):
                         raise ValueError('Retained witnesses disagree on the selected offensive facts')
                     if selected is None:
                         selected = candidate; request.update(sourceWitness=witness, selected=selected)
-            if selected or not witnesses:
+            if selected or (not witnesses and case['plateAppearances']):
                 if not witnesses:
                     # A missing response licenses only the separately accepted
                     # recovery choice, never a guessed source interpretation.
@@ -447,7 +498,8 @@ def discover(state, connection, *, limit):
                 return dict(gamePk=pk, requestSha256=request['requestSha256'], family='offensive-attribution')
             W.atomic(receipt_path, dict(gamePk=pk, status='no-supported-addition', discoverySha256=discovery_sha,
                 implementationSha256=version, checkedAtUtc=W.TX.now(), sourceWitnesses=witnesses,
-                selectionIssues=selection_issues, unresolved=case['unresolved']))
+                selectionIssues=selection_issues, unresolved=case['unresolved'],
+                independentPlateAppearances=case.get('independentPlateAppearances', [])))
         except (ValueError, KeyError, OSError) as error:
             W.atomic(receipt_path, dict(gamePk=pk, status='discovery-deferred', error=str(error), checkedAtUtc=W.TX.now()))
         if time.monotonic()-started >= 30: break
@@ -524,6 +576,8 @@ def tick(state, game_pk, java, mapper, classpath):
             result.update(status='no-supported-addition', rdfChanged=False)
             W.atomic(receipt, result); return result
         if 'selected' in request and selected != request['selected']: raise ValueError('A2 selected rows changed')
+        if selected.get('withheldPlateAppearances'):
+            result['withheldPlateAppearances'] = selected['withheldPlateAppearances']
         if witness.get('kind') == 'targeted-reacquisition':
             result['sourceReconciliation'] = reconcile_recovered(state, request, raw, selected)
         result.update(W.add_game(state, game_pk, witness, java, mapper, classpath, repair=dict(

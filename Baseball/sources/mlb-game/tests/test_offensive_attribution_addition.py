@@ -136,6 +136,7 @@ class DiscoveryAndRetry(unittest.TestCase):
             CREATE TABLE dashboard_player_metric(graph_iri TEXT,player TEXT,metric_id TEXT,complete INTEGER);
             CREATE TABLE metric_suite_input_state(graph_iri TEXT,family TEXT,state_json TEXT,state_sha256 TEXT);
             CREATE TABLE metric_suite_admission(graph_iri TEXT,proof_json TEXT,proof_sha256 TEXT);
+            CREATE TABLE dashboard_player_admission(graph_iri TEXT,proof_json TEXT,proof_sha256 TEXT);
             CREATE TABLE dashboard_checkpoint(graph_iri TEXT,input_sha256 TEXT);
             CREATE TABLE metric_suite_evidence(graph_iri TEXT,binding_json TEXT,binding_sha256 TEXT);''')
         return connection

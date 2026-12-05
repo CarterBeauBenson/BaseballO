@@ -925,22 +925,42 @@ class PlayerRanges(unittest.TestCase):
 
     def test_nifi_prepared_season_serves_dashboard_and_detail_without_range_scan(self):
         db=self.db();db.execute('ALTER TABLE game_dimension ADD COLUMN season INTEGER DEFAULT 2026')
-        db.execute("UPDATE game_dimension SET official_date=replace(official_date,'2026-09','2026-01')")
-        db.execute("UPDATE metric_suite_schedule_coverage SET official_date=replace(official_date,'2026-09','2026-01')")
+        db.execute("UPDATE game_dimension SET official_date=date(replace(official_date,'2026-09','2026-01'),'+1 day')")
+        db.execute("UPDATE metric_suite_schedule_coverage SET official_date=date(replace(official_date,'2026-09','2026-01'),'+1 day')")
+        empty_day=M._json(dict(completeResponse=True,games=[]))
+        db.execute('INSERT INTO metric_suite_schedule_coverage VALUES (?,?,?)',('2026-01-01',empty_day,M._hash(empty_day)))
         db.execute('CREATE TABLE dashboard_build(input_set_sha256 TEXT)')
         db.execute("INSERT INTO dashboard_build VALUES ('inputs-one')")
         for graph in (G+'1',G+'2'):
             for player in (U+'1',U+'2'):
                 db.execute('INSERT INTO dashboard_player_metric VALUES (?,?,?,?,?,?)',
                     (graph,player,'tfs',1,M._json(dict(kind='mean',sum=M.exact(3),count=4)),None))
-        scope=dict(SCOPE,startDate='2026-01-01',endDate='2026-01-02')
+        scope=dict(SCOPE,startDate='2026-01-01',endDate='2026-01-03')
+        equivalent=dict(scope,startDate='2026-01-02')
         expected=Q.query(M,P,db,dict(view='dashboard'),scope)
+        expected_equivalent=Q.query(M,P,db,dict(view='dashboard'),equivalent)
         self.assertEqual(Q.prepare_seasons(M,P,db,'inputs-one'),1)
         with patch.object(Q,'player_records',side_effect=AssertionError('request-time range scan')):
             self.assertEqual(Q.query(M,P,db,dict(view='dashboard'),scope),expected)
+            self.assertEqual(Q.query(M,P,db,dict(view='dashboard'),equivalent),expected_equivalent)
             detail=Q.query(M,P,db,dict(metricId='tfs'),scope)
             self.assertEqual(detail['metric'],next(r for r in expected['metrics'] if r['metricId']=='tfs'))
+            detail=Q.query(M,P,db,dict(metricId='tfs'),equivalent)
+            self.assertEqual(detail['dateScope'],equivalent)
+            self.assertTrue(all(p['dateScope']==equivalent for p in detail['metric']['playerResults']))
             self.assertEqual(Q.prepare_seasons(M,P,db,'inputs-one'),0)
+        for other in (dict(scope,startDate='2026-01-03'),dict(scope,startDate='2025-12-31'),
+                      dict(scope,endDate='2026-01-04')):
+            with self.subTest(scope=other),patch.object(M,'selected_schedule_coverage',wraps=M.selected_schedule_coverage) as schedule:
+                result=Q.query(M,P,db,dict(view='dashboard'),other)
+                self.assertTrue(schedule.called)
+                if other['startDate']=='2026-01-03':self.assertEqual(result['graphCount'],1)
+        payload=json.loads(db.execute('SELECT payload FROM dashboard_prepared_range').fetchone()[0])
+        payload['schedule']['complete']=False
+        db.execute('UPDATE dashboard_prepared_range SET payload=?',(M._json(payload),))
+        with patch.object(Q,'player_records',wraps=Q.player_records) as scan:
+            self.assertEqual(Q.query(M,P,db,dict(view='dashboard'),equivalent),expected_equivalent)
+            self.assertTrue(scan.called)
         db.execute("UPDATE dashboard_build SET input_set_sha256='different-publication'")
         with patch.object(Q,'player_records',wraps=Q.player_records) as scan:
             self.assertEqual(Q.query(M,P,db,dict(view='dashboard'),scope),expected)
