@@ -199,6 +199,29 @@ r.atomic(state/'built.json',dict(code=(root/'serving/value.txt').read_text(),rel
         self.assertEqual(result['code'],'version-one')
         R.verify_release(self.state,result['release'])
 
+    def test_build_runtime_includes_committed_admission_decisions(self):
+        decision=self.root/'archive/design-records/mlb-game-strikeout-double-play'
+        decision.mkdir(parents=True)
+        (decision/'review.json').write_text('{"status":"accepted"}')
+        (decision/'README.md').write_text('Historical documentation')
+        (decision/'example.py').write_text('raise RuntimeError("historical code")')
+        source='''import json,sys
+from pathlib import Path
+root=Path(__file__).resolve().parents[2]
+decision=root/'archive/design-records/mlb-game-strikeout-double-play/review.json'
+assert json.loads(decision.read_text())['status']=='accepted'
+state=Path(sys.argv[sys.argv.index('--state-root')+1])
+(state/'decision-read.json').write_text(decision.read_text())
+'''
+        (self.pipeline/'materialize-serving-layer.py').write_text(source,newline='\n')
+        self.commit()
+        (decision/'review.json').write_text('{"status":"uncommitted-change"}')
+        self.assertEqual(R.dispatch(self.root,['--state-root',str(self.state)],mode='build'),0)
+        self.assertEqual(R.read(self.state/'decision-read.json'),{'status':'accepted'})
+        released=R.verify_release(self.state,self.capture())/'archive/design-records/mlb-game-strikeout-double-play'
+        self.assertFalse((released/'README.md').exists())
+        self.assertFalse((released/'example.py').exists())
+
     def test_promotion_during_request_keeps_original_code_database_pair(self):
         first=self.capture();old=self.pointer(first)
         (self.root/'serving/value.txt').write_text('version-two');self.commit();second=self.capture()

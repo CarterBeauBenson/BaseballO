@@ -381,6 +381,14 @@ focused regressions cover reuse, changed artifacts/data, future code changes,
 and continued boundary refresh. NiFi still owns the resulting publication;
 the 2,364 pending games are not claimed restored from this one-game check.
 
+The next offense attempt (`20261205T150535Z-dashboard-offense-bc165496`)
+failed before calculation because its immutable runtime omitted K1's accepted
+review JSON. Release capture now includes design-record JSON decisions and
+inventories, while excluding historical executable examples. Two focused release
+checks pass. The running one-minute NiFi timer captures committed code on its
+next permitted turn and retains existing derived checkpoints; no manual rebuild
+or processor reconfiguration is required. Family rotation remains independent.
+
 ### 2. Complete shared inputs and publish their dependent products
 
 These are shared repairs, not a requirement to finish all source families before

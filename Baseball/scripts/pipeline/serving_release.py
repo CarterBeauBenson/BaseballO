@@ -23,7 +23,8 @@ import uuid
 import zipfile
 
 SCOPES = ('Baseball/scripts/pipeline', 'Baseball/serving', 'Baseball/sparql',
-          'Baseball/sources/mlb-game', 'Baseball/mappings/policies', 'Baseball/shacl')
+          'Baseball/sources/mlb-game', 'Baseball/mappings/policies', 'Baseball/shacl',
+          'Baseball/archive/design-records')
 POINTER_ENV = 'BASEBALLO_PINNED_SERVING_POINTER'
 
 
@@ -129,6 +130,9 @@ def capture(repo, state, revision='HEAD'):
     # and declarative runtime dependency from the declared source boundaries.
     selected=[n for n in selected if '/tests/' not in n and '/fixtures/' not in n
               and not n.endswith(('.md','.png','.svg'))]
+    # Admission readers use accepted decision records and their inventories.
+    # Historical executable examples are not part of the serving runtime.
+    selected=[n for n in selected if not n.startswith('Baseball/archive/design-records/') or n.endswith('.json')]
     if not selected: raise ValueError('No committed serving files')
     archive_paths=[s for s in SCOPES if any(n.startswith(s+'/') for n in selected)]
     archive_paths.extend(n for n in selected if n.startswith('Baseball/data/raw/'))
