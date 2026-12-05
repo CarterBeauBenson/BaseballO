@@ -427,6 +427,15 @@ Nine focused checks preserve full detail results, counts and separate mechanisms
 the 655-player fixture shrinks from 1,233,073 to 5,950 bytes. This is a serving
 improvement, not a new metric population or a production latency claim.
 
+Published in `bdcca106` and deployed by restarting only the Explorer. The first
+live post-restart overview returned 51,762 bytes in 6.69 seconds (97.8% smaller
+than the pre-change response). Empty Games detail returned all 655 named players
+in 1.93 seconds; its first five exactly match the preview and both use the same
+full-season range. All nineteen cards retain their full counts; seven boards
+remain populated, no population is complete, and seven Empty Games player
+exclusions remain. These are individual timings under current host conditions,
+not a claim that the five-/two-second targets are met consistently.
+
 The review integration check confirms a prerequisite before SQL wiring: the
 accepted MLB-game producer supplies mapped dispositions and exact pitch-subject
 attribution, but not a mechanism census, complete resolved-review population,
