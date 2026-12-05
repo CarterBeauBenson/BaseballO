@@ -45,7 +45,7 @@ required. A recorded regression reopens only the affected box/dependents.
 - [x] Catalog all nineteen public metrics and the companion/legacy/Jimmy products, including inputs, formulas, qualification and owners. Inventory published in `afef8820`.
 - [x] Record the December 4, 08:13 Eastern baseline: 2,429 selected games, five populated leaderboards, zero complete public populations. This is a dated measurement, not a completed metric.
 - [ ] **Bulk RML repair, December 4:** let the existing NiFi owners complete the approved matching attribution, compound and history additions; retry the five retained games that never reached their first promotion. Consume resulting source evidence and publish affected metric products. The implementation/submission record below is intermediate progress, not closure of source or metric populations.
-- [ ] **Empty Game Damage qualification:** publish and verify the query-builder repair that isolates unknown participation to affected rows under the unchanged 40% rule. The December 5, 08:16 Eastern SQL snapshot supplies ten qualifiers; one unknown qualification row previously suppressed the board. Owner: `web/query-builder/metric-suite-query-builder.js` and prepared participation projection.
+- [x] **Empty Game Damage qualification:** `cf9bd40d` isolates unknown participation to affected rows under the unchanged 40% rule. December 5 live dashboard and detail APIs both return ten qualified players from offense build `20261205T124821Z-dashboard-offense-9ac7bb9c`; one unknown qualification row no longer suppresses the board. The full metric population remains open.
 - [ ] **Empty Games classification:** clear the seven player exclusions in the December 5 publication (six in 823082, one in 824295), repair their actual failing owners and publish the complete eligible population, including zero counts and no appearance minimum. Owners: M1/M2 and offense publication. This also closes its metric box below once delivered.
 - [ ] **Review prepared integration:** connect existing review reducers to player/game/mechanism SQL and range readers, replacing `REVIEW_PLAYER_POPULATION` only for supported products. Deliver available supported results with accurate coverage; full review population completion remains in sections 2 and 3. Owners: `serving/player_ranges.py`, `serving/player_range_query.py` and the existing family build.
 - [ ] **Combined publication handoff:** resolve the recorded "PA boundary admission changed" failure in its owning evidence/build handoff and publish the supported combined product through bounded retry. Preserve the retained snapshot while pending. Full PAQ tie-breaker population remains open below.
@@ -246,8 +246,11 @@ the excluded count without claiming a complete population. Four focused checks
 passed. Applying the reader to offense build
 `20261205T124821Z-dashboard-offense-9ac7bb9c` yields ten qualified players,
 128 below the minimum and one with unknown qualification among 139 scored
-players. Another 509 players still lack complete metric scores. Live server
-verification follows publication; this change alone does not complete the metric.
+players. Another 509 players still lack complete metric scores. The live server
+now verifies ten ranked players in both dashboard and detail, including names,
+descending scores and the unchanged minimum of 65 batting games for a 162-game
+team season. The dashboard now has seven populated cards, with Reach at 223
+qualified players and Help at 248. This change does not complete those populations.
 
 History 824807's existing owner completed its receipt retry at 13:17 UTC with
 `evidence-refreshed` and no error. Its histories were already present. The
@@ -255,6 +258,17 @@ remaining changed single/error assertion is documented in the draft
 [SR1 package](proposals/mlb-game-revised-official-result/README.md): four
 conflicting type/rule assertions plus an unresolved judgment/source-record
 identity decision. No correction or source-record rewrite is authorized.
+NiFi separately completed 824785's PA 70 D3 addition at 13:25 UTC: one triple,
+with PA 47's source conflict retained explicitly in its successful receipt.
+
+The old December 3 combined-build exception was a mutable child PA-proof
+reference: the report hash changed while all 86 member decisions stayed the
+same. The subsequent immutable-proof and safe-fallback fixes already address
+it; current loading rejects that legacy reference without raising the old
+exception. Game 825017's admission is eligible for the existing bounded refresh.
+The Dashboard SQL timer, materializer and retry owner are running and valid,
+with one update queued at this investigation. No duplicate request or new gate
+was added. The combined-publication box remains open until the owner publishes.
 
 ### 2. Complete shared inputs and publish their dependent products
 

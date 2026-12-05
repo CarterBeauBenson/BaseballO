@@ -11,9 +11,9 @@ unfinished consumers, including a reproduced Empty Games error-credit defect.
 Its original serving baseline predates EG6 publication; the measured follow-through
 below distinguishes that baseline from subsequent publications.
 
-The [active delivery roadmap](../ROADMAP.md#1-complete-the-nineteen-metrics-execution-plan)
-orders all nineteen cards through their query, prepared SQL and UI work, with
-Empty Games first. Its accountability table tracks delivery; the dated records
+The [active delivery roadmap](../ROADMAP.md#december-4-active-execution-checklist)
+orders the current bulk source repair and all nineteen cards through their
+query, prepared SQL and UI work. Its accountability table tracks delivery; the dated records
 below describe measured publications rather than the current repair queue.
 
 The October 4 scope decision retires spring training, exhibitions and WBC work.
@@ -28,9 +28,35 @@ publication freshness. It does not change the measured counts below. NiFi's
 `serving/dashboard-current.json` contains the independently published snapshots.
 The UI reads those prepared snapshots and labels retained results explicitly.
 
+## December 5: seven populated leaderboards
+
+The live default dashboard and Empty Game Damage detail now read offense build
+`20261205T124821Z-dashboard-offense-9ac7bb9c`, published at 13:15:59 UTC.
+The selected full season contains all 2,429 regular-season games. Seven cards
+have ranked players; twelve do not yet have supported qualified populations.
+No public metric currently has a complete population in this publication.
+
+| Populated leaderboard | Ranked players |
+| --- | ---: |
+| Empty Games | 655 |
+| Offensive Reach | 223 |
+| Hidden Help | 248 |
+| Empty Game Damage | 10 |
+| Contribution Mix | 1 |
+| Scoring History Length | 244 |
+| Run Contributors | 40 |
+
+The `cf9bd40d` reader repair prevents one unknown qualification row from hiding
+all ten supported Empty Game Damage qualifiers. Its 40% minimum is unchanged;
+128 other scored players fall below that minimum. There are still 509 excluded
+metric records plus the one unknown qualification record. Both live API routes
+return the same ten-player board, with names and descending exact scores.
+Empty Games has no appearance minimum and still excludes seven players from
+two games pending their owning repairs and a subsequent publication.
+
 ## December 3: resumed delivery, with Offensive Reach first
 
-The last verified full-season API result still serves the retained October 13
+At the December 3 check, the full-season API served the retained October 13
 offense publication: 2,429 regular-season games, 662 Empty Games players and
 11,757 Empty Games, with no population exclusions. Offensive Reach has 210
 scored players, 23 qualified players and 452 excluded players. It is unfinished.
