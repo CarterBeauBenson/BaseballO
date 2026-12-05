@@ -88,6 +88,27 @@ def unchanged_defensive_producers(adapter):
     return tuple(versions)
 
 
+def unchanged_runner_producers(adapter,family):
+    """These owners use B's unchanged utilities, never its batting census.
+
+    Keep each complete owner, shape, context and validator exact. The existing
+    B1 guard admits only its two known census-only edits; this does not extend
+    any earlier source-selection equivalence or accept an old negative proof.
+    """
+    if family not in {'runner-resolution','scoring-run'}:return ()
+    paths=[Path(adapter.__file__),adapter.SHAPE]
+    if family=='runner-resolution':paths.append(adapter.CONTEXT_PATH)
+    paths += [HERE/'batting-admission.py',HERE/'reconcile-metric-source.py',
+              ROOT/'scripts/pipeline/validate-shacl.py']
+    versions=[]
+    for prior in ('d122d01d920df7dbd43aaa6e1dbc18d57421cd85dbe87de617c80208c5fa8418',
+                  'c217a0637decca4477813191ba735bea10e002a72585a75e897814de88450962'):
+        if adapter.B.fingerprint(census_sha=prior) not in adapter.B.previous_fingerprints():continue
+        versions.append(hashlib.sha256('\n'.join(p.relative_to(ROOT).as_posix()+':'+
+            (prior if p==HERE/'batting-admission.py' else sha(p)) for p in paths).encode()).hexdigest())
+    return tuple(versions)
+
+
 def code_equivalence(family,previous,current,*,_context=None):
     """Pinned compatible edits, not blanket acceptance of stale proofs.
 
@@ -95,6 +116,14 @@ def code_equivalence(family,previous,current,*,_context=None):
     call dependencies. Complete producer fingerprints include every other
     original dependency, SHACL template and validator. Unknown changes miss.
     """
+    if family in {'runner-resolution','scoring-run'}:
+        adapter=module(HERE/(family+'-admission.py'),'runner_dependency_'+family.replace('-','_'))
+        if current==adapter.fingerprint():
+            for prior in unchanged_runner_producers(adapter,family):
+                reused=(dict(kind='unchanged-proof-dependencies') if previous==prior else
+                    code_equivalence(family,previous,prior,_context=_context))
+                if reused is not None:
+                    return dict(reused,previousImplementationSha256=previous,currentImplementationSha256=current)
     if family=='runner-boundary':
         adapter=module(HERE/'runner-boundary-admission.py','placement_boundary_compatibility')
         if current==adapter.fingerprint() and previous in adapter.previous_fingerprints():

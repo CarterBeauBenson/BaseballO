@@ -30,6 +30,13 @@ totals and every other source or graph defect. Strict defense and PAQ-2.1 are
 unchanged. Two focused checks cover the supported case and retained refusals;
 NiFi must still publish the defensive products.
 
+The same repair restores the existing exact runner-resolution/scoring proof
+compatibility chain across two guarded batting-census-only edits. Original
+producer identities, proof hashes and earlier positive-only/H10 restrictions
+remain intact. Game 823369 now loads both original admitted checks instead of
+falling through to a retired raw-input lookup. No proof or RDF was rewritten;
+the existing NiFi owner discovers the changed reader and retries its pending work.
+
 ## December 4 active execution checklist
 
 This is the current work queue. It takes precedence over priority wording in

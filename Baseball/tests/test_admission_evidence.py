@@ -28,6 +28,53 @@ def current_implementation(family, entry):
 
 
 class AdmissionEvidence(unittest.TestCase):
+    def test_unrelated_batting_census_edits_preserve_exact_runner_proof_chain(self):
+        bridge=E.read(E.COMPATIBILITY_PATH)['offensiveHistoryCompletion']['families']
+        producers={'runner-resolution':'242481762b475aa93ea653c73b01d4785cb620202aa55c98209289e537538666',
+                   'scoring-run':'d290cbed0027459ad360f4f04c75bd6fce2d742be3ca492a0f24514dff4f4bcc'}
+        for family,producer in producers.items():
+            with self.subTest(family=family),tempfile.TemporaryDirectory() as temp:
+                adapter=E.module(E.HERE/(family+'-admission.py'),'unchanged_runner_'+family.replace('-','_'))
+                current=adapter.fingerprint();prior=bridge[family]['currentImplementationSha256']
+                self.assertIn(prior,E.unchanged_runner_producers(adapter,family))
+                original=E.code_equivalence(family,producer,prior)
+                reused=E.code_equivalence(family,producer,current)
+                self.assertEqual(reused['kind'],original['kind'])
+                self.assertEqual(reused['kind'],'prior-stricter-clock-check')
+                self.assertIsNone(E.code_equivalence(family,'unknown',current))
+                state=Path(temp);path=state/'pipeline/evidence/mlb-game/1/run'/('proof.json')
+                source=dict(gamePk='1',sourceSha256='source',status='reconciled',issues=[],resolutions=[])
+                proof=dict(artifactType='baseballo-'+family+'-admission',contractVersion=1,gamePk='1',
+                    graph='graph',sourceSha256='source',authoritativeRdfSha256='rdf',implementationSha256=producer,
+                    status='admitted',sourceReconciled=True,graphConforms=True)
+                marker=state/'promotion.json'
+                def persist():
+                    for suffix,key,value in (('.source.json','sourceCensusSha256',source),
+                            ('.shapes.ttl','shapeSha256',{}),('.report.ttl','reportSha256',{})):
+                        E.atomic(path.with_suffix(suffix),value);proof[key]=E.sha(path.with_suffix(suffix))
+                    E.atomic(path,proof)
+                    E.atomic(marker,{E.FIELDS[family]:str(path),E.FIELDS[family]+'Sha256':E.sha(path)})
+                    return dict(gamePk='1',rawSha256='source',authoritativeRdfSha256='rdf',authoritativeGraph='graph',
+                        promotionManifest=str(marker),promotionManifestSha256=E.sha(marker))
+                promotion=persist();before=path.read_bytes()
+                checked=E.compatible_proof(state,promotion,family,current)
+                self.assertEqual({k:checked[k] for k in proof},proof)
+                self.assertEqual(checked['proofSha256'],E.sha(path));self.assertEqual(path.read_bytes(),before)
+                self.assertIsNone(E.compatible_proof(state,dict(promotion,authoritativeRdfSha256='changed'),family,current))
+                if family=='scoring-run':
+                    self.assertIsNone(E.compatible_proof(state,dict(promotion,rawSha256='changed'),family,current))
+                proof['status']='withheld';promotion=persist()
+                self.assertIsNone(E.compatible_proof(state,promotion,family,current))
+                proof['status']='admitted';promotion=persist()
+                path.with_suffix('.report.ttl').write_text('changed',encoding='utf-8')
+                with self.assertRaisesRegex(ValueError,'artifact changed'):
+                    E.compatible_proof(state,promotion,family,current)
+                sha=E.sha
+                with patch.object(E,'sha',side_effect=lambda p:'changed' if p==adapter.SHAPE else sha(p)):
+                    self.assertNotIn(prior,E.unchanged_runner_producers(adapter,family))
+                with patch.object(adapter.B,'previous_fingerprints',return_value=()):
+                    self.assertEqual(E.unchanged_runner_producers(adapter,family),())
+
     def test_offensive_history_bridge_keeps_exact_known_producer_chains(self):
         record=E.read(E.COMPATIBILITY_PATH);bridge=record['offensiveHistoryCompletion']
         self.assertEqual(bridge['currentContextSha256'],E.sha(ROOT/record['contextPath']))
