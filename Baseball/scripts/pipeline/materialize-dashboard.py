@@ -221,7 +221,8 @@ def graph_tables(connection):
 def remove_game(connection, graph):
     # Keep the dimension until child-row triggers have invalidated its ranks.
     DISPLAY.remove(connection, graph)
-    for table in ('dashboard_player_metric','dashboard_player_game','dashboard_player_admission','dashboard_player_partition'):
+    for table in ('dashboard_player_metric','dashboard_player_game','dashboard_player_admission','dashboard_player_partition',
+                  'dashboard_defensive_contact_coverage'):
         connection.execute(f'DELETE FROM {table} WHERE graph_iri=?',(graph,))
     for table in graph_tables(connection):
         connection.execute(f'DELETE FROM "{table}" WHERE graph_iri=?', (graph,))
@@ -509,6 +510,7 @@ def refresh_admission_inputs(connection, graph, previous, admissions, *, timesta
     families={}
     dependencies={
         'resolution-depth':{'defensive_admission'},
+        'recorded-defensive-acts':{'defensive_admission'},
         'tfs':{'batting_admission','runner_resolution_admission','runner_boundary_admission'},
         'recovery-quality':{'batting_admission','pitch_count_admission'},
     }
@@ -526,6 +528,9 @@ def refresh_admission_inputs(connection, graph, previous, admissions, *, timesta
     # Reuse the existing calculators; this path defines no separate metric math.
     if 'resolution-depth' in affected:
         families['resolution-depth']=METRICS.defensive_game_inputs(rows,graph=graph,admission=admissions['defensive_admission'])
+    if 'recorded-defensive-acts' in affected:
+        families['recorded-defensive-acts']=METRICS.recorded_defensive_game_inputs(rows,graph=graph,
+            admission=admissions['defensive_admission'])
     if 'tfs' in affected:
         families['tfs']=METRICS.contribution_game_inputs(rows,graph=graph,
             **{name:admissions[name] for name in dependencies['tfs']})

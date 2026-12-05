@@ -69,6 +69,25 @@ def selection_repairs(record):
         and (name in legacy or entry.get('previousRepair'))]
 
 
+def unchanged_defensive_producers(adapter):
+    """D1 never calls B.census; only its exact guarded earlier B files differ.
+
+    Keep the complete current D1 selector, context, source reconciliation,
+    graph scope, shapes and validator in every derived producer fingerprint.
+    No earlier context selection or older negative proof is generalized here.
+    """
+    paths=[Path(adapter.__file__),adapter.SHAPE,HERE/'batting-admission.py',
+        HERE/'reconcile-metric-source.py',HERE/'graph-source-scope.py',
+        ROOT/'scripts/pipeline/prepare-rml-context.py',ROOT/'scripts/pipeline/validate-shacl.py']
+    versions=[]
+    for prior in ('d122d01d920df7dbd43aaa6e1dbc18d57421cd85dbe87de617c80208c5fa8418',
+                  'c217a0637decca4477813191ba735bea10e002a72585a75e897814de88450962'):
+        if adapter.B.fingerprint(census_sha=prior) not in adapter.B.previous_fingerprints():continue
+        versions.append(hashlib.sha256('\n'.join(p.relative_to(ROOT).as_posix()+':'+
+            (prior if p==HERE/'batting-admission.py' else sha(p)) for p in paths).encode()).hexdigest())
+    return tuple(versions)
+
+
 def code_equivalence(family,previous,current,*,_context=None):
     """Pinned compatible edits, not blanket acceptance of stale proofs.
 
@@ -76,6 +95,16 @@ def code_equivalence(family,previous,current,*,_context=None):
     call dependencies. Complete producer fingerprints include every other
     original dependency, SHACL template and validator. Unknown changes miss.
     """
+    if family=='runner-boundary':
+        adapter=module(HERE/'runner-boundary-admission.py','placement_boundary_compatibility')
+        if current==adapter.fingerprint() and previous in adapter.previous_fingerprints():
+            return dict(kind='prior-stricter-placement-boundary',previousImplementationSha256=previous,
+                        currentImplementationSha256=current)
+    if family=='defensive':
+        adapter=module(HERE/'defensive-admission.py','defensive_dependency_compatibility')
+        if current==adapter.fingerprint() and previous in unchanged_defensive_producers(adapter):
+            return dict(kind='unchanged-defensive-dependencies',previousImplementationSha256=previous,
+                        currentImplementationSha256=current)
     if family=='batting':
         adapter=PLAYER_PARTICIPATION.B
         if current==adapter.fingerprint():

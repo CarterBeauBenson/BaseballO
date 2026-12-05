@@ -961,6 +961,17 @@ def query_dashboard(args, request, pointer):
         return result
 
 
+def paired_dashboard_reader(state_root, publication):
+    """Keep each immutable database paired with the code that produced it."""
+    root=_serving_release.resolve_pointer_release(state_root,publication)
+    if root and root.resolve()!=ROOT.resolve():
+        spec=importlib.util.spec_from_file_location('family_reader_'+publication['buildId'],root/'scripts/pipeline/query-serving-layer.py')
+        reader=importlib.util.module_from_spec(spec);spec.loader.exec_module(reader)
+        return reader
+    from types import SimpleNamespace
+    return SimpleNamespace(**globals())
+
+
 def query_dashboard_families(args, request, pointer):
     """Combine immutable family products, each with its own paired reader.
 
@@ -971,19 +982,11 @@ def query_dashboard_families(args, request, pointer):
     spec=importlib.util.spec_from_file_location('dashboard_family_contract',ROOT/'serving/metric_families.py')
     families=importlib.util.module_from_spec(spec);spec.loader.exec_module(families)
     ids=_metric_suite.requested_metric_ids(request)
-    def paired_reader(publication):
-        root=_serving_release.resolve_pointer_release(args.state_root,publication)
-        if root and root.resolve()!=ROOT.resolve():
-            spec=importlib.util.spec_from_file_location('family_reader_'+publication['buildId'],root/'scripts/pipeline/query-serving-layer.py')
-            reader=importlib.util.module_from_spec(spec);spec.loader.exec_module(reader)
-            return reader
-        from types import SimpleNamespace
-        return SimpleNamespace(**globals())
     # A damaged primary file does not make the other independent publications
     # unreadable. Resolve the selection against the first readable snapshot.
     for primary in [pointer,*pointer['families'].values()]:
         try:
-            reader=paired_reader(primary)
+            reader=paired_dashboard_reader(args.state_root,primary)
             with reader.dashboard_database(args.state_root,primary) as (db,build):
                 scope=reader.resolve_scope(db,request)
                 params=(scope['gameSet'],scope['startDate'],scope['endDate'])
@@ -1006,18 +1009,31 @@ def query_dashboard_families(args, request, pointer):
             if update_status in {'failed','waiting-for-source'}:
                 freshness.update(status='retained',updateStatus=
                     'retry-pending' if update_status=='failed' else 'source-checks-pending')
-            reader=paired_reader(publication)
+            reader=paired_dashboard_reader(args.state_root,publication)
+            # A newly added product may await its family's next publication.
+            # Never ask an older paired reader to interpret the new identity,
+            # or suppress its existing products because that identity is absent.
+            known={entry['id'] for entry in reader._metric_suite.catalog()['metrics']}
+            readable=[metric for metric in selected if metric in known]
+            for metric in set(selected)-known:
+                output[metric]=dict(_metric_suite.unavailable('FAMILY_PUBLICATION_PENDING'),metricId=metric,grain='player',
+                    coverage=dict(games=len(expected),populationComplete=False),playerPopulationComplete=False,
+                    playerRecordsComplete=False,playerResults=[],playerSummaryGaps=['FAMILY_PUBLICATION_PENDING'],
+                    freshness=dict(freshness,status='pending',reason='This product is awaiting its first prepared publication'))
+            if not readable:
+                states[family]=dict(freshness,status='pending')
+                continue
             with reader.dashboard_database(args.state_root,publication) as (db,_):
                 actual={r[0] for r in db.execute('SELECT graph_iri FROM game_dimension WHERE game_set=? AND official_date BETWEEN ? AND ?',params)}
                 if actual!=expected:raise ValueError('Family snapshot is awaiting the selected game inventory')
                 if publication.get('family'):
                     result=reader._range_query.query(reader._metric_suite,reader._player_ranges,db,dict(view='dashboard'),scope,
-                        metric_ids=selected,family=family)
+                        metric_ids=readable,family=family)
                 else:
                     # Prior combined snapshots keep their original reader and
                     # original timestamp until this family first publishes.
                     result=reader._range_query.query(reader._metric_suite,reader._player_ranges,db,dict(view='dashboard'),scope)
-                    result['metrics']=[r for r in result['metrics'] if r['metricId'] in selected]
+                    result['metrics']=[r for r in result['metrics'] if r['metricId'] in readable]
                     freshness['status']='retained'
                 display=reader._display.read(db,scope,result)
                 for label in display.get('labels',[]):labels[(label['entity'],label.get('graph'))]=label

@@ -13,6 +13,7 @@ INPUTS = {
     'tfs': ('contribution', 'contributionInputs', 'plateAppearances'),
     'recovery-quality': ('recovery', 'recoveryInputs', 'plateAppearances'),
     'resolution-depth': ('defense', 'defensiveInputs', 'resolutions'),
+    'recorded-defensive-acts': ('recorded-defense', 'recordedDefensiveInputs', 'resolutions'),
     'paq-2.1': ('paq21', 'paq21Inputs', 'plateAppearances'),
     'empty-game-rate': ('progress', 'progressInputs', 'plateAppearances'),
 }

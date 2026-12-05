@@ -446,6 +446,28 @@ owning review contract and supported query inputs before connecting player rates
 mapped-review diagnostics cannot stand in for an admitted population. This does
 not establish that the original provider lacks the evidence.
 
+C4/D4 acceptance was published in `c61e7709` before implementation. C4 now
+projects only the existing C3 placement-unknown PA/history pairs from a checked
+retained B2 census. The original source bytes, physical-boundary issues and proof
+status remain intact; new PA SHACL checks the placement judgment, rule input,
+decision, Person, second-base identity and complete membership before the metric
+uses that anchor. No RML, physical stasis or timestamp is added. The retained
+823585 witness identifies four placement boundaries; a focused RDF-to-calculation
+example gives third-out TFS of -3/4 with zero placement progress. These are
+implementation witnesses, not published season population gains.
+
+D4 adds distinct recorded-act/agent products and prepared player/game means,
+observation counts and contact-coverage totals. The two public cards replace
+the strict cards while the strict IDs remain queryable and PAQ-2.1 is unchanged.
+Missing recorded facts still exclude affected player records; no sample is not
+zero. Existing paired family readers retain their known products while new IDs
+await publication. Defense/review builds reuse exact pre-C4 graph answers with
+their original provenance; offense/combined obtain the new placement bindings.
+The existing NiFi admission owner discovers stale D1 checks and C4 PA children.
+Unknown older D1 review-selection dependencies still require its bounded refresh
+from retained evidence; the implementation does not bless those old negatives
+or recover new source inputs. Both delivery boxes remain open until publication.
+
 ### 2. Complete shared inputs and publish their dependent products
 
 These are shared repairs, not a requirement to finish all source families before
@@ -485,8 +507,8 @@ boxes above do not substitute for it. M9 publication is part of every delivery.
 - [ ] **Plate Appearance Quality** - complete player means of season-reference PA contribution percentiles. Dependencies: M1/M3/M8.
 - [ ] **Situation-Adjusted PAQ** - complete player means of immediate-base/out-cohort percentiles. Dependencies: M1/M3/M8.
 - [ ] **Two-Strike Extension Rank** - complete applicable extension percentiles and specialized participation qualification. Dependencies: M1/M5/M8.
-- [ ] **Defensive Acts** - complete distinct-act averages for players who actually acted in applicable plays. Dependencies: M6.
-- [ ] **Defenders Involved** - complete distinct-agent averages for those applicable plays/players. Dependencies: M6.
+- [ ] **Recorded Defensive Acts** - complete recorded-act averages for players who actually acted in the verified recorded plays, with D4 contact coverage and sample counts. Dependencies: M6/D4.
+- [ ] **Recorded Defenders Involved** - complete distinct recorded-agent averages for those recorded participating plays, with the same coverage and minimum. Dependencies: M6/D4.
 - [ ] **Replay Overturn Rate** - complete affected-player resolved/reversed review results, separated by mechanism. Dependencies: M7 and prepared integration.
 - [ ] **Outcomes Changed by Review** - complete affected-player dependent/eligible decision results, separated by mechanism. Dependencies: M7 and prepared integration.
 - [ ] **PAQ with Tie-Breakers** - complete applicable lexicographic reference and player averages from a current combined publication. Dependencies: M1/M3/M5/M6/M8 and combined handoff repair.
@@ -1288,6 +1310,11 @@ from the [metric catalog](sparql/metrics/metric-catalog.json),
 
 #### All nineteen public metrics
 
+D4, accepted December 5, replaces the two strict public defensive cards with
+separate recorded-observation products. Their populations were not measured in
+the December 4 baseline below. The strict products remain queryable and retain
+their outstanding completeness requirements, including PAQ-2.1's dependency.
+
 Live snapshot: **December 4, 2026, 08:13 Eastern (13:13 UTC)**, selected regular
 season March 25-September 27, 2,429 games. **Five populated leaderboards; zero
 complete applicable-player populations.** This snapshot supersedes older
@@ -1314,8 +1341,8 @@ they must not be read as established counts of otherwise eligible players.
 | Empty Game Damage / `empty-game-damage` | Mean negative PA/independent-running damage per Empty Game | Complete empty classification; negative contribution components; shared-out/teammate erosion allocation without duplication | 143 / 0 / 505 | M1/M2/M3 plus M9: finish numeric coverage and isolate two rows with unknown participation instead of suppressing the board. Eleven known scored rows already meet the unchanged minimum. |
 | Contribution Mix / `contribution-path-diversity` | Normalized entropy of pooled positive channel counts | Batter-to-self, batter-to-other and independent-runner-to-self, once per play/channel; running participation census | 69 / 0 / 780 | M2: complete channels and independent episodes. Pool counts across the range; do not average daily entropy. |
 | Two-Strike Extension Rank / `recovery-quality` | Mean percentile of nonterminal delivered pitches after the first two-strike state | Complete ordered operative counts; delivered pitch identities; terminal event; two-strike applicability; full season reference | 0 / 0 / - | M1/M5/M8: complete histories and reference. Terminal pitch and automatic count awards do not inflate extension. |
-| Defensive Acts / `resolution-depth` | Mean distinct act count in complete plays where the player acted | Complete play/act census; supported field/throw/catch/tag identities, actual agents, role realization and membership | 0 / 0 / 1,486 | M6: complete/consume defensive populations and player products. Overlapping acts count; a catch also typed fielding counts once. Ordering is unnecessary. |
-| Defenders Involved / `defender-breadth` | Mean distinct defender count in complete plays where the player acted | Same complete play structure, counting agents rather than acts | 0 / 0 / 1,486 | M6: finish distinct-agent coverage and projection. Scorebook credit alone is not a complete agent inventory. |
+| Recorded Defensive Acts / `recorded-defensive-acts` | Mean distinct recorded-act count per verified recorded play in which the player acted | Complete selected-act census; supported field/throw/catch/tag identities, actual agents, roles and membership; contact coverage | Not measured in baseline | M6/D4: publish the new recorded population and player means. Unrecorded physical acts remain unknown; missing recorded facts still withhold affected records. |
+| Recorded Defenders Involved / `recorded-defender-breadth` | Mean distinct recorded-agent count over those recorded participating plays | Same recorded inventory, counting agents rather than acts | Not measured in baseline | M6/D4: publish supported recorded-agent means with observation counts and contact coverage. No sample is not zero. |
 | Scoring History Length / `run-construction-depth` | Mean state-changing episodes per run scored by the player | Counted-run census; complete personal history and exact episode membership including scoring | 564 / 244 / 114 | M4: complete remaining scoring histories. Held-base episodes add zero; unknown contributor need not block depth. |
 | Run Contributors / `run-construction-breadth` | Mean distinct offensive contributors per run scored by the player | Complete scoring histories plus supported attribution of each advancing episode to actual contributors | 202 / 21 / 476 | M2/M4: complete contact/award/independent-running attribution. Include scorer's own contribution; repeated person counts once. |
 | Replay Overturn Rate / `adjudication-volatility` | Reversed divided by explicitly resolved reviews affecting the player | Complete resolved-review census; actual affected player; mechanism; original/operative decision and disposition | 0 / 0 / - | M7/M9: connect existing reducers to prepared SQL/player readers and complete census. Keep mechanisms separate. |
@@ -1356,7 +1383,8 @@ The [qualification configuration](web/leaderboard-qualification.json) and
 | Batting averages/rates, including Empty Game Damage | At least one official PA in `ceil(0.4 * G)` games; walks count |
 | Two-Strike Extension Rank and PAQ with Tie-Breakers | Batting minimum and `max(3, ceil(G / 5))` applicable PAs |
 | Contribution Mix | Batting minimum or `max(3, ceil(G / 10))` independent-running episodes |
-| Defensive Acts and Defenders Involved | `max(3, ceil(G / 10))` applicable defensive resolutions |
+| Recorded Defensive Acts and Recorded Defenders Involved | `max(3, ceil(G / 10))` verified recorded participating plays |
+| Retained strict Defensive Acts and Defenders Involved | `max(3, ceil(G / 10))` complete applicable defensive resolutions |
 | Scoring History Length and Run Contributors | `max(2, ceil(G / 5))` runs scored; no separate batting minimum |
 | Replay Overturn Rate | `max(3, ceil(G / 40))` resolved reviews for each mechanism |
 | Outcomes Changed by Review | Traditional replay: `max(3, ceil(G / 2))` eligible decisions; ball/strike: `max(10, G)` |
@@ -1378,6 +1406,7 @@ does not authorize new cards, definitions or source acquisition.
 
 | Existing product | Everything it needs | Current boundary / remaining obligation |
 | --- | --- | --- |
+| Strict Defensive Acts (`resolution-depth`) and Defenders Involved (`defender-breadth`) | Complete actual play/act/agent population under the original definitions | Preserved outside the public nineteen after D4. December 4 baseline: 0 scored/listed, 1,486 excluded for each. D4 does not complete these populations or change PAQ-2.1. |
 | Roles Played (`role-realization-breadth`) | Distinct Batter, Baserunner, Pitcher and Fielder roles actually realized in each player-game; act-to-role-to-bearer evidence | Twentieth catalog calculation, intentionally backend-only. Do not count roster assignments or generic parent roles or add a user-facing role card. |
 | Independent advancement, damage and net contribution | Complete distinct running episodes, participants, original/terminal states, attribution and shared-out ownership; gain weights first-to-second 1/3, second-to-third 1/2, third-to-home 1; damage is destruction plus teammate erosion; net is gain minus damage | Calculations support existing metrics; no separate public-card/prepared-player integration. Terminal-out paths retain no positive advance. Zero-PA runners remain eligible under the running minimum. |
 | PAQ/Reach distribution summaries | Complete underlying PA scores/history counts, exact aggregates, median, quartiles and distribution or multi-history rate | Reuse the same observations. Do not average rounded daily summaries or introduce another source requirement. |

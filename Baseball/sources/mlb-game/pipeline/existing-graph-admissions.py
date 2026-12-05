@@ -26,9 +26,12 @@ def prior_owner_receipt(evidence,state,promotion,family,adapter):
         path=receipt.with_name(SHORT[family]+'.json')
         proof=evidence.read(path);original=proof.get('sourceProducerSha256')
         if original!=producer:
-            if family!='pitch-count' or proof.get('status')!='admitted':continue
+            if family not in {'pitch-count','defensive','runner-boundary'}:continue
+            if family=='pitch-count' and proof.get('status')!='admitted':continue
             reuse=evidence.code_equivalence(family,original,producer)
-            if not reuse or reuse['kind']!='unchanged-count-dependencies':continue
+            expected={'pitch-count':'unchanged-count-dependencies','defensive':'unchanged-defensive-dependencies',
+                      'runner-boundary':'prior-stricter-placement-boundary'}[family]
+            if not reuse or reuse['kind']!=expected:continue
         version=proof.get('implementationSha256','')
         if path.parent.name!=promotion['promotionManifestSha256']+'-'+version:
             raise ValueError('Existing graph admission owner identity changed')
@@ -96,6 +99,9 @@ def load(evidence,state,promotion,family,adapter):
         raise ValueError('Existing graph admission lacks conformance evidence')
     if family=='defensive' and proof.get('status')=='admitted' and proof.get('populationComplete') is not True:
         raise ValueError('Existing graph defensive population is incomplete')
+    if family=='defensive' and proof.get('graphConforms') is True and not all(proof.get(k) for k in
+            ('sourceCensusSha256','shapeSha256','reportSha256')):
+        raise ValueError('Existing graph defensive conformance lacks retained artifacts')
     evidence.checked_marker(promotion)
     return dict(proof,proofSha256=record['proofSha256'])
 

@@ -260,12 +260,24 @@ def query(m, products, db, request, scope, *, use_prepared=True, metric_ids=None
         p['games'].add(graph);p['graphs'].add(graph);p['roster'] &= bool(roster)
     prepared=player_records(db,[metric for metric in ids if metric in products.PREPARED],params,people,player_table) \
         if schedule['complete'] and roster_graphs==set(graphs) else {}
+    recorded_coverage=None
+    if set(ids) & products.RECORDED_DEFENSE:
+        counts=db.execute('SELECT COUNT(c.graph_iri),COALESCE(SUM(c.total_contacts),0),'
+            'COALESCE(SUM(c.recorded_contacts),0),COALESCE(SUM(c.unrecorded_contacts),0),'
+            'COALESCE(SUM(c.defective_contacts),0) FROM game_dimension g '
+            'LEFT JOIN dashboard_defensive_contact_coverage c USING(graph_iri) '
+            'WHERE g.game_set=? AND g.official_date BETWEEN ? AND ?',params).fetchone()
+        if counts[0]!=len(graphs):raise m.EvidenceError('Recorded contact coverage needs NiFi preparation')
+        recorded_coverage=dict(zip(m.RECORDED_CONTACT_FIELDS,counts[1:]))
     metrics=[]
     for metric in ids:
         entry=next(e for e in m.catalog()['metrics'] if e['id']==metric)
         base=dict(metricId=metric,grain='player',coverage=dict(games=len(graphs),populationComplete=False),
             playerPopulationComplete=False,playerRecordsComplete=False,playerResults=[],
             scope='Complete player records across the entire selected range; excluded records are disclosed.')
+        if metric in products.RECORDED_DEFENSE:
+            base.update(recordedContactCoverage=recorded_coverage,observationPopulation='recorded-defensive-acts',
+                scope='Recorded defensive plays in which the player is an actual agent; not a complete inventory of physical acts.')
         if not schedule['complete']:
             metrics.append(dict(m.unavailable('COMPLETE_SELECTED_SCHEDULE'),**base,
                 playerSummaryGaps=['COMPLETE_SELECTED_SCHEDULE'],schedule=schedule));continue

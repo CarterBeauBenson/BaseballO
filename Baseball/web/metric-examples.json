@@ -459,6 +459,46 @@
         }
       ]
     },
+    "recorded-defensive-acts": {
+      "formula": "Count distinct verified recorded acts; average play counts over the player's recorded participating plays.",
+      "cases": [
+        {
+          "title": "Three recorded actions, with the final touch undocumented",
+          "explanation": "The recorded sample contains A fielding and throwing, and B catching. The undocumented final touch adds no inferred act. The recorded play value is three; this does not claim that only three actions occurred. A and B each receive this play once in their average.",
+          "equation": "3 recorded acts = 3; one participating play for A and one for B",
+          "result": {
+            "status": "available",
+            "value": {
+              "numerator": "3",
+              "denominator": "1"
+            },
+            "gaps": [],
+            "evidence": [],
+            "components": {}
+          }
+        }
+      ]
+    },
+    "recorded-defender-breadth": {
+      "formula": "Count distinct verified recorded defenders; average play counts over the player's recorded participating plays.",
+      "cases": [
+        {
+          "title": "Three recorded actions by two defenders",
+          "explanation": "A fields and throws, and B catches. A counts as one recorded defender, not two. Any unrecorded participation remains unknown. A contact with no recorded acts supplies no observed player sample, not a zero score.",
+          "equation": "Distinct recorded defenders {A, B} = 2",
+          "result": {
+            "status": "available",
+            "value": {
+              "numerator": "2",
+              "denominator": "1"
+            },
+            "gaps": [],
+            "evidence": [],
+            "components": {}
+          }
+        }
+      ]
+    },
     "run-construction-depth": {
       "formula": "Count distinct state-changing episodes along the scoring runner’s admitted continuous trajectory.",
       "cases": [

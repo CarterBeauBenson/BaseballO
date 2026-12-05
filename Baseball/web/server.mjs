@@ -844,7 +844,7 @@ export function createBaseballServer({
 
   async function metricDisplay(result) {
     result = selectedTeamMinimums(result, LOCAL_STATE_ROOT);
-    const definitions = new Map((await metricCatalog()).metrics.map(metric => [metric.id, metric]));
+    const definitions = new Map((await metricCatalog({includeStrictDefense:!result.metrics})).metrics.map(metric => [metric.id, metric]));
     const display = result.display ?? {source:'identifier-fallback',labels:[]};
     const labels = metricLabelIndex(display.labels);
     const ranked = metric => {
@@ -853,7 +853,14 @@ export function createBaseballServer({
         leaderboard:playerLeaderboard(named, definitions.get(metric.metricId), result.dateScope)} : named;
     };
     if (result.metrics) {
-      const metrics = result.metrics.filter(metric => definitions.has(metric.metricId)).map(ranked).map(dashboardMetricResult);
+      const available = result.metrics.filter(metric => definitions.has(metric.metricId));
+      // An older immutable publication may predate a new public product.
+      // Keep its supported results; missing products have no implied score.
+      for (const metricId of definitions.keys()) if (!available.some(metric => metric.metricId === metricId))
+        available.push({metricId,status:'unavailable',value:null,playerPopulationComplete:false,
+          playerSummaryGaps:['FAMILY_PUBLICATION_PENDING'],gaps:['FAMILY_PUBLICATION_PENDING'],
+          coverage:{games:result.graphCount,populationComplete:false}});
+      const metrics = available.map(ranked).map(dashboardMetricResult);
       const {labels:unusedLabels, ...displaySource} = display;
       return {...result, metrics, display:displaySource, dashboardReadiness:dashboardReadiness(metrics, [...definitions.keys()])};
     }
@@ -959,12 +966,15 @@ export function createBaseballServer({
       }
       if (request.method === 'POST' && ['/api/metrics/query', '/api/metrics/dashboard'].includes(requestUrl.pathname)) {
         const validate = requestUrl.pathname.endsWith('/dashboard') ? validateDashboardRequest : validateMetricRequest;
-        const input = validate(await readJsonBody(request), await metricCatalog());
+        const input = validate(await readJsonBody(request), await metricCatalog({includeStrictDefense:requestUrl.pathname.endsWith('/query')}));
         let result;
         try {
           result = await executeRouteServing(request, servingExecutor, candidateServingExecutor, equivalenceToken, input);
           if (result?.execution !== 'materialized-sql') throw new Error('Metrics require prepared SQL.');
         } catch {
+          if (['recorded-defensive-acts','recorded-defender-breadth'].includes(input.metricId))
+            throw new HttpFailure(503, 'recorded-defense-unavailable',
+              'Recorded defensive results are not yet available from the prepared publication. Other metric cards remain available.');
           throw new HttpFailure(503, 'materialized-serving-unavailable',
             'The prepared dashboard is temporarily unavailable. Please try again later.');
         }

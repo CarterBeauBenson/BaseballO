@@ -1,5 +1,6 @@
 {
-  "version": 3,
+  "version": 4,
+  "recordedDefenseDecision": "archive/design-records/recorded-defensive-observation-products/README.md",
   "selectedRangeDecision": "archive/design-records/player-metric-presentation-2026-09-15/selected-range-defaults.md",
   "defaultPlayerSummary":"Average over eligible observations in the selected timespan.",
   "playerPresentationDecision": "archive/design-records/player-metric-presentation-2026-09-15/user-decision.md",
@@ -152,6 +153,7 @@
       "reference":"The player's supported role realizations in one complete game."
     },
     "resolution-depth": {
+      "visibility":"backend",
       "playerSummary":"Average defensive act count in complete plays in which the player acted; this describes participation, not individual skill.",
       "label":"Defensive Acts","group":"defense",
       "question":"How many distinct defensive actions made up the play?",
@@ -161,6 +163,7 @@
       "reference":"The complete supported defensive act structure for the play."
     },
     "defender-breadth": {
+      "visibility":"backend",
       "playerSummary":"Average defender count in resolutions in which the player actually acted; this describes participation, not individual skill.",
       "label":"Defenders Involved","group":"defense",
       "question":"How many defenders acted in resolving the play?",
@@ -168,6 +171,26 @@
       "unitLabel":"players","scopeLabel":"per batted-ball play",
       "reading":"Count each defender once, regardless of how many supported acts they perform. A credit list alone does not establish the complete set of agents.",
       "reference":"The complete supported defensive act structure for the play."
+    },
+    "recorded-defensive-acts": {
+      "playerSummary":"Average recorded act count across recorded contact plays in which the player acted, counting each participating play once.",
+      "label":"Recorded Defensive Acts","group":"defense",
+      "question":"How many defensive actions were recorded in the player's observed plays?",
+      "summary":"The average number of verified recorded fielding, throwing, catching and tagging acts in contact plays involving the player.",
+      "unitLabel":"recorded acts","scopeLabel":"per recorded participating play",
+      "observationNote":"Recorded plays only; this is not a measure of defensive skill or complete workload.",
+      "reading":"Count each distinct recorded act once, including overlapping acts. A catch also classified as fielding is still one act. Unknown acts are not zero. Narrative coverage varies by play type, so this is not an unbiased sample of all defensive actions.",
+      "reference":"Verified recorded acts and their actual agents in the selected range. Missing or conflicting recorded facts still exclude affected records."
+    },
+    "recorded-defender-breadth": {
+      "playerSummary":"Average recorded defender count across recorded contact plays in which the player acted, counting each participating play once.",
+      "label":"Recorded Defenders Involved","group":"defense",
+      "question":"How many defenders were recorded in the player's observed plays?",
+      "summary":"The average number of distinct verified recorded defenders in contact plays involving the player.",
+      "unitLabel":"recorded defenders","scopeLabel":"per recorded participating play",
+      "observationNote":"Recorded plays only; this is not a measure of defensive skill or complete workload.",
+      "reading":"Count each recorded defender once per play, even when they perform several acts. Unrecorded participation remains unknown. Narrative coverage varies by play type, so this is not an unbiased sample of all defensive actions.",
+      "reference":"Verified recorded acts and their actual agents in the selected range. No recorded participating plays means no observed sample, not a zero score."
     },
     "adjudication-volatility": {
       "playerSummary":"Resolved reviews affecting this player's batting or baserunning outcomes. An overturn does not automatically credit the player.",

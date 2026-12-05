@@ -1,6 +1,7 @@
 """Independent C1/C2 PA admission, preserving every half-history dependency."""
 from pathlib import Path
 from rdflib import Graph,Namespace,RDF,URIRef
+import ast
 import importlib.util
 import os
 import tempfile
@@ -20,6 +21,17 @@ class LinkedProofChanged(ValueError):
 
 def fingerprint():
     return B.B.sha(Path(__file__).read_bytes()+SHAPE.read_bytes()+B.fingerprint().encode())
+
+
+def previous_fingerprints():
+    """The exact pre-C4 PA check, subject to the source-aware placement refusal."""
+    text=Path(__file__).read_text(encoding='utf-8')
+    nodes=[node for node in ast.parse(text).body if not isinstance(node,(ast.FunctionDef,ast.AsyncFunctionDef))
+        or node.name not in {'fingerprint','previous_fingerprints'}]
+    if (B.B.sha('\n'.join(ast.get_source_segment(text,node) for node in nodes).encode())!='f4ab0f54cd0d74573a2e99ec58707cc47079e62241765188b56028ce7311a9ed'
+            or B.B.sha(SHAPE.read_bytes())!='f85a2c021fa2c0df303aa3614ef6489f2415a4871194c19cadb159fd0b14fe9e'
+            or '41d42cb12101d07ce85d835c53bfbc9dca5f8036af6eb9eead5c30173f2800eb' not in B.previous_fingerprints()):return ()
+    return ('1a7685c4c6ddd6966cd48a856bf3c58aaa122eab44f4037ab8635309090385c8',)
 
 
 def needs_overlap_refresh(proof):
@@ -65,13 +77,25 @@ def retained_source(evidence,state,promotion):
 
 def needs_source_refresh(evidence,state,promotion,proof):
     """Retry stale negative expectations, preserving successful old reports."""
-    if not proof or not any(p.get('status')=='withheld' for p in proof.get('plateAppearances',[])):return False
     selected=retained_source(evidence,state,promotion)
+    if not proof or proof.get('implementationSha256')!=fingerprint():
+        # The participation owner may finish before B2 has produced its C4
+        # census. A later ready anchor must still reach the ordinary PA check.
+        if selected and needs_placement_refresh(selected[0],proof):return True
+    if not proof or not any(p.get('status')=='withheld' for p in proof.get('plateAppearances',[])):return False
     return selected is not None and selected[1]['sha256']!=proof.get('retainedSourceEvidence',{}).get('sha256')
+
+
+def needs_placement_refresh(source,proof):
+    members={p['plateAppearance']:p for p in (proof or {}).get('plateAppearances',[])}
+    return any(members.get(pa,{}).get('metricPlacementDecision')!=B.C4_DECISION
+        or members[pa].get('metricPlacementHistories')!=sorted(p['history'] for p in placements)
+        for pa,placements in B.metric_placement_boundaries(source).items())
 
 
 def source_issues(source,pa,half):
     issues=[]
+    placements={p['anchor'] for p in B.metric_placement_boundaries(source).get(pa,[])}
     for issue in source.get('issues',[]):
         code=issue['code'];detail=issue.get('detail',{})
         if code=='INCOMPLETE_PERSONAL_HISTORIES':
@@ -85,6 +109,9 @@ def source_issues(source,pa,half):
             # An unresolved half still contributes its own blocking issue above.
             if code=='UNSUPPORTED_PA_START_BOUNDARY' and detail.get('code')=='AMBIGUOUS_PA_TIME_ORDER':
                 continue
+            if (code=='UNSUPPORTED_PA_START_BOUNDARY' and detail.get('code')=='C3_ADMINISTRATIVE_BASE_BOUNDARY'
+                    and detail.get('anchor') in placements):
+                continue  # C4 metric anchor; the physical B2 issue stays retained.
             index=detail.get('atBatIndex') if code=='UNSUPPORTED_PA_START_BOUNDARY' else issue.get('atBatIndex')
             if index is None or source['game']+'/plate-appearance/'+str(index)==pa:issues.append(issue)
         else:issues.append(issue)  # Unknown scope is never silently localized.
@@ -93,6 +120,7 @@ def source_issues(source,pa,half):
 
 def shape_text(source,halves):
     texts=['@prefix sh: <http://www.w3.org/ns/shacl#> .'];members=[]
+    placements=B.metric_placement_boundaries(source)
     for boundary in source['boundaries']:
         pa=boundary['pa'];half=halves.get(pa)
         issues=source_issues(source,pa,half) if half else [dict(code='PA_HALF_MEMBERSHIP')]
@@ -103,6 +131,9 @@ def shape_text(source,halves):
         if overlap:member.update(boundaryEvidenceDecision=OVERLAP_DECISION,clockOverlaps=overlap)
         members.append(member)
         if issues:continue
+        if placements.get(pa):
+            member.update(metricPlacementDecision=B.C4_DECISION,
+                metricPlacementHistories=sorted(p['history'] for p in placements[pa]))
         selected=dict(source,boundaries=[boundary],
             histories=[h for h in source['histories'] if source['game']+'/inning/'+str(h['inning'])+'/'+h['half']==half],
             awards=[a for a in source.get('awards',[]) if a['award']==pa+'/result'])
@@ -195,7 +226,10 @@ def prove_snapshot(evidence,state,promotion,rdf,session,java,classpath,source,wi
 def verify(evidence,state,promotion,proof):
     if not proof:return
     version=proof.get('implementationSha256')
-    if version not in [fingerprint(),*evidence.prior_versions('pa',fingerprint())]:
+    known=[fingerprint(),*evidence.prior_versions('pa',fingerprint())]
+    for previous in previous_fingerprints():
+        known.extend([previous,*evidence.prior_versions('pa',previous)])
+    if version not in known:
         raise ValueError('PA boundary producer is not compatible')
     path=Path(proof.get('path',''))
     allowed={evidence.refresh_path(state,promotion,'pa',version).resolve(),
@@ -214,3 +248,7 @@ def verify(evidence,state,promotion,proof):
     source=evidence.read(path.with_suffix('.source.json'))
     if source.get('gamePk')!=promotion['gamePk'] or source.get('sourceSha256')!=proof.get('sourceSha256'):
         raise ValueError('PA boundary source identity changed')
+    if version!=fingerprint() and needs_placement_refresh(source,proof):
+        # The original report remains intact. Its roster parent can be reused,
+        # but an older empty-boundary interpretation cannot supply C4 values.
+        raise ValueError('PA boundary producer is not compatible')

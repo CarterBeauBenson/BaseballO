@@ -306,6 +306,46 @@ Defender A fields and throws. Defender B catches and tags. Repeated acts by the 
 
 Distinct defenders {A, B} = 2
 
+## Recorded Defensive Acts
+
+How many defensive actions were recorded in the player's observed plays?
+
+The average number of verified recorded fielding, throwing, catching and tagging acts in contact plays involving the player.
+
+Count each distinct recorded act once, including overlapping acts. A catch also classified as fielding is still one act. Unknown acts are not zero. Narrative coverage varies by play type, so this is not an unbiased sample of all defensive actions.
+
+Count distinct verified recorded acts; average play counts over the player's recorded participating plays.
+
+Reported as: recorded acts; per recorded participating play.
+
+Technical reference: Recorded Defensive Acts (`recorded-defensive-acts`). [Calculation kernel](../sparql/serving/metric-kernels/recorded-defensive-acts.rq).
+
+### Three recorded actions, with the final touch undocumented
+
+The recorded sample contains A fielding and throwing, and B catching. The undocumented final touch adds no inferred act. The recorded play value is three; this does not claim that only three actions occurred. A and B each receive this play once in their average.
+
+3 recorded acts = 3; one participating play for A and one for B
+
+## Recorded Defenders Involved
+
+How many defenders were recorded in the player's observed plays?
+
+The average number of distinct verified recorded defenders in contact plays involving the player.
+
+Count each recorded defender once per play, even when they perform several acts. Unrecorded participation remains unknown. Narrative coverage varies by play type, so this is not an unbiased sample of all defensive actions.
+
+Count distinct verified recorded defenders; average play counts over the player's recorded participating plays.
+
+Reported as: recorded defenders; per recorded participating play.
+
+Technical reference: Recorded Defenders Involved (`recorded-defender-breadth`). [Calculation kernel](../sparql/serving/metric-kernels/recorded-defender-breadth.rq).
+
+### Three recorded actions by two defenders
+
+A fields and throws, and B catches. A counts as one recorded defender, not two. Any unrecorded participation remains unknown. A contact with no recorded acts supplies no observed player sample, not a zero score.
+
+Distinct recorded defenders {A, B} = 2
+
 ## Scoring History Length
 
 How many state changes make up this scoring history?

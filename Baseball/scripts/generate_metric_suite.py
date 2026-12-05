@@ -11,6 +11,7 @@ from math import lcm
 
 ROOT = Path(__file__).resolve().parents[1]
 DEST = ROOT / 'sparql/metrics'
+RECORDED_DEFENSE = {'recorded-defensive-acts', 'recorded-defender-breadth'}
 
 DEFINITIONS = [
     ('tfs', 'Trajectory Fulfillment Score', 'trajectory-fulfillment-score', 'plate_appearance', 'better', 'trajectory fraction',
@@ -41,6 +42,10 @@ DEFINITIONS = [
      'Distinct supported defensive acts in a complete play; overlapping acts count separately and a catch also typed as fielding counts once.', ['DEFENSIVE_ACTS']),
     ('defender-breadth', 'Defender Breadth', 'defender-breadth', 'batted_play', 'descriptive', 'players',
      'Distinct defensive agents in the admitted defensive resolution structure.', ['DEFENSIVE_ACTS']),
+    ('recorded-defensive-acts', 'Recorded Defensive Acts', 'recorded-defensive-acts', 'batted_play', 'descriptive', 'acts',
+     'Distinct verified recorded defensive acts in a contact play; each actual recorded agent receives the play once in their selected-range mean. This is a recorded sample, not a complete census of actual acts.', ['RECORDED_DEFENSIVE_ACTS']),
+    ('recorded-defender-breadth', 'Recorded Defenders Involved', 'recorded-defender-breadth', 'batted_play', 'descriptive', 'players',
+     'Distinct verified recorded defensive agents in a contact play; each actual recorded agent receives the play once in their selected-range mean. Unrecorded participation remains unknown.', ['RECORDED_DEFENSIVE_ACTS']),
     ('run-construction-depth', 'Run Construction Depth', 'run-construction-depth', 'run', 'descriptive', 'episodes',
      'Distinct state-changing episodes on the scoring runner\'s admitted continuous trajectory.', ['RUN_CONTINUITY', 'PATH_IDENTITY']),
     ('run-construction-breadth', 'Run Construction Breadth', 'run-construction-breadth', 'run', 'descriptive', 'players',
@@ -121,6 +126,10 @@ def kernels():
         'DISTINCT ?key ?act ?next ?agent', group='')
     add('defender-breadth', 'key act agent', 'key act agent',
         '?key (COUNT(DISTINCT ?agent) AS ?numerator) (1 AS ?denominator)')
+    add('recorded-defensive-acts', 'key act agent', 'key act agent',
+        '?key (COUNT(DISTINCT ?act) AS ?numerator) (1 AS ?denominator)')
+    add('recorded-defender-breadth', 'key act agent', 'key act agent',
+        '?key (COUNT(DISTINCT ?agent) AS ?numerator) (1 AS ?denominator)')
     add('run-construction-depth', 'key episode changesState', 'key episode',
         '?key (SUM(IF(?changesState,1,0)) AS ?numerator) (1 AS ?denominator)')
     add('run-construction-breadth', 'key episode supporter', 'key episode supporter',
@@ -155,6 +164,11 @@ def artifacts():
                             referencePopulation=('eligible MLB regular-season two-strike PAs in selected season through reporting cutoff' if id=='recovery-quality' else 'eligible MLB regular-season PAs with applicable recovery and defensive resolution through reporting cutoff' if id=='paq-2.1' else 'eligible MLB regular-season PAs in selected season through reporting cutoff' if id.startswith('paq') else 'declared selected evidence population'),
                             nullableColumns=['end'] if id=='tfs' else ['next'] if id=='resolution-depth' else [],
                             inputColumns=kernel['inputColumns'], rowIdentity=kernel['rowIdentity']))
+        if id in RECORDED_DEFENSE:
+            entries[-1].update(version='1.0.0', semanticMode='recorded-observation-population',
+                completenessProfileVersion='D4-recorded-inventory-v1', contributionProfileVersion='2026-12-05',
+                liveAdapter='recorded-defensive-players',
+                referencePopulation='verified recorded contact plays in the selected range in which the player is an actual recorded agent')
     weights = json.loads((DEST / 'batch-release-policy.json').read_text())['independentPositiveWeights']
     fractions = {int(k.split('-')[0]): Fraction(int(v['numerator']), int(v['denominator'])) for k,v in weights.items()}
     denominator = lcm(*(f.denominator for f in fractions.values()))
@@ -245,7 +259,7 @@ def main():
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_bytes(text.encode('utf-8'))
     if bad: raise SystemExit('Metric generation drift: '+', '.join(bad))
-    print(('Verified' if args.check else 'Generated')+' 20 metric kernels, three components and catalog.')
+    print(('Verified' if args.check else 'Generated')+f' {len(DEFINITIONS)} metric kernels, three components and catalog.')
 
 
 if __name__=='__main__': main()

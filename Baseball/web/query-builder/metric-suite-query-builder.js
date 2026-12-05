@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises';
 const root = new URL('../../sparql/metrics/', import.meta.url);
 const participationPolicies = JSON.parse(await readFile(new URL('../leaderboard-qualification.json', import.meta.url), 'utf8'));
 const REVIEW_MECHANISMS = [['traditional-replay', 'Traditional replay'], ['ball-strike-challenge', 'Ball/strike challenges']];
+const STRICT_DEFENSE = new Set(['resolution-depth', 'defender-breadth']);
 
 export function automaticMinimumObservations(policyId, teamGames) {
   const policy = participationPolicies.policies[policyId];
@@ -141,6 +142,9 @@ export function playerLeaderboard(result, metric, dateScope, mechanism = null) {
     summaryKind: metric.id === 'empty-game-rate' ? 'count' : 'mean',
     unit: metric.id === 'empty-game-rate' ? 'games' : metric.unit,
     order: 'Highest scores first' };
+  if (result.gaps?.includes('FAMILY_PUBLICATION_PENDING')) return {...board,
+    gaps:['FAMILY_PUBLICATION_PENDING'],populationComplete:false,
+    message:'This metric is waiting for prepared results for the selected range.'};
   if (!count && !batting && !policy) return { ...board, gaps: ['ROLE_QUALIFICATION'],
     message: 'Player rankings await a defined participation minimum and complete player scores.' };
   // Only the trusted serving adapter can supply these aggregates. Award
@@ -313,14 +317,15 @@ export function normalizeMetricDisplayLabels(bindings, targets) {
   });
 }
 
-export async function metricCatalog() {
+export async function metricCatalog({includeStrictDefense = false} = {}) {
   const [catalog, register, presentation] = await Promise.all([
     readFile(new URL('metric-catalog.json', root), 'utf8'),
     readFile(new URL('gap-register.json', root), 'utf8'),
     readFile(new URL('../metric-presentation.json', import.meta.url), 'utf8'),
   ]);
   const source = JSON.parse(catalog), display = JSON.parse(presentation);
-  const metrics = source.metrics.filter(metric => display.metrics[metric.id].visibility !== 'backend')
+  const metrics = source.metrics.filter(metric => display.metrics[metric.id].visibility !== 'backend' ||
+      (includeStrictDefense && STRICT_DEFENSE.has(metric.id)))
     .map(metric => ({ ...metric, technicalLabel: metric.label, technicalUnit: metric.unit,
       unit: display.metrics[metric.id].displayUnit ?? metric.unit,
       technicalDefinition: metric.userDefinition, label: display.metrics[metric.id].label,
@@ -328,7 +333,8 @@ export async function metricCatalog() {
         playerSummary:display.metrics[metric.id].playerSummary ?? display.defaultPlayerSummary} }));
   const requirements = new Set(metrics.flatMap(metric => metric.requires));
   return { ...source, gapRegister: { ...JSON.parse(register),
-    gaps: JSON.parse(register).gaps.filter(gap => requirements.has(gap.id)) },
+    gaps: JSON.parse(register).gaps.filter(gap => requirements.has(gap.id) ||
+      gap.requiredFor?.some(id => metrics.some(metric => metric.id === id))) },
     presentationVersion: display.version, playerPresentationDecision: display.playerPresentationDecision,
     selectedRangeDecision: display.selectedRangeDecision,
     groups: display.groups, metrics };

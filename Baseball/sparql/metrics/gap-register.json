@@ -4,6 +4,29 @@
   "reviewPackage": "proposals/graph-native-metric-suite-batch-review",
   "gaps": [
     {
+      "id": "UNSUPPORTED_METRIC_PLACEMENT",
+      "title": "Placement boundary unavailable",
+      "question": "The reviewed placement judgment, person, second base and complete personal history do not establish this metric boundary.",
+      "direction": "Keep the affected boundary unresolved when its existing RDF bindings are missing or conflicting; preserve independent supported metric records.",
+      "status": "open",
+      "disposition": "accepted-pattern-evidence-incomplete",
+      "owner": "engineering",
+      "requiredFor": ["tfs", "paq-a", "paq-2", "rally-kill-rate", "rally-kill-severity", "opportunity-erosion", "empty-game-damage"]
+    },
+    {
+      "id": "RECORDED_DEFENSIVE_ACTS",
+      "title": "Verify the recorded defensive sample",
+      "question": "Do the selected contact plays have a reconciled inventory of recorded defensive acts, their actual agents, persistent roles and play membership?",
+      "direction": "Use verified recorded fielding, catching, throwing and tagging acts. Preserve unknown actual performances as unknown and disclose contact coverage; never infer acts or participants from absence or credits alone.",
+      "status": "open",
+      "disposition": "accepted-recorded-population-coverage-pending",
+      "owner": "engineering",
+      "implementationBehavior": "Recorded-play means use only verified recorded facts and the unchanged participating-play minimum. Missing or conflicting recorded facts withhold affected player records. Unrecorded contacts do not become zero observations. Strict defensive metrics and PAQ-2.1 remain unchanged.",
+      "decisionRecords": [
+        "archive/design-records/recorded-defensive-observation-products/README.md"
+      ]
+    },
+    {
       "id": "ATTRIBUTION",
       "title": "Attribute offensive consequences",
       "question": "The September 30 decisions settle explicit final-description hit-and-run confirmation and proportional erosion for verified independent shared outs. Complete source/graph coverage remains engineering work; speed-conditioned error credit remains optional and deferred.",

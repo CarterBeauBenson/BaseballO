@@ -874,7 +874,7 @@ def public_catalog():
     return result
 
 
-def evidence_query(graphs, *, prior_empty_game=False):
+def evidence_query(graphs, *, prior_empty_game=False, prior_placement=False):
     """Compose accepted inventories within explicit promoted game graphs."""
     graph_list = sorted(set(graphs))
     if any(not isinstance(g, str) or not re.fullmatch(r'https://w3id\.org/baseball/graph/game/[0-9]+', g)
@@ -896,6 +896,11 @@ def evidence_query(graphs, *, prior_empty_game=False):
         elif prior_empty_game and name=='suite-evidence.rq':
             source=source.replace('        # EG6: a sacrifice-fly double play is one batting result, with a compound out whole.\n'
                 '        FILTER(?paResultType != base:DoublePlayProcess || NOT EXISTS { ?paResult a base:SacrificeFlyProcess })\n','')
+        if prior_placement and name=='suite-evidence.rq':
+            source=source.replace('                ?placementDecision ?placementRule ?placementBase ?placementBaseCode\n','')
+            start=source.index('    } UNION {\n      # C4 reads an institutional base assignment')
+            end=source.index('    } UNION {\n      # Q5: source-owned award records',start)
+            source=source[:start]+source[end:]
         # Both canonical files name the same OBO namespace with different
         # aliases. Use one alias in the composed query for RDFLib/Jena parity.
         source = source.replace('bfo:', 'obo:')
@@ -936,6 +941,7 @@ def normalize_bindings(bindings, graphs):
                       'awardRule', 'contactPlay', 'award', 'record', 'episode',
                       'originRecord', 'safeJudgment', 'safeDecision', 'trajectory',
                       'trajectoryHalf', 'trajectoryInterval', 'paHalf', 'paInterval',
+                      'placementDecision', 'placementRule', 'placementBase',
                       'paStartInstant', 'paEndInstant', 'paStartTimestamp', 'paEndTimestamp', 'paOutCount',
                       'countJudgment', 'countDecision', 'countRule', 'priorPitch', 'nextPitch',
                       'trajectoryEndInstant', 'gameEndTimestamp', 'independentStealAct',
@@ -951,7 +957,7 @@ def normalize_bindings(bindings, graphs):
                 raise EvidenceError('PA boundary requires an explicit dateTime value: ' + field)
         if 'compoundDescription' in binding and binding['compoundDescription'].get('type')!='literal':
             raise EvidenceError('Compound description must be the retained RDF literal')
-        if row.get('kind') not in {'plate_appearance', 'batted_play', 'run', 'player_game', 'player_team_game', 'review', 'runner_movement', 'runner_history', 'automatic_count_award', 'pitch_count', 'runner_location'}:
+        if row.get('kind') not in {'plate_appearance', 'batted_play', 'run', 'player_game', 'player_team_game', 'review', 'runner_movement', 'runner_history', 'runner_placement', 'automatic_count_award', 'pitch_count', 'runner_location'}:
             raise EvidenceError('Unknown evidence grain')
         if row['kind'] == 'automatic_count_award' and (row.get('countAwardKind') not in {'ball', 'strike'} or
                 not all(row.get(f) for f in ('plateAppearance', 'countJudgment', 'countDecision', 'countRule', 'record'))):
@@ -961,6 +967,10 @@ def normalize_bindings(bindings, graphs):
         if row['kind'] == 'runner_history' and (row.get('trajectory') != row['entity'] or
                 not all(row.get(f) for f in ('episode', 'player', 'trajectoryHalf', 'trajectoryInterval'))):
             raise EvidenceError('Personal history lacks its graph membership or scope')
+        if row['kind']=='runner_placement' and not all(row.get(f) for f in
+                ('trajectory','player','trajectoryHalf','trajectoryInterval','placementDecision',
+                 'placementRule','placementBase','placementBaseCode')):
+            raise EvidenceError('Placement lacks its adjudicated person, history or base')
         if row['kind'] == 'runner_movement' and (
                 not all(row.get(f) for f in ('plateAppearance', 'resolution', 'act'))
                 or row['entity'] != row['resolution']):
@@ -1358,6 +1368,11 @@ def defensive_game_inputs(rows, *, graph, admission):
     if any(admission.get(k) != v for k,v in
            dict(status='admitted',sourceReconciled=True,graphConforms=True).items()):
         return denied
+    return _defensive_observations(rows,graph=graph,order_complete=admission.get('orderComplete') is True)
+
+
+def _defensive_observations(rows, *, graph, order_complete):
+    """Read identities and actual agents; the caller owns population admission."""
     if any(row['graph'] != graph for row in rows):
         raise EvidenceError('Defensive inputs escaped the admitted game')
     observations=defaultdict(list)
@@ -1385,13 +1400,110 @@ def defensive_game_inputs(rows, *, graph, admission):
             selected.append(dict(act=act,agent=next(iter(agents)),next=sorted(successors)))
         if problem:
             gaps.append(dict(resolution=resolution,gap=problem));continue
-        order_complete=admission.get('orderComplete') is True
         resolutions.append(dict(graph=graph,game=next(iter(games)),resolution=resolution,
             plateAppearance=pa,
             acts=selected,completeResolution=True,orderComplete=order_complete,
             orderGaps=[] if order_complete else ['DEFENSIVE_ORDER']))
     return dict(complete=not gaps,orderComplete=not gaps and all(r['orderComplete'] for r in resolutions),
         graph=graph,resolutions=resolutions,gaps=gaps)
+
+
+RECORDED_DEFENSE_METRICS = {'recorded-defensive-acts','recorded-defender-breadth'}
+RECORDED_CONTACT_FIELDS = ('totalContacts','recordedContacts','unrecordedContacts','defectiveContacts')
+
+
+def recorded_defensive_admission(admission):
+    """Recognize D1's retained selected-inventory evidence without upgrading it."""
+    return (admission.get('sourceReconciled') is True and admission.get('graphConforms') is True
+        and admission.get('status') in {'admitted','withheld'}
+        and all(admission.get(k) for k in ('sourceCensusSha256','shapeSha256','reportSha256'))
+        and all(i.get('code')=='INCOMPLETE_DEFENSIVE_POPULATION' for i in admission.get('issues',[]))
+        and type(admission.get('selectedActCount')) is int and admission['selectedActCount']>=0
+        and type(admission.get('contactPlayCount')) is int and admission['contactPlayCount']>=0)
+
+
+def recorded_defensive_game_inputs(rows, *, graph, admission):
+    """D4 counts the complete recorded inventory, not every physical act.
+
+    The original D1 status and producer stay unchanged. Its independently
+    checked selected-act census must conform even when actual performances
+    remain incomplete. Source counters verify extraction, never supply scores.
+    """
+    if any(row['graph']!=graph for row in rows):
+        raise EvidenceError('Recorded defensive inputs escaped the admitted game')
+    contacts={r['entity'] for r in rows if r['kind']=='batted_play'}
+    acts=defaultdict(set)
+    for row in rows:
+        if row['kind']=='batted_play' and row.get('defensiveAct'):
+            acts[row['defensiveAct']].add(row['entity'])
+    coverage=dict(totalContacts=len(contacts),recordedContacts=0,unrecordedContacts=0,defectiveContacts=len(contacts))
+    denied=dict(graph=graph,complete=False,inventoryVerified=False,resolutions=[],
+        withheldPlayers=[],unboundedDefect=True,gaps=['RECORDED_DEFENSIVE_INVENTORY'],
+        recordedContactCoverage=coverage)
+    if (not recorded_defensive_admission(admission)
+            or admission['selectedActCount']!=len(acts) or admission['contactPlayCount']!=len(contacts)
+            or any(len(plays)!=1 for plays in acts.values())):
+        return denied
+    observed=_defensive_observations(rows,graph=graph,order_complete=False)
+    absent={r['resolution'] for r in observed['gaps'] if r['gap']=='MISSING_DEFENSIVE_ACTS'}
+    defective={r['resolution'] for r in observed['gaps'] if r['gap']!='MISSING_DEFENSIVE_ACTS'}
+    affected=set();unbounded=False
+    for row in rows:
+        if row['kind']=='batted_play' and row['entity'] in defective and row.get('defensiveAct'):
+            if row.get('defensiveAgent'):affected.add(row['defensiveAgent'])
+            else:unbounded=True
+    coverage.update(recordedContacts=len(observed['resolutions']),unrecordedContacts=len(absent),
+                    defectiveContacts=len(defective))
+    resolutions=[dict({key:value for key,value in row.items()
+                      if key not in {'completeResolution','orderComplete','orderGaps'}},recordedInventoryComplete=True)
+                 for row in observed['resolutions']]
+    return dict(graph=graph,complete=not defective,inventoryVerified=True,
+        resolutions=resolutions,withheldPlayers=sorted(affected),unboundedDefect=unbounded,
+        gaps=[r for r in observed['gaps'] if r['resolution'] in defective],recordedContactCoverage=coverage)
+
+
+def recorded_defensive_players(metric_id, inputs, rows, *, graphs, date_scope, schedule,
+                               roster_admissions, player_admissions=None):
+    """Complete recorded participating-play means with explicit contact coverage."""
+    if metric_id not in RECORDED_DEFENSE_METRICS:raise EvidenceError('Not a recorded defensive metric')
+    coverage={key:sum(i.get('recordedContactCoverage',{}).get(key,0) for i in inputs)
+              for key in RECORDED_CONTACT_FIELDS}
+    metadata=dict(recordedContactCoverage=coverage,observationPopulation='recorded-defensive-acts',
+        scope='Recorded defensive plays in which the player is an actual agent; not a complete inventory of physical acts.')
+    def denied(gap):
+        return dict(unavailable(gap),playerPopulationComplete=False,playerResults=[],
+                    playerSummaryGaps=[gap],withheldPlayers=[],unboundedDefect=True,**metadata)
+    if schedule.get('complete') is not True:return denied('COMPLETE_SELECTED_SCHEDULE')
+    if (not graphs or len(inputs)!=len(graphs) or {i.get('graph') for i in inputs}!=set(graphs)
+            or any(i.get('inventoryVerified') is not True for i in inputs)):
+        return denied('RECORDED_DEFENSIVE_INVENTORY')
+    player_admissions=player_admissions or {}
+    if any(player_admissions.get(graph,{}).get('rosterComplete') is not True
+            and not any(all(proof.get(k)==v for k,v in
+                dict(status='admitted',sourceReconciled=True,graphConforms=True).items())
+                for proof in roster_admissions.get(graph,[])) for graph in graphs):
+        return denied('COMPLETE_PARTICIPATION')
+    people=roster_participation(rows,graphs=graphs,date_scope=date_scope)
+    if people is None:return denied('COMPLETE_PARTICIPATION')
+    expected={(r['graph'],r['game'],r['entity']) for r in rows if r['kind']=='batted_play'}
+    actual=[(r['graph'],r['game'],r['resolution']) for i in inputs for r in i['resolutions']]
+    if (len(actual)!=len(set(actual)) or not set(actual)<=expected
+            or any(r.get('recordedInventoryComplete') is not True for i in inputs for r in i['resolutions'])):
+        return denied('RECORDED_DEFENSIVE_INVENTORY')
+    blocked={p for i in inputs for p in i.get('withheldPlayers',[])}
+    if any(i.get('unboundedDefect') for i in inputs):blocked.update(p['player'] for p in people)
+    observations=[]
+    for item in inputs:
+        for row in item['resolutions']:
+            agents={a['agent'] for a in row['acts']}
+            value=exact(len(row['acts']) if metric_id=='recorded-defensive-acts' else len(agents))
+            observations.extend(dict(graph=row['graph'],game=row['game'],player=p,value=value)
+                                for p in sorted(agents-blocked))
+    result=_participant_means(metric_id,observations,
+        participation=[p for p in people if p['player'] not in blocked],date_scope=date_scope)
+    return dict(result,playerPopulationComplete=result['playerPopulationComplete'] and not blocked,
+        withheldPlayers=sorted(blocked),unboundedDefect=result['playerPopulationComplete'] is not True,
+        playerSummaryGaps=['RECORDED_DEFENSIVE_INVENTORY'] if blocked else result['playerSummaryGaps'],**metadata)
 
 
 def roster_participation(rows, *, graphs, date_scope):
@@ -2995,7 +3107,7 @@ def contribution_game_inputs(rows, *, graph, batting_admission, runner_resolutio
         return dict(missing,gaps=denied)
     actors=consequence_actors(rows)
     rows=consequence_movements(rows,actors)
-    pas,locations,movements,histories,history_movements=(defaultdict(list) for _ in range(5))
+    pas,locations,movements,histories,history_movements,placements=(defaultdict(list) for _ in range(6))
     for row in rows:
         if row['kind']=='plate_appearance':pas[row['entity']].append(row)
         elif row['kind']=='runner_location':locations[row['plateAppearance']].append(row)
@@ -3003,6 +3115,12 @@ def contribution_game_inputs(rows, *, graph, batting_admission, runner_resolutio
             movements[row['plateAppearance']].append(row)
             if row.get('trajectory'):history_movements[(graph,row['trajectory'])].append(row)
         elif row['kind']=='runner_history':histories[(graph,row['trajectory'])].append(row)
+        elif row['kind']=='runner_placement':placements[row['trajectory']].append(row)
+    placement_boundaries={p['plateAppearance']:p['metricPlacementHistories']
+        for p in (individual.get('paBoundaries') or {}).get('plateAppearances',[])
+        if p['status']=='admitted' and p.get('metricPlacementDecision')==
+            'archive/design-records/metric-placement-boundary-anchor/review.json'
+        and p.get('metricPlacementHistories')}
     completed,withheld=[],[]
     runner_out_observations=[]
     erosion_observations=[]
@@ -3045,6 +3163,20 @@ def contribution_game_inputs(rows, *, graph, batting_admission, runner_resolutio
             if runner in starts and starts[runner]!=position:reasons.append('CONFLICTING_START_OCCUPANCY')
             starts[runner]=position
             evidence.update(row[f] for f in ('stasis','stasisInterval','occupiedBase','baseSite') if row.get(f))
+        for history in placement_boundaries.get(pa,[]):
+            candidates=placements[history]
+            fields=('game','entity','player','trajectoryHalf','trajectoryInterval',
+                    'placementDecision','placementRule','placementBase','placementBaseCode')
+            if len({tuple(r.get(f) for f in fields) for r in candidates})!=1:
+                reasons.append('UNSUPPORTED_METRIC_PLACEMENT');continue
+            row=candidates[0];runner=row.get('player')
+            if (row.get('game')!=game or row.get('trajectoryHalf')!=half or not runner or runner==batter
+                    or row.get('placementRule')!='https://baseballontology.org/data/rule/2026/extra-inning-placement'
+                    or row.get('placementBaseCode')!='2B'):
+                reasons.append('UNSUPPORTED_METRIC_PLACEMENT');continue
+            if runner in starts and starts[runner]!=2:reasons.append('CONFLICTING_START_OCCUPANCY')
+            starts[runner]=2
+            evidence.update([history,*(row[f] for f in fields if f!='placementBaseCode')])
         if len(set(starts.values()))!=len(starts):reasons.append('CONFLICTING_START_OCCUPANCY')
         resolutions=defaultdict(list)
         for row in movements[pa]:resolutions[row['resolution']].append(row)
@@ -3349,6 +3481,7 @@ def game_products(rows, graph, *, batting_admission=None, scoring_run_admission=
     """Pure calculation over normalized evidence and already validated inputs."""
     selected = set(metric_ids) if metric_ids is not None else {e['id'] for e in catalog()['metrics']}
     defense = defensive_game_inputs(rows, graph=graph, admission=defensive_admission or {}) if selected & {'resolution-depth','paq-2.1'} else None
+    recorded_defense = recorded_defensive_game_inputs(rows,graph=graph,admission=defensive_admission or {}) if selected & RECORDED_DEFENSE_METRICS else None
     contribution_inputs = contribution_game_inputs(rows, graph=graph, batting_admission=batting_admission or {},
         runner_resolution_admission=runner_resolution_admission or {}, runner_boundary_admission=runner_boundary_admission or {},
         player_admission=player_admission) if selected & {'tfs','paq-2.1'} else None
@@ -3362,6 +3495,7 @@ def game_products(rows, graph, *, batting_admission=None, scoring_run_admission=
         if entry['id'] not in selected: continue
         result = live_result(entry['id'], rows, graph_count=1, _evaluation=evaluation)
         if entry['id'] == 'resolution-depth': result['defensiveInputs'] = defense
+        if entry['id'] == 'recorded-defensive-acts': result['recordedDefensiveInputs'] = recorded_defense
         if entry['id'] == 'paq-2.1': result['paq21Inputs'] = joined_paq21
         if entry['id'] == 'tfs': result['contributionInputs'] = contribution_inputs
         if entry['id'] == 'recovery-quality': result['recoveryInputs'] = recovery_inputs
@@ -3450,14 +3584,22 @@ def query_sql(connection, request, scope, *, _use_blocks=True):
         'SELECT graph_iri FROM game_dimension WHERE game_set=? AND official_date BETWEEN ? AND ? ORDER BY graph_iri', parameters)]
     rows = _blocks.read_scope(_block_api(),connection,graphs) if _use_blocks else []
     admissions, run_admissions, resolution_admissions = {}, {}, {}
-    contribution_inputs=[];defensive_inputs=[]
+    contribution_inputs=[];defensive_inputs=[];recorded_defensive_inputs=[]
     retained_inputs={}
     if _use_blocks:
         families=set()
         if set(metric_ids) & {'resolution-depth','defender-breadth'}:families.add('defense')
+        if set(metric_ids) & RECORDED_DEFENSE_METRICS:families.add('recorded-defense')
         if set(metric_ids) & CONTRIBUTION_INPUT_METRICS:families.add('contribution')
         retained_inputs={family:_blocks.read_inputs(_block_api(),connection,family,graphs) for family in families}
     for graph in graphs:
+        if set(metric_ids) & RECORDED_DEFENSE_METRICS:
+            recorded=(retained_inputs['recorded-defense'][graph] if _use_blocks else
+                      read_results(connection,graph,'recorded-defensive-acts')[0]['recordedDefensiveInputs'])
+            record=connection.execute('SELECT proof_json,proof_sha256 FROM metric_suite_defensive_admission WHERE graph_iri=?',(graph,)).fetchone()
+            if record and _hash(record[0])!=record[1]:raise EvidenceError('Metric SQL defensive admission checksum mismatch')
+            proof=json.loads(record[0]) if record else {}
+            recorded_defensive_inputs.append(recorded if recorded_defensive_admission(proof) else dict(recorded,inventoryVerified=False))
         if not _use_blocks:
             for metric_id in metric_ids:
                 if len(read_results(connection, graph, metric_id)) != 1:
@@ -3520,6 +3662,11 @@ def query_sql(connection, request, scope, *, _use_blocks=True):
     qualification = batting_qualification(rows, graphs=graphs, admissions=admissions,
         date_scope=scope, selected_games_complete=schedule['complete'])
     for metric in result.get('metrics', [result.get('metric')]):
+        if metric['metricId'] in RECORDED_DEFENSE_METRICS:
+            metric.update(recorded_defensive_players(metric['metricId'],recorded_defensive_inputs,rows,
+                graphs=graphs,date_scope=scope,schedule=schedule,
+                roster_admissions={g:[admissions.get(g,{}),run_admissions.get(g,{})] for g in graphs}))
+            metric['coverage']['populationComplete']=metric['playerPopulationComplete']
         if metric['metricId'] in {'resolution-depth','defender-breadth'}:
             metric.update(defensive_players(metric['metricId'],defensive_inputs,rows,
                 graphs=graphs,date_scope=scope,schedule=schedule,

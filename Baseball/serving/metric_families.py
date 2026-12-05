@@ -8,7 +8,8 @@ OFFENSE = frozenset({
 })
 FAMILIES = {
     'offense': OFFENSE,
-    'defense': frozenset({'resolution-depth', 'defender-breadth'}),
+    'defense': frozenset({'resolution-depth', 'defender-breadth',
+                        'recorded-defensive-acts','recorded-defender-breadth'}),
     'combined': frozenset({'paq-2.1'}),
     'other': frozenset({'adjudication-volatility', 'review-dependence-rate', 'role-realization-breadth'}),
 }

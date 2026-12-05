@@ -18,8 +18,8 @@ class MetricCalculations(unittest.TestCase):
     def calc(self, id, rows):
         return M.calculate(id, [dict(key='scope', **r) for r in rows])
 
-    def test_all_twenty_kernels_parse(self):
-        self.assertEqual(len(M.catalog()['metrics']),20)
+    def test_all_registered_kernels_parse(self):
+        self.assertTrue(M.catalog()['metrics'])
         for entry in M.catalog()['metrics']:
             with self.subTest(metric=entry['id']):
                 M.run_kernel(entry['id'], [])

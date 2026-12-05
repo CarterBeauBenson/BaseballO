@@ -22,7 +22,7 @@ class MetricDashboard(unittest.TestCase):
         source = bindings(run_fixture(), [G1])
         rows = M.normalize_bindings(source, [G1])
         expected = M.selected_results({'view':'dashboard'}, rows, graph_count=1)
-        self.assertEqual(len(expected['metrics']), 20)
+        self.assertEqual(len(expected['metrics']), len(M.catalog()['metrics']))
         for result in expected['metrics']:
             self.assertEqual(result, M.live_result(result['metricId'], rows, graph_count=1))
         depth = next(r for r in expected['metrics'] if r['metricId']=='run-construction-depth')
@@ -50,9 +50,9 @@ class MetricDashboard(unittest.TestCase):
         for request in ({}, {'view':'other'}, {'view':'dashboard','metricId':'tfs'}, {'metricId':'fake'}):
             with self.assertRaises(M.EvidenceError): M.requested_metric_ids(request)
 
-    def test_empty_selection_keeps_twenty_unavailable_scores(self):
+    def test_empty_selection_keeps_every_registered_score_unavailable(self):
         results = M.selected_results({'view':'dashboard'}, [], graph_count=0)['metrics']
-        self.assertEqual(len(results), 20)
+        self.assertEqual(len(results), len(M.catalog()['metrics']))
         self.assertTrue(all(r['value'] is None and r['coverage']['games']==0 for r in results))
 
 

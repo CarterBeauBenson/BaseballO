@@ -125,7 +125,7 @@ def choose(families, published, attempts, notification, requested, force, *, rep
     return min(ready,key=lambda f:(attempts.get(f,{}).get('attemptedAtUtc',''),list(families).index(f))) if ready else None
 
 
-def retained_rows(d, db, graph, promotion, dimension, query_sha, calculation):
+def retained_rows(d, db, graph, promotion, dimension, query_sha, calculation, *, family=None):
     m=d.METRICS
     saved=db.execute('SELECT rdf_sha256,query_sha256,row_count FROM dashboard_evidence_checkpoint WHERE graph_iri=?',(graph,)).fetchone()
     if saved is None:
@@ -138,20 +138,31 @@ def retained_rows(d, db, graph, promotion, dimension, query_sha, calculation):
             row=db.execute(f'SELECT proof_json,proof_sha256 FROM {table} WHERE graph_iri=?',(graph,)).fetchone()
             if row is None:return None
             previous[name]=m._blocks.decode(m._block_api(),*row)
-        # These recent versions changed only the progress reducer. Older
-        # versions may have used a different query; let the query cache decide
-        # their reuse instead of assigning new extraction provenance to them.
-        versions={calculation,*d.ISOLATED_PROGRESS_CALCULATIONS}
+        # Without a query checkpoint, only the current complete input identity
+        # establishes this extraction. Older calculation versions predate the
+        # C4 query extension; let the query cache decide their reuse instead of
+        # assigning new extraction provenance to their bindings.
+        versions={calculation}
         if not legacy or not any(legacy[0]==d.input_identity(promotion,dimension,previous,v,legacy=old)
                                 for v in versions for old in (False,True)):return None
         saved=(promotion['authoritativeRdfSha256'],query_sha,json.loads(legacy[1])['evidenceRows'])
     if saved[0]!=promotion['authoritativeRdfSha256']:return None
     prior=saved[1]!=query_sha
-    if prior and saved[1]!=d.digest(m.evidence_query([graph],prior_empty_game=True)):return None
+    prior_empty_game=False
+    if prior:
+        variants=[(True,False)]
+        # Placement anchors feed offense/combined only. The independent
+        # families can retain their unchanged graph bindings under the exact
+        # previous query, without claiming the new placement inventory exists.
+        if family in {'defense','other'}:variants.extend([(False,True),(True,True)])
+        matched=next(((empty,placement) for empty,placement in variants if saved[1]==d.digest(
+            m.evidence_query([graph],prior_empty_game=empty,prior_placement=placement))),None)
+        if matched is None:return None
+        prior_empty_game=matched[0]
     rows=[m._blocks.decode(m._block_api(),text,sha) for text,sha in db.execute(
         'SELECT binding_json,binding_sha256 FROM metric_suite_evidence WHERE graph_iri=?',(graph,))]
     if len(rows)!=saved[2]:raise m.EvidenceError('Retained dashboard evidence is incomplete')
-    if prior:
+    if prior_empty_game:
         # EG6 changes only substituted contact attribution, interference awards
         # and sacrifice-fly compound classification. Ordinary single-batter
         # turns use the unchanged bindings. Keep their original query provenance.
@@ -313,7 +324,7 @@ def build(d, args, state, serving, work):
                 expected[graph]=identity
                 query=m.evidence_query([graph]);query_sha=d.digest(query)
                 if saved.get(graph)!=identity:
-                    rows=retained_rows(d,db,graph,promotion,values,query_sha,calculation)
+                    rows=retained_rows(d,db,graph,promotion,values,query_sha,calculation,family=family)
                     replace_evidence=rows is None
                     if rows is None:
                         bindings=d.query_game_snapshot(state,promotion,lambda:cache.query(endpoint=args.endpoint,query=query,

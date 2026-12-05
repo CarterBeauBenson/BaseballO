@@ -14,7 +14,8 @@ CONTRIBUTION = {'tfs','rally-kill-rate','rally-kill-severity','opportunity-erosi
 PROGRESS = {'offensive-reach','hidden-help-rate','empty-game-rate','contribution-path-diversity'}
 RUNS = {'run-construction-depth','run-construction-breadth'}
 DEFENSE = {'resolution-depth','defender-breadth'}
-PREPARED = CONTRIBUTION | PROGRESS | RUNS | DEFENSE | {'empty-game-damage'}
+RECORDED_DEFENSE = {'recorded-defensive-acts','recorded-defender-breadth'}
+PREPARED = CONTRIBUTION | PROGRESS | RUNS | DEFENSE | RECORDED_DEFENSE | {'empty-game-damage'}
 REFERENCES = {'paq-2','paq-a','paq-2.1','recovery-quality'}
 PREVIOUS_VERSION = '4890951c9161d99efdbf52c5364c4ca08bbd4f9cd3e2853127846a728ae1282d'
 PREVIOUS_INDIVIDUAL_VERSION = '38deead69127b00c2383239c1c8abb172ec3b29d1f3ea4e4fbde652cb7d61617'
@@ -57,6 +58,11 @@ def initialize(db):
         PRIMARY KEY(graph_iri,player,metric_id));
       CREATE INDEX IF NOT EXISTS dashboard_player_metric_selection
         ON dashboard_player_metric(metric_id,graph_iri,player);
+      CREATE TABLE IF NOT EXISTS dashboard_defensive_contact_coverage (
+        graph_iri TEXT PRIMARY KEY REFERENCES game_dimension(graph_iri),
+        total_contacts INTEGER NOT NULL, recorded_contacts INTEGER NOT NULL,
+        unrecorded_contacts INTEGER NOT NULL, defective_contacts INTEGER NOT NULL,
+        CHECK(total_contacts=recorded_contacts+unrecorded_contacts+defective_contacts));
     ''')
 
 
@@ -687,6 +693,13 @@ def project(m, *, graph, scope, rows, proofs, inputs, runs, run_people, metric_i
             player_admissions={graph:individual})
         defensive[metric]=(result.get('playerPopulationComplete') is True,
                            {p['player']:p['aggregate'] for p in result.get('playerResults',[])})
+    recorded_defensive={}
+    for metric in RECORDED_DEFENSE & selected:
+        result=m.recorded_defensive_players(metric,[inputs.get('recorded-defense',{})],rows,
+            graphs=[graph],date_scope=scope,schedule={'complete':True},
+            roster_admissions={graph:[proofs['batting'],proofs['run']]},player_admissions={graph:individual})
+        recorded_defensive[metric]=(result['unboundedDefect'],set(result['withheldPlayers']),
+            {p['player']:p['aggregate'] for p in result.get('playerResults',[])})
     records=[];participation=[]
     for player,teams in sorted(roster.items()):
         person=people.get(player);pa_count=person['plateAppearances'] if person else None
@@ -719,6 +732,10 @@ def project(m, *, graph, scope, rows, proofs, inputs, runs, run_people, metric_i
             elif metric in DEFENSE:
                 complete,values=defensive[metric]
                 aggregate=values.get(player,zero());reason='DEFENSIVE_POPULATION'
+            elif metric in RECORDED_DEFENSE:
+                unbounded,blocked,values=recorded_defensive[metric]
+                complete=not unbounded and player not in blocked
+                aggregate=values.get(player,zero());reason='RECORDED_DEFENSIVE_INVENTORY'
             elif metric=='empty-game-rate':
                 complete=empty_eligible is False or (empty_eligible is True and empty_known)
                 aggregate=dict(kind='count',count=int(empty_eligible is True and player not in positive),
@@ -906,7 +923,9 @@ def prepare(m, db, checkpoint=None, player_admissions=None, metric_ids=None, *, 
             row=db.execute(f'SELECT proof_json,proof_sha256 FROM {table} WHERE graph_iri=?',(graph,)).fetchone()
             proofs[kind]=m._blocks.decode(m._block_api(),*row) if row else {}
         proofs['players']=individual
-        input_families=('contribution','progress','defense') if metric_ids is None or DEFENSE & set(metric_ids) else ('contribution','progress')
+        input_families=['contribution','progress']
+        if metric_ids is None or DEFENSE & set(metric_ids):input_families.append('defense')
+        if metric_ids is None or RECORDED_DEFENSE & set(metric_ids):input_families.append('recorded-defense')
         inputs={f:m._blocks.read_inputs(m._block_api(),db,f,[graph])[graph] for f in input_families}
         resolved={p['plateAppearance'] for p in (individual.get('paResolutions') or {}).get('plateAppearances',[]) if p['status']=='admitted'}
         empty_resolved=resolved | {p['plateAppearance'] for p in
@@ -966,6 +985,10 @@ def prepare(m, db, checkpoint=None, player_admissions=None, metric_ids=None, *, 
         people,records=project(m,graph=graph,scope=dict(gameSet=game_set,startDate=day,endDate=day),
             rows=rows,proofs=proofs,inputs=inputs,runs=runs,run_people=run_people,metric_ids=metric_ids)
         with db:
+            if 'recorded-defense' in inputs:
+                coverage=inputs['recorded-defense']['recordedContactCoverage']
+                db.execute('INSERT OR REPLACE INTO dashboard_defensive_contact_coverage VALUES (?,?,?,?,?)',
+                    (graph,*(coverage[key] for key in m.RECORDED_CONTACT_FIELDS)))
             db.execute('DELETE FROM dashboard_player_admission WHERE graph_iri=?',(graph,))
             if individual:db.execute('INSERT INTO dashboard_player_admission VALUES (?,?,?)',(graph,individual_text,proof_sha))
             db.execute('DELETE FROM dashboard_player_game WHERE graph_iri=?',(graph,))
@@ -1020,7 +1043,24 @@ def prepare_family(m, db, family, metric_ids, player_admissions, checkpoint=None
                 values={p['player']:p['aggregate'] for p in result.get('playerResults',[])}
                 records.extend((graph,p,metric,int(complete),m._json(values.get(p,zero())),
                     None if complete else 'DEFENSIVE_POPULATION') for p in sorted(roster))
+            if RECORDED_DEFENSE & set(metric_ids):
+                recorded=m._blocks.read_inputs(m._block_api(),db,'recorded-defense',[graph])[graph]
+                for metric in sorted(RECORDED_DEFENSE & set(metric_ids)):
+                    result=m.recorded_defensive_players(metric,[recorded],rows,graphs=[graph],
+                        date_scope=dict(gameSet=game_set,startDate=day,endDate=day),schedule={'complete':True},
+                        roster_admissions={graph:[proofs['batting'],proofs['run']]},
+                        player_admissions={graph:player_admissions.get(graph) or {}})
+                    values={p['player']:p['aggregate'] for p in result.get('playerResults',[])}
+                    blocked=set(result['withheldPlayers'])
+                    for player in sorted(roster):
+                        complete=roster_ok and not result['unboundedDefect'] and player not in blocked
+                        records.append((graph,player,metric,int(complete),m._json(values.get(player,zero())),
+                            None if complete else 'RECORDED_DEFENSIVE_INVENTORY'))
         with db:
+            if family=='defense' and RECORDED_DEFENSE & set(metric_ids):
+                coverage=recorded['recordedContactCoverage']
+                db.execute('INSERT OR REPLACE INTO dashboard_defensive_contact_coverage VALUES (?,?,?,?,?)',
+                    (graph,*(coverage[key] for key in m.RECORDED_CONTACT_FIELDS)))
             db.execute('DELETE FROM dashboard_family_player_game WHERE family=? AND graph_iri=?',(family,graph))
             db.executemany('INSERT INTO dashboard_family_player_game VALUES (?,?,?,?,?,?)',
                 [(family,graph,p,next(iter(teams)),None,int(roster_ok)) for p,teams in sorted(roster.items())])

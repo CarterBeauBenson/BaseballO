@@ -98,7 +98,7 @@ class DashboardMaterializer(unittest.TestCase):
         reader = D.SOURCE._reader; original = reader.load_object
         with patch.object(reader,'load_object',side_effect=lambda p: original(p) if p==reader.CONTRACT else (_ for _ in ()).throw(AssertionError('report dependency'))):
             result = reader.query(self.args,dict(route='metric-suite',view='dashboard',gameSet='regular_season',dateScope={'preset':'one_day'}))
-        self.assertEqual(len(result['metrics']),20)  # Includes the catalog's retained legacy metric.
+        self.assertEqual(len(result['metrics']),22)  # Includes strict defense and the retained legacy metric.
         self.assertEqual(result['serving']['publication'],'dashboard')
         self.assertEqual(result['display']['source'],'prepared-sql-player-labels')
         self.assertEqual(result['display']['labels'], [])  # No returned players in this withheld fixture.

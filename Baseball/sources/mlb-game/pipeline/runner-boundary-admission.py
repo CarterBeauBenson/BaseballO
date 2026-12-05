@@ -6,6 +6,7 @@ provenance and calculates from promoted RDF, never from this source census.
 from __future__ import annotations
 
 import argparse
+import ast
 import importlib.util
 import json
 from pathlib import Path
@@ -20,12 +21,55 @@ spec.loader.exec_module(B)
 SHAPE = HERE.parent/'shacl/runner-boundary-admission.ttl'
 CONTEXT_PATH = ROOT/'scripts/pipeline/prepare-rml-context.py'
 CONTEXT = B.module(CONTEXT_PATH, 'boundary_source_context')
+C4_DECISION = 'archive/design-records/metric-placement-boundary-anchor/review.json'
 
 
-def fingerprint():
+def fingerprint(*, census_sha=None):
     paths = [Path(__file__), SHAPE, CONTEXT_PATH, HERE/'batting-admission.py',
              HERE/'reconcile-metric-source.py', ROOT/'scripts/pipeline/validate-shacl.py']
-    return B.sha('\n'.join(p.relative_to(ROOT).as_posix()+':'+B.sha(p.read_bytes()) for p in paths).encode())
+    return B.sha('\n'.join(p.relative_to(ROOT).as_posix()+':'+
+        (census_sha if census_sha and p==Path(__file__) else B.sha(p.read_bytes())) for p in paths).encode())
+
+
+def previous_fingerprints():
+    # C4 consumes the retained, already reconciled physical-boundary census;
+    # only its PA metric projection and graph check expand. Other dependencies
+    # and this implementation's non-fingerprint source must remain exact.
+    text=Path(__file__).read_text(encoding='utf-8');tree=ast.parse(text)
+    nodes=[node for node in tree.body if not isinstance(node,(ast.FunctionDef,ast.AsyncFunctionDef))
+        or node.name not in {'fingerprint','previous_fingerprints'}]
+    if B.sha('\n'.join(ast.get_source_segment(text,node) for node in nodes).encode())!='bd006440e1c81059e7d20a2b7b4d1036c0a438247065e61e05a2956534a26136':return ()
+    return (fingerprint(census_sha='439049c462681df3886f2124776d21331eb09f936eb237218112498c281a25eb'),)
+
+
+def metric_placement_boundaries(source):
+    """C4 selects only retained C3 placement-unknown PA/history pairs.
+
+    C1's owning reconciler established entry order and complete event coverage.
+    The boundary census already carries that exact administrative anchor until
+    an actual episode or replacement. No PA index becomes a temporal claim.
+    This projection does not mutate or relabel its original source evidence.
+    """
+    candidates={}
+    for whole in source.get('histories',[]):
+        entry=whole.get('entryWitness') or {}
+        if (whole.get('placement') and entry.get('form')=='placement'
+                and entry.get('anchor')==whole.get('entryAnchor')):
+            candidates.setdefault(whole['entryAnchor'],[]).append(whole)
+    result={}
+    boundaries={b['pa'] for b in source.get('boundaries',[])}
+    for issue in source.get('issues',[]):
+        detail=issue.get('detail',{});anchor=detail.get('anchor');whole=candidates.get(anchor,[])
+        pa=source['game']+'/plate-appearance/'+str(detail.get('atBatIndex'))
+        if (issue.get('code')!='UNSUPPORTED_PA_START_BOUNDARY'
+                or detail.get('code')!='C3_ADMINISTRATIVE_BASE_BOUNDARY'
+                or pa not in boundaries or len(whole)!=1):continue
+        whole=whole[0];termination=whole.get('terminationWitness') or {}
+        if (termination.get('form')=='replacement'
+                and str(termination.get('atBatIndex'))==str(detail.get('atBatIndex'))):continue
+        row=dict(history=source['game']+'/runner-trajectory/'+whole['lifetimeKey'],anchor=anchor)
+        if row not in result.setdefault(pa,[]):result[pa].append(row)
+    return result
 
 
 def census(raw, game_pk):
@@ -144,6 +188,23 @@ def shape_text(source):
         half=source['game']+'/inning/'+whole['inning']+'/'+whole['half']
         player=B.BASE+'data/player/'+whole['runnerId']
         wholes.append('|'.join((iri,player,half)))
+        pattern=f"""{B.iri(iri)} a obo:BFO_0000015 ; obo:BFO_0000057 {B.iri(player)} ;
+obo:BFO_0000132 {B.iri(half)} ; obo:BFO_0000199 ?interval .
+{B.iri(half)} a base:HalfInning ; obo:BFO_0000132/obo:BFO_0000132 $this .
+?interval a obo:BFO_0000038 ."""
+        missing.append('{ FILTER NOT EXISTS { '+pattern+' } }')
+        placement=whole.get('placement')
+        if placement:
+            judgment,decision,rule,base=(B.iri(placement[k]) for k in
+                ('judgmentIri','decisionIri','ruleIri','baseIri'))
+            memberships.append('|'.join((iri,placement['judgmentIri'])))
+            pattern=f"""{B.iri(iri)} obo:BFO_0000117 {judgment} .
+{judgment} a base:BaseballAdjudicationAct ; cco:ont00001921 {rule} ; cco:ont00001986 {decision} .
+{rule} a base:BaseballRule .
+{decision} a base:BaseballDecisionICE ; cco:ont00001808 {B.iri(iri)}, {B.iri(player)}, {base} .
+{B.iri(player)} a cco:ont00001262 . {base} a base:Base .
+?baseIdentifier a cco:ont00000649 ; cco:ont00001916 {base} ; cco:ont00001765 "2B" ."""
+            missing.append('{ FILTER NOT EXISTS { '+pattern+' } }')
         for episode in whole['episodes']:
             member=source['game']+'/runner-episode/'+episode['atBatIndex']+'/'+episode['runnerIndex']
             memberships.append('|'.join((iri,member)))

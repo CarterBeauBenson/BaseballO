@@ -5,7 +5,7 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { createBaseballServer } from '../server.mjs';
 import { metricCatalog, validateMetricRequest, validateDashboardRequest, compileMetricEvidenceQuery, metricDisplayTargets, compileMetricDisplayQuery, normalizeMetricDisplayLabels, labelMetricPlayers, automaticMinimumBattingGames, automaticMinimumObservations, playerLeaderboard, playerSummaryValue, publicMetricResult, dashboardMetricResult, dashboardReadiness } from '../query-builder/metric-suite-query-builder.js';
-import { displayFraction, resultHeadline, movementEvidenceLabel, consequencePresentation, runMetricPresentation, formatMetricValue, resultPresentation, resultDateLabel, selectionFromUrl, displayPlayer, exampleAnswer, dashboardSummary, matchesMetric, metricRanking, dashboardLoadStatus, dashboardCoverageLabel, metricCardPresentation, metricVisible, resultScopeLabel, unresolvedRunRows } from '../metrics.js';
+import { displayFraction, resultHeadline, movementEvidenceLabel, consequencePresentation, runMetricPresentation, formatMetricValue, resultPresentation, resultDateLabel, selectionFromUrl, displayPlayer, exampleAnswer, dashboardSummary, matchesMetric, metricRanking, dashboardLoadStatus, dashboardCoverageLabel, metricCardPresentation, metricVisible, resultScopeLabel, unresolvedRunRows, recordedContactCoverageLabel } from '../metrics.js';
 import { freshnessLabel } from '../metrics.js';
 
 test('independent family freshness survives presentation and distinguishes retained results', () => {
@@ -357,6 +357,67 @@ test('review mechanisms qualify and rank separately, including the same affected
   assert.equal(unknown.status,'unavailable');
 });
 
+test('recorded defense keeps the participating-play minimum and discloses contact coverage', async () => {
+  assert.deepEqual([1,7,162].map(g=>automaticMinimumObservations('recorded-defensive-play',g)),[3,3,17]);
+  const catalog=await metricCatalog();
+  for (const id of ['recorded-defensive-acts','recorded-defender-breadth']) {
+    const metric=catalog.metrics.find(row=>row.id===id);
+    const score=count=>playerScore(count,3,{metricId:id,plateAppearances:0,battingGames:0,teamGames:162,
+      aggregate:{kind:'mean',count,sum:{numerator:String(count*3),denominator:'1'}}});
+    const result={metricId:id,status:'available',playerPopulationComplete:true,playerResults:[score(17),score(16)],
+      recordedContactCoverage:{totalContacts:85,recordedContacts:29,unrecordedContacts:56,defectiveContacts:0}};
+    result.leaderboard=playerLeaderboard(result,metric,leaderboardScope);
+    assert.equal(result.leaderboard.rows.length,1); assert.equal(result.leaderboard.belowMinimum,1);
+    const row=result.leaderboard.rows[0];
+    assert.equal(row.minimumObservations,17); assert.equal(row.minimumBattingGames,null);
+    assert.equal(row.observationCount,17); assert.match(row.qualificationLabel,/17 recorded defensive plays/);
+    assert.deepEqual(row.value,{numerator:'3',denominator:'1'});
+    const ranking=metricRanking({metric:result},metric);
+    assert.equal(ranking.observationCoverage,'Recorded acts in 29 of 85 contact plays; 56 without recorded acts; 0 awaiting evidence repair.');
+    assert.match(ranking.observationNote,/Recorded plays only/);
+    assert.deepEqual(dashboardMetricResult(result).recordedContactCoverage,result.recordedContactCoverage);
+    assert.equal(playerLeaderboard({...result,playerResults:[]},metric,leaderboardScope).rows.length,0);
+  }
+  assert.equal(recordedContactCoverageLabel(undefined),'');
+  assert.equal(recordedContactCoverageLabel({totalContacts:85}),'');
+});
+
+test('strict defensive products remain separately queryable while old publications keep nineteen public cards', async () => {
+  const catalog=await metricCatalog(), recorded=new Set(['recorded-defensive-acts','recorded-defender-breadth']);
+  const metric=id=>({metricId:id,status:'available',playerPopulationComplete:true,
+    playerResults:[playerScore(1,3,{metricId:id,plateAppearances:0,battingGames:0,
+      aggregate:{kind:'mean',count:3,sum:{numerator:'9',denominator:'1'}}})]});
+  const oldMetrics=[...catalog.metrics.filter(row=>!recorded.has(row.id)).map(row=>({metricId:row.id,status:'unavailable',gaps:['COMPLETE_PLAYER_SCORES']})),
+    metric('resolution-depth'),metric('defender-breadth')];
+  let graphRequests=0;
+  await withServer({fetchImpl:async()=>{graphRequests++;throw Error('No graph requests');},servingExecutor:async input=>{
+    if (recorded.has(input.metricId)) throw Error('Old immutable reader does not know this metric');
+    return {execution:'materialized-sql',dateScope:leaderboardScope,graphCount:7,
+      ...(input.view==='dashboard'?{metrics:oldMetrics}:{metric:metric(input.metricId)})};
+  }},async url=>{
+    const overview=await (await fetch(url+'/api/metrics/dashboard',{method:'POST',body:'{}'})).json();
+    assert.equal(overview.metrics.length,19);
+    assert.ok(!overview.metrics.some(row=>['resolution-depth','defender-breadth'].includes(row.metricId)));
+    for (const id of recorded) {
+      const row=overview.metrics.find(metric=>metric.metricId===id);
+      assert.equal(row.status,'unavailable'); assert.equal(row.value,null);
+      assert.deepEqual(row.gaps,['FAMILY_PUBLICATION_PENDING']);
+      assert.equal(row.leaderboard.rows.length,0); assert.equal(row.leaderboard.populationComplete,false);
+      assert.equal(metricCardPresentation({graphCount:7,metric:row},{id}).headline,'Waiting for prepared results');
+      const response=await fetch(url+'/api/metrics/query',{method:'POST',body:JSON.stringify({metricId:id})});
+      assert.equal(response.status,503); assert.match((await response.json()).error,/not yet available from the prepared publication/);
+    }
+    for (const id of ['resolution-depth','defender-breadth']) {
+      const response=await fetch(url+'/api/metrics/query',{method:'POST',body:JSON.stringify({metricId:id})});
+      assert.equal(response.status,200);
+      const detail=await response.json();
+      assert.equal(detail.metric.metricId,id); assert.equal(detail.metric.leaderboard.rows.length,1);
+      assert.deepEqual(detail.metric.leaderboard.rows[0].value,{numerator:'3',denominator:'1'});
+    }
+    assert.equal(graphRequests,0);
+  });
+});
+
 test('dashboard applies qualification server-side to trusted player aggregates', async () => {
   await withServer({ servingExecutor: async () => ({ execution: 'materialized-sql', dateScope: leaderboardScope,
     metrics: [{ metricId: 'tfs', playerPopulationComplete: true, playerResults: [
@@ -380,14 +441,27 @@ async function withServer(options, work) {
   finally { server.closeAllConnections(); await new Promise(resolve => server.close(resolve)); }
 }
 
-test('nineteen public metrics expose definitions while role breadth stays in the backend', async () => {
+test('nineteen public metrics replace strict defense with separately identified recorded products', async () => {
   const catalog = await metricCatalog();
   assert.equal(catalog.metrics.length, 19);
   assert.ok(!catalog.metrics.some(metric => metric.id === 'role-realization-breadth'));
   assert.throws(() => validateMetricRequest({metricId:'role-realization-breadth'}, catalog), /Unknown metric/);
   const backend = JSON.parse(await readFile(new URL('../../sparql/metrics/metric-catalog.json', import.meta.url), 'utf8'));
-  assert.equal(backend.metrics.length,20);
+  assert.equal(backend.metrics.length,catalog.metrics.length+3);
   assert.ok(backend.metrics.some(metric => metric.id === 'role-realization-breadth'));
+  for (const id of ['resolution-depth','defender-breadth']) {
+    assert.ok(!catalog.metrics.some(metric=>metric.id===id));
+    assert.ok(backend.metrics.some(metric=>metric.id===id));
+    assert.equal(validateMetricRequest({metricId:id},await metricCatalog({includeStrictDefense:true})).metricId,id);
+  }
+  for (const id of ['recorded-defensive-acts','recorded-defender-breadth']) {
+    const metric=catalog.metrics.find(metric=>metric.id===id);
+    assert.equal(metric.semanticMode,'recorded-observation-population');
+    assert.deepEqual(metric.requires,['RECORDED_DEFENSIVE_ACTS']);
+    assert.match(metric.presentation.observationNote,/not a measure of defensive skill/);
+  }
+  assert.ok(backend.metrics.find(metric=>metric.id==='paq-2.1').requires.includes('DEFENSIVE_ACTS'));
+  assert.ok(!backend.metrics.find(metric=>metric.id==='paq-2.1').requires.includes('RECORDED_DEFENSIVE_ACTS'));
   const ids = new Set(catalog.gapRegister.gaps.map(g => g.id));
   for (const metric of catalog.metrics) {
     assert.ok(metric.userDefinition); assert.ok(metric.version);
@@ -426,7 +500,8 @@ test('worked examples cover every metric and match independently specified kerne
   const examples = JSON.parse(await readFile(new URL('../metric-examples.json', import.meta.url), 'utf8'));
   const catalog = await metricCatalog();
   assert.ok(catalog.metrics.every(metric => examples.metrics[metric.id]));
-  assert.equal(Object.keys(examples.metrics).length,20,'Backend examples retain every calculation');
+  const backend = JSON.parse(await readFile(new URL('../../sparql/metrics/metric-catalog.json', import.meta.url), 'utf8'));
+  assert.equal(Object.keys(examples.metrics).length,backend.metrics.length,'Backend examples retain every calculation');
   for (const metric of catalog.metrics) for (const item of examples.metrics[metric.id].cases) {
     assert.ok(item.explanation && item.equation);
     assert.match(exampleAnswer(item.result, metric.unit), /^Example result:/);
@@ -446,6 +521,10 @@ test('illustrations are served as a separate static artifact, without reading ga
     assert.equal(payload.artifactType, 'baseballo-illustrative-metric-examples');
     assert.equal(Object.keys(payload.metrics).length,19);
     assert.equal(payload.metrics['role-realization-breadth'],undefined);
+    assert.equal(payload.metrics['resolution-depth'],undefined);
+    assert.equal(payload.metrics['defender-breadth'],undefined);
+    assert.equal(payload.metrics['recorded-defensive-acts'].cases[0].result.value.numerator,'3');
+    assert.equal(payload.metrics['recorded-defender-breadth'].cases[0].result.value.numerator,'2');
     assert.deepEqual(payload.metrics['empty-game-rate'].cases[0].result.value,{numerator:'1',denominator:'1'});
     assert.doesNotMatch(payload.metrics['empty-game-rate'].formula, /\//);
     assert.match(payload.notice, /not results from the selected games/);
@@ -908,7 +987,10 @@ test('SQL dashboard responses hide backend roles and retain the input evidence u
   await withServer({servingExecutor:async()=>backend},async url=>{
     const response=await fetch(url+'/api/metrics/dashboard',{method:'POST',body:'{}'});
     assert.equal(response.status,200);
-    assert.deepEqual((await response.json()).metrics.map(metric=>metric.metricId),['tfs']);
+    const metrics=(await response.json()).metrics;
+    assert.equal(metrics.length,19);
+    assert.ok(!metrics.some(metric=>metric.metricId==='role-realization-breadth'));
+    assert.ok(metrics.filter(metric=>metric.metricId!=='tfs').every(metric=>metric.gaps.includes('FAMILY_PUBLICATION_PENDING')));
     assert.equal(backend.metrics.length,2);
   });
 });

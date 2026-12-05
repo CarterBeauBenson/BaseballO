@@ -41,6 +41,8 @@ export function resultPresentation(payload, metric) {
   const consequences = result.consequences?.length ?? result.detailSummary?.consequences?.count ?? 0;
   if ((coverage.games ?? payload.graphCount) === 0) return { state: 'empty', badge: 'No games selected',
     headline: 'No games in this date range', message: 'Choose dates within the loaded range shown below.' };
+  if (result.gaps?.includes('FAMILY_PUBLICATION_PENDING')) return {state:'unavailable',badge:'Publication pending',
+    headline:'Waiting for prepared results',message:'This metric is waiting for prepared results for the selected range.'};
   if (result.status === 'available') return { state: 'available', badge: 'Result available',
     headline: resultHeadline(result, metric.unit), message: 'Result ready for the stated evidence population.' };
   if (runs) return { state: 'partial', badge: 'Complete individual run results',
@@ -236,7 +238,8 @@ function gapDetails(gap, affected = false) {
   const detail = node('details');
   detail.append(node('summary', gap.title), node('p', gap.question), node('p', gap.direction));
   const id = node('p', gap.id); id.className = 'gap-id'; detail.append(id);
-  if (affected) detail.append(node('p', 'Used by: ' + catalog.metrics.filter(m => m.requires.includes(gap.id)).map(m => m.label).join(', ')));
+  if (affected) detail.append(node('p', 'Used by: ' + catalog.metrics.filter(m =>
+    m.requires.includes(gap.id) || gap.requiredFor?.includes(m.id)).map(m => m.label).join(', ')));
   return detail;
 }
 
@@ -432,6 +435,13 @@ export function matchesMetric(metric, term, group = 'all') {
   return (group === 'all' || metric.presentation?.group === group) && searchable.includes(term.trim().toLowerCase());
 }
 
+export function recordedContactCoverageLabel(coverage) {
+  if (!coverage || !['totalContacts','recordedContacts','unrecordedContacts','defectiveContacts']
+      .every(key => Number.isSafeInteger(coverage[key]) && coverage[key] >= 0)) return '';
+  return `Recorded acts in ${coverage.recordedContacts} of ${coverage.totalContacts} contact plays; ` +
+    `${coverage.unrecordedContacts} without recorded acts; ${coverage.defectiveContacts} awaiting evidence repair.`;
+}
+
 export function metricRanking(payload, metric) {
   const result = payload?.metrics?.find(row => row.metricId === metric.id) ?? payload?.metric;
   const board = result?.leaderboard;
@@ -440,6 +450,8 @@ export function metricRanking(payload, metric) {
     qualifiedRows:board?.qualifiedRows ?? board?.rows?.length ?? 0,
     groups: board?.groups ?? [],
     coverageMessage: board?.coverageMessage ?? '',
+    observationNote:metric.presentation?.observationNote ?? '',
+    observationCoverage:recordedContactCoverageLabel(result?.recordedContactCoverage),
     scope: board?.summaryKind === 'count' ? 'players' : 'qualified players', order: board?.order ?? '', qualification: board?.qualification?.rule ?? '',
     unit: board?.unit ?? metric.unit, summaryKind: board?.summaryKind ?? (metric.id === 'empty-game-rate' ? 'count' : 'mean'),
     message: !result ? 'Loading player rankings…' : board?.message ?? 'Complete player scores are not yet available for this period.' };
@@ -465,6 +477,8 @@ function rankingPreview(payload, metric) {
     }
     return list;
   }
+  if (ranking.observationNote) list.append(node('small', ranking.observationNote));
+  if (ranking.observationCoverage) list.append(node('small', ranking.observationCoverage));
   if (!ranking.rows.length) {
     list.append(node('span', ranking.message), node('small', ranking.qualification));
     if (ranking.coverageMessage) list.append(node('small', ranking.coverageMessage));
@@ -489,6 +503,8 @@ function rankingPreview(payload, metric) {
 function renderRanking(payload, metric) {
   const ranking = metricRanking(payload, metric), target = byId('metric-ranking');
   target.replaceChildren(); target.hidden = false;
+  if (ranking.observationNote) target.append(node('p', ranking.observationNote));
+  if (ranking.observationCoverage) target.append(node('p', ranking.observationCoverage));
   if (ranking.coverageMessage) target.append(node('p', ranking.coverageMessage));
   if (!ranking.rows.length) {
     target.append(node('h3', 'Player leaderboard'), node('p', ranking.message), node('p', ranking.qualification));
@@ -634,6 +650,7 @@ function showResult(payload) {
     ...(coverage.resolvedReviews !== undefined ? [['Resolved reviews', coverage.resolvedReviews], ['Unresolved reviews', coverage.unresolvedReviews]] : []),
     ...(coverage.supportedRuns !== undefined ? [['Complete scoring histories', coverage.supportedRuns], ['Observed runs without a result', coverage.observedRunsWithoutResult]] : [])]);
   byId('result-evidence').textContent = JSON.stringify({ coverage, components: result.components ?? {}, evidence: result.evidence ?? [],
+    recordedContactCoverage:result.recordedContactCoverage,
     freshness: result.freshness,
     runnerBoundaryStates: result.runnerBoundaryStates,
     implementation: payload.implementationSha256, corpus: payload.corpusFingerprint ?? payload.serving?.corpusFingerprint,

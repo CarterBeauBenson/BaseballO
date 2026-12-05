@@ -1,8 +1,16 @@
 # Nineteen public metrics: current readiness
 
 **The dashboard is not fully populated.** Seventeen public metrics have conditional
-player producers; the two review player integrations remain unfinished. Twenty
-calculation kernels exist, including backend-only Role Realization Breadth.
+player producers; the two review player integrations remain unfinished. Twenty-two
+calculation kernels exist, including the retained strict defensive products and
+backend-only Role Realization Breadth.
+
+D4 was accepted December 5: the public defensive cards now use the separately
+identified **Recorded Defensive Acts** and **Recorded Defenders Involved**
+products. They retain the participating-play minimum and disclose contact
+coverage and sample counts. The strict products and PAQ-2.1 are unchanged.
+Their first recorded-product publication is pending; the dated counts below
+do not claim that either new card is populated.
 
 The [October 12 full RML cross-metric audit](RML-CROSS-METRIC-AUDIT.md) covers
 565 triple maps across all seven source modules and their relationship to the

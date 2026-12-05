@@ -4,6 +4,7 @@ import json
 import unittest
 from datetime import datetime, timezone
 from contextlib import closing
+from types import SimpleNamespace
 from unittest.mock import patch
 
 import test_dashboard_materializer as fixture
@@ -52,7 +53,7 @@ class DashboardFamilies(unittest.TestCase):
             first=self.pointer()['families']['offense']
             result=self.query();metric=next(m for m in result['metrics'] if m['metricId']=='tfs')
             self.assertEqual(metric['playerResults'][0]['value'],D.METRICS.exact(D.METRICS.Fraction(1,4)))
-            self.assertEqual(len(result['metrics']),20)
+            self.assertEqual(len(result['metrics']),22)
             self.args.family='defense'
             failed=D.build(self.args)
             self.assertEqual(failed['status'],'family-failed',failed)
@@ -90,7 +91,7 @@ class DashboardFamilies(unittest.TestCase):
             self.assertEqual(result['status'],'published',result)
         self.assertEqual(set(self.pointer()['families']),{'offense','defense','combined','other'})
         result=self.query()
-        self.assertEqual(len(result['metrics']),20)
+        self.assertEqual(len(result['metrics']),22)
         self.assertFalse(any(m['gaps']==['FAMILY_PUBLICATION_PENDING'] for m in result['metrics']),result)
         # A new offensive publication cannot overwrite the active defense file.
         defense=self.pointer()['families']['defense']
@@ -98,6 +99,28 @@ class DashboardFamilies(unittest.TestCase):
         self.assertEqual(self.pointer()['families']['defense'],defense)
         with closing(sqlite3.connect(self.working())) as db:
             self.assertEqual(db.execute('SELECT COUNT(DISTINCT family) FROM dashboard_family_checkpoint').fetchone()[0],4)
+
+    def test_older_family_reader_retains_known_products_while_new_products_wait(self):
+        D.build(self.args);self.args.family='defense';D.build(self.args)
+        baseline={row['metricId']:row for row in self.query()['metrics']}
+        reader=D.SOURCE._reader;paired=reader.paired_dashboard_reader
+        new_ids={'recorded-defensive-acts','recorded-defender-breadth'}
+        def legacy(state,publication):
+            current=paired(state,publication)
+            if publication.get('family')!='defense':return current
+            catalog=current._metric_suite.catalog()
+            old_metrics=SimpleNamespace(**vars(current._metric_suite))
+            old_metrics.catalog=lambda:dict(catalog,metrics=[row for row in catalog['metrics'] if row['id'] not in new_ids])
+            return SimpleNamespace(**{**vars(current),'_metric_suite':old_metrics})
+        with patch.object(reader,'paired_dashboard_reader',side_effect=legacy):
+            result={row['metricId']:row for row in self.query()['metrics']}
+        self.assertEqual(result['tfs'],baseline['tfs'])
+        self.assertEqual(result['resolution-depth'],baseline['resolution-depth'])
+        for metric in new_ids:
+            self.assertEqual(result[metric]['gaps'],['FAMILY_PUBLICATION_PENDING'])
+            self.assertEqual(result[metric]['freshness']['status'],'pending')
+            self.assertIsNone(result[metric]['value'])
+            self.assertEqual(result[metric]['playerResults'],[])
 
     def test_damaged_family_snapshot_is_republished_from_prepared_work(self):
         D.build(self.args);old=self.pointer()['families']['offense']
@@ -389,6 +412,24 @@ class DashboardFamilies(unittest.TestCase):
                     text=m._json(item);db.execute('INSERT INTO metric_suite_evidence VALUES (?,?,?)',(graph,m._hash(text),text))
                 result=owner.retained_rows(D,db,graph,dict(authoritativeRdfSha256='rdf'),None,current,None)
                 self.assertEqual(result is not None,index==0)
+
+    def test_c4_query_extension_preserves_unaffected_family_answers_and_their_provenance(self):
+        owner=D.module(D.ROOT/'serving/family_build.py','c4_retained_answers')
+        graph=self.graphs[0];m=D.METRICS
+        old=D.digest(m.evidence_query([graph],prior_placement=True))
+        current=D.digest(m.evidence_query([graph]))
+        self.assertNotEqual(old,current)
+        row=dict(kind='batted_play',graph=graph,entity='play',defensiveAct='catch',defensiveAgent='fielder')
+        with closing(sqlite3.connect(':memory:')) as db:
+            db.execute('CREATE TABLE dashboard_evidence_checkpoint (graph_iri,rdf_sha256,query_sha256,row_count)')
+            db.execute('CREATE TABLE metric_suite_evidence (graph_iri,binding_sha256,binding_json)')
+            db.execute('INSERT INTO dashboard_evidence_checkpoint VALUES (?,?,?,?)',(graph,'rdf',old,1))
+            text=m._json(row);db.execute('INSERT INTO metric_suite_evidence VALUES (?,?,?)',(graph,m._hash(text),text))
+            for family in ('defense','other','offense','combined'):
+                result=owner.retained_rows(D,db,graph,dict(authoritativeRdfSha256='rdf'),None,current,None,family=family)
+                self.assertEqual(result,[row] if family in {'defense','other'} else None)
+            self.assertEqual(db.execute('SELECT query_sha256 FROM dashboard_evidence_checkpoint').fetchone(),(old,))
+            self.assertIsNone(owner.retained_rows(D,db,graph,dict(authoritativeRdfSha256='changed'),None,current,None,family='defense'))
 
 
 if __name__=='__main__':unittest.main()

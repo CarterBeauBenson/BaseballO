@@ -117,6 +117,17 @@ def build():
     add('defender-breadth', 'Count distinct defensive agents in the supported resolution structure.',
         'Four acts by two defenders', 'Defender A fields and throws. Defender B catches and tags. Repeated acts by the same player do not add another defender.', 'Distinct defenders {A, B} = 2',
         calc('defender-breadth', [dict(act=r['act'], agent=r['agent']) for r in defense]), 2)
+    recorded = [dict(act='field', agent='A'), dict(act='throw', agent='A'), dict(act='catch', agent='B')]
+    add('recorded-defensive-acts', 'Count distinct verified recorded acts; average play counts over the player\'s recorded participating plays.',
+        'Three recorded actions, with the final touch undocumented',
+        'The recorded sample contains A fielding and throwing, and B catching. The undocumented final touch adds no inferred act. The recorded play value is three; this does not claim that only three actions occurred. A and B each receive this play once in their average.',
+        '3 recorded acts = 3; one participating play for A and one for B',
+        calc('recorded-defensive-acts', recorded), 3)
+    add('recorded-defender-breadth', 'Count distinct verified recorded defenders; average play counts over the player\'s recorded participating plays.',
+        'Three recorded actions by two defenders',
+        'A fields and throws, and B catches. A counts as one recorded defender, not two. Any unrecorded participation remains unknown. A contact with no recorded acts supplies no observed player sample, not a zero score.',
+        'Distinct recorded defenders {A, B} = 2',
+        calc('recorded-defender-breadth', recorded), 2)
     add('run-construction-depth', 'Count distinct state-changing episodes along the scoring runner’s admitted continuous trajectory.',
         'Single, steal, then score on a double', 'Assume complete continuity for the same runner: a single reaches first, a steal reaches second, and a teammate’s double brings the runner home. These are three separate state-changing episodes.', '1 single + 1 steal + 1 scoring advance = 3 episodes',
         calc('run-construction-depth', [dict(episode=e, changesState=True) for e in ['single', 'steal', 'double']]), 3)
@@ -207,7 +218,7 @@ def main():
     if args.check:
         if any(not path.exists() or path.read_bytes() != content for path, content in outputs.items()):
             raise SystemExit('Metric examples are stale; run scripts/generate_metric_examples.py')
-        print('Worked examples for all 20 metrics match their calculations and expected answers.')
+        print(f'Worked examples for all {len(payload["metrics"])} metrics match their calculations and expected answers.')
     else:
         for path, content in outputs.items():
             path.write_bytes(content)

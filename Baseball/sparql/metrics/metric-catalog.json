@@ -490,6 +490,70 @@
       ]
     },
     {
+      "id": "recorded-defensive-acts",
+      "label": "Recorded Defensive Acts",
+      "version": "1.0.0",
+      "grain": "batted_play",
+      "higherIs": "descriptive",
+      "unit": "acts",
+      "userDefinition": "Distinct verified recorded defensive acts in a contact play; each actual recorded agent receives the play once in their selected-range mean. This is a recorded sample, not a complete census of actual acts.",
+      "semanticMode": "recorded-observation-population",
+      "authoritativeQuery": "sparql/serving/metric-kernels/recorded-defensive-acts.rq",
+      "executionMode": "admitted-binding-kernel",
+      "sourceScopeVersion": 1,
+      "completenessProfileVersion": "D4-recorded-inventory-v1",
+      "contributionProfileVersion": "2026-12-05",
+      "requires": [
+        "RECORDED_DEFENSIVE_ACTS"
+      ],
+      "implementationStatus": "implemented",
+      "liveAdapter": "recorded-defensive-players",
+      "referencePopulation": "verified recorded contact plays in the selected range in which the player is an actual recorded agent",
+      "nullableColumns": [],
+      "inputColumns": [
+        "key",
+        "act",
+        "agent"
+      ],
+      "rowIdentity": [
+        "key",
+        "act",
+        "agent"
+      ]
+    },
+    {
+      "id": "recorded-defender-breadth",
+      "label": "Recorded Defenders Involved",
+      "version": "1.0.0",
+      "grain": "batted_play",
+      "higherIs": "descriptive",
+      "unit": "players",
+      "userDefinition": "Distinct verified recorded defensive agents in a contact play; each actual recorded agent receives the play once in their selected-range mean. Unrecorded participation remains unknown.",
+      "semanticMode": "recorded-observation-population",
+      "authoritativeQuery": "sparql/serving/metric-kernels/recorded-defender-breadth.rq",
+      "executionMode": "admitted-binding-kernel",
+      "sourceScopeVersion": 1,
+      "completenessProfileVersion": "D4-recorded-inventory-v1",
+      "contributionProfileVersion": "2026-12-05",
+      "requires": [
+        "RECORDED_DEFENSIVE_ACTS"
+      ],
+      "implementationStatus": "implemented",
+      "liveAdapter": "recorded-defensive-players",
+      "referencePopulation": "verified recorded contact plays in the selected range in which the player is an actual recorded agent",
+      "nullableColumns": [],
+      "inputColumns": [
+        "key",
+        "act",
+        "agent"
+      ],
+      "rowIdentity": [
+        "key",
+        "act",
+        "agent"
+      ]
+    },
+    {
       "id": "run-construction-depth",
       "label": "Run Construction Depth",
       "version": "2.0.0",
