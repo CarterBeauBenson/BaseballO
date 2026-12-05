@@ -125,7 +125,30 @@ def choose(families, published, attempts, notification, requested, force, *, rep
     return min(ready,key=lambda f:(attempts.get(f,{}).get('attemptedAtUtc',''),list(families).index(f))) if ready else None
 
 
-def retained_rows(d, db, graph, promotion, dimension, query_sha, calculation, *, family=None):
+def no_placement_in_admitted_history(d, state, promotion, admissions):
+    """Read the complete B2 inventory already checked by its source owner."""
+    proof=(admissions or {}).get('runner_boundary_admission') or {}
+    if (state is None or proof.get('status')!='admitted' or proof.get('sourceReconciled') is not True
+            or proof.get('graphConforms') is not True or not proof.get('sourceCensusSha256')
+            or proof.get('gamePk')!=promotion.get('gamePk')
+            or proof.get('graph')!=promotion.get('authoritativeGraph')
+            or proof.get('authoritativeRdfSha256')!=promotion.get('authoritativeRdfSha256')):return False
+    evidence=d.ADMISSION_EVIDENCE
+    try:selected=evidence.PLAYER_PARTICIPATION.PA.retained_source(evidence,state,promotion)
+    except (OSError,ValueError):return False
+    if selected is None:return False
+    source,witness=selected
+    # The owner can select a newer withheld census alongside an older admitted
+    # proof. Only that exact admitted census establishes a complete inventory.
+    return (witness.get('sha256')==proof['sourceCensusSha256']
+        and source.get('sourceSha256')==proof.get('sourceSha256')
+        and source.get('gamePk')==promotion['gamePk'] and source.get('status')=='reconciled'
+        and source.get('issues')==[] and isinstance(source.get('histories'),list)
+        and all(isinstance(history,dict) and not history.get('placement') for history in source['histories']))
+
+
+def retained_rows(d, db, graph, promotion, dimension, query_sha, calculation, *, family=None,
+                  state=None, admissions=None):
     m=d.METRICS
     saved=db.execute('SELECT rdf_sha256,query_sha256,row_count FROM dashboard_evidence_checkpoint WHERE graph_iri=?',(graph,)).fetchone()
     if saved is None:
@@ -150,14 +173,16 @@ def retained_rows(d, db, graph, promotion, dimension, query_sha, calculation, *,
     prior=saved[1]!=query_sha
     prior_empty_game=False
     if prior:
-        variants=[(True,False)]
+        variants=[(True,False),(False,True),(True,True)]
         # Placement anchors feed offense/combined only. The independent
         # families can retain their unchanged graph bindings under the exact
         # previous query, without claiming the new placement inventory exists.
-        if family in {'defense','other'}:variants.extend([(False,True),(True,True)])
         matched=next(((empty,placement) for empty,placement in variants if saved[1]==d.digest(
             m.evidence_query([graph],prior_empty_game=empty,prior_placement=placement))),None)
         if matched is None:return None
+        if matched[1] and family not in {'defense','other'}:
+            if family not in {'offense','combined'} or not no_placement_in_admitted_history(
+                    d,state,promotion,admissions):return None
         prior_empty_game=matched[0]
     rows=[m._blocks.decode(m._block_api(),text,sha) for text,sha in db.execute(
         'SELECT binding_json,binding_sha256 FROM metric_suite_evidence WHERE graph_iri=?',(graph,))]
@@ -331,7 +356,8 @@ def build(d, args, state, serving, work):
                 expected[graph]=identity
                 query=m.evidence_query([graph]);query_sha=d.digest(query)
                 if saved.get(graph)!=identity:
-                    rows=retained_rows(d,db,graph,promotion,values,query_sha,calculation,family=family)
+                    rows=retained_rows(d,db,graph,promotion,values,query_sha,calculation,family=family,
+                                       state=state,admissions=admissions)
                     replace_evidence=rows is None
                     if rows is None:
                         bindings=d.query_game_snapshot(state,promotion,lambda:cache.query(endpoint=args.endpoint,query=query,

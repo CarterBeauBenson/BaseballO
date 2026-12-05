@@ -494,6 +494,13 @@ both expose their verified rosters through this route. Focused source, queue,
 builder and resource-handoff checks pass; published population gains still
 require the owning build to finish.
 
+The C4 refresh also reuses exact pre-change offensive/combined query answers
+when a fully admitted B2 proof and its checked complete census establish that
+the unchanged game has no placement histories. Placement games and unavailable,
+partial or mismatched evidence still query normally. Reused answers retain their
+original query hash; this avoids unnecessary graph reads without treating the
+new calculations as already published.
+
 ### 2. Complete shared inputs and publish their dependent products
 
 These are shared repairs, not a requirement to finish all source families before

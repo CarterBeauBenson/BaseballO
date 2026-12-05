@@ -459,5 +459,62 @@ class DashboardFamilies(unittest.TestCase):
             self.assertEqual(db.execute('SELECT query_sha256 FROM dashboard_evidence_checkpoint').fetchone(),(old,))
             self.assertIsNone(owner.retained_rows(D,db,graph,dict(authoritativeRdfSha256='changed'),None,current,None,family='defense'))
 
+    def test_c4_no_placement_reuses_offense_answers_with_original_query_provenance(self):
+        query=D.METRICS.evidence_query
+        with patch.object(D.METRICS,'evidence_query',side_effect=lambda graphs:query(graphs,prior_placement=True)):
+            self.assertEqual(D.build(self.args)['status'],'published')
+        with closing(sqlite3.connect(self.working())) as db:
+            before=db.execute('SELECT query_sha256 FROM dashboard_evidence_checkpoint').fetchall()
+        promotion=self.snapshot['inventory']['games']['101']
+        proof=dict(PROOF,gamePk='101',graph=self.graphs[0],authoritativeRdfSha256=promotion['authoritativeRdfSha256'],
+                   sourceSha256='source',sourceCensusSha256='census',proofSha256='checked-no-placement')
+        source=dict(gamePk='101',sourceSha256='source',status='reconciled',issues=[],histories=[dict(iri='history')])
+        self.fetched.clear()
+        with patch.object(D.ADMISSION_EVIDENCE,'load',return_value=proof), \
+             patch.object(D.ADMISSION_EVIDENCE.PLAYER_PARTICIPATION.PA,'retained_source',
+                          return_value=(source,dict(sha256='census'))) as retained:
+            self.assertEqual(D.build(self.args)['status'],'published')
+        self.assertTrue(retained.called)
+        self.assertEqual(self.fetched,[])
+        with closing(sqlite3.connect(self.working())) as db:
+            self.assertEqual(db.execute('SELECT query_sha256 FROM dashboard_evidence_checkpoint').fetchall(),before)
+
+    def test_c4_no_placement_requires_exact_complete_admitted_history(self):
+        owner=D.module(D.ROOT/'serving/family_build.py','c4_admitted_history_answers')
+        graph=self.graphs[0];m=D.METRICS
+        promotion=dict(gamePk='101',authoritativeGraph=graph,authoritativeRdfSha256='rdf')
+        proof=dict(status='admitted',sourceReconciled=True,graphConforms=True,gamePk='101',graph=graph,
+                   authoritativeRdfSha256='rdf',sourceSha256='source',sourceCensusSha256='census')
+        source=dict(gamePk='101',sourceSha256='source',status='reconciled',issues=[],histories=[dict(iri='history')])
+        witness=dict(sha256='census')
+        row=dict(kind='plate_appearance',entity='pa',player='batter',paResultType='https://baseballontology.org/SingleProcess')
+        cases=[('complete',proof,source,witness,True),
+            ('placement',proof,dict(source,histories=[dict(placement={'judgmentIri':'placement'})]),witness,False),
+            ('withheld',dict(proof,status='withheld'),source,witness,False),
+            ('unreconciled',dict(proof,sourceReconciled=False),source,witness,False),
+            ('nonconforming',dict(proof,graphConforms=False),source,witness,False),
+            ('changed graph',dict(proof,authoritativeRdfSha256='other'),source,witness,False),
+            ('newer census',proof,source,dict(sha256='other'),False),
+            ('other source',proof,dict(source,sourceSha256='other'),witness,False),
+            ('missing histories',proof,{k:v for k,v in source.items() if k!='histories'},witness,False),
+            ('partial census',proof,dict(source,status='withheld',issues=[dict(code='SOURCE_RECONCILIATION')]),witness,False),
+            ('no proof',None,source,witness,False)]
+        with closing(sqlite3.connect(':memory:')) as db:
+            db.execute('CREATE TABLE dashboard_evidence_checkpoint (graph_iri,rdf_sha256,query_sha256,row_count)')
+            db.execute('CREATE TABLE metric_suite_evidence (graph_iri,binding_sha256,binding_json)')
+            text=m._json(row);db.execute('INSERT INTO metric_suite_evidence VALUES (?,?,?)',(graph,m._hash(text),text))
+            for prior_empty in (False,True):
+                old=D.digest(m.evidence_query([graph],prior_empty_game=prior_empty,prior_placement=True))
+                db.execute('DELETE FROM dashboard_evidence_checkpoint')
+                db.execute('INSERT INTO dashboard_evidence_checkpoint VALUES (?,?,?,?)',(graph,'rdf',old,1))
+                for family in ('offense','combined'):
+                    for label,admitted,census,receipt,expected in cases:
+                        with self.subTest(family=family,case=label,prior_empty=prior_empty), \
+                             patch.object(D.ADMISSION_EVIDENCE.PLAYER_PARTICIPATION.PA,'retained_source',return_value=(census,receipt)):
+                            result=owner.retained_rows(D,db,graph,promotion,None,D.digest(m.evidence_query([graph])),None,
+                                family=family,state=self.state,admissions=dict(runner_boundary_admission=admitted))
+                            self.assertEqual(result,[row] if expected else None)
+                self.assertEqual(db.execute('SELECT query_sha256 FROM dashboard_evidence_checkpoint').fetchone(),(old,))
+
 
 if __name__=='__main__':unittest.main()
