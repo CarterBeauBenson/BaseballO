@@ -88,6 +88,9 @@ def code_equivalence(family,previous,current,*,_context=None):
     if family=='pitch-count':
         adapter=module(HERE/'pitch-count-admission.py','count_census_compatibility')
         if current==adapter.fingerprint():
+            if previous in adapter.unchanged_producer_fingerprints():
+                return dict(kind='unchanged-count-dependencies',previousImplementationSha256=previous,
+                            currentImplementationSha256=current)
             for prior in adapter.previous_fingerprints():
                 reused=(dict(kind='unchanged-admission-census') if previous==prior else
                         code_equivalence(family,previous,prior,_context=_context))

@@ -18,6 +18,26 @@ def path_for(evidence,state,promotion,family,adapter):
     return evidence.refresh_path(state,promotion,SHORT[family],fingerprint(evidence,adapter))
 
 
+def prior_owner_receipt(evidence,state,promotion,family,adapter):
+    """A loader edit does not invalidate the same source-owned SHACL result."""
+    root=path_for(evidence,state,promotion,family,adapter).parent.parent
+    producer=adapter.fingerprint();candidates=[]
+    for receipt in root.glob(promotion['promotionManifestSha256']+'-*/'+SHORT[family]+'.receipt.json'):
+        path=receipt.with_name(SHORT[family]+'.json')
+        proof=evidence.read(path);original=proof.get('sourceProducerSha256')
+        if original!=producer:
+            if family!='pitch-count' or proof.get('status')!='admitted':continue
+            reuse=evidence.code_equivalence(family,original,producer)
+            if not reuse or reuse['kind']!='unchanged-count-dependencies':continue
+        version=proof.get('implementationSha256','')
+        if path.parent.name!=promotion['promotionManifestSha256']+'-'+version:
+            raise ValueError('Existing graph admission owner identity changed')
+        candidates.append((proof.get('status')!='admitted',str(path),path,version,original))
+    if not candidates:return None
+    _,_,path,version,producer=min(candidates)
+    return path,version,producer
+
+
 def load(evidence,state,promotion,family,adapter):
     path=path_for(evidence,state,promotion,family,adapter);receipt=path.with_suffix('.receipt.json')
     version=fingerprint(evidence,adapter);producer=adapter.fingerprint()
@@ -47,8 +67,13 @@ def load(evidence,state,promotion,family,adapter):
                     continue
                 version=entry['previousImplementationSha256'];producer=entry['previousSourceProducerSha256']
                 path=candidate;receipt=path.with_suffix('.receipt.json');break
-        else:return None
+        else:
+            retained=prior_owner_receipt(evidence,state,promotion,family,adapter)
+            if retained is None:return None
+            path,version,producer=retained;receipt=path.with_suffix('.receipt.json')
     record=evidence.read(receipt)
+    if record.get('artifactType')!='baseballo-admission-evidence-refresh' or record.get('rdfChanged') is not False:
+        raise ValueError('Existing graph admission receipt contract changed')
     if record.get('promotionManifestSha256')!=promotion['promotionManifestSha256'] or record.get('proofSha256')!=evidence.sha(path):
         raise ValueError('Existing graph admission receipt changed')
     proof=evidence.read(path)

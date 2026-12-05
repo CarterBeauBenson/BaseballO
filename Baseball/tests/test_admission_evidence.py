@@ -116,7 +116,9 @@ class AdmissionEvidence(unittest.TestCase):
         self.assertNotEqual(current,prior)
         self.assertEqual(E.code_equivalence('pitch-count',prior,current)['kind'],'prior-stricter-count-census')
         for version in adapter.previous_fingerprints():
-            self.assertEqual(E.code_equivalence('pitch-count',version,current)['kind'],'prior-stricter-count-census')
+            expected=('unchanged-count-dependencies' if version in adapter.unchanged_producer_fingerprints()
+                      else 'prior-stricter-count-census')
+            self.assertEqual(E.code_equivalence('pitch-count',version,current)['kind'],expected)
         self.assertIsNone(E.code_equivalence('pitch-count','unknown-producer',current))
         proof=dict(status='admitted',implementationSha256='original-independent-producer',
                    sourceProducerSha256=prior,proofSha256='unchanged-proof')

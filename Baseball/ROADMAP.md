@@ -405,6 +405,19 @@ still unresolved. Unknown actors, additional possible contributors, conflicting
 channels and missing episodes stay withheld. Five focused checks pass; these
 are calculation results awaiting NiFi publication, not season population gains.
 
+Two-Strike Extension Rank's prepared inputs were withheld across 2,460 games
+by stale count-proof identity, before its reducer ran. The count owner now
+recognizes the exact unchanged dependencies across the unrelated B1 edit;
+actual count/B1 implementation changes still close that compatibility. The
+shared loader also retains exact-promotion reports with the same source producer
+across loader-only changes, preserving original positive and negative outcomes.
+All existing receipt/RDF/source/shape/report checks remain. Focused owner tests
+pass; read-only loads restore the original admitted checks for 822773 and 823505,
+including 822773's zero-pitch PA exclusion. Their retained graph calculations
+classify 84 and 85 PAs, with 45 and 34 two-strike-eligible PAs. Full-season
+reference completeness and publication remain required; these examples do not
+establish a complete reference population.
+
 ### 2. Complete shared inputs and publish their dependent products
 
 These are shared repairs, not a requirement to finish all source families before

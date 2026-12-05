@@ -6,6 +6,7 @@ Withheld completeness does not change or disable the accepted source mapping.
 from __future__ import annotations
 
 import argparse
+import ast
 from collections import Counter
 from datetime import datetime
 import importlib.util
@@ -25,11 +26,12 @@ NONOVERLAP_CENSUS_FILE_SHA='f74c3c78c67d481619146620387e66880ad9506ad38466113e9c
 PITCHOUT_CENSUS_FILE_SHA='8eaad86c814a30fd7e200671b21ffb526d3012c7f14fb541bc9b0278a1a789b8'
 
 
-def fingerprint(*, previous=False, census_sha=None):
+def fingerprint(*, previous=False, census_sha=None, batting_sha=None):
     paths=[Path(__file__),SHAPE,HERE/'batting-admission.py',HERE/'reconcile-metric-source.py',
            ROOT/'scripts/pipeline/prepare-rml-context.py',ROOT/'scripts/pipeline/validate-shacl.py']
     return B.sha('\n'.join(p.relative_to(ROOT).as_posix()+':'+(
         (census_sha or PREVIOUS_CENSUS_FILE_SHA) if (previous or census_sha) and p==Path(__file__)
+        else batting_sha if batting_sha and p==HERE/'batting-admission.py'
         else B.sha(p.read_bytes())) for p in paths).encode())
 
 
@@ -39,8 +41,34 @@ def previous_fingerprint():
     return fingerprint(previous=True)
 
 
+def unchanged_count_code():
+    # Only fingerprint bookkeeping is excluded. Any census, shape builder,
+    # ordering check, import or constant change closes these prior producers.
+    text=Path(__file__).read_text(encoding='utf-8');tree=ast.parse(text)
+    excluded={'fingerprint','previous_fingerprint','previous_fingerprints',
+              'unchanged_count_code','unchanged_producer_fingerprints'}
+    nodes=[node for node in tree.body if not isinstance(node,(ast.FunctionDef,ast.AsyncFunctionDef))
+           or node.name not in excluded]
+    return B.sha('\n'.join(ast.get_source_segment(text,node) for node in nodes).encode())=='db17fec6029a20b5e5957a7c790da249dbd977fe3986decdbb1ac060f3001104'
+
+
+def unchanged_producer_fingerprints():
+    if not unchanged_count_code():return ()
+    # Dec 5's B1 change affects only B.census, which count admission never
+    # calls. Keep B's own exact-code guard and all current non-B dependencies.
+    previous_count='5d496ccd5dbbc7c185aad5f0dcd7c6872efea47bcd6518fb05ac1bc856644bf8'
+    versions=[fingerprint(census_sha=previous_count)]
+    for batting in ('d122d01d920df7dbd43aaa6e1dbc18d57421cd85dbe87de617c80208c5fa8418',
+                    'c217a0637decca4477813191ba735bea10e002a72585a75e897814de88450962'):
+        if B.fingerprint(census_sha=batting) in B.previous_fingerprints():
+            versions.append(fingerprint(census_sha=previous_count,batting_sha=batting))
+    return tuple(versions)
+
+
 def previous_fingerprints():
-    return (fingerprint(census_sha=NONOVERLAP_CENSUS_FILE_SHA), fingerprint(census_sha=PITCHOUT_CENSUS_FILE_SHA), previous_fingerprint())
+    if not unchanged_count_code():return ()
+    return (*unchanged_producer_fingerprints(),fingerprint(census_sha=NONOVERLAP_CENSUS_FILE_SHA),
+            fingerprint(census_sha=PITCHOUT_CENSUS_FILE_SHA),previous_fingerprint())
 
 
 def ordered_pitch_endpoints(source):
