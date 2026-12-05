@@ -41,6 +41,13 @@
     "decidedBy": "Carter Beau Benson",
     "decidedAt": "2026-12-05",
     "rationale": "The user replied \"approve\" to the immediately preceding PQA1 and RV1 requests. Extend the existing M2 pattern to explicitly completed overturned called-pitch reviews with exact reconciled pitch/PA identity. Preserve the operative Ball/Strike judgment and counted process; keep original unknown content generic. Apply only the disclosed on-field-umpire agency and role transfers/removals, preserving unrelated RDF. Cover generic future selection and bounded matching 2026 regular-season retrospective repairs using retained verified inputs. No new terms, object properties, acquisition or rebuild. Review mechanism and legally eligible decision denominators remain separately unresolved. Acceptance is recorded and published before implementation; see user-decision.md.",
-    "authorizedArtifacts": []
+    "authorizedArtifacts": [
+      "Baseball/scripts/pipeline/prepare-rml-context.py",
+      "Baseball/sources/mlb-game/mapping/mlb-game.rml.ttl",
+      "Baseball/sources/mlb-game/mapping/mapping-coverage.yaml",
+      "Baseball/sources/mlb-game/review/rml-mermaid-manifest.json",
+      "Baseball/sources/mlb-game/review/semantic-status.json",
+      "Baseball/sources/mlb-game/shacl/authoritative.ttl"
+    ]
   }
 }
