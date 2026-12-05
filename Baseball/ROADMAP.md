@@ -468,6 +468,14 @@ Unknown older D1 review-selection dependencies still require its bounded refresh
 from retained evidence; the implementation does not bless those old negatives
 or recover new source inputs. Both delivery boxes remain open until publication.
 
+Implementation is published in `4716bbbd`. After restarting only the Explorer,
+the live overview returns all nineteen public cards over 2,429 selected games;
+the two new recorded products explicitly report `FAMILY_PUBLICATION_PENDING`.
+The seven populated boards and 655 Empty Games players are retained. The strict
+`resolution-depth` detail endpoint still responds under its original identity.
+Source/admission, prepared-SQL, mixed-reader and UI focused checks passed.
+NiFi owns the affected evidence refresh and derived publication asynchronously.
+
 ### 2. Complete shared inputs and publish their dependent products
 
 These are shared repairs, not a requirement to finish all source families before
