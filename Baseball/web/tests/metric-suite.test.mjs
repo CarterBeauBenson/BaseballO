@@ -4,7 +4,7 @@ import { readFile } from 'node:fs/promises';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { createBaseballServer } from '../server.mjs';
-import { metricCatalog, validateMetricRequest, validateDashboardRequest, compileMetricEvidenceQuery, metricDisplayTargets, compileMetricDisplayQuery, normalizeMetricDisplayLabels, labelMetricPlayers, automaticMinimumBattingGames, automaticMinimumObservations, playerLeaderboard, playerSummaryValue, publicMetricResult, dashboardMetricResult, dashboardReadiness } from '../query-builder/metric-suite-query-builder.js';
+import { metricCatalog, validateMetricRequest, validateDashboardRequest, compileMetricEvidenceQuery, metricDisplayTargets, compileMetricDisplayQuery, normalizeMetricDisplayLabels, labelMetricPlayers, playerLeaderboard, playerSummaryValue, publicMetricResult, dashboardMetricResult, dashboardReadiness } from '../query-builder/metric-suite-query-builder.js';
 import { displayFraction, resultHeadline, movementEvidenceLabel, consequencePresentation, runMetricPresentation, formatMetricValue, resultPresentation, resultDateLabel, selectionFromUrl, displayPlayer, exampleAnswer, dashboardSummary, matchesMetric, metricRanking, dashboardLoadStatus, dashboardCoverageLabel, metricCardPresentation, metricVisible, resultScopeLabel, unresolvedRunRows, recordedContactCoverageLabel } from '../metrics.js';
 import { freshnessLabel } from '../metrics.js';
 
@@ -45,7 +45,7 @@ const leaderboardMetric = { id: 'tfs', higherIs: 'better' };
 
 test('a complete leaderboard with no qualifiers is not reported as missing evidence', () => {
   const payload={graphCount:7,metrics:[{metricId:'tfs',status:'unavailable',leaderboard:{status:'empty',rows:[]}}]};
-  assert.match(dashboardLoadStatus(payload), /participation minimum/);
+  assert.match(dashboardLoadStatus(payload), /supported player observations/);
   assert.doesNotMatch(dashboardLoadStatus(payload), /missing|incomplete|Refreshing/);
 });
 
@@ -69,7 +69,7 @@ test('prepared player coverage never invents zero event counts or hides excluded
   result.leaderboard={...result.leaderboard,status:'empty',rows:[]};
   const empty=metricCardPresentation(payload,metric);
   assert.equal(empty.hasResults,false); assert.equal(empty.hasGaps,true); assert.equal(empty.noQualifiers,false);
-  assert.match(empty.headline,/No qualifying complete records/);
+  assert.match(empty.headline,/No complete player records/);
   result.coverage={observedEntities:{plate_appearance:0,run:0}};
   assert.match(dashboardCoverageLabel(payload),/0 observed plate appearances · 0 observed runs/);
 });
@@ -92,7 +92,7 @@ test('card filters retain player rankings without a pooled score and distinguish
   const result={metricId:'tfs',status:'unavailable',leaderboard:{status:'available',rows:[{player:'1'}]}};
   const card=metricCardPresentation({graphCount:7,metric:result},{id:'tfs'});
   assert.equal(card.state,'available'); assert.equal(card.hasPlayers,true);
-  assert.match(card.headline,/qualified players/);
+  assert.match(card.headline,/players/);
   assert.equal(metricVisible(card,'results'),true); assert.equal(metricVisible(card,'gaps'),false);
   const empty=metricCardPresentation({graphCount:7,metric:{...result,leaderboard:{status:'empty',rows:[]}}},{id:'tfs'});
   assert.equal(empty.noQualifiers,true); assert.equal(metricVisible(empty,'gaps'),false);
@@ -117,7 +117,7 @@ test('dashboard readiness counts qualified player cards, separating empty popula
   const ranked = value => ({...value,leaderboard:playerLeaderboard(value,leaderboardMetric,leaderboardScope)});
   assert.equal(dashboardReadiness([ranked(result)], ['tfs']).ready, true);
   const below = dashboardReadiness([ranked({...result,playerResults:[playerScore(1,2,{plateAppearances:1})]})], ['tfs']);
-  assert.equal(below.ready,false); assert.equal(below.completePopulations,1); assert.equal(below.emptyLeaderboards,1);
+  assert.equal(below.ready,true); assert.equal(below.completePopulations,1); assert.equal(below.populatedLeaderboards,1);
   const missing = dashboardReadiness([ranked({...result,playerPopulationComplete:false,playerSummaryGaps:['CURRENT_PROOF_REQUIRED']})], ['tfs','paq-2']);
   assert.equal(missing.populatedLeaderboards,0); assert.equal(missing.unavailableLeaderboards,2);
   assert.ok(missing.cards[0].gaps.includes('CURRENT_PROOF_REQUIRED'));
@@ -159,7 +159,7 @@ test('Empty Games uses the retained count rather than the reduced rate numerator
   assert.equal(playerSummaryValue({kind:'count',count:5,eligibleGames:4},metric.id),null);
 });
 
-test('Empty Games includes low-appearance and zero totals without lowering rate minimums', () => {
+test('counts and rates both include low-appearance supported values', () => {
   const metric={id:'empty-game-rate',higherIs:'worse',unit:'games'};
   const rows=[0,1].map((count,i)=>playerScore(i+1,count,{metricId:metric.id,
     plateAppearances:1,teamGames:1,qualificationTeamGames:162,aggregate:{kind:'count',count,eligibleGames:1}}));
@@ -168,8 +168,8 @@ test('Empty Games includes low-appearance and zero totals without lowering rate 
   assert.equal(board.rows.length,2); assert.equal(board.belowMinimum,0);
   assert.deepEqual(board.rows.map(r=>r.value.numerator),['1','0']);
   assert.ok(board.rows.every(r=>r.minimumPA===null && r.minimumObservations===null));
-  assert.equal(board.qualification.kind,'count'); assert.match(board.qualification.rule,/No appearance minimum/);
-  assert.match(board.rows[0].qualificationLabel,/1 eligible games.*no appearance minimum/);
+  assert.equal(board.qualification.kind,'no-participation-minimum'); assert.match(board.qualification.rule,/No participation minimum/);
+  assert.match(board.rows[0].qualificationLabel,/1 eligible games/);
   assert.equal(metricCardPresentation({graphCount:1,metric:{...result,leaderboard:board}},metric).headline,'2 players');
   const empty=playerLeaderboard({...result,playerResults:[]},metric,leaderboardScope);
   const payload={graphCount:1,metrics:[{...result,leaderboard:empty}]};
@@ -177,7 +177,7 @@ test('Empty Games includes low-appearance and zero totals without lowering rate 
   assert.match(dashboardLoadStatus(payload),/No eligible player counts/);
   const rate=playerLeaderboard({playerPopulationComplete:true,playerResults:[playerScore(1,1,
     {plateAppearances:1,teamGames:1,qualificationTeamGames:162})]},leaderboardMetric,leaderboardScope);
-  assert.equal(rate.rows.length,0); assert.equal(rate.belowMinimum,1);
+  assert.equal(rate.rows.length,1); assert.equal(rate.belowMinimum,0);
 });
 
 test('complete scoring-run player means qualify by runs without invented PA totals', () => {
@@ -187,9 +187,9 @@ test('complete scoring-run player means qualify by runs without invented PA tota
   const board=playerLeaderboard({playerPopulationComplete:true,
     playerResults:[row(1,7,2),row(2,99,1),row(3,6,2)]},metric,leaderboardScope);
   assert.equal(board.status,'available');
-  assert.deepEqual(board.rows.map(r=>r.name),['Player 1','Player 3']);
-  assert.deepEqual(board.rows[0].value,{numerator:'7',denominator:'2'});
-  assert.match(board.rows[0].qualificationLabel,/2 runs scored/);
+  assert.deepEqual(board.rows.map(r=>r.name),['Player 2','Player 1','Player 3']);
+  assert.deepEqual(board.rows[0].value,{numerator:'99',denominator:'1'});
+  assert.match(board.rows[0].qualificationLabel,/1 runs scored/);
   assert.equal(board.rows[0].minimumPA,null);
   assert.equal(playerLeaderboard({playerPopulationComplete:false,playerResults:[row(1,7,2)]},
     metric,leaderboardScope).status,'unavailable');
@@ -236,59 +236,39 @@ test('run contributor details are not presented as episode depth', () => {
     gaps:['UNSUPPORTED_RUN_CONTRIBUTOR']}])[0].reason,/contribution channel/);
 });
 
-test('automatic batting-game minimum rounds 40 percent upward', () => {
-  assert.deepEqual([1, 5, 7, 30, 162].map(automaticMinimumBattingGames), [1, 2, 3, 12, 65]);
-  for (const games of [0, -1, 1.5, NaN]) assert.throws(() => automaticMinimumBattingGames(games));
+test('all-player policy records the explicit superseding decision', async () => {
+  const policy=JSON.parse(await readFile(new URL('../leaderboard-qualification.json',import.meta.url),'utf8'));
+  assert.equal(policy.participationMinimum,null);
+  assert.match(policy.decision,/all-player-leaderboards-2026-12-05/);
 });
 
-test('player rankings exclude a one-PA high score and adapt to each team exposure', () => {
-  const result = { playerPopulationComplete: true, playerResults: [
-    playerScore(1, 999, { plateAppearances: 1 }), playerScore(2, 3),
-    playerScore(3, 4, { teamGames: 5, plateAppearances: 2, battingGames:2 }),
-    playerScore(4, 5, { plateAppearances: 21, battingGames:2 }),
-  ] };
-  const board = playerLeaderboard(result, leaderboardMetric, leaderboardScope);
-  assert.deepEqual(board.rows.map(row => [row.name, row.minimumBattingGames]), [['Player 3', 2], ['Player 2', 3]]);
-  assert.equal(board.belowMinimum, 2);
-  const day = playerLeaderboard({ ...result, playerResults: [playerScore(1, 999, { plateAppearances: 1, teamGames: 1 })] }, leaderboardMetric, leaderboardScope);
-  assert.equal(day.status, 'available');
-  assert.match(day.rows[0].qualificationLabel,/1 batting games.*minimum 1.*1 PA/);
-  for (const battingGames of [undefined,-1,1.5,8]) {
-    assert.equal(playerLeaderboard({...result,playerResults:[playerScore(1,1,{battingGames})]},
-      leaderboardMetric,leaderboardScope).status,'unavailable');
-  }
+test('one-observation players rank across the full season without qualification-only counts', () => {
+  const rows=[playerScore(1,999,{plateAppearances:1,battingGames:1,teamGames:162,
+      aggregate:{kind:'mean',count:1,sum:{numerator:'999',denominator:'1'}}}),
+    playerScore(2,3),playerScore(3,0,{plateAppearances:null,battingGames:null,teamGames:undefined})];
+  const board=playerLeaderboard({playerPopulationComplete:true,playerResults:rows},leaderboardMetric,leaderboardScope);
+  assert.deepEqual(board.rows.map(row=>row.name),['Player 1','Player 2','Player 3']);
+  assert.equal(board.belowMinimum,0);
+  assert.ok(board.rows.every(row=>row.minimumBattingGames===null && row.minimumObservations===null));
+  assert.equal(board.rows[0].observationCount,1);
+  assert.equal(board.rows[0].observationLabel,'1 plate appearances');
+  assert.deepEqual(board.rows[2].value,{numerator:'0',denominator:'1'});
 });
 
-test('Empty Game Damage isolates unknown qualification without lowering the batting minimum', () => {
+test('Empty Game Damage keeps supported values when former qualification counts are unknown', () => {
   const metric={id:'empty-game-damage',unit:'bases'};
-  const score=(id,value,extras={})=>playerScore(id,value,{metricId:metric.id,
-    teamGames:162,qualificationTeamGames:162,plateAppearances:200,battingGames:65,...extras});
-  const supported=Array.from({length:11},(_,i)=>score(i+1,i+1));
-  const unknown=[score(12,999,{plateAppearances:null,battingGames:null}),
-    score(13,999,{battingGames:undefined})];
+  const score=(id,value,extras={})=>playerScore(id,value,{metricId:metric.id,...extras});
   const result={metricId:metric.id,playerPopulationComplete:false,playerRecordsComplete:true,
     rankingCoverage:{policy:'complete-player-selected-range-v1',excludedPlayers:3},
-    playerResults:[...supported,...unknown,score(14,999,{battingGames:64})]};
+    playerResults:[score(1,1),score(2,99,{plateAppearances:null,battingGames:null}),
+      score(3,5,{battingGames:1,teamGames:162})]};
   const board=playerLeaderboard(result,metric,leaderboardScope);
-  assert.equal(board.status,'available');
-  assert.equal(board.rows.length,11);
-  assert.equal(board.rows[0].player,supported[10].player);
-  assert.ok(board.rows.every(row=>row.minimumBattingGames===65));
-  assert.equal(board.belowMinimum,1);
-  assert.equal(board.qualificationExcludedPlayers,2);
-  assert.equal(board.excludedPlayers,5);
-  assert.equal(board.populationComplete,false);
-  assert.deepEqual(board.gaps,['PLAYER_QUALIFICATION_COVERAGE']);
-  assert.equal(result.playerResults.length,14);
-  assert.equal(result.playerResults[11].plateAppearances,null);
-  const readiness=dashboardReadiness([{...result,leaderboard:board}],[metric.id]);
-  assert.equal(readiness.populatedLeaderboards,1);
-  assert.equal(readiness.ready,false);
-  const onlyUnknown=playerLeaderboard({...result,playerResults:unknown},metric,leaderboardScope);
-  assert.equal(onlyUnknown.status,'unavailable');
-  assert.equal(onlyUnknown.belowMinimum,0);
-  assert.equal(playerLeaderboard({...result,playerResults:[...supported,
-    score(12,999,{plateAppearances:-1,battingGames:null})]},metric,leaderboardScope).status,'unavailable');
+  assert.deepEqual(board.rows.map(row=>row.name),['Player 2','Player 3','Player 1']);
+  assert.equal(board.belowMinimum,0); assert.equal(board.qualificationExcludedPlayers,0);
+  assert.equal(board.excludedPlayers,3); assert.equal(board.populationComplete,false);
+  assert.deepEqual(board.gaps,[]);
+  const unavailable=playerLeaderboard({...result,playerResults:[score(1,1,{aggregate:{kind:'mean',count:0}})]},metric,leaderboardScope);
+  assert.equal(unavailable.status,'unavailable');
 });
 
 test('player rankings sort exact scores, share tie ranks, and preserve all detail rows', () => {
@@ -302,7 +282,7 @@ test('player rankings sort exact scores, share tie ranks, and preserve all detai
   assert.equal(board.rows[0].name, 'Player 2');
   const displayed = metricRanking({ metric: { ...result, leaderboard: board } }, leaderboardMetric);
   assert.equal(displayed.rows.length, 8);
-  assert.equal(displayed.rows[0].context, '7 batting games · minimum 3 · 25 PA');
+  assert.equal(displayed.rows[0].context, '25 plate appearances');
   const worse = playerLeaderboard(result, { ...leaderboardMetric, higherIs: 'worse' }, leaderboardScope);
   assert.equal(worse.order, 'Highest scores first');
   assert.deepEqual(worse.rows, board.rows);
@@ -326,22 +306,20 @@ test('non-batting leaderboards do not silently apply a PA minimum', () => {
   const board = playerLeaderboard({ playerPopulationComplete: true, playerResults: [playerScore(1, 99,
     {metricId:'defender-breadth',plateAppearances:0,aggregate:{kind:'mean',count:3,sum:{numerator:'9',denominator:'1'}}})] },
     { id: 'defender-breadth', higherIs: 'descriptive' }, leaderboardScope);
-  assert.equal(board.qualification.kind, 'role_participation');
+  assert.equal(board.qualification.kind, 'no-participation-minimum');
   assert.equal(board.qualification.status, 'defined'); assert.equal(board.rows.length, 1);
-  assert.equal(board.rows[0].minimumPA, null); assert.equal(board.rows[0].minimumObservations, 3);
+  assert.equal(board.rows[0].minimumPA, null); assert.equal(board.rows[0].minimumObservations, null);
   assert.match(metricRanking({metric:{leaderboard:board}}, {id:'defender-breadth'}).rows[0].context, /3 defensive resolutions/);
 });
 
-test('observation minima reject tiny samples and use exact selected team exposure', () => {
-  assert.deepEqual([1,7,162].map(g=>automaticMinimumObservations('run-construction',g)),[2,2,33]);
-  assert.deepEqual([1,7,162].map(g=>automaticMinimumObservations('review-overturn',g)),[3,3,5]);
-  assert.deepEqual([1,7,162].map(g=>automaticMinimumObservations('defensive-resolution',g)),[3,3,17]);
-  for (const n of [0,-1,1.5,NaN]) assert.throws(()=>automaticMinimumObservations('run-construction',n));
-  const metric={id:'recovery-quality',higherIs:'better'};
-  const tiny=playerScore(1,99,{metricId:metric.id,aggregate:{kind:'mean',count:2,sum:{numerator:'198',denominator:'1'}}});
-  assert.equal(playerLeaderboard({playerPopulationComplete:true,playerResults:[tiny]},metric,leaderboardScope).status,'empty');
-  const noPA=playerScore(1,99,{metricId:metric.id,plateAppearances:0});
-  assert.equal(playerLeaderboard({playerPopulationComplete:true,playerResults:[noPA]},metric,leaderboardScope).status,'empty');
+test('specialized and defensive metrics include a single supported observation', () => {
+  for (const id of ['recovery-quality','paq-2.1','resolution-depth','defender-breadth','run-construction-breadth']) {
+    const row=playerScore(1,99,{metricId:id,plateAppearances:null,battingGames:null,teamGames:162,
+      aggregate:{kind:'mean',count:1,sum:{numerator:'99',denominator:'1'}}});
+    const result=playerLeaderboard({playerPopulationComplete:true,playerResults:[row]},{id},leaderboardScope);
+    assert.equal(result.status,'available'); assert.equal(result.rows.length,1);
+    assert.equal(result.rows[0].observationCount,1); assert.equal(result.rows[0].minimumObservations,null);
+  }
 });
 
 test('review mechanisms qualify and rank separately, including the same affected player', () => {
@@ -349,28 +327,27 @@ test('review mechanisms qualify and rank separately, including the same affected
   const row=(mechanism,count)=>playerScore(1,1,{metricId:metric.id,plateAppearances:0,mechanism,
     aggregate:{kind:'mean',count,sum:{numerator:'1',denominator:'1'}}});
   const board=playerLeaderboard({playerPopulationComplete:true,playerResults:[row('traditional-replay',4),row('ball-strike-challenge',10)]},metric,leaderboardScope);
-  assert.deepEqual(board.groups.map(g=>g.rows[0].minimumObservations),[4,10]);
+  assert.deepEqual(board.groups.map(g=>g.rows[0].minimumObservations),[null,null]);
   assert.deepEqual(board.rows.map(r=>r.rank),[1,1]);
-  const short=playerLeaderboard({playerPopulationComplete:true,playerResults:[row('traditional-replay',3),row('ball-strike-challenge',9)]},metric,leaderboardScope);
-  assert.equal(short.status,'empty'); assert.equal(short.rows.length,0);
+  const short=playerLeaderboard({playerPopulationComplete:true,playerResults:[row('traditional-replay',1),row('ball-strike-challenge',1)]},metric,leaderboardScope);
+  assert.equal(short.status,'available'); assert.equal(short.rows.length,2);
   const unknown=playerLeaderboard({playerPopulationComplete:true,playerResults:[row('unknown',10)]},metric,leaderboardScope);
   assert.equal(unknown.status,'unavailable');
 });
 
-test('recorded defense keeps the participating-play minimum and discloses contact coverage', async () => {
-  assert.deepEqual([1,7,162].map(g=>automaticMinimumObservations('recorded-defensive-play',g)),[3,3,17]);
+test('recorded defense includes single plays and discloses contact coverage', async () => {
   const catalog=await metricCatalog();
   for (const id of ['recorded-defensive-acts','recorded-defender-breadth']) {
     const metric=catalog.metrics.find(row=>row.id===id);
     const score=count=>playerScore(count,3,{metricId:id,plateAppearances:0,battingGames:0,teamGames:162,
       aggregate:{kind:'mean',count,sum:{numerator:String(count*3),denominator:'1'}}});
-    const result={metricId:id,status:'available',playerPopulationComplete:true,playerResults:[score(17),score(16)],
+    const result={metricId:id,status:'available',playerPopulationComplete:true,playerResults:[score(1),score(16)],
       recordedContactCoverage:{totalContacts:85,recordedContacts:29,unrecordedContacts:56,defectiveContacts:0}};
     result.leaderboard=playerLeaderboard(result,metric,leaderboardScope);
-    assert.equal(result.leaderboard.rows.length,1); assert.equal(result.leaderboard.belowMinimum,1);
+    assert.equal(result.leaderboard.rows.length,2); assert.equal(result.leaderboard.belowMinimum,0);
     const row=result.leaderboard.rows[0];
-    assert.equal(row.minimumObservations,17); assert.equal(row.minimumBattingGames,null);
-    assert.equal(row.observationCount,17); assert.match(row.qualificationLabel,/17 recorded defensive plays/);
+    assert.equal(row.minimumObservations,null); assert.equal(row.minimumBattingGames,null);
+    assert.equal(row.observationCount,1); assert.match(row.qualificationLabel,/1 recorded defensive plays/);
     assert.deepEqual(row.value,{numerator:'3',denominator:'1'});
     const ranking=metricRanking({metric:result},metric);
     assert.equal(ranking.observationCoverage,'Recorded acts in 29 of 85 contact plays; 56 without recorded acts; 0 awaiting evidence repair.');
@@ -418,14 +395,15 @@ test('strict defensive products remain separately queryable while old publicatio
   });
 });
 
-test('dashboard applies qualification server-side to trusted player aggregates', async () => {
+test('dashboard ranks supported low-sample SQL results without opening qualification databases', async () => {
   await withServer({ servingExecutor: async () => ({ execution: 'materialized-sql', dateScope: leaderboardScope,
+    serving:{publication:'dashboard',buildId:'missing-qualification-database'},
     metrics: [{ metricId: 'tfs', playerPopulationComplete: true, playerResults: [
       playerScore(1, 999, { plateAppearances: 1 }), playerScore(2, 3),
     ] }] }) }, async url => {
     const response = await fetch(url + '/api/metrics/dashboard', { method: 'POST', body: JSON.stringify({ dateScope: { preset: 'one_day' } }) });
     const body = await response.json(); assert.equal(response.status, 200);
-    assert.deepEqual(body.metrics[0].leaderboard.rows.map(row => row.name), ['Player 2']);
+    assert.deepEqual(body.metrics[0].leaderboard.rows.map(row => row.name), ['Player 1','Player 2']);
     assert.equal(body.dashboardReadiness.populatedLeaderboards,1);
     assert.equal(body.dashboardReadiness.expectedLeaderboards,19);
     assert.equal(body.dashboardReadiness.ready,false);
@@ -596,10 +574,10 @@ print(json.dumps(m.summarize_batting_players('offensive-reach',scores,expected_o
   scores.playerResults = scores.playerResults.map(row => ({...row,battingGames:1}));
   const board = playerLeaderboard(scores, {id:'offensive-reach',higherIs:'better'}, leaderboardScope);
   assert.equal(board.status, 'available');
-  assert.equal(board.rows.length, 5);
-  assert.equal(board.belowMinimum, 1); // The largest mean belongs to an unqualified player.
-  assert.equal(board.rows[0].player, 'https://baseballontology.org/data/player/5');
-  assert.deepEqual(board.rows[0].value, {numerator:'5',denominator:'1'});
+  assert.equal(board.rows.length, 6);
+  assert.equal(board.belowMinimum, 0);
+  assert.equal(board.rows[0].player, 'https://baseballontology.org/data/player/6');
+  assert.deepEqual(board.rows[0].value, {numerator:'6',denominator:'1'});
 });
 
 test('display rounding retains arbitrarily large exact rational arithmetic', () => {
@@ -797,14 +775,14 @@ test('dashboard previews retain every mechanism count, qualification, exclusions
     'ball-strike-challenge':group('ball-strike-challenge',8)}};
   result.leaderboard=playerLeaderboard(result,metric,leaderboardScope);
   const preview=dashboardMetricResult(result), board=preview.leaderboard;
-  assert.equal(board.qualifiedRows,15); assert.equal(board.rows.length,10);
+  assert.equal(board.qualifiedRows,17); assert.equal(board.rows.length,10);
   assert.deepEqual(board.groups.map(g=>g.rows.length),[5,5]);
-  assert.deepEqual(board.groups.map(g=>g.qualifiedRows),[7,8]);
-  assert.deepEqual(board.groups.map(g=>g.belowMinimum),[1,1]);
+  assert.deepEqual(board.groups.map(g=>g.qualifiedRows),[8,9]);
+  assert.deepEqual(board.groups.map(g=>g.belowMinimum),[0,0]);
   assert.deepEqual(board.groups.map(g=>g.excludedPlayers),[2,2]);
   assert.deepEqual(board.groups.map(g=>g.qualification),result.leaderboard.groups.map(g=>g.qualification));
   assert.deepEqual(dashboardReadiness([preview],[metric.id]),dashboardReadiness([result],[metric.id]));
-  assert.equal(metricCardPresentation({graphCount:7,metric:preview},metric).headline,'15 qualified player entries');
+  assert.equal(metricCardPresentation({graphCount:7,metric:preview},metric).headline,'17 player entries');
   assert.ok(Object.values(preview.byMechanism).every(g=>g.playerResults===undefined));
   for (const key of ['runs','consequences']) for (const count of [1,6]) {
     const evidence={status:'unavailable',coverage:{games:7},[key]:Array.from({length:count},()=>({value:{numerator:'3',denominator:'2'}}))};

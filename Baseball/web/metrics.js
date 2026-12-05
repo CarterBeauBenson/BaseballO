@@ -265,8 +265,8 @@ function choose(metric) {
   byId('result').hidden = true;
   byId('request-status').textContent = metric.liveAdapter === 'loaded-award-consequences' ?
     'Inspect supported loaded Walk/HBP consequences and the remaining metric requirements.' :
-    metric.liveAdapter.startsWith('personal-run-histories') ? 'Inspect scoring histories, contributors and qualified player averages.' :
-    metric.liveAdapter === 'complete-batting-progress-players' ? 'Inspect qualified player results for the selected period.' :
+    metric.liveAdapter.startsWith('personal-run-histories') ? 'Inspect scoring histories, contributors and player averages.' :
+    metric.liveAdapter === 'complete-batting-progress-players' ? 'Inspect player results for the selected period.' :
     metric.requires.length ? 'Inspect the selected games to see supported results and their coverage.' : 'Inspect the selected mapped review population.';
   byId('run-metric').disabled = false;
   renderRequirements(metric.requires);
@@ -371,17 +371,17 @@ export function metricCardPresentation(payload, metric) {
     hasGaps:!complete,noQualifiers:complete && !hasPlayers};
   if (hasPlayers) return {...state,state:complete ? 'available' : 'partial',
     badge:complete ? 'Player results available' : 'Some player results available',
-    headline:`${board.qualifiedRows ?? board.rows.length} ${board.summaryKind === 'count' ? '' : 'qualified '}${board.groups ? 'player entries' : 'players'}`,
-    message:complete ? (board.summaryKind === 'count' ? 'Player counts are ready for this period. No appearance minimum.' : 'Qualified player results are ready for this period.') : board.coverageMessage ||
+    headline:`${board.qualifiedRows ?? board.rows.length} ${board.groups ? 'player entries' : 'players'}`,
+    message:complete ? 'Player results are ready for this period.' : board.coverageMessage ||
       (board.groups ? 'Player results are available for some review mechanisms; others remain incomplete.' :
         'Rankings cover complete player records. Other players remain excluded for this period.')};
   if (board?.summaryKind === 'count' && ranked) return {...state,state:complete ? 'empty' : 'unavailable',
     hasResults:false,badge:complete ? 'No eligible counts' : 'Player coverage incomplete',headline:'No complete player counts',
     message:board.message + (board.coverageMessage ? ' ' + board.coverageMessage : '')};
-  if (complete) return {...state,state:'empty',badge:'No qualifying players',headline:'Participation minimum not met',
-    message:board.message ?? 'No players meet the participation minimum for this period.'};
+  if (complete) return {...state,state:'empty',badge:'No scored players',headline:'No supported player observations',
+    message:board.message ?? 'No supported player observations are available for this period.'};
   if (ranked) return {...state,state:'unavailable',hasResults:false,badge:'Player coverage incomplete',
-    headline:'No qualifying complete records',message:'No players with complete records meet the participation minimum for this period. ' +
+    headline:'No complete player records',message:'No complete player scores are available for this period. ' +
       (board.coverageMessage || 'Other player records remain incomplete.')};
   return state;
 }
@@ -410,7 +410,7 @@ export function dashboardLoadStatus(payload) {
     `Game data loaded for ${games} game${games === 1 ? '' : 's'}, but no player leaderboards are available.`];
   const unverified = payload.participationCoverage?.unverifiedGames?.length ?? 0;
   if (unverified) messages.push(`Player participation is not yet verified for ${unverified} of these games. The full selected range is retained; incomplete games are not dropped from averages.`);
-  if (empty) messages.push(`No players meet the participation minimum for ${empty} leaderboard${empty === 1 ? '' : 's'}.`);
+  if (empty) messages.push(`No supported player observations for ${empty} leaderboard${empty === 1 ? '' : 's'}.`);
   if (emptyCounts) messages.push(`No eligible player counts are available for ${emptyCounts} count leaderboard${emptyCounts === 1 ? '' : 's'}.`);
   if (incomplete) messages.push(`${incomplete} leaderboard${incomplete === 1 ? ' still has' : 's still have'} incomplete player results.`);
   if (leaders) messages.push('Select a card to see all listed players and their evidence.');
@@ -427,7 +427,7 @@ export function dashboardCoverageLabel(payload) {
   if (Number.isSafeInteger(participation?.verifiedGames) && Number.isSafeInteger(participation?.games)) {
     pieces.push(`Player participation verified for ${participation.verifiedGames} of ${participation.games} selected games`);
   }
-  return [...pieces, 'Each leaderboard reports missing-data exclusions; rates and averages also apply participation minimums'].join(' · ') + '.';
+  return [...pieces, 'Each leaderboard reports observation counts and missing-data exclusions. No appearance minimums apply'].join(' · ') + '.';
 }
 
 export function matchesMetric(metric, term, group = 'all') {
@@ -446,13 +446,14 @@ export function metricRanking(payload, metric) {
   const result = payload?.metrics?.find(row => row.metricId === metric.id) ?? payload?.metric;
   const board = result?.leaderboard;
   return { rows: board?.status === 'available' ? board.rows.map(row => ({ ...row,
-    context: row.qualificationLabel ?? `${row.battingGames} batting games · minimum ${row.minimumBattingGames} · ${row.plateAppearances} PA` })) : [],
+    context: row.observationLabel ?? row.qualificationLabel ?? (Number.isSafeInteger(row.observationCount) ?
+      `${row.observationCount} ${row.observationUnit ?? 'observations'}` : 'Observation count unavailable') })) : [],
     qualifiedRows:board?.qualifiedRows ?? board?.rows?.length ?? 0,
     groups: board?.groups ?? [],
     coverageMessage: board?.coverageMessage ?? '',
     observationNote:metric.presentation?.observationNote ?? '',
     observationCoverage:recordedContactCoverageLabel(result?.recordedContactCoverage),
-    scope: board?.summaryKind === 'count' ? 'players' : 'qualified players', order: board?.order ?? '', qualification: board?.qualification?.rule ?? '',
+    scope: 'players', order: board?.order ?? '', qualification: board?.qualification?.rule ?? '',
     unit: board?.unit ?? metric.unit, summaryKind: board?.summaryKind ?? (metric.id === 'empty-game-rate' ? 'count' : 'mean'),
     message: !result ? 'Loading player rankings…' : board?.message ?? 'Complete player scores are not yet available for this period.' };
 }
@@ -516,7 +517,7 @@ function renderRanking(payload, metric) {
     target.append(node('p', `${group.label}: ${group.message} ${group.qualification?.rule ?? ''}`));
   }
   const table = node('table'), head = node('thead'), header = node('tr'), body = node('tbody');
-  for (const label of ['Rank', ranking.summaryKind === 'count' ? 'Player / eligible games' : 'Player / participation minimum', `${ranking.summaryKind === 'count' ? 'Count' : 'Average'} · ${metric.presentation.unitLabel}`,
+  for (const label of ['Rank', ranking.summaryKind === 'count' ? 'Player / eligible games' : 'Player / observations', `${ranking.summaryKind === 'count' ? 'Count' : 'Average'} · ${metric.presentation.unitLabel}`,
     metric.id === 'contribution-path-diversity' ? 'Exact channel counts' : 'Exact value']) {
     const cell = node('th', label); cell.scope = 'col'; header.append(cell);
   }

@@ -18,49 +18,31 @@ function board(rows, extras = {}) {
   return playerLeaderboard({playerPopulationComplete:true, playerResults:rows, ...extras}, metric, scope);
 }
 
-test('either participation minimum qualifies, including zero-PA runners', () => {
-  const result = board([row(1), row(2, {plateAppearances:22, independentRunningEpisodes:0,
-    aggregate:{kind:'channel_entropy', channelCounts:[2, 1, 0]}}),
-  row(3, {plateAppearances:22}), row(4, {plateAppearances:21, battingGames:2, independentRunningEpisodes:2})]);
-  assert.equal(result.status, 'available');
-  assert.equal(result.belowMinimum, 1);
-  const byId = Object.fromEntries(result.rows.map(r => [r.player.split('/').at(-1), r]));
-  assert.deepEqual(byId[1].qualifiedThrough, ['running']);
-  assert.deepEqual(byId[2].qualifiedThrough, ['batting']);
-  assert.deepEqual(byId[3].qualifiedThrough, ['batting', 'running']);
-  assert.match(byId[1].qualificationLabel, /3 running episodes/);
-  assert.doesNotMatch(byId[1].qualificationLabel, /batting games/);
-  assert.match(result.qualification.rule, /either/);
+test('every supported batting or running channel score ranks without a minimum', () => {
+  const result=board([row(1,{independentRunningEpisodes:1}),
+    row(2,{plateAppearances:1,independentRunningEpisodes:0,aggregate:{kind:'channel_entropy',channelCounts:[1,1,0]}}),
+    row(3,{plateAppearances:null,battingGames:null,independentRunningEpisodes:undefined,teamGames:undefined})]);
+  assert.equal(result.rows.length,3); assert.equal(result.belowMinimum,0);
+  assert.equal(result.rows[0].name,'Player 2');
+  assert.ok(result.rows.every(r=>r.minimumObservations===null && r.minimumBattingGames===null));
+  assert.equal(result.rows[1].observationCount,1);
+  assert.match(result.rows[1].observationLabel,/1 positive channel occurrences/);
+  assert.match(result.qualification.rule,/No participation minimum/);
 });
 
-test('channel counts do not substitute for eligible running episodes', () => {
-  assert.equal(board([row(1, {independentRunningEpisodes:2,
-    aggregate:{kind:'channel_entropy', channelCounts:[100, 100, 100]}})]).status, 'empty');
-  const result = board([row(1)]);
-  assert.equal(result.rows[0].observationCount, 1);
-  assert.equal(result.rows[0].independentRunningEpisodes, 3);
-  assert.equal(result.rows[0].minimumObservations, 3);
-  assert.equal(result.rows[0].observationUnit, 'positive channel occurrences');
-  assert.equal(result.rows[0].minimumObservationUnit, 'running episodes');
+test('season length does not hide a supported one-channel observation', () => {
+  for (const teamGames of [1,7,162]) {
+    const result=board([row(1,{teamGames,plateAppearances:0,independentRunningEpisodes:1})]);
+    assert.equal(result.rows.length,1); assert.equal(result.rows[0].approximateValue,0);
+  }
 });
 
-test('season exposure changes each branch without relaxing thresholds', () => {
-  const rows = [row(1, {teamGames:162, independentRunningEpisodes:16}),
-    row(2, {teamGames:162, independentRunningEpisodes:17}),
-    row(3, {teamGames:162, plateAppearances:501, battingGames:64, independentRunningEpisodes:0}),
-    row(4, {teamGames:162, plateAppearances:65, battingGames:65, independentRunningEpisodes:0})];
-  const result = board(rows);
-  assert.equal(result.rows.length, 2);
-  assert.ok(result.rows.every(r => r.minimumBattingGames === 65 && r.minimumObservations === 17));
-});
-
-test('unknown participation or score coverage cannot silently lower qualification', () => {
-  for (const extras of [{independentRunningEpisodes:undefined}, {independentRunningEpisodes:-1},
-    {independentRunningEpisodes:1.5}, {plateAppearances:undefined}, {battingGames:undefined}, {teamGames:0},
-    {completeParticipation:false}, {dateScope:{...scope, endDate:'2026-09-06'}}])
-    assert.equal(board([row(1, extras)]).status, 'unavailable');
-  assert.equal(board([row(1)], {playerPopulationComplete:false}).status, 'unavailable');
-  assert.equal(board([row(1), row(1)]).status, 'unavailable');
+test('unsupported scores and mismatched scopes stay unavailable without minimums', () => {
+  for (const extras of [{completeParticipation:false}, {dateScope:{...scope,endDate:'2026-09-06'}},
+    {aggregate:{kind:'channel_entropy',channelCounts:[0,0,0]}}])
+    assert.equal(board([row(1,extras)]).status,'unavailable');
+  assert.equal(board([row(1)],{playerPopulationComplete:false}).status,'unavailable');
+  assert.equal(board([row(1),row(1)]).status,'unavailable');
 });
 
 test('the pooled entropy formula retains exact counts and does not average daily scores', () => {
@@ -95,7 +77,7 @@ test('cards and expanded rows can display logarithmic scores without a fake exac
   assert.equal(display.text, '≈ 0.000');
   assert.equal(display.evidence, '0 / 0 / 1');
   assert.match(display.title, /ordering are approximate/);
-  assert.match(ranked.context, /running episodes/);
+  assert.match(ranked.context, /positive channel occurrences/);
   assert.equal(rankingScore({value:{numerator:'1', denominator:'3'}}, 'score').evidence, '1/3');
 });
 
@@ -114,7 +96,7 @@ print(json.dumps(m.calculate('contribution-path-diversity',rows)))`;
   assert.deepEqual(display.channelCounts, [2,3,4]);
 });
 
-test('the dashboard endpoint delivers both qualification routes from trusted serving results', async () => {
+test('the dashboard endpoint delivers all supported channel scores from trusted results', async () => {
   const server = createBaseballServer({servingExecutor:async () => ({execution:'materialized-sql', dateScope:scope,
     metrics:[{metricId:metric.id, playerPopulationComplete:true, playerResults:[row(1),
       row(2, {plateAppearances:22, independentRunningEpisodes:0, aggregate:{kind:'channel_entropy', channelCounts:[2,1,0]}})]}]})});
@@ -124,7 +106,8 @@ test('the dashboard endpoint delivers both qualification routes from trusted ser
     const response = await fetch(url, {method:'POST', body:JSON.stringify({dateScope:{preset:'seven_days'}})});
     const payload = await response.json();
     assert.equal(response.status, 200);
-    assert.deepEqual(payload.metrics[0].leaderboard.rows.map(r => r.qualifiedThrough), [['batting'], ['running']]);
+    assert.deepEqual(payload.metrics[0].leaderboard.rows.map(r => r.name), ['Player 2', 'Player 1']);
+    assert.equal(payload.metrics[0].leaderboard.belowMinimum,0);
     assert.equal(payload.metrics[0].leaderboard.rows[0].value, null);
     assert.ok(payload.metrics[0].leaderboard.rows[0].approximateValue > 0);
     const injected = await fetch(url, {method:'POST', body:JSON.stringify({independentRunningEpisodes:1000})});

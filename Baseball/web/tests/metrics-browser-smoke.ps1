@@ -294,18 +294,28 @@ window.fetch = (...args) => {
 (async () => {
   const id=x=>document.getElementById(x),original=window.fetch;
   const assert=(value,message)=>{if(!value)throw Error(message);};
-  // UI-only fixture: backend qualification and participation minimums have separate
-  // server tests. These names/scores never enter the running data service.
+  // UI-only fixture: supported score admission has separate server tests.
+  // These names/scores never enter the running data service.
   const fixture=structuredClone(window.dashboardCapture);
   fixture.metrics.find(m=>m.metricId==='tfs').leaderboard={
-    status:'available',order:'Highest scores first',qualification:{rule:'At least one plate appearance in 40% of team games, rounded up.'},
+    status:'available',order:'Highest scores first',qualification:{rule:'All supported player scores; no appearance minimum.'},
+    qualifiedRows:7,
     rows:Array.from({length:7},(_,i)=>({player:'https://baseballontology.org/data/player/'+(i+1),
-      name:'UI Test Player '+(i+1),rank:i+1,plateAppearances:4,teamGames:1,battingGames:1,minimumBattingGames:1,
+      name:'UI Test Player '+(i+1),rank:i+1,plateAppearances:1,teamGames:1,
+      observationCount:1,observationUnit:'plate appearances',observationLabel:'1 plate appearance',
       value:{numerator:String(7-i),denominator:'1'}}))
   };
-  let calls=0;
+  const fullMetric=structuredClone(fixture.metrics.find(m=>m.metricId==='tfs'));
+  fixture.metrics.find(m=>m.metricId==='tfs').leaderboard.rows=fullMetric.leaderboard.rows.slice(0,5);
+  let calls=0,detailCalls=0;
   try {
-    window.fetch=async(...args)=>{if(args[0]==='/api/metrics/dashboard'){calls++;return new Response(JSON.stringify(fixture));}return original(...args);};
+    window.fetch=async(...args)=>{
+      if(args[0]==='/api/metrics/dashboard'){calls++;return new Response(JSON.stringify(fixture));}
+      if(args[0]==='/api/metrics/query'&&JSON.parse(args[1].body).metricId==='tfs'){
+        detailCalls++;return new Response(JSON.stringify({...fixture,metrics:undefined,metric:fullMetric}));
+      }
+      return original(...args);
+    };
     id('date-preset').value='custom';id('date-preset').dispatchEvent(new Event('change',{bubbles:true}));
     id('start-date').value='2026-08-25';id('start-date').dispatchEvent(new Event('input',{bubbles:true}));
     id('end-date').value='2026-08-25';id('end-date').dispatchEvent(new Event('input',{bubbles:true}));
@@ -314,14 +324,15 @@ window.fetch = (...args) => {
     const card=document.querySelector('[data-id="tfs"]');
     assert(card.querySelectorAll('.ranking-row').length===5,'Card must show exactly five leaders');
     assert(card.textContent.includes('UI Test Player 1')&&!card.textContent.includes('UI Test Player 6'),'Preview did not keep the top five');
-    assert(card.textContent.includes('minimum 3 PA'),'Automatic participation minimum is missing');
+    assert(card.textContent.includes('1 plate appearance'),'Small-sample observation count is missing');
     assert(card.textContent.includes('average in selected period'),'Selected-period average default is missing');
-    window.fetch=()=>{throw Error('Opening the card must reuse its loaded player results');};
     card.click();
-    assert(id('metric-ranking').querySelectorAll('tbody tr').length===7,'Expanded view must show all qualified players');
+    for(let i=0;i<100&&id('metric-ranking').querySelectorAll('tbody tr').length!==7;i++)await new Promise(r=>setTimeout(r,50));
+    assert(detailCalls===1,'Opening the card must fetch its full prepared ranking once');
+    assert(id('metric-ranking').querySelectorAll('tbody tr').length===7,'Expanded view must show all supported players');
     assert(id('metric-ranking').textContent.includes('UI Test Player 7'),'Expanded view omitted the remaining players');
     document.querySelector('.dashboard').scrollIntoView();
-    return {fixture:'synthetic UI-only qualified player results',previewPlayers:5,detailPlayers:7,automaticRangeRequests:calls,cardClickRequests:0};
+    return {fixture:'synthetic UI-only supported player results',previewPlayers:5,detailPlayers:7,automaticRangeRequests:calls,cardClickRequests:detailCalls};
   } finally {window.fetch=original;}
 })()
 '@

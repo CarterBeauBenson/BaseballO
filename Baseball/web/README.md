@@ -85,9 +85,9 @@ single-game, cumulative-span, average/rate, sequence, and audit behaviors clear
 without adding another mode or exposing more filters.
 
 Every answer must visibly state its analytic version, population and game set,
-time scope, minimum sample when applicable, data coverage, and serving-build
-time. Average rankings must show their denominator and must not silently rank a
-one-appearance sample against a season sample. Measurement-enabled and
+time scope, observation count, data coverage, and serving-build time. Average
+rankings include small samples and show their denominator; no appearance
+minimum removes a supported score. Measurement-enabled and
 measurement-missing plate appearances require an explicit comparability rule,
 and different PAQ versions must not be silently combined. Contextual results
 such as venue, weather, rest, or travel should be described as associations
@@ -130,24 +130,24 @@ season and stores the metric, game set and dates in the URL. It loads the 19
 public metrics automatically on entry and after valid range changes. Player
 cards show up to five leaders; selecting a card opens the full list. Values
 are selected-period player averages, except Empty Games as a game count.
-Automatic participation minimums apply to averages and rates, with
-role-appropriate criteria; Empty Games has no appearance minimum. See the
-[player leaderboard contract](../serving/PLAYER-LEADERBOARDS.md) for qualification
+There are no appearance minimums for any metric. Each supported score remains
+visible with its observation count, including one-observation samples. See the
+[player leaderboard contract](../serving/PLAYER-LEADERBOARDS.md) for ranking
 and the separate source/population completeness requirements.
 Role Realization Breadth remains a backend measure. The summary
 counts selected games, metrics with scoped results, metrics with individual
 results, and metrics without scores. Search or filter the cards, then select
-one to open its exact result and evidence without another query. **Back to
+one to fetch its full ranking and evidence from prepared SQL. **Back to
 dashboard** returns to the overview. Downloads preserve the complete response;
-the overview omits repeated per-player graph lists after resolving names and
-rankings. The individual metric endpoint retains those detailed memberships.
+the overview contains top-five previews, full player counts and coverage summaries.
+The individual metric endpoint retains all ranked rows and detailed memberships.
 Changing dates immediately clears cards, details and downloads.
 
 The dated [nine-run proof](../benchmarks/metrics/c1-run-depth-2026-09-14/README.md)
 and [dashboard capture](../benchmarks/metrics/dashboard-2026-09-14/README.md)
 preserve the September 14 implementation evidence, when only limited award,
 review and scoring-history slices were available. They are historical snapshots.
-Use [metric readiness](../serving/METRIC-READINESS.md) for current qualified
+Use [metric readiness](../serving/METRIC-READINESS.md) for current supported
 player populations and remaining gaps; a scoped play result is not a populated
 player leaderboard.
 
@@ -315,11 +315,10 @@ but their UI routes remain authoritative until admitted in
 [`../serving/contract.json`](../serving/contract.json).
 
 The legacy Explorer's SQL-backed visible slice is Plate Appearance Quality/Good At Bat,
-including individual plate appearances, player averages, a contextual minimum
-plate-appearance threshold for those averages, and its admitted filter options.
-The threshold is applied to the compact SQL result in the Explorer and defaults
-to one, so changing it does not invalidate or rebuild the immutable serving
-database. The status line reports the selected layer and, for a
+including individual plate appearances, player averages and its admitted filter
+options. The December 5 decision also removes its appearance-threshold control;
+supported averages remain visible with their PA counts. This presentation change
+does not rebuild the immutable serving database. The status line reports the selected layer and, for a
 materialized response, its build and coverage. Live SPARQL remains available
 for all pending families, novel research, and fail-open fallback. The SQL
 database is derived, immutable after promotion, and rebuildable from

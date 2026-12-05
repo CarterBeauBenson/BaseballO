@@ -11,9 +11,9 @@ The local dashboard is at <http://127.0.0.1:4173/metrics>. It defaults to the
 full latest loaded season and automatically refreshes the selected date range.
 Each of the 19 public metric cards shows player names and values, with up to
 five leaders and expanded details on selection. Values are selected-period
-player averages, except **Empty Games**, which is a game count. Participation
-minimums apply to averages and rates; Empty Games has no appearance minimum.
-Source and population completeness requirements still apply.
+player averages, except **Empty Games**, which is a game count. Every supported
+player score is listed without an appearance minimum, with its observation
+count visible. Source and population completeness requirements still apply.
 
 **The dashboard is not yet fully populated.** See the
 [current metric readiness table](Baseball/serving/METRIC-READINESS.md) for

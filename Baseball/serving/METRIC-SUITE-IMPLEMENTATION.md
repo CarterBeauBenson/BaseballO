@@ -92,7 +92,7 @@ facts separately; any authorized correction must stay targeted.
 | `scripts/pipeline/serving_report_cache.py` | Completed report-game SQL partitions and ordered source rows for restart reuse |
 | `serving/reference_products.py` | Dashboard reference ranks prepared by NiFi for historical cutoffs |
 | `serving/dashboard_display.py` | Player labels prepared from accepted graph queries into dashboard SQL |
-| `web/query-builder/metric-suite-query-builder.js` | Request validation, accepted qualification, exact ranking and dashboard coverage report |
+| `web/query-builder/metric-suite-query-builder.js` | Request validation, supported-player ranking, observation counts and dashboard coverage report |
 | `web/server.mjs` and `web/metrics.js` | Read-only API, prepared names, automatic top-five cards and expanded details |
 
 ## Build and read contracts
@@ -167,14 +167,14 @@ traces. This is a physical projection of accepted inputs; it adds no RDF terms.
 The original evidence and full game products remain available for inspection.
 
 The server pools exact counts and fractions across the selected games, then
-calculates player averages and applies the existing participation minimums.
+calculates player averages without appearance minimums.
 It sums Empty Games as a count and combines review numerators/denominators
 before division. It never averages game percentages. Individual Offensive Reach
 and Help Without Advancing requests now load the same contribution dependencies
 as their dashboard cards.
 
 NiFi prepares dashboard ranks after all game inputs are stored, using the
-unchanged qualification and percentile functions for each regular-season date
+accepted applicability and percentile functions for each regular-season date
 cutoff. A different historical cutoff selects its own retained population;
 it cannot reuse the latest population's ranks. Missing prepared ranks require
 NiFi preparation rather than request-time calculation. Reference requests still
@@ -185,17 +185,19 @@ owned by the dashboard product.
 The internal `_use_blocks=False` reader remains a developer comparison oracle,
 with no HTTP switch. `buildingBlockCoverage` reports per-family projection and
 gap counts for diagnosis. Complete projection is distinct from admitted source,
-complete calendar coverage, qualified participation and a populated leaderboard.
+complete calendar coverage, supported participation and a populated leaderboard.
 
 ## Public presentation
 
-There are 19 public metrics and one backend role metric. Cards rank players
+There are 19 public metrics, two retained strict defensive products and one
+backend role metric. Cards rank players
 using selected-period averages, except Empty Games, which shows a game count.
-The approved PA and other participation minimums are applied server-side.
+All supported player scores are listed without PA or other appearance minimums;
+observation counts remain visible, including small samples.
 Traditional and ball/strike review mechanisms retain separate populations.
 
 `dashboardReadiness` accompanies shared dashboard responses and the service
-health check. It counts qualified player boards, complete populations and
+health check. It counts populated player boards, complete populations and
 complete-but-empty populations separately. A passing service health check or
 an available scoped aggregate cannot establish that the dashboard is populated.
 

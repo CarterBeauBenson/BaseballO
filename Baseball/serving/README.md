@@ -15,7 +15,7 @@ in [METRIC-READINESS.md](METRIC-READINESS.md), with component ownership in
 [METRIC-SUITE-IMPLEMENTATION.md](METRIC-SUITE-IMPLEMENTATION.md). The PAQ-1,
 DSQ and legacy Explorer route-admission rules below describe a separate
 versioned surface. Neither surface's build success establishes complete
-qualified-player results for the other.
+supported player results for the other.
 
 The NiFi **Dashboard SQL** group runs `materialize-dashboard.py` independently
 of the full DSQ/Explorer builder. It reads the existing promoted graphs using
@@ -78,11 +78,11 @@ that selection; it cannot silently shorten the requested range. Shared-snapshot
 publications remain readable during the migration. The working database is never
 served. `--max-games` uses an isolated development workspace and cannot publish.
 
-The web qualification step also follows each metric's own publication and roster;
-it accepts both prior combined IDs and family IDs. A qualification read failure
-withholds only its affected metric. Empty Games bypasses this rate-only step.
-The Explorer launcher includes this module in its runtime identity so a changed
-qualification implementation actually replaces the older running web process.
+All metrics now have no leaderboard appearance minimums under the
+[December 5 decision](../archive/design-records/all-player-leaderboards-2026-12-05/README.md).
+Ranking consumes prepared scores and their observation counts; it does not need
+a second roster/schedule read to apply a participation threshold. Each metric
+still uses its own immutable publication and full applicable population.
 
 Reference refreshes invalidate the selected percentile and its internal ranks.
 In particular, PAQ-2.1 also refreshes `paq21-recovery`; retaining that internal

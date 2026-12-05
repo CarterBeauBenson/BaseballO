@@ -8,8 +8,8 @@ The current delivery priority is the **19-card metric dashboard** at
 `http://127.0.0.1:4173/metrics`. It loads the selected range automatically,
 defaults to the full latest loaded season, shows up to five player leaders per
 metric and opens expanded details. Values are selected-period player averages,
-except Empty Games as a game count. Participation minimums apply to rates and
-averages; Empty Games has no appearance minimum.
+except Empty Games as a game count. All metrics list supported player scores
+without appearance minimums; observation counts remain visible.
 Role Realization Breadth is backend-only. The interface is implemented, but
 complete live player populations remain unfinished; a healthy SQL service is
 not a populated dashboard.
@@ -58,7 +58,7 @@ Pointers are machine-local under the configured state root. Each product keeps
 its prior published database available while the replacement is built. Game
 checkpoints, exact query answers and reusable calculation products reduce
 repeated derived work. Source admission, metric population completeness and
-player qualification remain separate requirements.
+player applicability remain separate requirements.
 
 The legacy Explorer at `/` retains Explore, Questions and Build a Metric. Its
 PAQ-1/Good At Bat slice and supporting options are admitted to SQL. Other legacy

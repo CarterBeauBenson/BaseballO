@@ -26,11 +26,11 @@ import {
 import { sortBindings } from "../result-sort.js";
 import {
   aggregatePaqPlayerAverages,
+  filterPaqPlayerAverages,
   applyAdvancedResultFilters,
   buildPublicCatalog,
   compileGameDateIndexQuery,
   createBaseballServer,
-  normalizeMinimumPlateAppearances,
 } from "../server.mjs";
 
 test("public catalog exposes labels without SPARQL implementation details", () => {
@@ -789,24 +789,19 @@ test("Plate Appearance Quality player averages preserve names and calculate sort
   assert.equal(payload.results.bindings[0].plateAppearances.value, "2");
   assert.equal(payload.results.bindings[0].excellentPlateAppearances.value, "1");
   assert.equal(payload.results.bindings[0].mixedPlateAppearances.value, "1");
-  const qualified = aggregatePaqPlayerAverages(source, 2);
-  assert.equal(qualified.results.bindings.length, 1);
-  assert.equal(qualified.results.bindings[0].plateAppearances.value, "2");
+  assert.equal(payload.results.bindings.length, 2);
+  assert.equal(payload.results.bindings[1].plateAppearances.value, "1");
 });
 
-test("Plate Appearance Quality minimum is bounded and average-only", () => {
-  assert.equal(normalizeMinimumPlateAppearances(undefined, "player_averages"), 1);
-  assert.equal(normalizeMinimumPlateAppearances(25, "player_averages"), 25);
-  for (const value of [true, 0, 10_001, 1.5, "25"]) {
-    assert.throws(
-      () => normalizeMinimumPlateAppearances(value, "player_averages"),
-      /integer between 1 and 10000/u,
-    );
-  }
-  assert.throws(
-    () => normalizeMinimumPlateAppearances(25, "plate_appearances"),
-    /only to player averages/u,
-  );
+test("Plate Appearance Quality keeps one-observation means but excludes undefined denominators", () => {
+  const source = {results:{bindings:[undefined, "0", "-1", "1.5", "invalid", "1", "8"].map(value => ({
+    plateAppearances:value === undefined ? undefined : {type:"literal",value},
+    averagePlateAppearanceQuality:{type:"literal",value:"0.500"},
+  }))}};
+  assert.deepEqual(filterPaqPlayerAverages(source).results.bindings.map(row => row.plateAppearances.value), ["1", "8"]);
+  assert.equal(aggregatePaqPlayerAverages({results:{bindings:[{
+    batter:{value:"https://baseballontology.org/data/player/1"},plateAppearanceQuality:{value:"invalid"},
+  }]}}).results.bindings.length, 0);
 });
 
 test("Plate Appearance Quality uses a validated materialized executor without touching Fuseki", async () => {
@@ -825,7 +820,7 @@ test("Plate Appearance Quality uses a validated materialized executor without to
         results: { bindings: [playerAverages ? {
           player: { type: "uri", value: "https://baseballontology.org/data/player/1" },
           playerLabel: { type: "literal", value: "Eugenio Suárez" },
-          plateAppearances: { type: "literal", datatype: "http://www.w3.org/2001/XMLSchema#integer", value: "8" },
+          plateAppearances: { type: "literal", datatype: "http://www.w3.org/2001/XMLSchema#integer", value: "1" },
           averagePlateAppearanceQuality: { type: "literal", datatype: "http://www.w3.org/2001/XMLSchema#decimal", value: "0.812" },
         } : {
           game: { type: "uri", value: "https://baseballontology.org/data/game/823105" },
@@ -883,7 +878,7 @@ test("Plate Appearance Quality uses a validated materialized executor without to
       body: JSON.stringify({
         id: "plate-appearance-fingerprint",
         view: "player_averages",
-        minimumPlateAppearances: 5,
+        minimumPlateAppearances: 10_000, // Retired clients cannot exclude a supported score.
       }),
     });
     assert.equal(averagesResponse.status, 200);
@@ -895,7 +890,8 @@ test("Plate Appearance Quality uses a validated materialized executor without to
     assert.equal(averages.results.bindings[0].playerLabel.value, "Eugenio Suárez");
     assert.equal(servingInputs[2].view, "player_averages");
     assert.equal("minimumPlateAppearances" in servingInputs[2], false);
-    assert.equal(averages.meta.minimumPlateAppearances, 5);
+    assert.equal(averages.results.bindings[0].plateAppearances.value, "1");
+    assert.equal("minimumPlateAppearances" in averages.meta, false);
     assert.equal(issuedQueries.length, before);
 
     const forcedResponse = await fetch(`http://127.0.0.1:${address.port}/api/advanced`, {

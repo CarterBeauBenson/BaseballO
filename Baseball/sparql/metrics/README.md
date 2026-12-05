@@ -1,9 +1,9 @@
 # Graph-native metric queries and policies
 
 This directory owns the analytical evidence queries, metric catalog and
-accepted calculation policies. The suite has 20 calculation kernels: 19 public
-metrics and backend-only Role Realization Breadth. Implemented arithmetic does
-not establish complete qualified-player populations. Use
+accepted calculation policies. The suite has 22 calculation kernels: 19 public
+metrics, the two retained strict defensive products and backend-only Role
+Realization Breadth. Implemented arithmetic does not establish complete player populations. Use
 [metric readiness](../../serving/METRIC-READINESS.md) for current availability
 and the [roadmap](../../ROADMAP.md) for the ordered work queue.
 
@@ -34,13 +34,13 @@ acquisition, RML execution or a season-wide calculation.
 | [Source-scope catalog](../source-scope-catalog.json) | Explicit source dependencies and derived-query registration |
 | [Calculation contract](../../serving/METRIC-SUITE.md) | Exact definitions, inputs and calculation behavior |
 | [Implementation guide](../../serving/METRIC-SUITE-IMPLEMENTATION.md) | Evidence consumers, game products, reference preparation and SQL ownership |
-| [Player leaderboards](../../serving/PLAYER-LEADERBOARDS.md) | Accepted qualification and selected-period aggregation |
+| [Player leaderboards](../../serving/PLAYER-LEADERBOARDS.md) | Supported player rankings and selected-period aggregation |
 | [Presentation](../../web/METRIC-NAMING-REVIEW.md) | Public names and explanations, separate from stable calculation IDs |
 
 PAQ-1.0 remains a separately versioned legacy metric. Do not relabel its scores
 as PAQ-2. The public dashboard defaults to selected-period averages, except
-Empty Games as a count. The accepted automatic participation minima apply to
-averages and rates; Empty Games has no appearance minimum. Source and population
+Empty Games as a count. All metrics list supported player scores without
+appearance minimums, displaying observation counts instead. Source and population
 completeness remain separate requirements.
 
 ## Accepted policies

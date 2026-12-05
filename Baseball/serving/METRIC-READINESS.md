@@ -5,9 +5,16 @@ player producers; the two review player integrations remain unfinished. Twenty-t
 calculation kernels exist, including the retained strict defensive products and
 backend-only Role Realization Breadth.
 
+The [December 5 leaderboard decision](../archive/design-records/all-player-leaderboards-2026-12-05/README.md)
+removes appearance minimums from **all metrics**. Every supported player score
+is listed with its observation count. Missing, inapplicable and undefined
+results remain distinct from zero. Dated player counts and threshold references
+below describe their measured publications under the policy then in effect;
+they are not the current ranking rule or a fresh population measurement.
+
 D4 was accepted December 5: the public defensive cards now use the separately
 identified **Recorded Defensive Acts** and **Recorded Defenders Involved**
-products. They retain the participating-play minimum and disclose contact
+products. They disclose participating-play counts, contact
 coverage and sample counts. The strict products and PAQ-2.1 are unchanged.
 Their first recorded-product publication is pending; the dated counts below
 do not claim that either new card is populated.
@@ -1669,13 +1676,13 @@ are exact graph/population gaps, not claims that the provider has no evidence.
 ## How to check the actual release
 
 Open `/metrics` for the selected date range. The cards and dashboard summary
-count qualified players after the approved participation minimums. The
+count supported player scores without appearance minimums. The
 `POST /api/metrics/dashboard` response also includes `dashboardReadiness`:
 
-- `populatedLeaderboards`: cards with qualified player rows;
-- `completePopulations`: cards whose required populations pass qualification
-  validation, including every separate review mechanism;
-- `emptyLeaderboards`: complete populations with no qualifying players;
+- `populatedLeaderboards`: cards with supported player rows;
+- `completePopulations`: cards whose required populations are complete,
+  including every separate review mechanism;
+- `emptyLeaderboards`: complete populations with no applicable scored players;
 - `unavailableLeaderboards`: cards without complete player results;
 - `ready`: all 19 cards populated and all required populations complete;
 - `cards`: each metric's row count, population state and remaining gap codes.
@@ -1683,8 +1690,8 @@ count qualified players after the approved participation minimums. The
 `GET /health/ready` keeps reporting **service** readiness and includes the same
 coverage report for its explicit one-day service probe. The dashboard itself
 defaults to the full latest loaded season and preserves the user's range. A healthy service may have
-an unready dashboard. A complete period with no qualifying players is distinct
-from missing evidence; it does not justify lowering the minimum.
+an unready dashboard. A complete period with no applicable player observations
+is distinct from missing evidence; neither is an invented zero score.
 
 ## Remaining work by metric
 
@@ -1700,21 +1707,21 @@ from missing evidence; it does not justify lowering the minimum.
 | Scoring Opportunity Lost | Implemented conditionally | Complete admitted PA boundaries and attributed outs; actual ends and third-out stranding retained |
 | Empty Games | Implemented conditionally | Certain classification for every eligible player-game; retain all official PAs and the game count |
 | Empty Game Damage | Implemented conditionally | Complete Empty Game classification and negative PA contributions; successful independent steals are assigned to their runner across PAs. Separate independent damaging episodes, unknown running ownership and interrupted turns remain gated |
-| Contribution Mix | Implemented conditionally | Complete positive play/channel inventory and separate running-attempt qualification |
+| Contribution Mix | Implemented conditionally | Complete positive play/channel inventory and supported independent-running attribution |
 | Two-Strike Extension Rank | Implemented conditionally | Complete pitch/count and B1 admissions for every reference-season game, plus independent schedules through the cutoff |
-| Defensive Acts | Implemented; population gated | Complete act/agent admission and independent roster proof; overlapping distinct acts count separately |
-| Defenders Involved | Implemented; population gated | Complete act/agent admission and independent roster proof |
+| Recorded Defensive Acts | Implemented; publication pending | Verified recorded act/agent inventory and roster proof; recorded contact coverage disclosed; no inferred missing acts |
+| Recorded Defenders Involved | Implemented; publication pending | Same recorded inventory, counting each distinct recorded agent once per participating play |
 | Scoring History Length | Implemented conditionally | Every counted scoring history, source run/roster proof and selected schedule |
 | Run Contributors | Implemented conditionally | Same complete scoring histories with supported contribution ownership |
-| Replay Overturn Rate | Unfinished as a player producer | Pitch-review affected-player extraction and SQL retention implemented; other subjects, mechanisms, complete population and qualification remain |
+| Replay Overturn Rate | Unfinished as a player producer | Pitch-review affected-player extraction and SQL retention implemented; other subjects, mechanisms and complete population remain |
 | Outcomes Changed by Review | Unfinished | Complete eligible never-reviewed decisions, decision-time legal availability, operative outcomes, affected players and separate mechanisms |
 | PAQ with Tie-Breakers | Implemented; defensive population gated | Admitted contribution, two-strike and defensive inputs; complete separate season references and selected participation |
 
 The approved display remains a selected-period player average, except Empty
-Games, which is a game count with no appearance minimum. Rate and average
-batting qualification requires at least one PA in 40% of selected team games,
-rounded up under the [October 13 decision](../archive/design-records/batting-game-qualification-2026-10-13/README.md); other metrics use the accepted participation
-minimums. Review mechanisms remain separate. These are settled decisions.
+Games, which is a game count. The December 5 decision removes all leaderboard
+appearance minimums, superseding October 13's batting-game rule and the other
+activity thresholds. Metric denominators, Empty Game eligibility, complete
+selected-range records and separate review mechanisms remain unchanged.
 
 ## Verified component evidence
 

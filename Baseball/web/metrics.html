@@ -19,7 +19,7 @@
     <section class="dashboard" aria-labelledby="dashboard-title">
       <h2 id="dashboard-title">Player leaderboards</h2>
       <p>Averages for the selected period. Empty Games is shown as a game count.</p>
-      <p class="note">Top five qualified players for the selected period. Batting rates require at least one plate appearance in 40% of team games, rounded up. Empty Games has no participation minimum. Other metrics use minimums appropriate to the activity measured. A player with an incomplete record is excluded for that metric across the whole selection; each card reports its exclusions.</p>
+      <p class="note">Top five players for the selected period, with no appearance minimums. Each result shows its observation count, including small samples. A player with an incomplete record is excluded for that metric across the whole selection; each card reports its exclusions. Missing or inapplicable results are not zero scores.</p>
       <form id="metric-form">
         <label>Games<select id="game-set"><option value="regular_season">Regular season</option><option value="all_star">All-Star</option></select></label>
         <label>Period<select id="date-preset"><option value="season_to_date">Full season</option><option value="seven_days">Last 7 days</option><option value="thirty_days">Last 30 days</option><option value="custom">Custom dates</option></select></label>
@@ -73,7 +73,7 @@
           <div class="score"><strong id="score-value"></strong><span id="score-exact"></span></div>
           <p id="result-subject"></p>
           <p id="result-scope"></p>
-          <section id="metric-ranking" hidden aria-label="Qualified player leaderboard"></section>
+          <section id="metric-ranking" hidden aria-label="Player leaderboard"></section>
           <section id="award-consequences" hidden aria-label="Supported award consequences"></section>
           <section id="run-results" hidden aria-label="Complete scoring-runner histories"></section>
           <section id="unresolved-run-results" hidden aria-label="Scoring histories needing more evidence"></section>
