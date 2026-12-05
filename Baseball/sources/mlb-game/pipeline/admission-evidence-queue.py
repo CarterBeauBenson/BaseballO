@@ -8,6 +8,7 @@ import argparse
 import hashlib
 import importlib.util
 import json
+import re
 import sqlite3
 import time
 from contextlib import closing
@@ -28,14 +29,27 @@ def missing_player_games(state, *, empty_game_priority=None):
     # in published SQL. It selects work only; the existing source checks and
     # same-input retry limits below still determine the outcome.
     missing = set()
-    progress = Path(state)/'serving/dashboard/progress-offense.json'
-    if progress.is_file():
+    for family in ('offense','defense','other','combined'):
+        progress = Path(state)/'serving/dashboard'/('progress-'+family+'.json')
+        if not progress.is_file():continue
         candidate = E.read(progress)
-        if candidate.get('status') == 'waiting-for-source':
-            prefix = 'https://w3id.org/baseball/graph/game/'
-            missing.update(graph[len(prefix):] for graph in candidate.get('pendingParticipationGames', [])
-                           if isinstance(graph, str) and graph.startswith(prefix)
-                           and graph[len(prefix):].isdigit())
+        build=candidate.get('buildId')
+        if (candidate.get('status')!='waiting-for-source' or candidate.get('family')!=family
+                or candidate.get('artifactType')!='baseballo-dashboard-build-progress'
+                or candidate.get('sourceSnapshotPolicy')!='captured-promotions-with-game-read-locks'
+                or not isinstance(build,str) or not re.fullmatch(r'\d{8}T\d{6}Z-dashboard-'+family+r'-[0-9a-f]{8}',build)):
+            continue
+        terminal=Path(state)/'serving/evidence'/(build+'.json')
+        if not terminal.is_file() or E.read(terminal)!=candidate:continue
+        # Both owning selectors already restrict these identities to the
+        # latest regular season. New early waits name that scope explicitly;
+        # older exact terminal records retain the same existing contract.
+        scope=candidate.get('participationScope')
+        if scope is not None and (not isinstance(scope,dict) or scope.get('gameSet')!='regular_season'):
+            continue
+        prefix = 'https://w3id.org/baseball/graph/game/'
+        missing.update(graph[len(prefix):] for graph in candidate.get('pendingParticipationGames', [])
+                       if isinstance(graph, str) and re.fullmatch(re.escape(prefix)+r'[0-9]+',graph))
     pointer = Path(state)/'serving/dashboard-current.json'
     if not pointer.is_file():
         return missing

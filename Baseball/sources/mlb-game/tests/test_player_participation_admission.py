@@ -16,6 +16,47 @@ E=P.B.module(ROOT/'sources/mlb-game/pipeline/admission-evidence.py','participati
 
 
 class PlayerParticipation(unittest.TestCase):
+    def test_roster_only_reuse_is_independent_of_batting_and_child_but_hash_bound(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            state=Path(temporary);source,graph=fixture()
+            source.update(gamePk='1',sourceSha256='original-source',issues=[])
+            source['roster'][0]['officialPA']+=1  # Player count fails; roster still conforms.
+            marker=state/'marker.json';E.atomic(marker,dict(gamePk='1'))
+            promotion=dict(gamePk='1',promotionManifest=str(marker),promotionManifestSha256=E.sha(marker),
+                authoritativeGraph='graph',authoritativeRdfSha256='rdf',rawSha256='original-source')
+            version='a'*64;path=E.refresh_path(state,promotion,'players',version)
+            E.atomic(path.with_suffix('.source.json'),source)
+            shapes=P.shape_text(source);path.with_suffix('.shapes.ttl').write_bytes(shapes.encode())
+            _,report,_=validate(graph,shacl_graph=Graph().parse(data=shapes,format='turtle'),advanced=True)
+            report.serialize(destination=path.with_suffix('.report.ttl'),format='turtle')
+            proof=dict(artifactType='baseballo-player-participation-admission',contractVersion=1,
+                gamePk='1',graph='graph',authoritativeRdfSha256='rdf',promotionSourceSha256='original-source',
+                validationSourceSha256='original-source',implementationSha256=version,engine='jena',
+                paBoundaries=dict(implementationSha256='unsupported-child'),**P.outcome(source,report))
+            self.assertTrue(proof['rosterComplete']);self.assertTrue(any(p['status']=='withheld' for p in proof['players']))
+            for suffix,key in (('.source.json','sourceCensusSha256'),('.shapes.ttl','shapeSha256'),('.report.ttl','reportSha256')):
+                proof[key]=E.sha(path.with_suffix(suffix))
+            E.atomic(path,proof);E.atomic(path.with_suffix('.receipt.json'),dict(
+                promotionManifestSha256=promotion['promotionManifestSha256'],proofSha256=E.sha(path)))
+            original=path.read_bytes()
+            with patch.object(P,'shape_text',side_effect=AssertionError('No batting-shape dependency')), \
+                    patch.object(P.PA,'verify',side_effect=AssertionError('No boundary dependency')), \
+                    patch.object(P,'retained_source',side_effect=AssertionError('No source recovery')):
+                reused=P.load_roster(E,state,promotion)
+            self.assertEqual(set(reused),{'rosterComplete','rosterEvidence'})
+            self.assertTrue(reused['rosterComplete']);self.assertEqual(path.read_bytes(),original)
+            self.assertEqual(reused['rosterEvidence']['originalImplementationSha256'],version)
+            self.assertEqual(reused['rosterEvidence']['originalProofSha256'],E.sha(path))
+            self.assertEqual(reused['rosterEvidence']['reportSha256'],proof['reportSha256'])
+            with patch.object(P,'roster_shape_text',return_value=P.roster_shape_text(source).replace('B1/E1 game roster differs','changed contract')):
+                self.assertIsNone(P.load_roster(E,state,promotion))
+            with self.assertRaisesRegex(ValueError,'another graph'):
+                P.load_roster(E,state,dict(promotion,authoritativeRdfSha256='changed'))
+            for suffix in ('.source.json','.shapes.ttl','.report.ttl'):
+                artifact=path.with_suffix(suffix);saved=artifact.read_bytes();artifact.write_bytes(b'changed')
+                with self.assertRaisesRegex(ValueError,'artifact changed'):P.load_roster(E,state,promotion)
+                artifact.write_bytes(saved)
+
     def test_identical_participation_report_survives_boundary_change_without_source_revision(self):
         with tempfile.TemporaryDirectory() as temporary:
             state=Path(temporary);source,graph=fixture()

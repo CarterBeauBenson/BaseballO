@@ -474,6 +474,11 @@ def player_admission(state,promotion):
     return dict(individual or {},paResolutions=resolution) if resolution else individual
 
 
+def roster_admission(state,promotion):
+    """Independent checked roster only; no batting or PA-child qualification."""
+    return PLAYER_PARTICIPATION.load_roster(SimpleNamespace(**globals()),state,promotion)
+
+
 @lru_cache(maxsize=1)
 def retained_sample_paths():
     result={}

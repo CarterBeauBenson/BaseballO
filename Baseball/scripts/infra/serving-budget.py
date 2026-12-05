@@ -46,6 +46,18 @@ def upstream_repair_priority(state,kind='report',*,now=None):
     after each completed dashboard build, including an unsuccessful build.
     One unresolved repair must not suppress all other completed results.
     """
+    now=now or datetime.now(timezone.utc)
+    # A dashboard dependency wait needs the same existing ten-minute source
+    # handoff even when the temporary RDF repair phase has already finished.
+    # Otherwise another family can immediately occupy the shared worker slot
+    # and prevent the admission checks that the previous build requested.
+    progress_path=state/'serving/dashboard/progress.json'
+    if progress_path.is_file():
+        progress=json.loads(progress_path.read_text(encoding='utf-8-sig'))
+        if (progress.get('status')=='waiting-for-source' and progress.get('pendingParticipationGames')
+                and progress.get('updatedAtUtc')
+                and (now-control_timestamp(progress['updatedAtUtc'])).total_seconds()<600):
+            return True
     control=state/'pipeline/control/mlb-game'
     path=control/'repair-priority.json'
     if not path.is_file():return False
@@ -57,7 +69,6 @@ def upstream_repair_priority(state,kind='report',*,now=None):
     checked=control_timestamp(report['checkedAtUtc'])
     requested=control_timestamp(request['requestedAtUtc'])
     if checked<requested:return True
-    now=now or datetime.now(timezone.utc)
     if report.get('recordedWorkClear') is not True:
         if kind!='dashboard':return True
         pointer=state/'serving/dashboard-current.json'

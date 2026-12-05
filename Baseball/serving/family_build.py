@@ -210,7 +210,7 @@ def participation_gaps(db, family):
     return sorted(missing)
 
 
-def pending_batting_participation(d, state, snapshot, metadata):
+def pending_batting_participation(d, state, snapshot, metadata, *, family='offense'):
     """Identify absent participation inputs before expensive metric preparation.
 
     This only schedules an existing source wait. An available individual check
@@ -230,6 +230,11 @@ def pending_batting_participation(d, state, snapshot, metadata):
                 batting=d.ADMISSION_EVIDENCE.load(d.ADMISSIONS['batting_admission'],state,promotion,'batting')
                 if d.METRICS.complete_batting_admission(batting):continue
                 individual=d.ADMISSION_EVIDENCE.player_admission(state,promotion)
+                if family in {'defense','other'} and (not individual or individual.get('rosterComplete') is not True):
+                    individual=d.ADMISSION_EVIDENCE.roster_admission(state,promotion)
+                if family in {'defense','other'} and (not individual or individual.get('rosterComplete') is not True):
+                    runs=d.ADMISSION_EVIDENCE.load(d.ADMISSIONS['scoring_run_admission'],state,promotion,'scoring-run')
+                    if d.METRICS.complete_batting_admission(runs):continue
             if not individual or individual.get('rosterComplete') is not True:
                 pending.append(graph)
     return sorted(pending)
@@ -277,7 +282,7 @@ def build(d, args, state, serving, work):
         captured=now();metadata=d.SOURCE.official_metadata(state)
         checkpoint(sourceSnapshotCapturedAtUtc=captured,sourceSnapshotPolicy='captured-promotions-with-game-read-locks')
         prior=published.get(family,{})
-        if family=='offense' and prior:
+        if prior:
             try:
                 prior_root=d.RELEASE.resolve_pointer_release(state,prior)
                 reader=d.module(prior_root/'scripts/pipeline/query-serving-layer.py','preparation_prior_reader') if prior_root else d.SOURCE._reader
@@ -286,7 +291,7 @@ def build(d, args, state, serving, work):
             except (OSError,ValueError,sqlite3.Error):
                 previously_complete=False  # A damaged publication must remain repairable.
             if previously_complete:
-                pending=pending_batting_participation(d,state,snapshot,metadata)
+                pending=pending_batting_participation(d,state,snapshot,metadata,family=family)
                 if pending:
                     attempt['attempts']=max(0,attempt['attempts']-1)
                     attempt['status']='waiting-for-source'
@@ -319,6 +324,8 @@ def build(d, args, state, serving, work):
                     admissions={name:d.ADMISSION_EVIDENCE.load(d.ADMISSIONS[name],state,promotion,
                         name.removesuffix('_admission').replace('_','-')) for name in f.ADMISSIONS[family]}
                     individual=d.ADMISSION_EVIDENCE.player_admission(state,promotion)
+                    if family in {'defense','other'} and (not individual or individual.get('rosterComplete') is not True):
+                        individual=d.ADMISSION_EVIDENCE.roster_admission(state,promotion)
                 players[graph]=individual
                 identity=d.digest([family,d.input_identity(promotion,values,admissions,calculation),individual])
                 expected[graph]=identity

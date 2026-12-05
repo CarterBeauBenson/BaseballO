@@ -84,6 +84,34 @@ class DashboardFamilies(unittest.TestCase):
         attempts={'offense':dict(notification='n',attempts=3,attemptedAtUtc='1')}
         self.assertEqual(owner.choose(families,{},attempts,'n','auto',False),'defense')
 
+    def test_defense_yields_missing_participation_before_expensive_game_work(self):
+        D.build(self.args);self.args.family='defense';D.build(self.args)
+        before=self.pointer()['families']['defense'];self.fetched.clear()
+        with patch.object(D.ADMISSION_EVIDENCE,'load',return_value={'status':'withheld'}), \
+             patch.object(D.ADMISSION_EVIDENCE,'player_admission',return_value=None), \
+             patch.object(D.ADMISSION_EVIDENCE,'roster_admission',return_value=None,create=True), \
+             patch.object(D.METRICS,'materialize_game',side_effect=AssertionError('source wait must precede game work')):
+            result=D.build(self.args)
+        self.assertEqual(result['status'],'waiting-for-source')
+        self.assertEqual(result['phase'],'participation-inputs')
+        self.assertEqual(result['pendingParticipationGames'],[self.graphs[0]])
+        self.assertEqual(result['completedGames'],0)
+        self.assertEqual(self.fetched,[])
+        self.assertEqual(self.pointer()['families']['defense'],before)
+
+    def test_defense_reuses_verified_roster_without_upgrading_offensive_participation(self):
+        D.build(self.args);offense=self.pointer()['families']['offense']
+        self.args.family='defense';D.build(self.args);self.fetched.clear()
+        with patch.object(D.ADMISSION_EVIDENCE,'load',return_value={'status':'withheld'}), \
+             patch.object(D.ADMISSION_EVIDENCE,'player_admission',return_value=None), \
+             patch.object(D.ADMISSION_EVIDENCE,'roster_admission',return_value={'rosterComplete':True},create=True):
+            result=D.build(self.args)
+        self.assertEqual(result['status'],'published',result)
+        self.assertEqual(self.pointer()['families']['offense'],offense)
+        self.assertEqual(self.fetched,[])
+        with closing(sqlite3.connect(self.working())) as db:
+            self.assertEqual(db.execute("SELECT DISTINCT roster_complete FROM dashboard_family_player_game WHERE family='defense'").fetchall(),[(1,)])
+
     def test_all_families_publish_without_recalculating_sibling_metrics(self):
         for family in ('offense','defense','combined','other'):
             self.args.family=family

@@ -30,6 +30,7 @@ PREVIOUS_ADMINISTRATIVE_IMPLEMENTATION='9503a9efedaae32a7234d9635d511af30c0f0682
 PREVIOUS_ELIGIBILITY_IMPLEMENTATION='8cb765a70f37e8dc2570cafd8ccd86a5b5cd0ab14761593d29469d7301fafe6c'
 PREVIOUS_TRIPLE_PLAY_IMPLEMENTATION='9f58d035a0d434e5bfe76349175ab08d3a7fb0ecf6d0ac637303f509aee07fb3'
 RUN_TOTAL_ISSUES={'INNING_RUN_TOTAL_MISMATCH','TEAM_RUN_TOTAL_MISMATCH'}
+ROSTER_ISSUES={'ROSTER_IDENTITY_MISMATCH','AMBIGUOUS_PLAYER_TEAM','MISSING_TEAM_ROSTER','AMBIGUOUS_GAME_ROSTER'}
 ADMINISTRATIVE_DECISION='archive/design-records/mlb-game-edge-case-recovery/review.json'
 SOURCE_RETRY_EVENTS={'other_out','wild_pitch','stolen_base_2b','stolen_base_3b','sac_fly_double_play'}
 
@@ -49,8 +50,9 @@ def members(values):
     return ', '.join(B.iri(v) for v in sorted(set(values))) or '<urn:baseballo:no-members>'
 
 
-def shape_text(source):
-    game=B.iri(source['game']);roster=source['roster'];turns=source['members']
+def roster_shape_text(source):
+    """The existing independent roster constraint, without batting targets."""
+    roster=source['roster']
     if not roster or len({r['player'] for r in roster})!=len(roster):
         raise ValueError('A complete unambiguous roster is required')
     missing=[];expected=[]
@@ -66,6 +68,11 @@ $this obo:BFO_0000055 ?role . ?role a base:PlayerRole .
 OPTIONAL { ?role obo:BFO_0000197 ?player } OPTIONAL { ?role cco:ont00001992 ?team }
 FILTER(!BOUND(?player) || !BOUND(?team) ||
   CONCAT(STR(?role),"|",STR(?player),"|",STR(?team)) NOT IN (%s)) } }''' % (' UNION '.join(missing),B.terms(expected))
+    return node(str(ROSTER),source['game'],[('B1/E1 game roster differs',roster_query)])
+
+
+def shape_text(source):
+    game=B.iri(source['game']);roster=source['roster'];turns=source['members']
     scope='obo:BFO_0000132/obo:BFO_0000132/obo:BFO_0000132 '+game
     missing_turns=['{ FILTER NOT EXISTS { '+B.iri(r['pa'])+' a base:PlateAppearance ; '+scope+' . } }' for r in turns]
     inventory_query='''SELECT $this WHERE { { %s } UNION {
@@ -138,7 +145,7 @@ OPTIONAL {
             query='SELECT $this WHERE { FILTER NOT EXISTS { '+' UNION '.join(eligible)+' } }'
             shapes.append(node('urn:baseballo:validation:player-eligibility:'+player.rsplit('/',1)[-1],player,
                 [('B1 no independently supported eligible PA',query)]))
-    text=SHAPE.read_text(encoding='utf-8').replace('# __ROSTER_SHAPE__',node(str(ROSTER),source['game'],[('B1/E1 game roster differs',roster_query)]))
+    text=SHAPE.read_text(encoding='utf-8').replace('# __ROSTER_SHAPE__',roster_shape_text(source))
     text=text.replace('# __INVENTORY_SHAPE__',node(str(INVENTORY),source['game'],[('B1 complete PA inventory differs',inventory_query)]))
     text=text.replace('# __PLAYER_SHAPES__','\n'.join(shapes))
     Graph().parse(data=text,format='turtle')
@@ -164,7 +171,7 @@ def outcome(source,report):
         if player not in people:player=by_index.get(issue.get('atBatIndex'))
         affected={player} if player else people
         for p in affected:blocked[p].append(issue)
-        if issue.get('code') in {'ROSTER_IDENTITY_MISMATCH','AMBIGUOUS_PLAYER_TEAM','MISSING_TEAM_ROSTER','AMBIGUOUS_GAME_ROSTER'}:
+        if issue.get('code') in ROSTER_ISSUES:
             roster_issues.append(issue)
     roster_ok=str(ROSTER) not in failures and not roster_issues
     inventory_ok=str(INVENTORY) not in failures
@@ -386,6 +393,55 @@ def load_version(evidence,state,promotion,version,*,verify_boundary=True):
     if verify_boundary:PA.verify(evidence,state,promotion,proof.get('paBoundaries'))
     evidence.checked_marker(promotion)
     return dict(proof,proofSha256=record['proofSha256'])
+
+
+def load_roster(evidence,state,promotion):
+    """Reuse only the unchanged roster target in an exact retained report.
+
+    Batting constraints and PA children can change independently. This view
+    supplies no PA count, eligibility, player admission or boundary assertion.
+    Original evidence and producer identities are retained, never rewritten.
+    """
+    from rdflib import BNode
+    from rdflib.compare import isomorphic
+    def fragment(shapes):
+        result=Graph();pending=[ROSTER];seen=set()
+        while pending:
+            subject=pending.pop()
+            if subject in seen:continue
+            seen.add(subject)
+            for triple in shapes.triples((subject,None,None)):
+                result.add(triple)
+                if isinstance(triple[2],BNode):pending.append(triple[2])
+        return result
+    owner=evidence.refresh_path(state,promotion,'players',fingerprint()).parent.parent.resolve()
+    for receipt in sorted(owner.glob(promotion['promotionManifestSha256']+'-*/players.receipt.json')):
+        if receipt.parent.resolve().parent!=owner:raise ValueError('Roster receipt escaped its game')
+        version=receipt.parent.name.removeprefix(promotion['promotionManifestSha256']+'-')
+        if not re.fullmatch('[0-9a-f]{64}',version):continue
+        proof=load_version(evidence,state,promotion,version,verify_boundary=False)
+        if (not proof or proof.get('engine')!='jena' or proof.get('rosterComplete') is not True
+                or proof.get('promotionSourceSha256')!=promotion['rawSha256']):continue
+        path=receipt.with_name('players.json');source=evidence.read(path.with_suffix('.source.json'))
+        if (source.get('gamePk')!=promotion['gamePk'] or source.get('game')!=B.BASE+'data/game/'+promotion['gamePk']
+                or source.get('sourceSha256')!=proof.get('validationSourceSha256')):continue
+        current_text=SHAPE.read_text(encoding='utf-8').replace('# __ROSTER_SHAPE__',roster_shape_text(source))
+        current_text=current_text.replace('# __INVENTORY_SHAPE__','').replace('# __PLAYER_SHAPES__','')
+        current=Graph().parse(data=current_text,format='turtle')
+        original=Graph().parse(path.with_suffix('.shapes.ttl'),format='turtle')
+        if not isomorphic(fragment(current),fragment(original)):continue
+        report=Graph().parse(path.with_suffix('.report.ttl'),format='turtle')
+        if (ROSTER in report.objects(None,SH.sourceShape)
+                or any(i.get('code') in ROSTER_ISSUES for i in source.get('issues',[]))):continue
+        return dict(rosterComplete=True,rosterEvidence=dict(
+            originalProofPath=str(path),originalProofSha256=proof['proofSha256'],
+            originalImplementationSha256=proof['implementationSha256'],
+            promotionManifestSha256=promotion['promotionManifestSha256'],
+            graph=proof['graph'],authoritativeRdfSha256=proof['authoritativeRdfSha256'],
+            promotionSourceSha256=proof['promotionSourceSha256'],validationSourceSha256=proof['validationSourceSha256'],
+            sourceCensusSha256=proof['sourceCensusSha256'],shapeSha256=proof['shapeSha256'],
+            reportSha256=proof['reportSha256'],engine=proof['engine']))
+    return None
 
 
 def reuse_participation(evidence,state,promotion):

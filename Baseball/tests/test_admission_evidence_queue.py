@@ -66,17 +66,32 @@ class DeferredEvidenceQueue(unittest.TestCase):
     def test_waiting_candidate_participation_is_visible_before_publication(self):
         with tempfile.TemporaryDirectory() as directory:
             state = Path(directory)
-            progress = state/'serving/dashboard/progress-offense.json'
-            candidate = dict(status='waiting-for-source', pendingParticipationGames=[
-                'https://w3id.org/baseball/graph/game/824865',
-                'https://w3id.org/baseball/graph/game/824873',
-                'https://w3id.org/baseball/graph/game/824998',
-                'https://other.example/game/123',
-            ])
-            Q.E.atomic(progress, candidate)
-            self.assertEqual(Q.missing_player_games(state), {'824865', '824873', '824998'})
-            Q.E.atomic(progress, dict(candidate, status='published'))
-            self.assertEqual(Q.missing_player_games(state), set())
+            def write(family,game,**changes):
+                candidate=dict(artifactType='baseballo-dashboard-build-progress',family=family,
+                    buildId='20261205T120000Z-dashboard-'+family+'-1234abcd',status='waiting-for-source',
+                    sourceSnapshotPolicy='captured-promotions-with-game-read-locks',
+                    pendingParticipationGames=['https://w3id.org/baseball/graph/game/'+game,
+                        'https://other.example/game/123','https://w3id.org/baseball/graph/game/../123'],**changes)
+                progress=state/'serving/dashboard'/('progress-'+family+'.json')
+                Q.E.atomic(progress,candidate)
+                terminal=state/'serving/evidence'/(candidate['buildId']+'.json')
+                Q.E.atomic(terminal,candidate)
+                return progress,terminal,candidate
+            write('offense','824865')
+            defense,terminal,candidate=write('defense','822703')
+            other,_,running=write('other','824873')
+            Q.E.atomic(other,dict(running,status='running'))
+            write('combined','824998',participationScope=dict(season=2026,gameSet='regular_season'))
+            self.assertEqual(Q.missing_player_games(state),{'824865','822703','824998'})
+            # A changed live pointer cannot reuse a different immutable build
+            # record; an unrelated explicit range is not a priority request.
+            Q.E.atomic(terminal,dict(candidate,pendingParticipationGames=[]))
+            write('combined','824998',participationScope=dict(season=2026,gameSet='all_star'))
+            self.assertEqual(Q.missing_player_games(state),{'824865'})
+            write('offense','824865')
+            offense=state/'serving/dashboard/progress-offense.json'
+            Q.E.atomic(offense,dict(Q.E.read(offense),status='published'))
+            self.assertEqual(Q.missing_player_games(state),set())
 
     def test_direct_handoff_finishes_its_stages_without_servicing_older_backlog(self):
         with tempfile.TemporaryDirectory() as directory:

@@ -476,6 +476,24 @@ The seven populated boards and 655 Empty Games players are retained. The strict
 Source/admission, prepared-SQL, mixed-reader and UI focused checks passed.
 NiFi owns the affected evidence refresh and derived publication asynchronously.
 
+The December 5 publication follow-through found two scheduling defects and a
+roster dependency: defense finished 2,460 game preparations before waiting on
+144 participation checks; the combined build then held the heavy-worker lease
+while admission work was excluded. The dependency queue read only offense's
+terminal waiting list. It now consumes all four existing family wait lists,
+and all families check participation before expensive preparation. A dependency
+wait gives admission work the existing ten-minute handoff even after the RDF
+repair-priority phase has ended.
+
+Defense/review preparation can now reuse the unchanged roster target from its
+original checked SHACL report when unrelated batting constraints changed. The
+owning loader verifies the exact promotion/RDF and original artifacts, compares
+the current roster constraint and returns roster evidence only. It does not
+grant PA counts, batting eligibility or child checks. Pending 822703 and 822780
+both expose their verified rosters through this route. Focused source, queue,
+builder and resource-handoff checks pass; published population gains still
+require the owning build to finish.
+
 ### 2. Complete shared inputs and publish their dependent products
 
 These are shared repairs, not a requirement to finish all source families before

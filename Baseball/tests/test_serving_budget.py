@@ -18,6 +18,20 @@ B=importlib.util.module_from_spec(spec);spec.loader.exec_module(B)
 
 
 class ServingBudget(unittest.TestCase):
+    def test_participation_wait_hands_off_without_an_active_rdf_repair_request(self):
+        with tempfile.TemporaryDirectory() as temp:
+            state=Path(temp);progress=state/'serving/dashboard/progress.json'
+            progress.parent.mkdir(parents=True)
+            original=json.dumps(dict(status='waiting-for-source',updatedAtUtc='2026-12-05T16:39:15Z',
+                pendingParticipationGames=['https://w3id.org/baseball/graph/game/822703']))
+            progress.write_text(original)
+            for kind in ('dashboard','report'):
+                self.assertTrue(B.upstream_repair_priority(state,kind,now=datetime(2026,12,5,16,40,tzinfo=timezone.utc)))
+                self.assertFalse(B.upstream_repair_priority(state,kind,now=datetime(2026,12,5,16,50,tzinfo=timezone.utc)))
+            self.assertEqual(progress.read_text(),original)
+            progress.write_text(json.dumps(dict(status='running',updatedAtUtc='2026-12-05T16:39:15Z')))
+            self.assertFalse(B.upstream_repair_priority(state,'dashboard',now=datetime(2026,12,5,16,40,tzinfo=timezone.utc)))
+
     def test_dashboard_publishes_between_repairs_without_releasing_report_priority(self):
         with tempfile.TemporaryDirectory() as temp:
             state=Path(temp);control=state/'pipeline/control/mlb-game';control.mkdir(parents=True)
