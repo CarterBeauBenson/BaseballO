@@ -1,0 +1,36 @@
+{
+  "$schema": "../../governance/proposal-review.schema.json",
+  "artifactType": "baseballo-semantic-proposal-review",
+  "schemaVersion": 1,
+  "proposalId": "paq-a-start-state-comparison",
+  "title": "PQA1: PAQ-A comparison by admitted plate-appearance opening state",
+  "status": "under-review",
+  "proposedIris": [],
+  "artifacts": {
+    "competencyQuestions": [
+      {
+        "path": "README.md",
+        "sha256": "c28ed182a9458e74d2c689bce42ec38584379fad9ba0fe27872a5bf33819e39e"
+      }
+    ],
+    "sourceEvidence": [
+      {
+        "path": "README.md",
+        "sha256": "c28ed182a9458e74d2c689bce42ec38584379fad9ba0fe27872a5bf33819e39e"
+      }
+    ],
+    "fieldSelectionInventory": [
+      {
+        "path": "README.md",
+        "sha256": "c28ed182a9458e74d2c689bce42ec38584379fad9ba0fe27872a5bf33819e39e"
+      }
+    ],
+    "sourceIndependentMermaid": [
+      {
+        "path": "README.md",
+        "sha256": "c28ed182a9458e74d2c689bce42ec38584379fad9ba0fe27872a5bf33819e39e"
+      }
+    ]
+  },
+  "ontologistDecision": null
+}

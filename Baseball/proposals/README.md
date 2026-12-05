@@ -23,6 +23,16 @@ to continue, lack of objection, or implementation speed. Accepted proposals
 move to `archive/design-records/`; rejected proposals remain archived with
 their rejection rationale so they cannot be accidentally revived.
 
+## Remaining-card decisions prepared December 5
+
+These packages are review-only. They do not delay independent repairs to
+existing graph queries, proof reuse or prepared SQL publication.
+
+| Package | Exact decision |
+| --- | --- |
+| [PQA1: PAQ-A opening-state comparison](paq-a-start-state-comparison/README.md) | Use one consistent admitted PA-start comparison boundary for every PAQ-A observation; contribution scoring and the complete reference population stay unchanged. The existing immediate boundary remains an alternative, with its documented unresolved ordering. |
+| [RV1: explicitly overturned pitch reviews](mlb-game-reviewed-pitch-completion/README.md) | Extend the accepted M2 pattern to completed overturns, leaving unknown original content generic. Reuse the operative counted judgment and disclose the narrowly scoped original-umpire agency transfers/removals. This does not settle review mechanism or legal-eligibility denominators. |
+
 ## Metric decisions accepted December 5
 
 The user explicitly approved C4 and D4 on December 5. Their decisions are

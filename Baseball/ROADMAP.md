@@ -37,6 +37,14 @@ remain intact. Game 823369 now loads both original admitted checks instead of
 falling through to a retired raw-input lookup. No proof or RDF was rewritten;
 the existing NiFi owner discovers the changed reader and retries its pending work.
 
+Two concrete remaining-card decisions are prepared, not implemented:
+[PQA1](proposals/paq-a-start-state-comparison/README.md) would use a consistent
+PA-opening comparison state for PAQ-A; [RV1](proposals/mlb-game-reviewed-pitch-completion/README.md)
+would extend the accepted M2 review pattern to explicitly overturned pitches.
+The former changes the comparison question; the latter includes narrowly scoped
+agency corrections, so neither is disguised as an ordinary SQL repair. Review
+mechanism and legally eligible decision populations remain distinct open inputs.
+
 ## December 4 active execution checklist
 
 This is the current work queue. It takes precedence over priority wording in
