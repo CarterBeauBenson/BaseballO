@@ -1,13 +1,16 @@
 # D4: recorded defensive observations for the two public cards
 
-Status: draft for one product decision. No approval or executable change is
-recorded. The existing strict defensive metrics remain unchanged.
+Status: accepted by Carter Beau Benson on December 5, 2026, before implementation.
+See [the decision](user-decision.md). The existing strict defensive metrics remain
+unchanged. The reviewed product choice below is retained. The existing
+[D1 world-side shape](source-independent-mermaid.md) is reproduced unchanged;
+this decision adds no RDF pattern.
 
 ## Why this needs a decision
 
-The [accepted act-count definition](../../archive/design-records/defensive-act-count-2026-09-30/README.md)
+The [accepted act-count definition](../defensive-act-count-2026-09-30/README.md)
 requires complete acts and agents in each applicable play. The
-[complete-player policy](../../archive/design-records/player-metric-presentation-2026-09-15/complete-player-ranges-2026-09-28.md)
+[complete-player policy](../player-metric-presentation-2026-09-15/complete-player-ranges-2026-09-28.md)
 does not permit replacing a player's full record with their known plays.
 Counting only the recorded performances is therefore a different observation
 population, not a correction already authorized by those decisions.
@@ -43,7 +46,7 @@ A qualifying groundout with fielding, throwing and catching would contribute
 three recorded acts, even if another actual act is not documented. It does not
 assert that only three acts happened. A person participating in two acts in one
 play receives that play once in their average, consistent with the accepted
-[player presentation](../../archive/design-records/player-metric-presentation-2026-09-15/user-decision.md).
+[player presentation](../player-metric-presentation-2026-09-15/user-decision.md).
 
 Only verified selected-act evidence is eligible. The current source/graph
 checks must still reconcile the recorded act inventory, identities, agents,

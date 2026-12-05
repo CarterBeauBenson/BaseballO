@@ -1,0 +1,46 @@
+{
+  "$schema": "../../../governance/proposal-review.schema.json",
+  "artifactType": "baseballo-semantic-proposal-review",
+  "schemaVersion": 1,
+  "proposalId": "metric-placement-boundary-anchor",
+  "title": "C4: adjudicated placement as a zero-credit metric base anchor",
+  "status": "accepted",
+  "proposedIris": [],
+  "artifacts": {
+    "competencyQuestions": [
+      {
+        "path": "README.md",
+        "sha256": "67824992fb1168697e0ae5097d2444312e788064599528b0b9ecd2df4bc50583"
+      },
+      {
+        "path": "user-decision.md",
+        "sha256": "3ba8009f54dc49dc4993c1e89f8a4846dec0b85a09683c08d58ea843fcd0fe14"
+      }
+    ],
+    "sourceEvidence": [
+      {
+        "path": "README.md",
+        "sha256": "67824992fb1168697e0ae5097d2444312e788064599528b0b9ecd2df4bc50583"
+      }
+    ],
+    "fieldSelectionInventory": [
+      {
+        "path": "README.md",
+        "sha256": "67824992fb1168697e0ae5097d2444312e788064599528b0b9ecd2df4bc50583"
+      }
+    ],
+    "sourceIndependentMermaid": [
+      {
+        "path": "README.md",
+        "sha256": "67824992fb1168697e0ae5097d2444312e788064599528b0b9ecd2df4bc50583"
+      }
+    ]
+  },
+  "ontologistDecision": {
+    "disposition": "accepted",
+    "decidedBy": "Carter Beau Benson",
+    "decidedAt": "2026-12-05",
+    "rationale": "User explicitly replied \"approve\" to the immediately preceding C4/D4 approval request. Use the explicit existing second-base placement judgment and decision as a zero-credit analytical base anchor only when complete history and supported order establish the metric boundary. Preserve physical-location admission, all timing/completeness requirements, actual-end-state scoring and existing weights. No pinch-runner transfer, source expansion, acquisition, RML changes, new terms, new object properties or RDF rebuild. Acceptance is recorded and published before implementation; see user-decision.md.",
+    "authorizedArtifacts": []
+  }
+}

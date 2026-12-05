@@ -1,8 +1,9 @@
 # C4: use adjudicated placement as a metric base anchor
 
-Status: draft for ontologist review. This proposes one analytical rule over
-existing RDF, with no new terms, object properties, RML, source acquisition,
-physical-location assertion, or graph rebuild.
+Status: accepted by Carter Beau Benson on December 5, 2026, before implementation.
+See [the decision](user-decision.md). The analytical rule uses existing RDF,
+with no new terms, object properties, RML, source acquisition, physical-location
+assertion, or graph rebuild. The reviewed scope below is retained.
 
 ## Decision needed
 
@@ -12,13 +13,13 @@ with zero positive credit for placement, when the complete personal history
 establishes that no intervening movement, correction, replacement, out, run,
 or half-inning termination changed the state?
 
-This is an additional metric assumption. [C2](../../archive/design-records/runner-continuity-boundary-projection/reviewed-design.md#c2-derive-a-metric-boundary-state-from-a-verified-history)
+This is an additional metric assumption. [C2](../runner-continuity-boundary-projection/reviewed-design.md#c2-derive-a-metric-boundary-state-from-a-verified-history)
 currently permits projection from a supported **Safe destination**.
-[C3, question 4](../../archive/design-records/mlb-game-runner-boundary-anchors/README.md#competency-questions)
+[C3, question 4](../mlb-game-runner-boundary-anchors/README.md#competency-questions)
 explicitly leaves metric boundary admission separate. The accepted
-[placement decision](../../archive/design-records/extra-inning-placement-adjudication/README.md)
+[placement decision](../extra-inning-placement-adjudication/README.md)
 establishes the distinct adjudication and permits a zero-movement history;
-its [review record](../../archive/design-records/extra-inning-placement-adjudication/review.json)
+its [review record](../extra-inning-placement-adjudication/review.json)
 supersedes only C3's minimum-one-episode limitation. It does not already extend
 C2's metric projection to a placement decision.
 
@@ -70,7 +71,7 @@ flowchart LR
 ```
 
 This shows the existing RDF pattern. The accepted
-[placement diagram](../../archive/design-records/extra-inning-placement-adjudication/mermaid.md)
+[placement diagram](../extra-inning-placement-adjudication/mermaid.md)
 mislabels `ont00001921` as prescription; it is **has input**. That edge does not
 assert the distinct `ont00001920` prescription relation. C4 consumes the existing
 placement-rule input without repairing or reinterpreting that edge. The proposed
@@ -83,7 +84,7 @@ raw JSON.
 
 Game **823585**, top of the tenth, player **666152 (David Hamilton)**:
 
-- The checked-in [source](../../data/raw/samples/2026-08-25/823585.json)
+- The checked-in [source](../../../data/raw/samples/2026-08-25/823585.json)
   has SHA-256 `9bc6c0423abeea6adee187b4299ce70573aff6b8e71e158c7a42118d84139699`.
   PA 74, event 1 explicitly places Hamilton at second with zero outs.
   PAs 74-77 contain two strikeouts, a walk and a field out, reaching three outs.

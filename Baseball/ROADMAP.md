@@ -43,6 +43,7 @@ required. A recorded regression reopens only the affected box/dependents.
 
 ### 1. Fix the known delivery defects
 
+- [ ] **C4 and D4, approved December 5:** implement the [placement metric anchor](archive/design-records/metric-placement-boundary-anchor/README.md) and [recorded defensive products](archive/design-records/recorded-defensive-observation-products/README.md) after publishing their decision record. Preserve supported-order requirements, zero placement credit, recorded-inventory integrity, the defensive minimum and strict PAQ-2.1. Deliver the separate recorded products through the existing NiFi/SQL/UI owners; no source rebuild or RML changes.
 - [x] Catalog all nineteen public metrics and the companion/legacy/Jimmy products, including inputs, formulas, qualification and owners. Inventory published in `afef8820`.
 - [x] Record the December 4, 08:13 Eastern baseline: 2,429 selected games, five populated leaderboards, zero complete public populations. This is a dated measurement, not a completed metric.
 - [ ] **Bulk RML repair, December 4:** let the existing NiFi owners complete the approved matching attribution, compound and history additions; retry the five retained games that never reached their first promotion. Consume resulting source evidence and publish affected metric products. The implementation/submission record below is intermediate progress, not closure of source or metric populations.

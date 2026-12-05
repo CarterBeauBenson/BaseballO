@@ -1,0 +1,46 @@
+{
+  "$schema": "../../../governance/proposal-review.schema.json",
+  "artifactType": "baseballo-semantic-proposal-review",
+  "schemaVersion": 1,
+  "proposalId": "recorded-defensive-observation-products",
+  "title": "D4: recorded defensive observations for the two public cards",
+  "status": "accepted",
+  "proposedIris": [],
+  "artifacts": {
+    "competencyQuestions": [
+      {
+        "path": "README.md",
+        "sha256": "a6367f173bbd5b235bfd6d1c2ce180e0ac19bc4f8d9b5e3f16e4131c1c239482"
+      },
+      {
+        "path": "user-decision.md",
+        "sha256": "ac5acb8cedfbe84d20197cfbdbe2da289c5e574e137bb19b5267cea7676568d6"
+      }
+    ],
+    "sourceEvidence": [
+      {
+        "path": "README.md",
+        "sha256": "a6367f173bbd5b235bfd6d1c2ce180e0ac19bc4f8d9b5e3f16e4131c1c239482"
+      }
+    ],
+    "fieldSelectionInventory": [
+      {
+        "path": "README.md",
+        "sha256": "a6367f173bbd5b235bfd6d1c2ce180e0ac19bc4f8d9b5e3f16e4131c1c239482"
+      }
+    ],
+    "sourceIndependentMermaid": [
+      {
+        "path": "source-independent-mermaid.md",
+        "sha256": "4ab3c3414553de0c563fb9ffc67dce4001ce4b4ec534a445edf1363a91b37e3c"
+      }
+    ]
+  },
+  "ontologistDecision": {
+    "disposition": "accepted",
+    "decidedBy": "Carter Beau Benson",
+    "decidedAt": "2026-12-05",
+    "rationale": "User explicitly replied \"approve\" to the immediately preceding C4/D4 approval request. Publish separately identified Recorded Defensive Acts and Recorded Defenders Involved as means over each actual agent's verified recorded participating plays. Preserve the max(3, ceil(G / 10)) minimum, recorded-inventory integrity, distinct act and agent identities, zero-sample exclusion, observation counts and contact-coverage disclosure. Replace the two public defensive cards while keeping the strict products and PAQ-2.1 unchanged. No new terms, object properties, source acquisition, RML changes, validation waiver, pipeline lane or RDF rebuild. Acceptance is recorded and published before implementation; see user-decision.md.",
+    "authorizedArtifacts": []
+  }
+}
