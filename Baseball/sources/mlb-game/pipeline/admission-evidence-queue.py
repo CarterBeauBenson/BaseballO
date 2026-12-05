@@ -55,6 +55,15 @@ def missing_player_games(state):
               AND EXISTS (SELECT 1 FROM dashboard_player_game p
                 WHERE p.graph_iri=a.graph_iri AND p.plate_appearances IS NULL)''')
             if E.PLAYER_PARTICIPATION.needs_compound_refresh(json.loads(text),implementation=implementation))
+        # A player proof can exist yet still contain the few Empty Games
+        # exclusions awaiting a repaired admission. Service those before the
+        # general fingerprint sweep; unchanged terminal checks remain skipped
+        # by tick(), so this does not keep retrying an unsupported case.
+        if db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='dashboard_player_metric'").fetchone():
+            missing.update(row[0] for row in db.execute('''SELECT DISTINCT g.game_pk
+                FROM dashboard_player_metric p JOIN game_dimension g USING(graph_iri)
+                WHERE g.game_set='regular_season' AND p.metric_id='empty-game-rate' AND p.complete=0
+                  AND g.season=(SELECT max(season) FROM game_dimension WHERE game_set='regular_season')'''))
         return missing
 
 

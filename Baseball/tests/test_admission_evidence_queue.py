@@ -15,6 +15,32 @@ spec.loader.exec_module(Q)
 
 
 class DeferredEvidenceQueue(unittest.TestCase):
+    def test_empty_game_exclusions_select_existing_proofs_without_rate_or_old_season_work(self):
+        with tempfile.TemporaryDirectory() as directory:
+            state=Path(directory);database=state/'serving/dashboard/builds/published.sqlite'
+            database.parent.mkdir(parents=True)
+            with closing(sqlite3.connect(database)) as db:
+                db.executescript('''
+                    CREATE TABLE game_dimension(graph_iri TEXT,game_pk TEXT,game_set TEXT,season INTEGER);
+                    CREATE TABLE metric_suite_admission(graph_iri TEXT,proof_json TEXT);
+                    CREATE TABLE dashboard_player_admission(graph_iri TEXT,proof_json TEXT);
+                    CREATE TABLE dashboard_player_game(graph_iri TEXT,plate_appearances INTEGER);
+                    CREATE TABLE dashboard_player_metric(graph_iri TEXT,metric_id TEXT,complete INTEGER);
+                    INSERT INTO game_dimension VALUES ('g1','823082','regular_season',2026),
+                        ('g2','824295','regular_season',2026),('g3','3','regular_season',2026),
+                        ('g4','4','regular_season',2025),('g5','5','spring_training',2026);
+                    INSERT INTO dashboard_player_metric VALUES ('g1','empty-game-rate',0),
+                        ('g1','empty-game-rate',0),('g2','empty-game-rate',0),
+                        ('g3','empty-game-rate',1),('g3','tfs',0),
+                        ('g4','empty-game-rate',0),('g5','empty-game-rate',0);
+                ''')
+                for graph in ('g1','g2','g3','g4','g5'):
+                    db.execute('INSERT INTO metric_suite_admission VALUES (?,?)',(graph,'{"status":"admitted"}'))
+                    db.execute('INSERT INTO dashboard_player_admission VALUES (?,?)',(graph,'{}'))
+                db.commit()
+            Q.E.atomic(state/'serving/dashboard-current.json',dict(databasePath=str(database)))
+            self.assertEqual(Q.missing_player_games(state),{'823082','824295'})
+
     def test_waiting_candidate_participation_is_visible_before_publication(self):
         with tempfile.TemporaryDirectory() as directory:
             state = Path(directory)

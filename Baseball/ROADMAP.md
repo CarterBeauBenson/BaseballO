@@ -16,11 +16,12 @@ This is the current work queue. It takes precedence over priority wording in
 the dated December 3 narrative below. Keep this checklist current instead of
 creating another plan. The detailed inventory remains the requirements reference.
 
-**Current user priority:** bulk RML repair, using shared accepted patterns and
-targeted additions. Complete the source work below before returning to Empty
-Game Damage's qualification-row isolation and the remaining Empty Games
-classification. Independent review integration and defensive diagnosis can
-proceed without delaying the source workers.
+**Current user priority:** full population of all nineteen metrics. Consume the
+approved targeted source repairs, finish the remaining Empty Games exclusions,
+and repair shared admission, calculation and publication defects. Continue
+independent supported families while one family awaits source execution or a
+specific modeling decision. Code or a partial leaderboard does not close a
+full-population delivery box.
 
 Use the first actionable unchecked repair below. Read the existing published
 exclusions and the owning stage's terminal evidence for that task; do not repeat
@@ -293,6 +294,35 @@ The existing review inventory explicitly remains diagnostic. Both player readers
 still return `REVIEW_PLAYER_POPULATION`, and the other-family builder does not
 prepare those aggregates. Connecting reducers alone cannot supply supported
 rankings; no empty storage or guessed mechanism classification was added.
+
+The next population pass repaired four engineering dependencies:
+
+- The existing admission queue now prioritizes current-season Empty Games
+  exclusions even when a player proof already exists. This brings 824295's
+  stale admission ahead of general maintenance. Same-input terminal checks
+  and bounded retries remain unchanged; two focused queue checks pass.
+- Dashboard family rotation now bounds offense priority across changing
+  repair receipts and implementation hashes. Independently ready siblings get
+  a turn before another offensive priority turn. Waiting-source and exhausted
+  retries remain excluded. Nineteen focused family tests pass; NiFi's existing
+  timer uses the change after the active build, without new lanes or concurrency.
+- Contribution calculation now accepts explicitly uncredited error steps in
+  otherwise supported independent-running paths. Complete retained cases
+  822685/73 and 822688/33 yield TFS -7/12 and -5/4 respectively; only the actual
+  independent first-to-second advance earns running credit. Three focused
+  regressions pass; missing attribution and incomplete histories stay withheld.
+- Defensive player projection now accepts its already checked independent
+  roster instead of also requiring unrelated whole-game batting/run admission.
+  Four focused tests preserve complete defensive observations and exact means.
+  This removes a secondary blocker for 824295/824807, but does not make incomplete
+  defensive act inventories complete or promise immediate new defensive ranks.
+
+These changes require publication by the existing NiFi owners before new player
+counts can be claimed. Low available host memory also defers repair stages under
+their existing 1-1.5 GiB requirements; no memory limits were weakened. SR1B's
+separate corrected classification process remains under review; the user's SR1
+choice to preserve separate judgments does not implicitly accept that additional
+containment/input-chain pattern.
 
 ### 2. Complete shared inputs and publish their dependent products
 

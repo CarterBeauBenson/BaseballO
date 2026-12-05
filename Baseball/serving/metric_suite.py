@@ -1408,13 +1408,19 @@ def roster_participation(rows, *, graphs, date_scope):
         teamGameExposure=[dict(game=g,team=t) for g,t in sorted(games)]) for p,games in sorted(exposure.items())]
 
 
-def defensive_players(metric_id, inputs, rows, *, graphs, date_scope, schedule, roster_admissions):
+def defensive_players(metric_id, inputs, rows, *, graphs, date_scope, schedule, roster_admissions,
+                      player_admissions=None):
     missing=lambda gap:dict(unavailable(gap),playerPopulationComplete=False,playerResults=[],playerSummaryGaps=[gap])
     if schedule.get('complete') is not True:return missing('COMPLETE_SELECTED_SCHEDULE')
     if not graphs or len(inputs)!=len(graphs) or any(i.get('complete') is not True for i in inputs):
         return missing('DEFENSIVE_POPULATION')
     if {i.get('graph') for i in inputs}!=set(graphs):return missing('DEFENSIVE_POPULATION')
-    if any(not any(all(proof.get(k)==v for k,v in
+    # The independently checked roster can succeed while unrelated batting
+    # or run observations remain withheld. It supplies participation only;
+    # the complete defensive inputs above still govern every observation.
+    player_admissions=player_admissions or {}
+    if any(player_admissions.get(graph,{}).get('rosterComplete') is not True
+            and not any(all(proof.get(k)==v for k,v in
             dict(status='admitted',sourceReconciled=True,graphConforms=True).items())
             for proof in roster_admissions.get(graph, [])) for graph in graphs):
         return missing('COMPLETE_PARTICIPATION')
@@ -2906,7 +2912,7 @@ def split_steal_contact_path(members, histories, movements, start):
                 and row.get('hasSafeType')=='true' and end in (1,2,3)
                 and all(row.get(f) for f in ('safeJudgment','safeDecision','destinationBase'))):
             if not classification:prefix.append(dict(player=runner,episode=row['episode'],act=row['act'],start=position,end=end))
-        elif contact is not None and classification and not row.get('award'):
+        elif classification and not row.get('award'):
             pass  # Retain the physical error continuation, with no positive credit.
         else:return denied
         position=end
@@ -3079,8 +3085,9 @@ def contribution_game_inputs(rows, *, graph, batting_admission, runner_resolutio
                     'safeJudgment','safeDecision','trajectory','trajectoryInterval','contactPlay','award','awardRule',*ERROR_STEP_FIELDS,*INDEPENDENT_RUNNING_FIELDS) if row.get(f))
             if len(members)>1:
                 contact_attributed=True
-                independent_only=(runner!=batter and all(independent_running_act(r) and not r.get('contactPlay')
-                    and not r.get('award') and r.get('hasOutType')=='false' for r in members))
+                independent_only=(runner!=batter and any(independent_running_act(r) for r in members)
+                    and all((independent_running_act(r) or error_step(r) is True) and not r.get('contactPlay')
+                        and not r.get('award') and r.get('hasOutType')=='false' for r in members))
                 uncredited_only=((runner!=batter and complete_award or excluded and no_actual_outs or all(error_step(r) is True for r in members))
                     and all(not r.get('contactPlay') and not r.get('award') and not independent_running_act(r)
                             and r.get('hasOutType')=='false' for r in members))

@@ -681,7 +681,8 @@ def project(m, *, graph, scope, rows, proofs, inputs, runs, run_people, metric_i
     defensive={}
     for metric in DEFENSE & selected:
         result=m.defensive_players(metric,[defense],rows,graphs=[graph],date_scope=scope,
-            schedule={'complete':True},roster_admissions={graph:[proofs['batting'],proofs['run']]})
+            schedule={'complete':True},roster_admissions={graph:[proofs['batting'],proofs['run']]},
+            player_admissions={graph:individual})
         defensive[metric]=(result.get('playerPopulationComplete') is True,
                            {p['player']:p['aggregate'] for p in result.get('playerResults',[])})
     records=[];participation=[]
@@ -1010,7 +1011,8 @@ def prepare_family(m, db, family, metric_ids, player_admissions, checkpoint=None
             for metric in sorted(DEFENSE & set(metric_ids)):
                 result=m.defensive_players(metric,[defense],rows,graphs=[graph],
                     date_scope=dict(gameSet=game_set,startDate=day,endDate=day),schedule={'complete':True},
-                    roster_admissions={graph:[proofs['batting'],proofs['run']]})
+                    roster_admissions={graph:[proofs['batting'],proofs['run']]},
+                    player_admissions={graph:player_admissions.get(graph) or {}})
                 complete=roster_ok and result.get('playerPopulationComplete') is True
                 values={p['player']:p['aggregate'] for p in result.get('playerResults',[])}
                 records.extend((graph,p,metric,int(complete),m._json(values.get(p,zero())),

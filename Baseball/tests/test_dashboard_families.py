@@ -309,6 +309,34 @@ class DashboardFamilies(unittest.TestCase):
         attempts['offense']['notification']='later-source'
         self.assertEqual(choose(),'defense')
 
+    def test_new_repairs_and_implementations_cannot_restart_offense_priority_mid_rotation(self):
+        owner=D.module(D.ROOT/'serving/family_build.py','test_priority_rotation')
+        families=['offense','defense','combined','other']
+        # Use a real build to record the turn across later process invocations.
+        D.build(self.args)
+        attempts=D.RELEASE.read(self.state/'serving/dashboard/family-attempts.json')
+        published=self.pointer()['families']
+        for priority in ('repair','reader','builder'):
+            with self.subTest(priority=priority):
+                pending=json.loads(json.dumps(attempts))
+                for turn,expected in enumerate(('defense','combined','other','offense')):
+                    # A different notification and correction arrive on every
+                    # tick; failures of siblings must still advance rotation.
+                    change=(dict(repaired_offense=datetime.now(timezone.utc)) if priority=='repair' else
+                            {('offense_implementation' if priority=='reader' else 'builder_implementation'):str(turn)})
+                    chosen=owner.choose(families,published,pending,str(turn),'auto',False,**change)
+                    self.assertEqual(chosen,expected)
+                    pending[chosen]=dict(notification=str(turn),status='failed',attempts=1,
+                        attemptedAtUtc=datetime.now(timezone.utc).isoformat())
+
+    def test_priority_rotation_does_not_wait_for_blocked_siblings(self):
+        owner=D.module(D.ROOT/'serving/family_build.py','test_ready_priority_rotation')
+        pending={'offense':dict(priorityTurnAtUtc='2026-12-05T12:00:00Z',attemptedAtUtc='2026-12-05T12:00:00Z'),
+            'defense':dict(notification='n',status='waiting-for-source',attempts=0),
+            'combined':dict(notification='n',status='failed',attempts=3)}
+        self.assertEqual(owner.choose(['offense','defense','combined'],{},pending,'n','auto',False,
+            builder_implementation='new'),'offense')
+
     def test_player_projection_failure_keeps_previous_publication_and_resumes_checkpoint(self):
         D.build(self.args);self.args.family='defense';D.build(self.args)
         old=self.pointer()['families']['defense']

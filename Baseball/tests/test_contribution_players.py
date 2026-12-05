@@ -357,6 +357,50 @@ class ContributionPlayers(unittest.TestCase):
                 self.assertEqual(M.batting_progress_evidence(list(reversed(rows))),progress)
                 self.assertTrue(M.batting_progress_evidence(rows[:-1])['unresolvedPlateAppearances'])
 
+    def test_error_after_independent_advance_keeps_actual_state_and_zero_error_credit(self):
+        for contact_out in (False,True):
+            with self.subTest(contact_out=contact_out):
+                rows=fixture(outs=1,runner_base=1,contact=contact_out);pa=rows[0]['entity']
+                whole=GAME+'/runner-trajectory/runner';interval=whole+'/interval'
+                steal=dict(rows[-1],runner=RUNNER,act='steal-act',episode='steal-episode',
+                    resolution='steal-safe',entity='steal-safe',metricOrigin='1',originDesignation='origin-1',
+                    originBase=GAME+'/base/1',originCode='1B',destinationBase=GAME+'/base/2',destinationCode='2B',
+                    hasOutType='false',hasSafeType='true',safeJudgment='steal-judgment',safeDecision='steal-decision',
+                    independentStealAct='steal-act',trajectory=whole,trajectoryHalf=GAME+'/half',trajectoryInterval=interval)
+                steal.pop('contactPlay',None)
+                error=dict(steal,act='error-act',episode='error-episode',resolution='error-safe',entity='error-safe',
+                    originDesignation='origin-2',originBase=GAME+'/base/2',originCode='2B',
+                    destinationBase=GAME+'/base/3',destinationCode='3B',secondaryError='error-process',
+                    errorJudgment='error-judgment',errorDecision='error-decision')
+                error.pop('independentStealAct')
+                segments=[steal,error]
+                if contact_out:
+                    out=dict(steal,act='contact-act',episode='contact-episode',resolution='contact-out',entity='contact-out',
+                        originDesignation='origin-3',originBase=GAME+'/base/3',originCode='3B',
+                        hasSafeType='false',hasOutType='true',contactPlay=rows[-1]['contactPlay'])
+                    for key in ('independentStealAct','destinationBase','destinationCode','safeJudgment','safeDecision'):
+                        out.pop(key)
+                    segments.append(out)
+                rows.extend(segments)
+                for segment in segments:
+                    rows.append(dict(kind='runner_history',graph=G1,game=GAME,entity=whole,trajectory=whole,player=RUNNER,
+                        trajectoryHalf=GAME+'/half',trajectoryInterval=interval,episode=segment['episode']))
+                result=inputs(rows);self.assertTrue(result['complete'],result)
+                item,=result['plateAppearances']
+                self.assertEqual(item['score']['value'],M.exact(Fraction(-5,4) if contact_out else Fraction(-3,4)))
+                self.assertEqual(item['score']['components'],dict(progress=M.exact(0),
+                    destruction=M.exact(Fraction(5,4) if contact_out else Fraction(1,4)),
+                    erosion=M.exact(0 if contact_out else Fraction(1,2))))
+                self.assertEqual(item['independentPositive'],[dict(player=RUNNER,episode='steal-episode',
+                    act='steal-act',start=1,end=2)])
+                self.assertEqual(item['existingDestruction'],M.exact(1 if contact_out else 0))
+                if contact_out:self.assertEqual(item['comparisonState']['occupiedBases'],[3])
+                else:self.assertIsNone(item['comparisonState'])
+                self.assertEqual(inputs(list(reversed(rows))),result)
+                self.assertFalse(inputs(rows[:-1])['complete'])  # Full C1 membership remains mandatory.
+                for field in M.ERROR_STEP_FIELDS:error.pop(field,None)
+                self.assertFalse(inputs(rows)['complete'])  # An unclassified advance is not an error.
+
     def test_third_out_strands_runner_without_invented_destruction(self):
         result=inputs(fixture())
         self.assertTrue(result['complete'],result)

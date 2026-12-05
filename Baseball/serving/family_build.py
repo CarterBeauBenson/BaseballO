@@ -99,11 +99,16 @@ def choose(families, published, attempts, notification, requested, force, *, rep
             or attempts.get(f,{}).get('notification')!=notification)
            and (attempts.get(f,{}).get('notification')!=notification or
                 attempts[f].get('attempts',0)<3)]
-    # Publish completed offensive repairs once before continuing rotation.
-    # A failed attempt consumes that priority too; it cannot monopolize the
-    # worker while independent families remain ready. Retry limits still apply.
+    # A fresh repair or implementation gets one offensive turn ahead of the
+    # rotation. Further changes must wait for the independently ready siblings
+    # from that turn, even when every build observes another new receipt/hash.
+    # Old attempt records have no turn marker and receive one initial priority.
+    priority_turn=attempts.get('offense',{}).get('priorityTurnAtUtc')
+    priority_available=not priority_turn or all(
+        attempts.get(f,{}).get('attemptedAtUtc','')>=priority_turn for f in ready if f!='offense')
+    # A failed attempt consumes that priority too. Retry limits still apply.
     attempted=attempts.get('offense',{}).get('attemptedAtUtc')
-    if ('offense' in ready and repaired_offense is not None and (not attempted or
+    if (priority_available and 'offense' in ready and repaired_offense is not None and (not attempted or
             datetime.fromisoformat(attempted.replace('Z','+00:00'))<repaired_offense)):
         return 'offense'
     # Empty Games remains the primary delivery milestone. A newly committed
@@ -111,7 +116,7 @@ def choose(families, published, attempts, notification, requested, force, *, rep
     # a completed source repair does. Source-only notifications keep ordinary
     # rotation, and a failure consumes this priority without resetting retries.
     versions=(('playerCalculationSha256',offense_implementation),('builderImplementationSha256',builder_implementation))
-    if ('offense' in ready and any(value is not None
+    if (priority_available and 'offense' in ready and any(value is not None
             and published.get('offense',{}).get(key)!=value
             and attempts.get('offense',{}).get(key)!=value for key,value in versions)):
         return 'offense'
@@ -216,6 +221,7 @@ def build(d, args, state, serving, work):
     attempt=dict(notification=notification,attemptedAtUtc=now(),playerCalculationSha256=player_calculation,
         builderImplementationSha256=builder_implementation,attempts=
         previous_attempt.get('attempts',0)+1 if previous_attempt.get('notification')==notification else 1)
+    if family=='offense':attempt['priorityTurnAtUtc']=attempt['attemptedAtUtc']
     attempts[family]=attempt;d.RELEASE.atomic(attempts_path,attempts)
     build_id=datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')+'-dashboard-'+family+'-'+uuid.uuid4().hex[:8]
     progress=dict(artifactType='baseballo-dashboard-build-progress',buildId=build_id,family=family,

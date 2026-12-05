@@ -97,6 +97,44 @@ class DefensiveServing(unittest.TestCase):
             self.assertFalse(summary(source,**changes)['playerPopulationComplete'])
         self.assertFalse(summary([r for r in source if r['kind']!='player_team_game'])['playerPopulationComplete'])
 
+    def test_independent_roster_does_not_require_batting_or_run_admission(self):
+        source=rows(defense_fixture())
+        independent={G1:dict(rosterComplete=True,plateAppearanceInventoryComplete=False)}
+        for metric in ('resolution-depth','defender-breadth'):
+            expected=summary(source,metric)['playerResults']
+            result=summary(source,metric,roster_admissions={},player_admissions=independent)
+            self.assertTrue(result['playerPopulationComplete'])
+            self.assertEqual(result['playerResults'],expected)
+            for invalid in ({},{G1:dict(rosterComplete=False)},{G2:dict(rosterComplete=True)}):
+                self.assertFalse(summary(source,metric,roster_admissions={},
+                    player_admissions=invalid)['playerPopulationComplete'])
+            self.assertFalse(summary(source,metric,proof={},roster_admissions={},
+                player_admissions=independent)['playerPopulationComplete'])
+
+    def test_prepared_defense_family_uses_independent_roster_without_partial_scores(self):
+        import importlib.util
+        from test_player_ranges import P
+        spec=importlib.util.spec_from_file_location('defense_test_families',M.ROOT/'serving/metric_families.py')
+        families=importlib.util.module_from_spec(spec);spec.loader.exec_module(families)
+        data=defense_fixture();source=rows(data)
+        with database() as conn:
+            P.initialize(conn);families.initialize(conn)
+            M.materialize_game(conn,G1,bindings(data,[G1]),defensive_admission=PROOF)
+            conn.execute('INSERT INTO dashboard_family_checkpoint VALUES (?,?,?)',('defense',G1,'defense-1'))
+            independent={G1:dict(rosterComplete=True,plateAppearanceInventoryComplete=False)}
+            P.prepare_family(M,conn,'defense',P.DEFENSE,independent)
+            for metric in sorted(P.DEFENSE):
+                actual=conn.execute('SELECT player,complete,aggregate_json FROM dashboard_player_metric '
+                    'WHERE metric_id=? ORDER BY player',(metric,)).fetchall()
+                expected=summary(source,metric)['playerResults']
+                self.assertEqual(actual,[(p['player'],1,M._json(p['aggregate'])) for p in expected])
+            # A known roster never upgrades an incomplete defensive play.
+            M.materialize_game(conn,G1,bindings(data,[G1]),defensive_admission={})
+            conn.execute('UPDATE dashboard_family_checkpoint SET input_sha256=?',('defense-2',))
+            P.prepare_family(M,conn,'defense',P.DEFENSE,independent)
+            self.assertEqual(conn.execute('SELECT DISTINCT complete,reason FROM dashboard_player_metric').fetchall(),
+                [(0,'DEFENSIVE_POPULATION')])
+
     def test_foreign_graph_and_conflicting_game_scope_rejected(self):
         source=rows(defense_fixture());source.append(dict(source[0],graph=G2))
         with self.assertRaisesRegex(M.EvidenceError,'escaped'):summary(source)
