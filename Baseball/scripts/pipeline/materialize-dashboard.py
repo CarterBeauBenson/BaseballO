@@ -744,6 +744,9 @@ def build_locked(args, state, serving, work):
             phase_started = time.perf_counter()
         progress['phaseSeconds'] = dict(durations)
         progress.update(values, updatedAtUtc=datetime.now(timezone.utc).isoformat())
+        # Preserve named terminal attempts even when they publish no snapshot.
+        if progress['status'] in {'waiting-for-source','unchanged','failed'}:
+            RELEASE.atomic(serving/'evidence'/(build_id+'.json'),progress)
         RELEASE.atomic(progress_path, progress)
     checkpoint()
     connection = None

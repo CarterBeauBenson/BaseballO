@@ -143,9 +143,47 @@ A focused existing snapshot regression ran the real staged context CLI through
 scoring-credit generation. This repairs shared packaging, with no context,
 mapping, SHACL, ontology or semantic-freeze changes. NiFi owns their bounded retry.
 
-The latest offense build processed all 2,455 active games but is waiting for game
-824838's participation evidence before completing its player ranges. A dashboard
-API check timed out after 30 seconds; no new UI population result is claimed.
+At the December 4 check, offense publication awaited game 824838's participation
+evidence and the dashboard API timed out after 30 seconds. That publication wait
+subsequently cleared: the December 5, 07:30 Eastern offense snapshot
+`20261205T120924Z-dashboard-offense-b0ae105d` covers all 2,429 regular-season
+games with prepared participation for that full range.
+
+| Published metric | Complete scored players | Leaderboard players under the accepted qualification rule |
+| --- | ---: | ---: |
+| Empty Games | 655 | 655 (no appearance minimum) |
+| Hidden Help | 518 | 246 |
+| Offensive Reach | 484 | 221 |
+
+Reach and Help each gained eleven scored players and five qualified players
+over the preceding publication. Empty Games remains below the earlier 661-player
+baseline: game 823082 excludes six players through runner-resolution graph
+conformance, and 824295 excludes one through its missing inning-run total. These
+seven exclusions remain unresolved; publication alone does not close the metric.
+
+The 07:49 Eastern source observation reports 631 completed offensive-attribution
+jobs, 70 compound jobs and all 845 selected history jobs complete. One active
+history request, 823470, awaits preparation; 824807's receipt mismatch and
+824785's attribution rejection remain isolated failures.
+
+The five-game retry submitted at 03:30 UTC did not reach RML: its scheduling
+dependency referenced a dashboard build that had ended `waiting-for-source`
+without an archived terminal record. The planner failed when the later live
+progress replaced it. No replay work remained queued. At 12:54 UTC, the same
+five retained games were resubmitted without that obsolete scheduling dependency;
+the request processor emitted one FlowFile and returned to stopped. At 12:55 UTC,
+NiFi had five payloads queued for RML and one active mapper stage. Game 849809's
+new run `e040a2afce94425490970bafdaf3f0c4` completed context generation (281
+pitches, 52 roster players, 94 runner records), confirming the packaging fix in
+production. The existing proof retry awaits promotions; five successful
+promotions are not yet claimed.
+
+Both dashboard builders now retain per-build terminal evidence for
+`waiting-for-source`, `unchanged` and `failed` attempts before replacing live
+progress. Two focused existing regressions confirm that a later publication
+preserves the earlier terminal record and the replay readiness lookup can still
+resolve it. This fixes the shared status handoff without changing calculations,
+source semantics, schedules or the retained five-game scope.
 
 ### 2. Complete shared inputs and publish their dependent products
 

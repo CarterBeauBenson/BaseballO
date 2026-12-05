@@ -222,6 +222,10 @@ def build(d, args, state, serving, work):
         status='running',phase='source-snapshot',processId=os.getpid(),startedAtUtc=now(),completedGames=0)
     def checkpoint(**values):
         progress.update(values,updatedAtUtc=now())
+        # Non-publication exits also finish a named build. Keep their terminal
+        # record before another attempt replaces the live progress pointer.
+        if progress['status'] in {'waiting-for-source','unchanged','failed'}:
+            d.RELEASE.atomic(serving/'evidence'/(build_id+'.json'),progress)
         d.RELEASE.atomic(work/'progress.json',progress)
         d.RELEASE.atomic(work/('progress-'+family+'.json'),progress)
     db=None
