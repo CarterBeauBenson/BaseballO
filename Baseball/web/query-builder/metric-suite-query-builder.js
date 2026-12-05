@@ -113,7 +113,7 @@ export function playerLeaderboard(result, metric, dateScope, mechanism = null) {
   if ((result.playerPopulationComplete !== true && !partialCoverage) || !Array.isArray(result.playerResults)) return {
     ...board, gaps: ['COMPLETE_PLAYER_SCORES'], message: 'Complete player scores are not yet available for this period.' };
   const seen = new Set(), rows = [];
-  let belowMinimum = 0;
+  let belowMinimum = 0, qualificationExcludedPlayers = 0;
   for (const row of result.playerResults) {
     const channelSummary = metric.id === 'contribution-path-diversity' ? playerChannelSummary(row.aggregate) : null;
     const value = playerSummaryValue(row.aggregate, metric.id);
@@ -121,9 +121,6 @@ export function playerLeaderboard(result, metric, dateScope, mechanism = null) {
       typeof dateScope[key] === 'string' && row.dateScope?.[key] === dateScope[key]);
     if (!sameScope || row.metricId !== metric.id || row.status !== 'available' || row.completeParticipation !== true ||
         !/^https:\/\/baseballontology\.org\/data\/player\/\d+$/u.test(row.player ?? '') || seen.has(row.player) ||
-        ((batting || either) && (!Number.isSafeInteger(row.plateAppearances) || row.plateAppearances < 0)) ||
-        ((batting || either) && (!Number.isSafeInteger(row.battingGames) || row.battingGames < 0 ||
-          row.battingGames > row.teamGames || row.battingGames > row.plateAppearances)) ||
         (either && (!Number.isSafeInteger(row.independentRunningEpisodes) || row.independentRunningEpisodes < 0)) ||
         (mechanism && row.mechanism !== mechanism) ||
         !Number.isSafeInteger(row.teamGames) || row.teamGames < 1 ||
@@ -133,6 +130,18 @@ export function playerLeaderboard(result, metric, dateScope, mechanism = null) {
     const qualificationGames = count ? row.teamGames : row.qualificationTeamGames ?? row.teamGames;
     if (!Number.isSafeInteger(qualificationGames) || qualificationGames < row.teamGames)
       return {...board, gaps:['PLAYER_SCORE_COVERAGE'], message:'The selected team schedule is incomplete.'};
+    if (batting || either) {
+      if ((row.plateAppearances != null && (!Number.isSafeInteger(row.plateAppearances) || row.plateAppearances < 0)) ||
+          (row.battingGames != null && (!Number.isSafeInteger(row.battingGames) || row.battingGames < 0 ||
+            row.battingGames > row.teamGames || (row.plateAppearances != null && row.battingGames > row.plateAppearances))))
+        return {...board, gaps:['PLAYER_SCORE_COVERAGE'], message:'Player participation evidence is inconsistent for this period.'};
+      if (row.plateAppearances == null || row.battingGames == null) {
+        // Unknown qualification is neither zero nor evidence against another
+        // player's complete score. Preserve the unchanged batting minimum.
+        if (batting) { qualificationExcludedPlayers++; continue; }
+        return {...board, gaps:['PLAYER_SCORE_COVERAGE'], message:'Player participation evidence is incomplete for this period.'};
+      }
+    }
     const minimumBattingGames = batting || either ? automaticMinimumBattingGames(qualificationGames) : null;
     const minimumObservations = policy ? automaticMinimumObservations(policyId, qualificationGames) : null;
     const participationCount = either ? row.independentRunningEpisodes : row.aggregate.count;
@@ -164,12 +173,16 @@ export function playerLeaderboard(result, metric, dateScope, mechanism = null) {
   };
   rows.sort((a, b) => -compare(a, b) || a.player.localeCompare(b.player));
   rows.forEach((row, index) => { row.rank = index && compare(row, rows[index - 1]) === 0 ? rows[index - 1].rank : index + 1; });
-  const excluded = result.rankingCoverage?.excludedPlayers ?? 0;
-  return { ...board, status: rows.length ? 'available' : 'empty', rows, belowMinimum, gaps: [],
-    populationComplete:result.playerPopulationComplete === true, excludedPlayers:excluded,
+  const excluded = (result.rankingCoverage?.excludedPlayers ?? 0) + qualificationExcludedPlayers;
+  return { ...board, status: rows.length ? 'available' : qualificationExcludedPlayers ? 'unavailable' : 'empty',
+    rows, belowMinimum, qualificationExcludedPlayers,
+    gaps:qualificationExcludedPlayers ? ['PLAYER_QUALIFICATION_COVERAGE'] : [],
+    populationComplete:result.playerPopulationComplete === true && qualificationExcludedPlayers === 0, excludedPlayers:excluded,
     coverageMessage:excluded ? `${excluded} players excluded because their full selected-range record is incomplete. Rankings cover complete records only.` : '',
     message: count ? (rows.length ? `${rows.length} players · no appearance minimum` : 'No complete eligible player counts are available for this period.') :
-      rows.length ? `${rows.length} qualified players` : 'No players meet the automatic participation minimum for this period.' };
+      rows.length ? `${rows.length} qualified players` : qualificationExcludedPlayers ?
+        'Player rankings await complete participation evidence for this period.' :
+        'No players meet the automatic participation minimum for this period.' };
 }
 
 export function dashboardReadiness(metrics, expectedIds) {

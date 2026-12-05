@@ -1,0 +1,36 @@
+{
+  "$schema": "../../governance/proposal-review.schema.json",
+  "artifactType": "baseballo-semantic-proposal-review",
+  "schemaVersion": 1,
+  "proposalId": "mlb-game-revised-official-result",
+  "title": "SR1: changed official result in game 824785, PA 47",
+  "status": "draft",
+  "proposedIris": [],
+  "artifacts": {
+    "competencyQuestions": [
+      {
+        "path": "README.md",
+        "sha256": "5f273f578b05309f4ad5c39dc1ed02bdc1c261779c8698c6ab790bc2d132cdc9"
+      }
+    ],
+    "sourceEvidence": [
+      {
+        "path": "README.md",
+        "sha256": "5f273f578b05309f4ad5c39dc1ed02bdc1c261779c8698c6ab790bc2d132cdc9"
+      }
+    ],
+    "fieldSelectionInventory": [
+      {
+        "path": "README.md",
+        "sha256": "5f273f578b05309f4ad5c39dc1ed02bdc1c261779c8698c6ab790bc2d132cdc9"
+      }
+    ],
+    "sourceIndependentMermaid": [
+      {
+        "path": "README.md",
+        "sha256": "5f273f578b05309f4ad5c39dc1ed02bdc1c261779c8698c6ab790bc2d132cdc9"
+      }
+    ]
+  },
+  "ontologistDecision": null
+}

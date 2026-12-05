@@ -25,6 +25,13 @@ their rejection rationale so they cannot be accidentally revived.
 
 ## Accepted decisions and implementation status
 
+[SR1: changed official result](mlb-game-revised-official-result/README.md) is a
+draft for game 824785, PA 47. A recovered response changes a single to an error;
+the existing result, judgment, decision and retained source-record provenance
+must be addressed together. Additive repair isolates this conflict while the
+independent PA 70 running fact proceeds. No correction or new identity policy
+has been accepted.
+
 The December 4 [H8R decision](../archive/design-records/mlb-game-h8-retrospective-history-inventory/README.md)
 is accepted and archived. It extends H8's retrospective inventory by four exact
 retained histories in games 823555 and 823897, using three unchanged maps for

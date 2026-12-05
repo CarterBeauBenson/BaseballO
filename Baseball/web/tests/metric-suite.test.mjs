@@ -259,6 +259,38 @@ test('player rankings exclude a one-PA high score and adapt to each team exposur
   }
 });
 
+test('Empty Game Damage isolates unknown qualification without lowering the batting minimum', () => {
+  const metric={id:'empty-game-damage',unit:'bases'};
+  const score=(id,value,extras={})=>playerScore(id,value,{metricId:metric.id,
+    teamGames:162,qualificationTeamGames:162,plateAppearances:200,battingGames:65,...extras});
+  const supported=Array.from({length:11},(_,i)=>score(i+1,i+1));
+  const unknown=[score(12,999,{plateAppearances:null,battingGames:null}),
+    score(13,999,{battingGames:undefined})];
+  const result={metricId:metric.id,playerPopulationComplete:false,playerRecordsComplete:true,
+    rankingCoverage:{policy:'complete-player-selected-range-v1',excludedPlayers:3},
+    playerResults:[...supported,...unknown,score(14,999,{battingGames:64})]};
+  const board=playerLeaderboard(result,metric,leaderboardScope);
+  assert.equal(board.status,'available');
+  assert.equal(board.rows.length,11);
+  assert.equal(board.rows[0].player,supported[10].player);
+  assert.ok(board.rows.every(row=>row.minimumBattingGames===65));
+  assert.equal(board.belowMinimum,1);
+  assert.equal(board.qualificationExcludedPlayers,2);
+  assert.equal(board.excludedPlayers,5);
+  assert.equal(board.populationComplete,false);
+  assert.deepEqual(board.gaps,['PLAYER_QUALIFICATION_COVERAGE']);
+  assert.equal(result.playerResults.length,14);
+  assert.equal(result.playerResults[11].plateAppearances,null);
+  const readiness=dashboardReadiness([{...result,leaderboard:board}],[metric.id]);
+  assert.equal(readiness.populatedLeaderboards,1);
+  assert.equal(readiness.ready,false);
+  const onlyUnknown=playerLeaderboard({...result,playerResults:unknown},metric,leaderboardScope);
+  assert.equal(onlyUnknown.status,'unavailable');
+  assert.equal(onlyUnknown.belowMinimum,0);
+  assert.equal(playerLeaderboard({...result,playerResults:[...supported,
+    score(12,999,{plateAppearances:-1,battingGames:null})]},metric,leaderboardScope).status,'unavailable');
+});
+
 test('player rankings sort exact scores, share tie ranks, and preserve all detail rows', () => {
   const result = { playerPopulationComplete: true, playerResults: [
     playerScore(1, '9007199254740992'), playerScore(2, '9007199254740993'),

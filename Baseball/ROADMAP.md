@@ -45,7 +45,7 @@ required. A recorded regression reopens only the affected box/dependents.
 - [x] Catalog all nineteen public metrics and the companion/legacy/Jimmy products, including inputs, formulas, qualification and owners. Inventory published in `afef8820`.
 - [x] Record the December 4, 08:13 Eastern baseline: 2,429 selected games, five populated leaderboards, zero complete public populations. This is a dated measurement, not a completed metric.
 - [ ] **Bulk RML repair, December 4:** let the existing NiFi owners complete the approved matching attribution, compound and history additions; retry the five retained games that never reached their first promotion. Consume resulting source evidence and publish affected metric products. The implementation/submission record below is intermediate progress, not closure of source or metric populations.
-- [ ] **Empty Game Damage qualification:** fix the query builder so unknown participation excludes only the affected rows. Publish the supported qualifiers under the unchanged 40% rule; the baseline has eleven such players and two rows suppressing the board. Owner: `web/query-builder/metric-suite-query-builder.js` and prepared participation projection.
+- [ ] **Empty Game Damage qualification:** publish and verify the query-builder repair that isolates unknown participation to affected rows under the unchanged 40% rule. The December 5, 08:16 Eastern SQL snapshot supplies ten qualifiers; one unknown qualification row previously suppressed the board. Owner: `web/query-builder/metric-suite-query-builder.js` and prepared participation projection.
 - [ ] **Empty Games classification:** clear the seven player exclusions in the December 5 publication (six in 823082, one in 824295), repair their actual failing owners and publish the complete eligible population, including zero counts and no appearance minimum. Owners: M1/M2 and offense publication. This also closes its metric box below once delivered.
 - [ ] **Review prepared integration:** connect existing review reducers to player/game/mechanism SQL and range readers, replacing `REVIEW_PLAYER_POPULATION` only for supported products. Deliver available supported results with accurate coverage; full review population completion remains in sections 2 and 3. Owners: `serving/player_ranges.py`, `serving/player_range_query.py` and the existing family build.
 - [ ] **Combined publication handoff:** resolve the recorded "PA boundary admission changed" failure in its owning evidence/build handoff and publish the supported combined product through bounded retry. Preserve the retained snapshot while pending. Full PAQ tie-breaker population remains open below.
@@ -239,6 +239,22 @@ thirteen remain unavailable, and no complete public metric population is claimed
 Empty Games still serves 655 players until the repaired source/admission evidence
 reaches the next offense publication. This is the observed delivery state, not a
 claim that the custom-range timeout or all metric coverage is already resolved.
+
+The Empty Game Damage reader now excludes only rows whose batting qualification
+is unknown, retains malformed-data checks and the 40% threshold, and reports
+the excluded count without claiming a complete population. Four focused checks
+passed. Applying the reader to offense build
+`20261205T124821Z-dashboard-offense-9ac7bb9c` yields ten qualified players,
+128 below the minimum and one with unknown qualification among 139 scored
+players. Another 509 players still lack complete metric scores. Live server
+verification follows publication; this change alone does not complete the metric.
+
+History 824807's existing owner completed its receipt retry at 13:17 UTC with
+`evidence-refreshed` and no error. Its histories were already present. The
+remaining changed single/error assertion is documented in the draft
+[SR1 package](proposals/mlb-game-revised-official-result/README.md): four
+conflicting type/rule assertions plus an unresolved judgment/source-record
+identity decision. No correction or source-record rewrite is authorized.
 
 ### 2. Complete shared inputs and publish their dependent products
 
