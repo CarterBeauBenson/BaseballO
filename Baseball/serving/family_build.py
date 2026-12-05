@@ -355,6 +355,11 @@ def build(d, args, state, serving, work):
                 with d.admission_reads():
                     admissions={name:d.ADMISSION_EVIDENCE.load(d.ADMISSIONS[name],state,promotion,
                         name.removesuffix('_admission').replace('_','-')) for name in f.ADMISSIONS[family]}
+                    if (family=='defense' and admissions['defensive_admission'].get('issues')==
+                            [dict(code='DEFENSIVE_PROOF_MISSING_OR_STALE')]):
+                        recorded=d.ADMISSION_EVIDENCE.recorded_defensive_proof(
+                            d.ADMISSIONS['defensive_admission'],state,promotion)
+                        if recorded is not None:admissions['defensive_admission']=recorded
                     individual=d.ADMISSION_EVIDENCE.player_admission(state,promotion)
                     if family in {'defense','other'} and (not individual or individual.get('rosterComplete') is not True):
                         individual=d.ADMISSION_EVIDENCE.roster_admission(state,promotion)

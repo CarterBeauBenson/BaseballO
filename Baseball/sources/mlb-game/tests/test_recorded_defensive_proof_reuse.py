@@ -7,6 +7,50 @@ from test_existing_graph_admissions import E, X
 
 
 class RecordedDefensiveProofReuse(unittest.TestCase):
+    def test_d4_reuses_only_the_identical_verified_recorded_inventory(self):
+        adapter=E.module(E.HERE/'defensive-admission.py','d4_original_inventory')
+        with tempfile.TemporaryDirectory() as temporary:
+            state=Path(temporary);game=adapter.B.BASE+'data/game/1'
+            path=state/'pipeline/evidence/mlb-game/1/original/defensive-admission.json'
+            marker=state/'promotion.json'
+            source=dict(gamePk='1',game=game,sourceSha256='source',status='reconciled',issues=[],populationComplete=False,
+                acts=[dict(actIri=game+'/catch',classIri=adapter.B.BASE+'CatchAttemptAct',catch=True,
+                    agentIri=adapter.B.BASE+'data/player/1',roleIri=adapter.B.BASE+'data/player/1/role/fielder',
+                    playIri=game+'/play',recordIri=game+'/record')],
+                plays=[dict(resolution=game+'/play',atBatIndex='0')])
+            proof=dict(artifactType='baseballo-defensive-admission',contractVersion=1,gamePk='1',
+                graph='https://w3id.org/baseball/graph/game/1',sourceSha256='source',authoritativeRdfSha256='rdf',
+                implementationSha256='original-selection',status='withheld',sourceReconciled=True,graphConforms=True,
+                populationComplete=False,engine='jena',selectedActCount=1,contactPlayCount=1,
+                issues=[dict(code='INCOMPLETE_DEFENSIVE_POPULATION')])
+            def persist():
+                E.atomic(path.with_suffix('.source.json'),source)
+                path.with_suffix('.shapes.ttl').write_bytes(adapter.shape_text(source).encode('utf-8'))
+                path.with_suffix('.report.ttl').write_text('original Jena report',encoding='utf-8')
+                for suffix,key in (('.source.json','sourceCensusSha256'),('.shapes.ttl','shapeSha256'),('.report.ttl','reportSha256')):
+                    proof[key]=E.sha(path.with_suffix(suffix))
+                E.atomic(path,proof);E.atomic(marker,dict(defensiveAdmission=str(path),defensiveAdmissionSha256=E.sha(path)))
+                return dict(gamePk='1',rawSha256='source',authoritativeRdfSha256='rdf',authoritativeGraph=proof['graph'],
+                    promotionManifest=str(marker),promotionManifestSha256=E.sha(marker))
+            promotion=persist();before=path.read_bytes()
+            reused=E.recorded_defensive_proof(adapter,state,promotion)
+            self.assertEqual({k:reused[k] for k in proof},proof)
+            self.assertEqual(reused['recordedInventoryReuse']['originalProofSha256'],E.sha(path))
+            self.assertEqual(path.read_bytes(),before)
+            self.assertEqual(E.load(adapter,state,promotion,'defensive')['issues'],[dict(code='DEFENSIVE_PROOF_MISSING_OR_STALE')])
+            for key in ('rawSha256','authoritativeRdfSha256','authoritativeGraph'):
+                self.assertIsNone(E.recorded_defensive_proof(adapter,state,dict(promotion,**{key:'changed'})))
+            with patch.object(adapter,'shape_text',return_value='changed constraints'):
+                self.assertIsNone(E.recorded_defensive_proof(adapter,state,promotion))
+            source['issues']=[dict(code='INCOMPLETE_SOURCE_PLAY')];promotion=persist()
+            self.assertIsNone(E.recorded_defensive_proof(adapter,state,promotion))
+            source['issues']=[];proof['issues'].append(dict(code='SOURCE_GRAPH_CONFORMANCE'));promotion=persist()
+            self.assertIsNone(E.recorded_defensive_proof(adapter,state,promotion))
+            proof['issues']=[dict(code='INCOMPLETE_DEFENSIVE_POPULATION')];promotion=persist()
+            path.with_suffix('.report.ttl').write_text('changed report',encoding='utf-8')
+            with self.assertRaisesRegex(ValueError,'artifact changed'):
+                E.recorded_defensive_proof(adapter,state,promotion)
+
     def test_exact_current_selection_reuses_retained_conformance_without_claiming_actual_completeness(self):
         adapter=E.module(E.HERE/'defensive-admission.py','d4_retained_d1')
         producer='c805b1b5e84061b3f04278fbb1ffe8770b4f1065d6ae9b871153c109dbf079aa'

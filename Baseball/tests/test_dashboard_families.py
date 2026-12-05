@@ -392,6 +392,26 @@ class DashboardFamilies(unittest.TestCase):
         self.assertEqual(owner.choose(['offense','defense','combined'],{},pending,'n','auto',False,
             builder_implementation='new'),'offense')
 
+    def test_recorded_defense_reuse_never_overrides_current_failure_or_enters_combined(self):
+        D.build(self.args)
+        recorded=dict(PROOF,status='withheld',populationComplete=False,selectedActCount=0,contactPlayCount=0,
+            implementationSha256='original',issues=[dict(code='INCOMPLETE_DEFENSIVE_POPULATION')],
+            recordedInventoryReuse=dict(scope='recorded-defensive-inventory'))
+        absent=dict(status='withheld',issues=[dict(code='DEFENSIVE_PROOF_MISSING_OR_STALE')])
+        failure=dict(status='withheld',issues=[dict(code='SOURCE_GRAPH_CONFORMANCE')])
+        for family,proof,reuse in (('defense',absent,True),('defense',failure,False),('combined',absent,False)):
+            self.args.family=family
+            with self.subTest(family=family,proof=proof), \
+                 patch.object(D.ADMISSION_EVIDENCE,'load',side_effect=lambda adapter,state,promotion,kind:
+                    proof if kind=='defensive' else PROOF), \
+                 patch.object(D.ADMISSION_EVIDENCE,'recorded_defensive_proof',return_value=recorded) as retained:
+                result=D.build(self.args)
+                self.assertEqual(result['status'],'published',result)
+                self.assertEqual(retained.called,reuse)
+                with closing(sqlite3.connect(self.working())) as db:
+                    stored=json.loads(db.execute('SELECT proof_json FROM metric_suite_defensive_admission').fetchone()[0])
+                    self.assertEqual(stored,recorded if reuse else proof)
+
     def test_player_projection_failure_keeps_previous_publication_and_resumes_checkpoint(self):
         D.build(self.args);self.args.family='defense';D.build(self.args)
         old=self.pointer()['families']['defense']

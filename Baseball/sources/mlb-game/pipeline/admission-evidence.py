@@ -496,6 +496,44 @@ def load(adapter,state,promotion,family):
     return select(adapter.promoted_admission(state,promotion))
 
 
+def recorded_defensive_proof(adapter,state,promotion):
+    """D4 alone can reuse the same checked recorded inventory.
+
+    This is not current raw selection or a strict defensive admission. Keep the
+    original withheld result and producer; unchanged generated SHACL proves
+    exactly the same selected acts, agents, roles and contact membership.
+    """
+    marker=checked_marker(promotion);path=Path(marker.get('defensiveAdmission',''))
+    owner=(Path(state)/'pipeline/evidence/mlb-game'/promotion['gamePk']).resolve()
+    if not path.is_file():return None
+    if not path.resolve().is_relative_to(owner) or sha(path)!=marker.get('defensiveAdmissionSha256'):
+        raise ValueError('Recorded defensive proof changed')
+    proof=read(path)
+    expected=dict(artifactType='baseballo-defensive-admission',contractVersion=1,
+        gamePk=promotion['gamePk'],graph=promotion['authoritativeGraph'],sourceSha256=promotion['rawSha256'],
+        authoritativeRdfSha256=promotion['authoritativeRdfSha256'],status='withheld',
+        sourceReconciled=True,graphConforms=True,populationComplete=False,engine='jena')
+    if any(proof.get(k)!=v for k,v in expected.items()):return None
+    if proof.get('issues')!=[dict(code='INCOMPLETE_DEFENSIVE_POPULATION')]:return None
+    for suffix,key in (('.source.json','sourceCensusSha256'),('.shapes.ttl','shapeSha256'),('.report.ttl','reportSha256')):
+        artifact=path.with_suffix(suffix)
+        if not artifact.is_file() or sha(artifact)!=proof.get(key):
+            raise ValueError('Recorded defensive validation artifact changed')
+    source=read(path.with_suffix('.source.json'))
+    if (source.get('gamePk')!=promotion['gamePk'] or source.get('game')!=adapter.B.BASE+'data/game/'+promotion['gamePk']
+            or source.get('sourceSha256')!=promotion['rawSha256'] or source.get('status')!='reconciled'
+            or source.get('issues')!=[] or source.get('populationComplete') is not False):return None
+    if (type(proof.get('selectedActCount')) is not int or type(proof.get('contactPlayCount')) is not int
+            or proof['selectedActCount']!=len(source['acts']) or proof['contactPlayCount']!=len(source['plays'])):return None
+    if adapter.shape_text(source).encode('utf-8')!=path.with_suffix('.shapes.ttl').read_bytes():return None
+    checked_marker(promotion)
+    return dict(proof,proofSha256=sha(path),recordedInventoryReuse=dict(
+        decision='archive/design-records/recorded-defensive-observation-products/review.json',
+        scope='recorded-defensive-inventory',originalProofPath=str(path),originalProofSha256=sha(path),
+        originalImplementationSha256=proof['implementationSha256'],
+        promotionManifestSha256=promotion['promotionManifestSha256'],shapeSha256=proof['shapeSha256']))
+
+
 def player_admission(state,promotion):
     api=SimpleNamespace(**globals())
     individual=PLAYER_PARTICIPATION.load(api,state,promotion)

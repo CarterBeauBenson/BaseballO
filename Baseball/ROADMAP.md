@@ -53,6 +53,13 @@ families reuse unchanged answers with their original query provenance. Nine
 review checks and two family-reuse checks passed; this fixes attribution, not
 the still missing complete review populations.
 
+D4 also reuses an original withheld defensive proof only when its exact retained
+selected-inventory SHACL equals the current constraints and every promotion,
+RDF, census and report hash still matches. Games 823871 and 823872 retain 16
+and 19 checked acts. This is a recorded-defense-only fallback for a missing or
+stale check; current substantive failures and strict/combined reads retain their
+original behavior. The focused source and family integration checks passed.
+
 ## December 4 active execution checklist
 
 This is the current work queue. It takes precedence over priority wording in
