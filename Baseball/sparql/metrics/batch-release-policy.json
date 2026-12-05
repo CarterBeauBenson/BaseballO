@@ -72,7 +72,9 @@
     "net"
   ],
   "independentNet": "advancement-minus-damage",
-  "paqAComparisonBoundary": "immediately-before-batter-consequence",
+  "paqAComparisonBoundary": "plate-appearance-start",
+  "paqAComparisonProfileVersion": "PQA1-pa-start-v1",
+  "paqAComparisonDecision": "../../archive/design-records/paq-a-start-state-comparison/review.json",
   "reviewDependenceDenominator": "all-review-eligible-decisions-in-declared-population",
   "reviewDependenceMechanisms": [
     "traditional-replay",

@@ -173,20 +173,20 @@ def retained_rows(d, db, graph, promotion, dimension, query_sha, calculation, *,
     prior=saved[1]!=query_sha
     prior_empty_game=False
     if prior:
-        variants=[(empty,placement,review) for review in (False,True)
+        variants=[(empty,placement,review,overturn) for review,overturn in ((False,False),(False,True),(True,True))
                   for empty,placement in ((False,False),(True,False),(False,True),(True,True))
-                  if empty or placement or review]
+                  if empty or placement or review or overturn]
         # Placement anchors feed offense/combined only. The independent
         # families can retain their unchanged graph bindings under the exact
         # previous query, without claiming the new placement inventory exists.
-        matched=next(((empty,placement,review) for empty,placement,review in variants if saved[1]==d.digest(
+        matched=next(((empty,placement,review,overturn) for empty,placement,review,overturn in variants if saved[1]==d.digest(
             m.evidence_query([graph],prior_empty_game=empty,prior_placement=placement,
-                             prior_review_subject=review))),None)
+                             prior_review_subject=review,prior_review_overturn=overturn))),None)
         if matched is None:return None
         # Review subject extraction affects only the review/other family. Keep
         # exact unchanged evidence for the other consumers and its original
         # query identity; the review owner must fetch the extended bindings.
-        if matched[2] and family not in {'offense','defense','combined'}:return None
+        if (matched[2] or matched[3]) and family not in {'offense','defense','combined'}:return None
         if matched[1] and family not in {'defense','other'}:
             if family not in {'offense','combined'} or not no_placement_in_admitted_history(
                     d,state,promotion,admissions):return None

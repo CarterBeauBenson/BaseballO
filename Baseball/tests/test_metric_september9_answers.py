@@ -35,18 +35,18 @@ class September9Answers(unittest.TestCase):
         result=M.independent_runner_contribution([dict(advance(1,2),creditProgress=False)],0,0)
         self.assertEqual(result['value'],M.exact(0))
 
-    def test_paq_a_uses_immediate_state_and_requires_the_whole_cohort(self):
+    def test_pqa1_uses_opening_state_and_requires_the_whole_cohort(self):
         def entry(key, score, bases):
             return dict(key=key,score=score,referencePopulation='MLB-2026-cutoff',
-                        comparisonState=dict(boundary='immediately-before-batter-consequence',
+                        comparisonState=dict(boundary='plate-appearance-start',
                                              occupiedBases=bases,outs=0,evidence=['urn:boundary:'+key]))
-        # The PA that began on first joins the second-base cohort after the steal.
-        rows=[entry('steal-then-single',1,[2]),entry('second-base-peer',0,[2]),entry('first-base-peer',2,[1])]
+        # PQA1 supersedes the September 9 boundary: the PA stays in its opening cohort.
+        rows=[entry('steal-then-single',1,[1]),entry('second-base-peer',0,[2]),entry('first-base-peer',2,[1])]
         result=M.paq_a_population(rows,complete_population=True)
-        self.assertEqual(result['steal-then-single']['value'],M.exact(100))
-        self.assertEqual(result['second-base-peer']['value'],M.exact(0))
-        self.assertEqual(result['first-base-peer']['gaps'],['EMPTY_DENOMINATOR'])
-        rows[0]['comparisonState']['boundary']='plate-appearance-start'
+        self.assertEqual(result['steal-then-single']['value'],M.exact(0))
+        self.assertEqual(result['second-base-peer']['gaps'],['EMPTY_DENOMINATOR'])
+        self.assertEqual(result['first-base-peer']['value'],M.exact(100))
+        rows[0]['comparisonState']['boundary']='immediately-before-batter-consequence'
         self.assertTrue(all(r['gaps']==['PAQ_A_STATE'] for r in M.paq_a_population(rows,complete_population=True).values()))
 
     def test_review_denominators_include_unreviewed_and_separate_mechanisms(self):

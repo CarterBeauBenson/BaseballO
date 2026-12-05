@@ -237,7 +237,20 @@ tick with two attempts per implementation. Terminal evidence is under
 query indexes and SQL. Submission and component tests do not establish metric
 population. Unsupported timing, attribution, defense and review remain separate.
 
-The same worker now prioritizes accepted EG1 Empty Games completion, including
+The same worker discovers accepted [RV1 pitch-review repairs](../../archive/design-records/mlb-game-reviewed-pitch-completion/README.md)
+before its existing offensive queues. `pipeline/targeted-review-addition.py`
+uses current retained review inventories and verified retained response bytes,
+with no acquisition. It selects matching 2026 regular-season completed called-pitch
+overturns, adds the existing review pattern and transfers only the selected
+original umpire's agency from the operative review to the original judgment.
+The existing transaction records exact additions and removals, runs the owning
+SHACL, and emits a promotion event for the affected game. Requests and receipts
+live under `pipeline/control/mlb-game/review-addition/`. Its bounded batch shares
+the existing worker lease, game locks and two-attempt retry limit; unrelated
+graphs remain intact. Unknown mechanisms and review-eligible denominators are
+separate from these completed review records.
+
+After RV1, the same worker prioritizes accepted EG1 Empty Games completion, including
 BK1 separately recorded balks and [W4 adjudicated fourth-ball walks](../../archive/design-records/mlb-game-automatic-ball-walk-award/README.md).
 W4 reuses the existing automatic Ball Judgment/Decision/Rule selection to
 complete a walk and its supported forced advances without a physical pitch.

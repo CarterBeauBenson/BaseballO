@@ -209,6 +209,8 @@ WHERE {
         VALUES (?pitchReviewType ?pitchResultType) {
           (base:BallAffirmingBaseballReplayReviewAct base:BallProcess)
           (base:StrikeAffirmingBaseballReplayReviewAct base:StrikeProcess)
+          (base:BallJudgmentAct base:BallProcess)
+          (base:StrikeJudgmentAct base:StrikeProcess)
         }
         ?result a ?pitchResultType ; obo:BFO_0000132 ?reviewPA .
       }

@@ -1,4 +1,4 @@
-"""Compare M1/M2 and Q5 source-selected identities with serialized RDF.
+"""Compare M1/M2/RV1 and Q5 source-selected identities with serialized RDF.
 
 This is a membership/serialization check, not an imperative semantic validator.
 The source-owned SHACL profile constrains the meaning of the selected graph.
@@ -47,22 +47,24 @@ def verify(document, graph):
     expected_reviews.update(row['reviewIri'] for row in evidence['pitchReviews'])
     actual_reviews = {str(s) for s in graph.subjects(RDF.type, BASE.BaseballReplayReviewAct)}
     if expected_reviews != actual_reviews:
-        raise ValueError(f'M2 review census differs: missing={len(expected_reviews-actual_reviews)}, extra={len(actual_reviews-expected_reviews)}')
+        raise ValueError(f'M2/RV1 review census differs: missing={len(expected_reviews-actual_reviews)}, extra={len(actual_reviews-expected_reviews)}')
     for row in evidence['pitchReviews']:
         required = [
             (row['reviewIri'], CCO.ont00001921, row['originalDecisionIri']),
             (row['reviewIri'], CCO.ont00001986, row['operativeDecisionIri']),
             (row['originalJudgmentIri'], RDF.type, str(BASE.ReviewedOnFieldUmpireJudgmentAct)),
-            (row['originalJudgmentIri'], RDF.type, row['judgmentClassIri']),
             (row['reviewIri'], RDF.type, row['reviewClassIri']),
+            (row['dispositionIri'], RDF.type, row['dispositionClassIri']),
             (row['originalDecisionIri'], CCO.ont00001808, row['motionIri']),
             (row['operativeDecisionIri'], CCO.ont00001808, row['motionIri']),
         ]
+        if row.get('judgmentClassIri'):
+            required.append((row['originalJudgmentIri'], RDF.type, row['judgmentClassIri']))
         required.extend((row['recordIri'], CCO.ont00001808, row[k]) for k in
                         ('reviewIri', 'originalJudgmentIri', 'originalDecisionIri', 'operativeDecisionIri', 'dispositionIri', 'pitchIri'))
         for s, p, o in required:
             if (URIRef(s), p, URIRef(o)) not in graph:
-                raise ValueError(f'M2 selected identity not serialized for pitch {row["playId"]}: {s} {p} {o}')
+                raise ValueError(f'M2/RV1 selected identity not serialized for pitch {row["playId"]}: {s} {p} {o}')
     awards = evidence.get('automaticAwards', [])
     expected_awards = {row['recordIri'] for row in awards}
     actual_awards = {str(s) for s in graph.subjects(RDF.type, BASE.BaseballEventRecord)
@@ -79,7 +81,9 @@ def verify(document, graph):
                 batterParticipations=len(participations),
                 automaticCountAwards=len(awards), withheldAutomaticCountAwards=len(evidence.get('withheldAutomaticAwards', [])),
                 addedCountedFouls=len(evidence['countedFouls']), allCountedFouls=len(expected_fouls),
-                affirmedPitchReviews=len(evidence['pitchReviews']), allReviews=len(expected_reviews),
+                affirmedPitchReviews=sum(r.get('reviewOutcome')=='affirming' for r in evidence['pitchReviews']),
+                overturnedPitchReviews=sum(r.get('reviewOutcome')=='overturning' for r in evidence['pitchReviews']),
+                allReviews=len(expected_reviews),
                 sourceToGraphMembershipVerified=True, semanticConformance='requires-owning-source-SHACL',
                 metricPopulationAdmitted=False)
 

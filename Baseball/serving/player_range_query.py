@@ -93,6 +93,9 @@ def reference_players(m, db, metric, scope, selected_graphs):
             raise m.EvidenceError('Prepared reference player checksum mismatch')
         product=json.loads(raw)
         if set(product['games'])!=set(graphs):raise m.EvidenceError('Prepared reference game census mismatch')
+        if metric=='paq-a' and any(product['reference'].get(field)!=m.policies()[policy] for field,policy in (
+                ('comparisonBoundary','paqAComparisonBoundary'),('comparisonProfileVersion','paqAComparisonProfileVersion'))):
+            return denied('PAQ_A_STATE')  # An older comparison context is not a current PQA1 reference.
         references.append(dict(product['reference'],dateScope=reference_scope,schedule=schedule))
         for graph in selected.intersection(graphs):
             seen.add(graph)

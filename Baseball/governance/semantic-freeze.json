@@ -5,10 +5,10 @@
   "ratified": false,
   "bootstrapBaseCommit": "cb16a8e6f3d487f3542b91907cde3f47ff0a0978",
   "hashCanonicalization": "utf-8-sig decode; CRLF and CR to LF; UTF-8 encode without BOM",
-  "protectedSetSha256": "ced1e90870af9d2ba988fbe1dff4d54b641b5c393b8e3ef96c73f7713f9d3867",
+  "protectedSetSha256": "c9c7206e316cc942ff1984f562a64b5b485dbbd7b48b71efe52e0514afbffc5a",
   "changeDecision": {
-    "path": "Baseball/archive/design-records/mlb-game-duplicate-runner-observation/review.json",
-    "sha256": "40f410d35174651746d3f785a8baf53f6964276c6cc390b7e64bbcb4a2d96ebe"
+    "path": "Baseball/archive/design-records/mlb-game-reviewed-pitch-completion/review.json",
+    "sha256": "4a36cd059bbcb9b310f6de7547dba6d42a50e51e535ba43353247175306cd543"
   },
   "protectedArtifacts": {
     "Baseball/governance/ontology-curation-debt.json": "2d5a4206339244641dd629eb48d86d13d98c02e47b5b5755b010861c0570e283",
@@ -25,7 +25,7 @@
     "Baseball/reasoning/profiles/event-structure.json": "0769a71727733adc7553b18d51d2a21d91d15b0c86103ed19c494b78865653c0",
     "Baseball/reasoning/profiles/participation.json": "da2d44f7fee92659ce982603d912d2ae7822730ca7b9ef4dd05ce4cfebb03a6c",
     "Baseball/reasoning/reviewed-samples.json": "1527914430536f55812047abe25e4ba88d03afd15a045065e8e8f07d296e8e78",
-    "Baseball/scripts/pipeline/prepare-rml-context.py": "77d5cfcf480fff1183de1863c074e5dcc6c558c549080c77c167308e3ca0c0b0",
+    "Baseball/scripts/pipeline/prepare-rml-context.py": "6ab5a14bc279908d8fded9a09cd3264aee7ecc64accfe70feff5c8f690b13cf7",
     "Baseball/scripts/reasoning/evaluate-reviewed-samples.py": "c34675e4d7e4fe5b42b66859106f3f1c46f885e101c0666be2566939c71a46a6",
     "Baseball/scripts/reasoning/generate-fixture-proof-baseline.py": "f5a7939602403fb105900b19a610d3d9ec1e439e271109b4242195053800afdc",
     "Baseball/scripts/reasoning/prove-selective-reasoning.py": "c777a99842b18ddeef7047735e62db5e7769e79a419671b9a509b2de97f00af4",
@@ -39,12 +39,12 @@
     "Baseball/sources/mlb-divisions/review/semantic-status.json": "0f66d5c23f17bd8c55a31a3e00bf14a72d2f11681aacf026ba1517256bc8947b",
     "Baseball/sources/mlb-game/mapping/event-type-registry.yaml": "cc0f90f3e977eb15b453fd52256ed9eb91dee2717f5cb902c3de4ffbde2f12bd",
     "Baseball/sources/mlb-game/mapping/iri-policy.yaml": "23871b9ab508478845ffc73629938e36f26de5c48a56140c6c108cc6227a2cab",
-    "Baseball/sources/mlb-game/mapping/mapping-coverage.yaml": "f091f2ea586c5c0d0b55528841e9a098436b299a7d4ee2df3ae515057a1e72c1",
-    "Baseball/sources/mlb-game/mapping/mlb-game.rml.ttl": "19c11e8214fe231a206458afdc36fed9307322015e241d09828dadbda84569ea",
+    "Baseball/sources/mlb-game/mapping/mapping-coverage.yaml": "89ddaf7a5f601395f73098018811139af57b2123c245a559f448710784d445f3",
+    "Baseball/sources/mlb-game/mapping/mlb-game.rml.ttl": "197fb0ad71b4061a9a92d1c93040b8a9459084d5db31cfe627674993d21699c3",
     "Baseball/sources/mlb-game/mapping/ontology-coverage-gaps.yaml": "c5d32b31d2bad9421b0dcf1dc553f0a45c80197c2a62c9dbc338f1fd57564e7f",
     "Baseball/sources/mlb-game/mapping/validate_mlb_game_mapping.py": "585199cd0fda0898f9d8f094e5dcd659f3c8066bb0181c1644e7c7e4077cfbf7",
-    "Baseball/sources/mlb-game/review/rml-mermaid-manifest.json": "43f6d7d7ed405fc533e49df42f97bdd64d466e38a8d10aefb62222f73fd9d7aa",
-    "Baseball/sources/mlb-game/review/semantic-status.json": "f8d3e386e48982fd1507f82b31dc53aed87c76db6124b880b24bdf340e8bb026",
+    "Baseball/sources/mlb-game/review/rml-mermaid-manifest.json": "f41ed74b0b9cc53dda7f1ed86ffa12a77a64760f5adea85c91f0106326f1aecf",
+    "Baseball/sources/mlb-game/review/semantic-status.json": "16b8495c58c52eb9be426a765f634462790c09df18abf1c939fd787c3b2a0ed2",
     "Baseball/sources/mlb-leagues/mapping/iri-policy.yaml": "9c36d490dcec38dbb7b946ba4f41f5d37aa4d831e5d5c987a424582b19f12694",
     "Baseball/sources/mlb-leagues/mapping/mlb-leagues.rml.ttl": "29447c7e421525b0267c22e7e72e560a1905ac35af841b595f0b2c5e1cc78385",
     "Baseball/sources/mlb-leagues/mapping/prepare-context.py": "a559b673cf2041724ac418e55be8225361ab84643c8988ebe9ae54db03be6ae3",
@@ -75,15 +75,15 @@
       "artifacts": {
         "authoritativeShacl": {
           "path": "Baseball/sources/mlb-game/shacl/authoritative.ttl",
-          "sha256": "9ba1b4e4c5ad450f318718deb67a004f70ea33b44c68f1aba831265145055dbe"
+          "sha256": "fc96f834823dedc9e7dc4cb951c4d90eaaef3ce0bbfd125e0dc6221842a8a0e1"
         },
         "contextBuilder": {
           "path": "Baseball/scripts/pipeline/prepare-rml-context.py",
-          "sha256": "77d5cfcf480fff1183de1863c074e5dcc6c558c549080c77c167308e3ca0c0b0"
+          "sha256": "6ab5a14bc279908d8fded9a09cd3264aee7ecc64accfe70feff5c8f690b13cf7"
         },
         "mapping": {
           "path": "Baseball/sources/mlb-game/mapping/mlb-game.rml.ttl",
-          "sha256": "19c11e8214fe231a206458afdc36fed9307322015e241d09828dadbda84569ea"
+          "sha256": "197fb0ad71b4061a9a92d1c93040b8a9459084d5db31cfe627674993d21699c3"
         }
       }
     },

@@ -489,14 +489,14 @@ class DashboardFamilies(unittest.TestCase):
             db.execute('CREATE TABLE metric_suite_evidence (graph_iri,binding_sha256,binding_json)')
             text=m._json(row);db.execute('INSERT INTO metric_suite_evidence VALUES (?,?,?)',(graph,m._hash(text),text))
             for prior_empty in (False,True):
-                for prior_placement in (False,True):
+                for prior_placement,prior_review_subject in ((False,False),(False,True),(True,False),(True,True)):
                     old=D.digest(m.evidence_query([graph],prior_empty_game=prior_empty,
-                        prior_placement=prior_placement,prior_review_subject=True))
+                        prior_placement=prior_placement,prior_review_subject=prior_review_subject,prior_review_overturn=True))
                     self.assertNotEqual(old,current)
                     db.execute('DELETE FROM dashboard_evidence_checkpoint')
                     db.execute('INSERT INTO dashboard_evidence_checkpoint VALUES (?,?,?,?)',(graph,'rdf',old,1))
                     for family in ('offense','defense','combined','other'):
-                        with self.subTest(family=family,empty=prior_empty,placement=prior_placement):
+                        with self.subTest(family=family,empty=prior_empty,placement=prior_placement,subject=prior_review_subject):
                             result=owner.retained_rows(D,db,graph,dict(authoritativeRdfSha256='rdf'),None,
                                 current,None,family=family)
                             # The review fix cannot waive the older placement boundary.

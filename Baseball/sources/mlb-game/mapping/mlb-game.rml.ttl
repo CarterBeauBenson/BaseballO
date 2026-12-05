@@ -3777,8 +3777,8 @@
   rr:predicateObjectMap [ rr:predicate obo:BFO_0000055 ; rr:objectMap [ rr:template "https://baseballontology.org/data/person/{$.homePlateUmpire.id}/role/umpire" ; rr:termType rr:IRI ] ] ;
 .
 
-# Accepted M2: selected explicit affirmed pitch reviews, with canonical identity
-# reconciliation in the source context. These are existing vocabulary only.
+# Accepted M2/RV1: completed called-pitch reviews, with canonical identity
+# reconciliation. RV1 leaves unknown original call content and rule unasserted.
 <#AutomaticCountAwardSource> a rml:LogicalSource ;
   rml:source "game-context.json" ;
   rml:referenceFormulation ql:JSONPath ;
@@ -3857,6 +3857,11 @@
   rml:referenceFormulation ql:JSONPath ;
   rml:iterator "$._baseballO.metricPitchReviews[*]" .
 
+<#M2AffirmedPitchReviewSource> a rml:LogicalSource ;
+  rml:source "game-context.json" ;
+  rml:referenceFormulation ql:JSONPath ;
+  rml:iterator "$._baseballO.metricPitchReviews[?(@.reviewOutcome == 'affirming')]" .
+
 <#M2OperativeReviewMap> a rr:TriplesMap ;
   rml:logicalSource <#M2PitchReviewSource> ;
   rr:subjectMap [ rml:reference "reviewIri" ; rr:termType rr:IRI ; rr:class base:BaseballReplayReviewAct ] ;
@@ -3875,9 +3880,7 @@
 <#M2OriginalJudgmentMap> a rr:TriplesMap ;
   rml:logicalSource <#M2PitchReviewSource> ;
   rr:subjectMap [ rml:reference "originalJudgmentIri" ; rr:termType rr:IRI ; rr:class base:ReviewedOnFieldUmpireJudgmentAct ] ;
-  rr:predicateObjectMap [ rr:predicate rdf:type ; rr:objectMap [ rml:reference "judgmentClassIri" ; rr:termType rr:IRI ] ] ;
   rr:predicateObjectMap [ rr:predicate obo:BFO_0000132 ; rr:objectMap [ rml:reference "originalProcessIri" ; rr:termType rr:IRI ] ] ;
-  rr:predicateObjectMap [ rr:predicate cco:ont00001921 ; rr:objectMap [ rml:reference "ruleIri" ; rr:termType rr:IRI ] ] ;
   rr:predicateObjectMap [ rr:predicate cco:ont00001986 ; rr:objectMap [ rml:reference "originalDecisionIri" ; rr:termType rr:IRI ] ] ;
   rr:predicateObjectMap [ rr:predicate obo:BFO_0000063 ; rr:objectMap [ rml:reference "reviewIri" ; rr:termType rr:IRI ] ] ;
   rr:predicateObjectMap [ rr:predicate cco:ont00001833 ; rr:objectMap [ rr:template "https://baseballontology.org/data/person/{$.homePlateUmpire.id}" ; rr:termType rr:IRI ] ] ;
@@ -3886,10 +3889,22 @@
 <#M2OriginalDecisionMap> a rr:TriplesMap ;
   rml:logicalSource <#M2PitchReviewSource> ;
   rr:subjectMap [ rml:reference "originalDecisionIri" ; rr:termType rr:IRI ; rr:class base:ReviewedOnFieldBaseballDecisionICE ] ;
-  rr:predicateObjectMap [ rr:predicate rdf:type ; rr:objectMap [ rml:reference "decisionClassIri" ; rr:termType rr:IRI ] ] ;
   rr:predicateObjectMap [ rr:predicate cco:ont00001808 ; rr:objectMap [ rml:reference "originalProcessIri" ; rr:termType rr:IRI ] ] ;
   rr:predicateObjectMap [ rr:predicate cco:ont00001808 ; rr:objectMap [ rml:reference "motionIri" ; rr:termType rr:IRI ] ] ;
   rr:predicateObjectMap [ rr:predicate cco:ont00001841 ; rr:objectMap [ rml:reference "reviewIri" ; rr:termType rr:IRI ] ] .
+
+# Known original call content belongs only to the affirmed M2 rows. Separate
+# logical selection keeps RV1's absent content absent under RMLMapper --strict.
+<#M2AffirmedOriginalJudgmentContentMap> a rr:TriplesMap ;
+  rml:logicalSource <#M2AffirmedPitchReviewSource> ;
+  rr:subjectMap [ rml:reference "originalJudgmentIri" ; rr:termType rr:IRI ] ;
+  rr:predicateObjectMap [ rr:predicate rdf:type ; rr:objectMap [ rml:reference "judgmentClassIri" ; rr:termType rr:IRI ] ] ;
+  rr:predicateObjectMap [ rr:predicate cco:ont00001921 ; rr:objectMap [ rml:reference "ruleIri" ; rr:termType rr:IRI ] ] .
+
+<#M2AffirmedOriginalDecisionContentMap> a rr:TriplesMap ;
+  rml:logicalSource <#M2AffirmedPitchReviewSource> ;
+  rr:subjectMap [ rml:reference "originalDecisionIri" ; rr:termType rr:IRI ] ;
+  rr:predicateObjectMap [ rr:predicate rdf:type ; rr:objectMap [ rml:reference "decisionClassIri" ; rr:termType rr:IRI ] ] .
 
 <#M2OriginalProcessMap> a rr:TriplesMap ;
   rml:logicalSource <#M2PitchReviewSource> ;
@@ -3898,7 +3913,8 @@
 
 <#M2DispositionMap> a rr:TriplesMap ;
   rml:logicalSource <#M2PitchReviewSource> ;
-  rr:subjectMap [ rml:reference "dispositionIri" ; rr:termType rr:IRI ; rr:class base:AffirmingBaseballReplayReviewDispositionICE ] ;
+  rr:subjectMap [ rml:reference "dispositionIri" ; rr:termType rr:IRI ] ;
+  rr:predicateObjectMap [ rr:predicate rdf:type ; rr:objectMap [ rml:reference "dispositionClassIri" ; rr:termType rr:IRI ] ] ;
   rr:predicateObjectMap [ rr:predicate cco:ont00001816 ; rr:objectMap [ rml:reference "reviewIri" ; rr:termType rr:IRI ] ] ;
   rr:predicateObjectMap [ rr:predicate cco:ont00001808 ; rr:objectMap [ rml:reference "originalDecisionIri" ; rr:termType rr:IRI ] ] ;
   rr:predicateObjectMap [ rr:predicate cco:ont00001808 ; rr:objectMap [ rml:reference "operativeDecisionIri" ; rr:termType rr:IRI ] ] .

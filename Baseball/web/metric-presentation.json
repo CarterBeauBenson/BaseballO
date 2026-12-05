@@ -34,11 +34,11 @@
     "paq-a": {
       "playerSummary":"Average of the player's individual situation-adjusted PA percentiles.",
       "label":"Situation-Adjusted PAQ","group":"batting",
-      "question":"How does it compare with the same opportunity?",
-      "summary":"Contribution ranked against plate appearances with the same occupied bases and out count immediately before the batter's consequence.",
+      "question":"How does it compare with the same starting opportunity?",
+      "summary":"Contribution ranked against plate appearances that opened with the same occupied bases and out count.",
       "unitLabel":"percentile · 0–100","scopeLabel":"per plate appearance",
-      "reading":"Higher means a greater contribution among matching base/out situations. Use the situation immediately before the consequence, including any intervening runner changes.",
-      "reference":"Eligible selected-season plate appearances in the same immediate base/out situation."
+      "reading":"Higher means a greater contribution among PAs with the same starting base/out situation. Later runner movement affects the contribution score under its existing rules, but does not change the comparison group.",
+      "reference":"All eligible selected-season plate appearances through the reporting cutoff with the same admitted PA-start base/out state."
     },
     "offensive-reach": {
       "playerSummary":"Average reach per eligible PA in the selected timespan.",

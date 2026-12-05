@@ -43,6 +43,31 @@ def qualification(result):
 
 
 class ContributionPlayers(unittest.TestCase):
+    def test_pqa1_uses_opening_state_without_inventing_independent_steal_timing(self):
+        rows=fixture(outs=2,runner_base=1);pa=rows[0]['entity']
+        rows.append(dict(rows[-1],runner=RUNNER,act='steal-act',independentStealAct='steal-act',
+            entity='steal-safe',resolution='steal-safe',episode='steal-episode',record='steal-record',
+            metricOrigin='1',originDesignation='origin',originBase=GAME+'/base/1',originCode='1B',
+            originRecord='origin-record',hasOutType='false',hasSafeType='true',destinationCode='2B',
+            destinationBase=GAME+'/base/2',safeJudgment='safe-judgment',safeDecision='safe-decision'))
+        result=inputs(rows);self.assertTrue(result['complete'],result)
+        item,=result['plateAppearances']
+        self.assertEqual(item['comparisonState']['boundary'],'plate-appearance-start')
+        self.assertEqual(item['comparisonState']['occupiedBases'],[1])
+        self.assertEqual(item['comparisonState']['outs'],2)
+        self.assertIsNone(item['immediateConsequenceState'])
+        self.assertEqual(item['boundaryGaps'],['IMMEDIATE_CONSEQUENCE_STATE_UNRESOLVED'])
+        self.assertEqual(item['score']['value'],M.exact(Fraction(-3,4)))
+        self.assertEqual(item['independentPositive'],[dict(player=RUNNER,episode='steal-episode',act='steal-act',start=1,end=2)])
+        entries=[dict(key='target',score=item['score']['value'],referencePopulation='2026',comparisonState=item['comparisonState']),
+            dict(key='peer',score=M.exact(0),referencePopulation='2026',comparisonState=item['comparisonState'])]
+        ranks=M.paq_a_population(entries,complete_population=True)
+        self.assertEqual([ranks[k]['value'] for k in ('target','peer')],[M.exact(0),M.exact(100)])
+        entries[0]['comparisonState']=dict(item['comparisonState'],boundary='immediately-before-batter-consequence')
+        self.assertEqual(M.paq_a_population(entries,complete_population=True)['target']['gaps'],['PAQ_A_STATE'])
+        rows[0].pop('paOutsBefore')
+        self.assertFalse(inputs(rows)['complete'])  # An unknown opening state is not a zero-out state.
+
     def test_actual_end_erosion_does_not_require_positive_progress_ownership(self):
         for outs,expected in ((1,Fraction(1,2)),(2,Fraction(1))):
             rows=fixture(outs=outs,runner_base=2);pa=rows[0]['entity']
@@ -130,7 +155,7 @@ class ContributionPlayers(unittest.TestCase):
         item,=result['plateAppearances']
         self.assertEqual(item['score']['value'],M.exact(0))
         self.assertEqual(item['existingRunnerOuts'],0)
-        self.assertIsNone(item['comparisonState'])
+        self.assertIsNone(item['immediateConsequenceState'])
         self.assertTrue(item['unattributedNonbattingEpisodes'])
         self.assertTrue(result['independentDamageComplete'])
         for metric in M.CONTRIBUTION_METRICS-{'empty-game-damage'}:
@@ -159,7 +184,7 @@ class ContributionPlayers(unittest.TestCase):
         result=inputs(rows);self.assertTrue(result['complete'],result)
         item,=result['plateAppearances']
         self.assertEqual(item['score']['value'],M.exact(0))
-        self.assertIsNone(item['comparisonState'])
+        self.assertIsNone(item['immediateConsequenceState'])
 
     def test_every_individually_admitted_pa_completes_the_game_inputs(self):
         rows=fixture();pa=rows[0]['entity'];expected=inputs(rows)
@@ -257,7 +282,7 @@ class ContributionPlayers(unittest.TestCase):
             item,=result['plateAppearances'];self.assertEqual(item['score']['value'],M.exact(0 if mode=='excluded' else Fraction(1,4)))
             runner,=[r for r in item['participants'] if r['participant']==RUNNER]
             self.assertEqual((runner['start'],runner['end'],runner['creditProgress']),(1,3,False))
-            self.assertIsNone(item['comparisonState'])
+            self.assertIsNone(item['immediateConsequenceState'])
             self.assertEqual(len(item['independentPositive']),2 if mode=='independent' else 0)
             self.assertEqual(inputs(list(reversed(rows)),**args),result)
             self.assertFalse(inputs(rows[:-1],**args)['complete'])
@@ -281,7 +306,7 @@ class ContributionPlayers(unittest.TestCase):
         item,=result['plateAppearances']
         self.assertEqual(M.fraction(item['score']['value']),Fraction(1,4))
         self.assertTrue(item['runnerOnBase'])
-        self.assertIsNone(item['comparisonState'])  # Do not invent the movement's time relative to the walk.
+        self.assertIsNone(item['immediateConsequenceState'])  # Do not invent the movement's time relative to the walk.
         self.assertTrue(result['independentDamageComplete'])  # A complete no-out census establishes zero damage.
         q=qualification(result)
         reach=M.contribution_players('offensive-reach',[result],qualification=q,date_scope=SCOPE)
@@ -328,7 +353,8 @@ class ContributionPlayers(unittest.TestCase):
         result=inputs(rows);self.assertTrue(result['complete'],result)
         item,=result['plateAppearances']
         self.assertEqual(M.fraction(item['score']['value']),Fraction(5,4))
-        self.assertEqual(item['comparisonState']['occupiedBases'],[2])
+        self.assertEqual(item['immediateConsequenceState']['occupiedBases'],[2])
+        self.assertEqual(item['comparisonState']['occupiedBases'],[1])
         self.assertEqual(item['independentPositive'],[dict(player=RUNNER,episode='steal-episode',act='steal-act',start=1,end=2)])
         self.assertEqual(inputs(list(reversed(rows))),result)
         self.assertFalse(inputs(rows[:-1])['complete'])
@@ -394,8 +420,9 @@ class ContributionPlayers(unittest.TestCase):
                 self.assertEqual(item['independentPositive'],[dict(player=RUNNER,episode='steal-episode',
                     act='steal-act',start=1,end=2)])
                 self.assertEqual(item['existingDestruction'],M.exact(1 if contact_out else 0))
-                if contact_out:self.assertEqual(item['comparisonState']['occupiedBases'],[3])
-                else:self.assertIsNone(item['comparisonState'])
+                self.assertEqual(item['comparisonState']['occupiedBases'],[1])
+                if contact_out:self.assertEqual(item['immediateConsequenceState']['occupiedBases'],[3])
+                else:self.assertIsNone(item['immediateConsequenceState'])
                 self.assertEqual(inputs(list(reversed(rows))),result)
                 self.assertFalse(inputs(rows[:-1])['complete'])  # Full C1 membership remains mandatory.
                 for field in M.ERROR_STEP_FIELDS:error.pop(field,None)

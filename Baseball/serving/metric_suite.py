@@ -480,7 +480,7 @@ def player_paq(results):
 
 
 def paq_a_population(entries, *, complete_population=False):
-    """Build cohorts only from admitted immediate pre-consequence base/out states."""
+    """PQA1 cohorts use every PA's admitted opening base/out state."""
     entries = _unique(entries, ('key',))
     prepared = []
     for entry in entries:
@@ -492,7 +492,7 @@ def paq_a_population(entries, *, complete_population=False):
         bases = state['occupiedBases']
         if not isinstance(bases, list) or any(type(b) is not int or b not in (1,2,3) for b in bases) or len(set(bases)) != len(bases):
             raise EvidenceError('Invalid admitted occupied-base state')
-        outs = _integer(state['outs'], 'pre-consequence outs', 0, 2)
+        outs = _integer(state['outs'], 'PA-start outs', 0, 2)
         if not isinstance(entry['referencePopulation'], str):
             raise EvidenceError('Invalid PAQ-A reference population')
         cohort = _json([entry['referencePopulation'], sorted(bases), outs])
@@ -874,7 +874,8 @@ def public_catalog():
     return result
 
 
-def evidence_query(graphs, *, prior_empty_game=False, prior_placement=False, prior_review_subject=False):
+def evidence_query(graphs, *, prior_empty_game=False, prior_placement=False, prior_review_subject=False,
+                   prior_review_overturn=False):
     """Compose accepted inventories within explicit promoted game graphs."""
     graph_list = sorted(set(graphs))
     if any(not isinstance(g, str) or not re.fullmatch(r'https://w3id\.org/baseball/graph/game/[0-9]+', g)
@@ -916,6 +917,9 @@ def evidence_query(graphs, *, prior_empty_game=False, prior_placement=False, pri
           ?reviewPitch a base:PitchAct ; obo:BFO_0000132 ?reviewPA .
           ?reviewRecord cco:ont00001808 ?reviewPitch .
 '''+source[end:]
+        if (prior_review_subject or prior_review_overturn) and name=='suite-evidence.rq':
+            source=source.replace('          (base:BallJudgmentAct base:BallProcess)\n'
+                '          (base:StrikeJudgmentAct base:StrikeProcess)\n','')
         # Both canonical files name the same OBO namespace with different
         # aliases. Use one alias in the composed query for RDFLib/Jena parity.
         source = source.replace('bfo:', 'obo:')
@@ -2837,6 +2841,9 @@ def season_rank_players(connection, *, metric_id, graphs, qualification, date_sc
             (scope['gameSet'],scope['startDate'],scope['endDate']))]
         schedule=selected_schedule_coverage(connection,scope,reference_graphs)
         reference=dict(season=year,dateScope=scope,games=len(reference_graphs),schedule=schedule)
+        if metric_id=='paq-a':
+            reference.update(comparisonBoundary=policies()['paqAComparisonBoundary'],
+                             comparisonProfileVersion=policies()['paqAComparisonProfileVersion'])
         references.append(reference)
         if not schedule['complete']:
             return denied('REFERENCE_POPULATION_INCOMPLETE', referencePopulations=references)
@@ -3203,6 +3210,7 @@ def contribution_game_inputs(rows, *, graph, batting_admission, runner_resolutio
             starts[runner]=2
             evidence.update([history,*(row[f] for f in fields if f!='placementBaseCode')])
         if len(set(starts.values()))!=len(starts):reasons.append('CONFLICTING_START_OCCUPANCY')
+        opening_evidence=sorted(evidence)
         resolutions=defaultdict(list)
         for row in movements[pa]:resolutions[row['resolution']].append(row)
         for candidates in resolutions.values():
@@ -3374,7 +3382,12 @@ def contribution_game_inputs(rows, *, graph, batting_admission, runner_resolutio
         existing=[r for r in participants if r['participant']!=batter and r['creditOut']]
         completed.append(dict(graph=graph,game=game,plateAppearance=pa,player=batter,
             runnerOnBase=runner_on_base,outsBefore=outs_before,attributedOuts=attributed_outs,
-            comparisonState=(dict(boundary=policies()['paqAComparisonBoundary'],occupiedBases=sorted(comparison_starts.values()),
+            # PQA1 uses the same opening boundary for every comparison cohort.
+            # Keep later consequence-state evidence distinct; scores still use
+            # the unchanged attribution and actual-end calculations above.
+            comparisonState=dict(boundary=policies()['paqAComparisonBoundary'],occupiedBases=sorted(starts.values()),
+                outs=outs_before,evidence=opening_evidence),
+            immediateConsequenceState=(dict(boundary='immediately-before-batter-consequence',occupiedBases=sorted(comparison_starts.values()),
                 outs=outs_before,evidence=sorted(evidence)) if boundary_complete else None),
             boundaryGaps=[] if boundary_complete else ['IMMEDIATE_CONSEQUENCE_STATE_UNRESOLVED'],
             independentPositive=independent,unattributedNonbattingEpisodes=unattributed,

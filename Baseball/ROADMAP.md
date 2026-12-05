@@ -97,6 +97,25 @@ required. A recorded regression reopens only the affected box/dependents.
 
 - [ ] **PQA1 and RV1, approved December 5:** implement the uniform PA-opening comparison context and complete explicitly overturned pitch reviews within their archived scopes. Publish affected prepared results through existing NiFi owners; preserve unknown review mechanisms, legal-decision denominators and strict PAQ-2.1.
 
+  PQA1 now produces all 74 opening comparison states in retained game 823244;
+  PA 41 uses first base/two outs and retains its -3/4 contribution. All other
+  contribution output is unchanged. The policy/version and prepared-reference
+  metadata distinguish the new cohorts from prior immediate-state products.
+  Twenty-five focused calculation/cache checks passed. The season publication
+  remains the delivery requirement.
+
+  RV1's generic selector, strict-safe maps, owning SHACL and review query are
+  implemented. Its scoped retained 822773 RML proof produces 60 additions and
+  four approved agency removals, preserves 36,563 unrelated base triples, and
+  conforms to authoritative SHACL. The existing runner repair worker discovers
+  matching retained cases in bounded batches; current review inventories constrain
+  older witnesses. Source conformance and retry checks passed. These fixture
+  counts are not a claim of live promotion or complete review rates.
+
+  The exact RV1 context compatibility record preserves unrelated original
+  admission results and their existing restrictions, and only the review family
+  needs the expanded query bindings. No unrelated RDF refresh is requested.
+
 - [ ] **C4 and D4, approved December 5:** implement the [placement metric anchor](archive/design-records/metric-placement-boundary-anchor/README.md) and [recorded defensive products](archive/design-records/recorded-defensive-observation-products/README.md) after publishing their decision record. Preserve supported-order requirements, zero placement credit, recorded-inventory integrity and strict PAQ-2.1. Apply the subsequent no-minimum leaderboard decision to all products. Deliver the separate recorded products through the existing NiFi/SQL/UI owners; no source rebuild or RML changes.
 - [x] Catalog all nineteen public metrics and the companion/legacy/Jimmy products, including inputs, formulas, qualification and owners. Inventory published in `afef8820`.
 - [x] Record the December 4, 08:13 Eastern baseline: 2,429 selected games, five populated leaderboards, zero complete public populations. This is a dated measurement, not a completed metric.

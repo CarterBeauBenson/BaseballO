@@ -1,5 +1,8 @@
 import importlib.util
 import copy
+import gzip
+import hashlib
+import json
 from contextlib import ExitStack
 from pathlib import Path
 import unittest
@@ -14,6 +17,31 @@ R=importlib.util.module_from_spec(spec);spec.loader.exec_module(R)
 
 
 class References(unittest.TestCase):
+    def test_pqa1_rejects_old_comparison_cache_without_blocking_other_references(self):
+        db=self.complete_database();R.prepare(M,db)
+        graphs=[r[0] for r in db.execute('SELECT graph_iri FROM game_dimension WHERE official_date BETWEEN ? AND ?',
+            (SEASON_SCOPE['startDate'],SEASON_SCOPE['endDate']))]
+        current=Q.reference_players(M,db,'paq-a',SEASON_SCOPE,graphs)
+        self.assertTrue(current['playerPopulationComplete'])
+        self.assertTrue(all(r['comparisonBoundary']=='plate-appearance-start'
+            and r['comparisonProfileVersion']=='PQA1-pa-start-v1' for r in current['referencePopulations']))
+        other=Q.reference_players(M,db,'paq-2',SEASON_SCOPE,graphs)
+        products=db.execute("SELECT season,graph_set_sha256,payload FROM dashboard_reference_players WHERE metric_id='paq-a'").fetchall()
+        for fault in ('missing','old-boundary','old-version'):
+            for year,key,payload in products:
+                product=json.loads(gzip.decompress(payload))
+                if fault=='missing':
+                    product['reference'].pop('comparisonBoundary');product['reference'].pop('comparisonProfileVersion')
+                elif fault=='old-boundary':product['reference']['comparisonBoundary']='immediately-before-batter-consequence'
+                else:product['reference']['comparisonProfileVersion']='previous'
+                raw=M._json(product).encode()
+                db.execute("UPDATE dashboard_reference_players SET payload_sha256=?,payload=? WHERE metric_id='paq-a' AND season=? AND graph_set_sha256=?",
+                    (hashlib.sha256(raw).hexdigest(),gzip.compress(raw),year,key))
+            with self.subTest(fault=fault):
+                actual=Q.reference_players(M,db,'paq-a',SEASON_SCOPE,graphs)
+                self.assertFalse(actual['playerPopulationComplete']);self.assertEqual(actual['playerSummaryGaps'],['PAQ_A_STATE'])
+                self.assertEqual(Q.reference_players(M,db,'paq-2',SEASON_SCOPE,graphs),other)
+
     def test_complete_pa_checks_support_references_without_rewriting_whole_game_proof(self):
         db=self.complete_database();graph=db.execute('SELECT graph_iri FROM game_dimension LIMIT 1').fetchone()[0]
         graphs=[r[0] for r in db.execute('SELECT graph_iri FROM game_dimension WHERE official_date BETWEEN ? AND ? ORDER BY graph_iri',

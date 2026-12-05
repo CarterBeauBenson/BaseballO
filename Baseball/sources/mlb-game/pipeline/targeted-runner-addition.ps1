@@ -9,10 +9,16 @@ Invoke-MlbRepairBudget -StateRoot $script:StateRoot -Worker 'targeted-runner-add
     $admissionWorker = Join-Path $PSScriptRoot 'admission-evidence-queue.py'
     # General admission maintenance has its own NiFi worker. This lane repairs
     # its selected games, then finishes only their dependent checks below.
-    $worker = Join-Path $PSScriptRoot 'targeted-empty-game-addition.py'
+    $worker = Join-Path $PSScriptRoot 'targeted-review-addition.py'
     $selection = & python -B $worker --state-root $script:StateRoot --next
-    if ($LASTEXITCODE -ne 0) { throw 'Empty Games repair inventory failed.' }
+    if ($LASTEXITCODE -ne 0) { throw 'RV1 retained-review inventory failed.' }
     $candidate = $selection | ConvertFrom-Json
+    if ($null -eq $candidate) {
+        $worker = Join-Path $PSScriptRoot 'targeted-empty-game-addition.py'
+        $selection = & python -B $worker --state-root $script:StateRoot --next
+        if ($LASTEXITCODE -ne 0) { throw 'Empty Games repair inventory failed.' }
+        $candidate = $selection | ConvertFrom-Json
+    }
     if ($null -eq $candidate) {
         $worker = Join-Path $PSScriptRoot 'targeted-batting-witness-recovery.py'
         $selection = & python -B $worker --state-root $script:StateRoot --next
@@ -45,8 +51,9 @@ Invoke-MlbRepairBudget -StateRoot $script:StateRoot -Worker 'targeted-runner-add
     }
     if ($null -eq $candidate) { return }
     $sourceRecovery = [System.IO.Path]::GetFileName($worker) -eq 'targeted-batting-witness-recovery.py'
+    $reviewRepair = [System.IO.Path]::GetFileName($worker) -eq 'targeted-review-addition.py'
     $managedRepair = [System.IO.Path]::GetFileName($worker) -in @(
-        'targeted-empty-game-addition.py', 'targeted-offensive-attribution-addition.py', 'targeted-batting-witness-recovery.py')
+        'targeted-review-addition.py', 'targeted-empty-game-addition.py', 'targeted-offensive-attribution-addition.py', 'targeted-batting-witness-recovery.py')
     $batch = [Diagnostics.Stopwatch]::StartNew()
     $processed = 0
     # Keep the existing single-worker lease for a bounded batch. Otherwise a
@@ -63,9 +70,12 @@ Invoke-MlbRepairBudget -StateRoot $script:StateRoot -Worker 'targeted-runner-add
                 if (($recoveryJson | ConvertFrom-Json).status -eq 'waiting-for-memory') { return }
             }
             elseif ($managedRepair) {
-                & python -B $worker --state-root $script:StateRoot --game-pk $candidate.gamePk `
+                $repairJson = & python -B $worker --state-root $script:StateRoot --game-pk $candidate.gamePk `
                     --java (Get-JavaExecutable) --mapper (Get-RMLMapperJar) `
                     --jena-classpath (Join-Path $script:FusekiHome 'fuseki-server.jar')
+                $repairJson
+                if ($reviewRepair -and $LASTEXITCODE -eq 0 -and
+                    ($repairJson | ConvertFrom-Json).status -notin @('complete','already-complete','already-present')) { return }
             }
             else {
                 & python -B $worker --state-root $script:StateRoot --game-pk $candidate.gamePk `

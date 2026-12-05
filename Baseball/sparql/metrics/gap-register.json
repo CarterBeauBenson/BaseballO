@@ -261,8 +261,8 @@
     {
       "id": "PAQ_A_STATE",
       "title": "Set the adjusted comparison boundary",
-      "question": "What admitted graph evidence identifies complete base/out state immediately before the batter consequence?",
-      "direction": "Use the immediate pre-consequence base/out state, as accepted September 9. PA-start state cannot substitute after an intervening event.",
+      "question": "What admitted graph evidence identifies the complete PA-start base/out comparison state?",
+      "direction": "PQA1, accepted December 5, uses the admitted PA-start state uniformly for PAQ-A. Later movement does not change its comparison cohort; other metrics and immediate consequence-state evidence remain unchanged.",
       "status": "open",
       "disposition": "accepted-meaning-evidence-pending",
       "owner": "ontologist",
@@ -270,7 +270,8 @@
       "decisionRecords": [
         "archive/design-records/metric-suite-batch-answers-2026-09-08/decision.json",
         "archive/design-records/metric-suite-batch-answers-2026-09-08/clarifications.json",
-        "archive/design-records/metric-suite-gap-answers-2026-09-09/decision.json"
+        "archive/design-records/metric-suite-gap-answers-2026-09-09/decision.json",
+        "archive/design-records/paq-a-start-state-comparison/review.json"
       ],
       "researchAssessment": {
         "assessedOn": "2026-09-08",

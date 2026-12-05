@@ -19,7 +19,7 @@ DEFINITIONS = [
     ('paq-2', 'Plate Appearance Quality', 'paq-2-core', 'plate_appearance', 'better', 'percentile',
      'Season-relative percentile of exact TFS, with tied values receiving the same midrank.', ['TFS', 'REFERENCE_POPULATION']),
     ('paq-a', 'Opportunity-Adjusted PAQ', 'paq-a', 'plate_appearance', 'better', 'percentile',
-     'PAQ compared with plate appearances having the same occupied bases and out count immediately before the batter consequence.', ['TFS', 'REFERENCE_POPULATION', 'PAQ_A_STATE']),
+     'PAQ compared with plate appearances that opened with the same occupied bases and out count.', ['TFS', 'REFERENCE_POPULATION', 'PAQ_A_STATE']),
     ('offensive-reach', 'Offensive Reach', 'offensive-reach', 'plate_appearance', 'better', 'trajectories',
      'Distinct offensive trajectories receiving positive batter-attributed progress.', ['ATTRIBUTION', 'PATH_IDENTITY', 'COMPLETENESS']),
     ('hidden-help-rate', 'Hidden Help Rate', 'hidden-help-rate', 'player', 'better', 'proportion',
@@ -154,7 +154,7 @@ def artifacts():
         kernel = all_kernels[id]
         path = f'sparql/serving/metric-kernels/{filename}.rq'
         outputs[ROOT / path] = kernel['source']
-        entries.append(dict(id=id, label=label, version='2.1.1' if id=='paq-2.1' else '2.0.2' if id in {'paq-a','review-dependence-rate'} else '2.0.1' if id in {'empty-game-rate','contribution-path-diversity','run-construction-breadth','role-realization-breadth'} else '2.0.0',
+        entries.append(dict(id=id, label=label, version='2.1.1' if id=='paq-2.1' else '2.0.3' if id=='paq-a' else '2.0.2' if id=='review-dependence-rate' else '2.0.1' if id in {'empty-game-rate','contribution-path-diversity','run-construction-breadth','role-realization-breadth'} else '2.0.0',
                             grain=grain, higherIs=higher, unit=unit, userDefinition=definition,
                             semanticMode='completeness-gated', authoritativeQuery=path,
                             executionMode='admitted-binding-kernel', sourceScopeVersion=1,

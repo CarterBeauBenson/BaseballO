@@ -1,4 +1,4 @@
-# M1/M2 implementation
+# M1/M2 and RV1 implementation
 
 The [accepted decision](../../../archive/design-records/mlb-game-metric-mapping-completion/review.json)
 was published in `027e47c` before these executable changes. No ontology class
@@ -39,6 +39,35 @@ the reviewer from the challenger, or the affected hitter from a catcher ID.
 Batting substitutions withhold affected-player assignment in the retained
 mapping evidence. No player aggregate or full eligibility denominator is
 created by this mapping extension.
+
+## RV1 overturned called-pitch reviews, accepted December 5
+
+The [RV1 decision](../../../archive/design-records/mlb-game-reviewed-pitch-completion/review.json)
+was published in `ef66e6a9` before implementation. Explicit completed overturned
+called Ball/Strike reviews now use the same operative judgment identity and
+single counted result. The distinct original judgment and decision retain
+generic types: the final call does not supply an original call, original
+Ball/Strike judgment class or specific rule input. An existing overturning
+disposition records the supported reversal.
+
+The selector requires a unique pitch ID, explicit completed boolean disposition,
+reconciled called-pitch flags and no in-play result. Foul and swinging events
+remain outside this extension. A matching PA narrative reuses the canonical
+review identity; unrelated runner reviews remain separate.
+
+The existing authoritative SHACL profile checks RV1's unknown original content,
+exact pitch, distinct judgments/decisions, one operative counted pattern and
+absence of inherited review agency. M2's affirmation constraints remain in
+place. The NiFi targeted owner retains unrelated RDF and transfers only the
+approved original-umpire participation/role/agency assertions. A retained case
+whose counted identities would require an additional merge remains unresolved;
+this extension does not authorize arbitrary identity or graph replacement.
+
+The review query recognizes the existing generic Review Act with its operative
+Ball/Strike Judgment type. This completes extraction for the new graph pattern;
+it does not certify full review-population coverage, infer a mechanism from
+provider tokens, or create the legal-eligibility denominator for never-reviewed
+decisions. Independent serving families retain their unchanged query evidence.
 
 ## Execution and evidence
 

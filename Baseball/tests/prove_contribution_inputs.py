@@ -58,7 +58,8 @@ def main():
         by_pa={int(p['plateAppearance'].rsplit('/',1)[1]):p for p in result['plateAppearances']}
         for index,value in ((12,'1/4'),(23,'5/4'),(40,'0')):
             assert M.fraction(by_pa[index]['score']['value'])==M.fraction(value),(index,by_pa[index])
-        assert by_pa[23]['comparisonState']['occupiedBases']==[2]
+        assert by_pa[23]['comparisonState']['occupiedBases']==[1]
+        assert by_pa[23]['immediateConsequenceState']['occupiedBases']==[2]
         assert by_pa[23]['independentPositive'][0]['start']==1
         assert by_pa[23]['independentPositive'][0]['end']==2
     with sqlite3.connect(':memory:') as conn:
@@ -81,7 +82,8 @@ def main():
         unresolvedPlateAppearances=len(result['unresolvedPlateAppearances']),
         gapCounts=dict(Counter(g for p in result['unresolvedPlateAppearances'] for g in p['gaps'])),
         result=result,isolatedOneGamePlayerResults=player_results,
-        immediateComparisonStates=sum(p['comparisonState'] is not None for p in result['plateAppearances']),
+        openingComparisonStates=sum(p['comparisonState'] is not None for p in result['plateAppearances']),
+        immediateConsequenceStates=sum(p['immediateConsequenceState'] is not None for p in result['plateAppearances']),
         publicDateRangeWithoutScheduleAdmission='withheld',livePopulationComplete=False)
     (output/'result.json').write_text(json.dumps(report,indent=2)+'\n',encoding='utf-8')
     print(json.dumps({k:v for k,v in report.items() if k not in ('result','sourceAdmission','battingAdmission','runnerResolutionAdmission','isolatedOneGamePlayerResults')}))

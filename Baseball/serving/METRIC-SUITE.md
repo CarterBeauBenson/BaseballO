@@ -31,7 +31,7 @@ uses integer cross multiplication for percentile comparisons.
 | --- | --- |
 | TFS | Sum retained progress minus direct destruction and opportunity erosion. |
 | PAQ-2 | Exact TFS midrank in the complete season reference population. |
-| PAQ-A | Same percentile calculation within the declared immediate pre-consequence base/out cohort. |
+| PAQ-A | Same percentile calculation within the declared admitted PA-start base/out cohort (PQA1). |
 | Offensive Reach | Number of distinct trajectories receiving positive attributed progress. |
 | Hidden Help Rate | Other-runner progress while batter progress is zero / PAs with zero batter progress. |
 | Rally Kill Rate | PAs directly putting an existing runner out / PAs beginning with a runner. |
@@ -227,11 +227,14 @@ reconciliation, live RDF fallback and refresh submissions describe those stages,
 not today's work queue. Current metric work starts from existing promoted RDF;
 these historical submissions do not authorize another source refresh.
 
-The [named answers](../archive/design-records/metric-suite-gap-answers-2026-09-09/decision.json)
-are reflected in the executable policy and catalog. `paq_a_population` forms
-cohorts from an admitted immediate pre-consequence base/out state, its evidence
-and a declared reference population. A PA-start state after an intervening steal
-cannot substitute. Missing boundary evidence prevents population admission.
+The [PQA1 decision](../archive/design-records/paq-a-start-state-comparison/review.json)
+supersedes the earlier PAQ-A comparison boundary. `paq_a_population` forms
+every cohort from an admitted PA-start base/out state, its evidence and the
+complete declared season population. Later movement affects the unchanged
+contribution score but does not move a PA to a different starting-state cohort.
+Missing opening-state evidence prevents population admission. The separately
+retained immediate consequence state remains unknown when its timing is unknown;
+PQA1 does not change other metrics' boundaries or infer that timing.
 The lower-level percentile kernel still consumes already admitted cohort keys.
 
 `independent_runner_contribution` takes one already complete, coalesced episode,

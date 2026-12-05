@@ -83,11 +83,11 @@
     {
       "id": "paq-a",
       "label": "Opportunity-Adjusted PAQ",
-      "version": "2.0.2",
+      "version": "2.0.3",
       "grain": "plate_appearance",
       "higherIs": "better",
       "unit": "percentile",
-      "userDefinition": "PAQ compared with plate appearances having the same occupied bases and out count immediately before the batter consequence.",
+      "userDefinition": "PAQ compared with plate appearances that opened with the same occupied bases and out count.",
       "semanticMode": "completeness-gated",
       "authoritativeQuery": "sparql/serving/metric-kernels/paq-a.rq",
       "executionMode": "admitted-binding-kernel",

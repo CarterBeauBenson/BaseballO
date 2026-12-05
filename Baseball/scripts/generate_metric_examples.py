@@ -69,7 +69,7 @@ def build():
         boundary=M.policies()['paqAComparisonBoundary'], evidence=['illustrative-boundary'], occupiedBases=b, outs=o))
         for k, s, b, o in [('A', '-3/4', [3], 1), ('B', '-1/4', [3], 1), ('C', '1/2', [], 0)]]
     add('paq-a', rank_formula, 'Compare the same base and out state',
-        'The target PA has TFS −1/4, with a runner on third and one out immediately before the consequence. Its only illustrative peer in that state has −3/4. A bases-empty PA with no outs is in a different cohort.',
+        'The target PA has TFS −1/4 and opened with a runner on third and one out. Its only illustrative peer with that starting state has −3/4. A PA that opened with empty bases and no outs is in a different cohort; later movement does not change either starting group.',
         'Within the two-PA cohort: 100 × (2 × 1 + 1 − 1) / (2 × 1) = 100',
         M.paq_a_population(adjusted, complete_population=True)['B'], 100)
     add('offensive-reach', 'Count distinct trajectories with positive batter-attributed progress.',

@@ -3207,7 +3207,7 @@ def counted_foul_neutral_event(document: dict, play: dict, event: dict, prior: t
 
 
 def metric_pitch_context(document: dict) -> dict:
-    """Accepted M1-M4 source selection; graph semantics belong to RML/SHACL.
+    """Accepted M1-M4/RV1 selection; graph semantics belong to RML/SHACL.
 
     Inspect unfiltered event prefixes. Counters are mapping evidence, not new
     RDF count states. The retained inventory also checks exact serialization.
@@ -3217,7 +3217,8 @@ def metric_pitch_context(document: dict) -> dict:
     base = 'https://baseballontology.org/'
     evidence = dict(decision='archive/design-records/mlb-game-metric-mapping-completion/review.json',
                     countedFouls=[], withheldFouls=[], pitchReviews=[], withheldReviews=[], prefixInventory=[],
-                    countedFoulCompletionDecision='archive/design-records/mlb-game-counted-foul-completion/review.json')
+                    countedFoulCompletionDecision='archive/design-records/mlb-game-counted-foul-completion/review.json',
+                    overturnedPitchReviewDecision='archive/design-records/mlb-game-reviewed-pitch-completion/review.json')
     root = document[CONTEXT_KEY]
     evidence.update(automatic_count_awards(document))
     automatic_ids = {(r['atBatIndex'], r['playId']) for r in evidence['automaticAwards']}
@@ -3352,12 +3353,18 @@ def metric_pitch_context(document: dict) -> dict:
                 kind = PITCH_DECISION_BY_CALL_CODE.get(code)
                 reason = None
                 if not unique_id: reason = 'AMBIGUOUS_PITCH_ID'
-                elif not isinstance(review, dict) or review.get('inProgress') is not False or review.get('isOverturned') is not False:
-                    reason = 'NOT_EXPLICIT_COMPLETED_AFFIRMATION'
+                elif not isinstance(review, dict) or review.get('inProgress') is not False or type(review.get('isOverturned')) is not bool:
+                    reason = 'NOT_EXPLICIT_COMPLETED_REVIEW'
                 elif not kind or details.get('isBall') is not (kind == 'ball') or details.get('isStrike') is not (kind == 'strike') or details.get('hasReview') is False:
                     reason = 'CONFLICTING_OR_UNSUPPORTED_CALL'
                 legacy = pc.get('reviewType') == 'pitch_result' and bool(pitches) and event is pitches[-1]
-                if legacy and (pc.get('reviewOutcome') != 'affirming' or pc.get('reviewFinalDecision') != kind or pc.get('reviewOriginalDecision') != kind):
+                overturned = isinstance(review, dict) and review.get('isOverturned') is True
+                outcome = 'overturning' if overturned else 'affirming'
+                if overturned and details.get('isInPlay') is not False:
+                    reason = 'CONFLICTING_OR_UNSUPPORTED_CALL'
+                if legacy and (pc.get('reviewOutcome') != outcome or pc.get('reviewFinalDecision') != kind
+                        or (not overturned and pc.get('reviewOriginalDecision') != kind)
+                        or (overturned and pc.get('reviewOriginalDecision') is not None)):
                     reason = 'CONFLICTING_PA_REVIEW'
                 if reason:
                     evidence['withheldReviews'].append(dict(item, reason=reason))
@@ -3384,12 +3391,18 @@ def metric_pitch_context(document: dict) -> dict:
                                recordIri=data+(f'event-record/review/{pa}' if legacy else f'event-record/review/pitch/{pid}'),
                                pitchIri=data+f'pitch/{pid}', motionIri=data+f'process/pitch-ball-motion/{pid}',
                                processIri=data+f'process/{kind}/{pid}',
-                               judgmentClassIri=base+kind.title()+'JudgmentAct',
-                               decisionClassIri=base+kind.title()+'DecisionICE',
-                               reviewClassIri=base+kind.title()+'AffirmingBaseballReplayReviewAct',
-                               ruleIri='https://baseballontology.org/data/rule/'+kind,
+                               reviewOutcome=outcome,
+                               dispositionClassIri=base+outcome.title()+'BaseballReplayReviewDispositionICE',
+                               reviewClassIri=(base+'BaseballReplayReviewAct' if overturned
+                                   else base+kind.title()+'AffirmingBaseballReplayReviewAct'),
                                affectedBatterSupported=not has_batting_substitution,
                                reusesPlayReview=legacy)
+                    if not overturned:
+                        # M2 knows the unchanged original content. RV1 knows
+                        # only that it was overturned, not its prior call/rule.
+                        row.update(judgmentClassIri=base+kind.title()+'JudgmentAct',
+                                   decisionClassIri=base+kind.title()+'DecisionICE',
+                                   ruleIri='https://baseballontology.org/data/rule/'+kind)
                     rows.append(row)
                     evidence['pitchReviews'].append(row.copy())
             previous, prior, previous_extension = event, after, neutral_extension

@@ -1732,3 +1732,57 @@ shape:M2OperativeReviewShape a sh:NodeShape ;
     sh:property [ sh:path cco:ont00001833 ; sh:maxCount 0 ] ;
     sh:property [ sh:path bfo:BFO_0000057 ; sh:maxCount 0 ] ;
     sh:property [ sh:path bfo:BFO_0000055 ; sh:maxCount 0 ] .
+
+# RV1 extends the existing pitch-review identity to explicit overturns. Legacy
+# play-level reviews retain their own contract; M2's affirmation shapes above
+# remain unchanged. The existing overturned-decision shape forbids invented
+# original decision content for both patterns.
+shape:RV1OverturnedPitchReviewShape a sh:NodeShape ;
+    sh:targetClass base:OverturningBaseballReplayReviewDispositionICE ;
+    sh:sparql [
+        sh:message "An overturned counted-pitch review must retain its one operative judgment/result, a distinct original judgment with unknown call content, the exact reviewed pitch and no inherited review agency."@en ;
+        sh:select """
+          PREFIX base: <https://baseballontology.org/>
+          PREFIX bfo: <http://purl.obolibrary.org/obo/>
+          PREFIX cco: <https://www.commoncoreontologies.org/>
+          SELECT $this WHERE {
+            $this cco:ont00001816 ?review .
+            ?review a ?judgmentType .
+            FILTER(?judgmentType IN (base:BallJudgmentAct, base:StrikeJudgmentAct))
+            FILTER NOT EXISTS {
+              ?review a base:BaseballReplayReviewAct ; cco:ont00001921 ?old ;
+                  cco:ont00001986 ?new, $this ; bfo:BFO_0000132 ?process .
+              ?originalJudgment a base:ReviewedOnFieldUmpireJudgmentAct ;
+                  cco:ont00001986 ?old ; bfo:BFO_0000063 ?review ; bfo:BFO_0000132 ?originalProcess .
+              ?originalProcess a base:BaseballInstitutionalProcess ; bfo:BFO_0000117 ?originalJudgment .
+              ?old a base:ReviewedOnFieldBaseballDecisionICE ; cco:ont00001808 ?originalProcess, ?motion ;
+                  cco:ont00001841 ?review .
+              ?new a base:BaseballReplayDecisionICE ; cco:ont00001808 ?motion, ?process .
+              ?process bfo:BFO_0000117 ?review ; bfo:BFO_0000132 ?pa .
+              ?pa a base:PlateAppearance .
+              ?motion a base:PitchBallMotionProcess ; bfo:BFO_0000132 ?pa ; bfo:BFO_0000062 ?pitch .
+              ?pitch a base:PitchAct ; bfo:BFO_0000132 ?pa .
+              ?record a base:BaseballReplayReviewEventRecord ;
+                  cco:ont00001808 ?review, ?originalJudgment, ?old, ?new, $this, ?pitch .
+              $this cco:ont00001808 ?old, ?new .
+              FILTER (?old != ?new && ?originalJudgment != ?review && ?originalProcess != ?process)
+              {
+                ?review a base:BallJudgmentAct . ?new a base:BallDecisionICE . ?process a base:BallProcess .
+                FILTER NOT EXISTS { ?new a base:StrikeDecisionICE }
+              } UNION {
+                ?review a base:StrikeJudgmentAct . ?new a base:StrikeDecisionICE . ?process a base:StrikeProcess .
+                FILTER NOT EXISTS { ?new a base:BallDecisionICE }
+              }
+              FILTER NOT EXISTS { ?originalJudgment a ?specific . FILTER(?specific IN (base:BallJudgmentAct, base:StrikeJudgmentAct, base:BaseballReplayReviewAct)) }
+              FILTER NOT EXISTS { ?originalJudgment cco:ont00001921 ?inventedOriginalRule }
+              FILTER NOT EXISTS { ?originalJudgment cco:ont00001986 ?otherOld . FILTER(?otherOld != ?old) }
+              FILTER NOT EXISTS { ?review cco:ont00001921 ?otherOld . ?otherOld a base:ReviewedOnFieldBaseballDecisionICE . FILTER(?otherOld != ?old) }
+              FILTER NOT EXISTS { ?review cco:ont00001986 ?extraOutput . FILTER(?extraOutput NOT IN (?new, $this)) }
+              FILTER NOT EXISTS { ?process bfo:BFO_0000117 ?otherJudgment . ?otherJudgment a ?judgmentType . FILTER(?otherJudgment != ?review) }
+              FILTER NOT EXISTS { ?old cco:ont00001808 ?otherMotion . ?otherMotion a base:PitchBallMotionProcess . FILTER(?otherMotion != ?motion) }
+              FILTER NOT EXISTS { ?new cco:ont00001808 ?otherMotion . ?otherMotion a base:PitchBallMotionProcess . FILTER(?otherMotion != ?motion) }
+              FILTER NOT EXISTS { ?review ?inheritedAgency ?agent . FILTER(?inheritedAgency IN (cco:ont00001833, bfo:BFO_0000057, bfo:BFO_0000055)) }
+            }
+          }
+        """
+    ] .

@@ -82,6 +82,22 @@ class ReviewPlayerEvidence(unittest.TestCase):
     def test_previous_review_query_keeps_exact_binding_provenance_for_independent_families(self):
         self.assertEqual(hashlib.sha256(M.evidence_query([G1],prior_review_subject=True).encode()).hexdigest(),
             '40696ad1ea1d3d68ec9c1273af1fb310e6dacf1f5c09ba61ed39e33678645437')
+        self.assertEqual(hashlib.sha256(M.evidence_query([G1],prior_review_overturn=True).encode()).hexdigest(),
+            'e7fac934ad0a944ec6debdd5289e1819a8b7bed5e803e373e56d2e79de043ed1')
+
+    def test_rv1_operative_judgment_is_read_without_an_affirming_class(self):
+        data=supported_fixture();g=data.graph(G1)
+        g.remove((EX.pitchReview0,RDF.type,BASE.BallAffirmingBaseballReplayReviewAct))
+        g.add((EX.pitchReview0,RDF.type,BASE.BallJudgmentAct))
+        g.remove((EX.pitchDisposition0,RDF.type,BASE.AffirmingBaseballReplayReviewDispositionICE))
+        g.add((EX.pitchDisposition0,RDF.type,BASE.OverturningBaseballReplayReviewDispositionICE))
+        rows=evidence(data)
+        selected,=[r for r in rows if r['review']==str(EX.pitchReview0)]
+        self.assertEqual(selected['affectedPlayer'],str(EX.player))
+        self.assertEqual(selected['decision'],'reversed')
+        self.assertEqual(len(rows),3)
+        old=json.loads(data.query(M.evidence_query([G1],prior_review_overturn=True)).serialize(format='json'))['results']['bindings']
+        self.assertEqual(len(M.review_player_evidence(M.normalize_bindings(old,[G1]))),2)
 
     def test_multiple_batting_stints_never_choose_the_final_batter(self):
         data=supported_fixture();g=data.graph(G1)

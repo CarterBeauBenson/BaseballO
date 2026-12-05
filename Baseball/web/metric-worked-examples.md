@@ -70,11 +70,11 @@ Result: unavailable; the denominator is zero.
 
 ## Situation-Adjusted PAQ
 
-How does it compare with the same opportunity?
+How does it compare with the same starting opportunity?
 
-Contribution ranked against plate appearances with the same occupied bases and out count immediately before the batter's consequence.
+Contribution ranked against plate appearances that opened with the same occupied bases and out count.
 
-Higher means a greater contribution among matching base/out situations. Use the situation immediately before the consequence, including any intervening runner changes.
+Higher means a greater contribution among PAs with the same starting base/out situation. Later runner movement affects the contribution score under its existing rules, but does not change the comparison group.
 
 Percentile = 100 × (2 × lower scores + tied scores − 1) / (2 × (population size − 1)).
 
@@ -84,7 +84,7 @@ Technical reference: Opportunity-Adjusted PAQ (`paq-a`). [Calculation kernel](..
 
 ### Compare the same base and out state
 
-The target PA has Plate Appearance Contribution −1/4, with a runner on third and one out immediately before the consequence. Its only illustrative peer in that state has −3/4. A bases-empty PA with no outs is in a different cohort.
+The target PA has Plate Appearance Contribution −1/4 and opened with a runner on third and one out. Its only illustrative peer with that starting state has −3/4. A PA that opened with empty bases and no outs is in a different cohort; later movement does not change either starting group.
 
 Within the two-PA cohort: 100 × (2 × 1 + 1 − 1) / (2 × 1) = 100
 
