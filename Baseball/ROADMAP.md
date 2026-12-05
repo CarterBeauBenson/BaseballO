@@ -89,9 +89,9 @@ tests passed; NiFi retains the request asynchronously while the build is active.
 | First ingestion of retained quarantines | 849809, 849812, 849813, 849820 and 849831 have no promotion records. Their earlier failures occurred in context preparation before RMLMapper. Current context preparation for 849809 succeeds. Use the existing explicit five-game replay request, with no remainder and no existing game-graph replacement. |
 | Completed or superseded work | All thirteen named H6-H10 priority games have successful owner outcomes. Current defense/foul checkpoints contain no failed jobs. The three historical EG1 failures are in the latest plan's resolved games. Do not remap these based on old failure labels. |
 
-The recorded active SQL build `20261204T131926Z-dashboard-offense-b64b4e8a`
-currently holds up repair execution through `serving-worker-active`; source
-timers remain enabled and retry after that owner releases the work slot. Keep
+At 13:48 UTC, SQL build `20261204T131926Z-dashboard-offense-b64b4e8a`
+held up repair execution through `serving-worker-active`; source timers remained
+enabled and subsequently resumed. Keep
 the memory reserve, single-writer lease, optional-work deferral and 05:00
 acquisition schedule intact. NiFi owns execution; do not manually loop over the
 candidate games or turn the bulk request into a season rebuild.
@@ -115,14 +115,37 @@ the original input receipts and includes H8R in its execution evidence. Its
 existing one-minute NiFi timer and worker are running and valid; no new lane or
 schedule is needed. Completed matching repairs remain complete. The ordinary
 bounded metadata inspection discovers the inventory extension; it does not
-request a corpus remap. Execution is not yet recorded. Other authorized repair
-families continue independently. No mapping selector, ontology term or
-acquisition scope changes.
+request a corpus remap. H8R is now complete: NiFi promoted 823555 at
+15:17:42 UTC (one history, six triples; run `84f5ab3f691d4e7d8ec96fbccacc53f7`)
+and 823897 at 15:58:50 UTC (three histories, twenty triples; run
+`0630ab53d5274846b9c46fb4555368e0`). Both used retained inputs with zero
+acquisitions and additive promotion. Other authorized repair families continue
+independently. No mapping selector, ontology term or acquisition scope changes.
 
 Seven focused discovery/execution checks passed: retained receipt reuse,
 missing or changed input refusal without network access, exact history/map
 limits, already-present history handling, and the existing source-reuse paths.
 No corpus transformation or aggregate gate was run as a developer check.
+
+December 4, 22:25 Eastern observation: offensive-attribution checkpoints report
+501 completed jobs (238 at the earlier snapshot), compound results 58 (52), and
+all 801 selected history jobs complete. Another 44 history requests await source
+preparation, down from 228. These are repair-job counts, not complete metric
+populations. Two isolated owner failures remain: 824807's receipt comparison
+rejects a same-hash witness moved from its original sample to a quarantine copy
+although its 21 histories were already promoted; 824785's staged attribution
+addition fails B1's exact PA/result/batter membership check. Other jobs continue.
+
+The five first-ingestion replays above all failed before RMLMapper because the
+immutable execution snapshot omitted `batting-admission.py`. The snapshot now
+includes that existing dependency and the two files its census fingerprint reads.
+A focused existing snapshot regression ran the real staged context CLI through
+scoring-credit generation. This repairs shared packaging, with no context,
+mapping, SHACL, ontology or semantic-freeze changes. NiFi owns their bounded retry.
+
+The latest offense build processed all 2,455 active games but is waiting for game
+824838's participation evidence before completing its player ranges. A dashboard
+API check timed out after 30 seconds; no new UI population result is claimed.
 
 ### 2. Complete shared inputs and publish their dependent products
 

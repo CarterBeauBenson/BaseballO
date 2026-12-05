@@ -5,6 +5,11 @@ function New-MlbRmlExecutionSnapshot {
         'scripts/pipeline/prepare-rml-context.py',
         'sources/mlb-game/pipeline/reconcile-metric-source.py',
         'sources/mlb-game/pipeline/graph-source-scope.py',
+        # Context generation calls the existing batting census for scoring
+        # credit. Its census also reads these two fingerprint dependencies.
+        'sources/mlb-game/pipeline/batting-admission.py',
+        'sources/mlb-game/shacl/batting-admission.ttl',
+        'scripts/pipeline/validate-shacl.py',
         'sources/mlb-game/mapping/mlb-game.rml.ttl',
         'governance/semantic-freeze.json'
     )

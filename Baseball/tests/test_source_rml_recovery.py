@@ -21,6 +21,8 @@ $repo=Join-Path $TestRoot 'repo'
 $paths=@('scripts/pipeline/prepare-rml-context.py',
     'sources/mlb-game/pipeline/reconcile-metric-source.py',
     'sources/mlb-game/pipeline/graph-source-scope.py',
+    'sources/mlb-game/pipeline/batting-admission.py',
+    'sources/mlb-game/shacl/batting-admission.ttl','scripts/pipeline/validate-shacl.py',
     'sources/mlb-game/mapping/mlb-game.rml.ttl','governance/semantic-freeze.json')
 foreach ($relative in $paths) {
     $path=Join-Path $repo $relative
@@ -43,6 +45,17 @@ Assert-MlbRmlExecutionSnapshot -Snapshot $snapshot
 $parseErrors=$null;$tokens=$null
 [void][Management.Automation.Language.Parser]::ParseFile((Join-Path $Project 'scripts/pipeline/run-rml.ps1'),[ref]$tokens,[ref]$parseErrors)
 if ($parseErrors.Count) { throw ($parseErrors | Out-String) }
+# Exercise the real staged CLI: import-only checks miss the scoring census
+# and its fingerprint reads, which execute near the end of context creation.
+$real=New-MlbRmlExecutionSnapshot -RepositoryRoot $Project -Stage (Join-Path $TestRoot 'actual-stage')
+$context=Join-Path $TestRoot 'game-context.json'
+& python -B $real['scripts/pipeline/prepare-rml-context.py'].stagedPath (Join-Path $Project 'data/raw/samples/2026-07-18/824169.json') $context
+if ($LASTEXITCODE -ne 0) { throw 'Staged context CLI failed.' }
+$document=Get-Content -LiteralPath $context -Raw -Encoding UTF8 | ConvertFrom-Json
+if ($document.gamePk -ne 824169 -or @($document._baseballO.officialPACredits).Count -eq 0) {
+    throw 'Staged context did not finish its existing scoring-credit census.'
+}
+Assert-MlbRmlExecutionSnapshot -Snapshot $real
 ''',encoding='utf-8')
             result=subprocess.run(['powershell.exe','-NoProfile','-ExecutionPolicy','Bypass','-File',str(script),str(ROOT),str(root)],
                 capture_output=True,text=True,timeout=30)
