@@ -366,6 +366,21 @@ no compatibility bridge or admission relabeling was added. The focused history
 component's 24 tests pass. The last served snapshot still has seven populated
 cards; these changes do not close any full-population delivery box.
 
+The participation bottleneck has a separate dependency repair. The owner can
+reuse an existing Jena report for the exact same promotion/RDF only when the
+current retained source yields byte-identical participation SHACL and all
+receipt/source/report hashes remain valid. It recomputes the existing outcome,
+preserves the original producer, and keeps a missing or incompatible PA-boundary
+child pending independently. The known prior-stricter B1 prefix change is bound
+to its exact implementation; future census changes do not inherit that reuse.
+For 822678, the read-only check restores all 56 admitted roster players with
+the original source and report. A later retained response changes PA 58 from
+Error to Single and is correctly refused for that report. This avoids treating
+source revisions as a replacement for existing accepted evidence. The five
+focused regressions cover reuse, changed artifacts/data, future code changes,
+and continued boundary refresh. NiFi still owns the resulting publication;
+the 2,364 pending games are not claimed restored from this one-game check.
+
 ### 2. Complete shared inputs and publish their dependent products
 
 These are shared repairs, not a requirement to finish all source families before

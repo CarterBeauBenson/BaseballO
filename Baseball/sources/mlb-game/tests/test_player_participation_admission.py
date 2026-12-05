@@ -16,6 +16,82 @@ E=P.B.module(ROOT/'sources/mlb-game/pipeline/admission-evidence.py','participati
 
 
 class PlayerParticipation(unittest.TestCase):
+    def test_identical_participation_report_survives_boundary_change_without_source_revision(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            state=Path(temporary);source,graph=fixture()
+            source.update(gamePk='1',sourceSha256='original-source',issues=[])
+            b1=state/'pipeline/evidence/mlb-game/1/original/batting-admission.json'
+            E.atomic(b1.with_suffix('.source.json'),source)
+            E.atomic(b1,dict(gamePk='1',sourceSha256='original-source',authoritativeRdfSha256='rdf',
+                implementationSha256=P.B.previous_fingerprints()[-1],sourceCensusSha256=E.sha(b1.with_suffix('.source.json'))))
+            marker=state/'marker.json';E.atomic(marker,dict(gamePk='1',battingAdmission=str(b1),battingAdmissionSha256=E.sha(b1)))
+            promotion=dict(gamePk='1',promotionManifest=str(marker),promotionManifestSha256=E.sha(marker),
+                authoritativeGraph='graph',authoritativeRdfSha256='rdf',rawSha256='original-source')
+            version='a'*64;path=E.refresh_path(state,promotion,'players',version)
+            E.atomic(path.with_suffix('.source.json'),source)
+            shapes=P.shape_text(source);path.with_suffix('.shapes.ttl').write_bytes(shapes.encode())
+            _,report,_=validate(graph,shacl_graph=Graph().parse(data=shapes,format='turtle'),advanced=True)
+            report.serialize(destination=path.with_suffix('.report.ttl'),format='turtle')
+            child=dict(implementationSha256='unsupported-boundary-producer')
+            proof=dict(artifactType='baseballo-player-participation-admission',contractVersion=1,
+                gamePk='1',graph='graph',authoritativeRdfSha256='rdf',promotionSourceSha256='original-source',
+                validationSourceSha256='original-source',implementationSha256=version,paBoundaries=child,engine='jena',
+                **P.outcome(source,report))
+            for suffix,key in (('.source.json','sourceCensusSha256'),('.shapes.ttl','shapeSha256'),('.report.ttl','reportSha256')):
+                proof[key]=E.sha(path.with_suffix(suffix))
+            def save(value):
+                E.atomic(path,value);E.atomic(path.with_suffix('.receipt.json'),dict(
+                    promotionManifestSha256=promotion['promotionManifestSha256'],proofSha256=E.sha(path)))
+            save(proof);original=path.read_bytes()
+            with patch.object(E,'retained_raw_witness',side_effect=AssertionError('Do not replace the original census')):
+                reused=P.load(E,state,promotion)
+            self.assertEqual(reused['implementationSha256'],version)
+            self.assertEqual(reused['validationSourceSha256'],'original-source')
+            self.assertEqual(reused['players'],proof['players']);self.assertTrue(reused['rosterComplete'])
+            self.assertNotIn('paBoundaries',reused);self.assertTrue(reused['paBoundaryRefreshPending'])
+            self.assertEqual(reused['participationReuse']['originalProofSha256'],E.sha(path))
+            self.assertFalse(P.needs_compound_refresh(reused));self.assertEqual(path.read_bytes(),original)
+            save(dict(proof,paBoundaries=None))
+            self.assertTrue(P.load(E,state,promotion)['paBoundaryRefreshPending'])
+            save(proof)
+            for changed in (dict(source,sourceSha256='later-response'),dict(source,roster=[dict(source['roster'][0],officialPA=2),source['roster'][1]])):
+                with self.subTest(changed=changed),patch.object(P,'retained_source',return_value=(changed,{})):
+                    self.assertIsNone(P.load(E,state,promotion))
+            self.assertIsNone(P.load(E,state,dict(promotion,authoritativeRdfSha256='changed')))
+            path.with_suffix('.report.ttl').write_text('changed report',encoding='utf-8')
+            with self.assertRaisesRegex(ValueError,'artifact changed'):P.load(E,state,promotion)
+
+    def test_reused_participation_skips_roster_refresh_but_keeps_pending_boundary_work(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            state=Path(temporary);marker=state/'marker.json';E.atomic(marker,dict(gamePk='1'))
+            promotion=dict(gamePk='1',promotionManifest=str(marker),promotionManifestSha256=E.sha(marker))
+            reused=dict(implementationSha256='original',players=[],
+                participationReuse=dict(implementationSha256=E.PLAYER_PARTICIPATION.fingerprint()))
+            loader=E.module
+            def module(path,name):
+                return SimpleNamespace(available_memory=lambda:2*1024**3) if Path(path).name=='process_state.py' else loader(path,name)
+            with patch.object(E,'module',side_effect=module),patch.object(E,'diagnostic',return_value={'evidenceState':'current'}),\
+                    patch.object(E,'load',side_effect=lambda a,s,p,f:dict(status='withheld' if f=='runner-boundary' else 'admitted')),\
+                    patch.object(E.PLAYER_PARTICIPATION,'load',return_value=reused),\
+                    patch.object(E.PLAYER_PARTICIPATION,'retained_source',return_value=({},{})),\
+                    patch.object(E.PLAYER_PARTICIPATION,'prove',return_value=dict(rosterComplete=True,players=[])) as prove,\
+                    patch.object(E.EXISTING_GRAPH,'load',return_value={}):
+                self.assertEqual(E.refresh_game(state,promotion,None,None)['status'],'current');prove.assert_not_called()
+                reused['paBoundaryRefreshPending']=True
+                self.assertEqual(E.refresh_game(state,promotion,None,None)['refreshed'],['player-participation'])
+                prove.assert_called_once()
+
+    def test_prior_stricter_batting_edge_rejects_a_future_census_change(self):
+        adapter=E.PLAYER_PARTICIPATION.B;previous=adapter.previous_fingerprints()[-1]
+        self.assertIsNotNone(E.code_equivalence('batting',previous,adapter.fingerprint()))
+        original=Path.read_text
+        def changed(path,*args,**kwargs):
+            text=original(path,*args,**kwargs)
+            return text.replace('single_actual=(len(actual)==1','single_actual=(len(actual)==2') if path==Path(adapter.__file__) else text
+        with patch.object(Path,'read_text',changed):
+            self.assertEqual(adapter.previous_fingerprints(),())
+            self.assertIsNone(E.code_equivalence('batting',previous,adapter.fingerprint()))
+
     def test_current_boundary_census_rechecks_repaired_half_without_admitting_other_blockers(self):
         with tempfile.TemporaryDirectory() as temporary:
             state=Path(temporary);pa=P.PA;game=str(BASE)+'data/game/1'
@@ -148,7 +224,7 @@ class PlayerParticipation(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temporary:
             state=Path(temporary);marker=state/'marker.json';E.atomic(marker,{'gamePk':'1'})
             promotion=dict(gamePk='1',promotionManifest=str(marker),promotionManifestSha256=E.sha(marker),
-                authoritativeGraph='graph',authoritativeRdfSha256='rdf')
+                authoritativeGraph='graph',authoritativeRdfSha256='rdf',rawSha256='source')
             child=E.refresh_path(state,promotion,'pa',P.PA.fingerprint())
             E.atomic(child,dict(serialization='new'))
             parent=P.proof_path(E,state,promotion)
@@ -162,7 +238,8 @@ class PlayerParticipation(unittest.TestCase):
             original=parent.read_bytes()
             with self.assertRaises(P.PA.LinkedProofChanged):P.PA.verify(E,state,promotion,proof['paBoundaries'])
             self.assertIsNone(P.load(E,state,promotion))
-            retained=({},dict(kind='retained-b1-census',path='source',sha256='source'))
+            source,_=fixture();source.update(gamePk='1',sourceSha256='source')
+            retained=(source,dict(kind='retained-b1-census',path='source',sha256='source'))
             loader=E.module
             def module(path,name):
                 return SimpleNamespace(available_memory=lambda:2*1024**3) if Path(path).name=='process_state.py' else loader(path,name)

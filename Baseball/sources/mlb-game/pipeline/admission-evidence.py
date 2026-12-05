@@ -76,6 +76,15 @@ def code_equivalence(family,previous,current,*,_context=None):
     call dependencies. Complete producer fingerprints include every other
     original dependency, SHACL template and validator. Unknown changes miss.
     """
+    if family=='batting':
+        adapter=PLAYER_PARTICIPATION.B
+        if current==adapter.fingerprint():
+            for prior in adapter.previous_fingerprints():
+                reused=(dict(kind='unchanged-admission-census') if previous==prior else
+                    code_equivalence(family,previous,prior,_context=_context))
+                if reused is not None:
+                    return dict(reused,kind='prior-stricter-pinch-hitter-check',
+                        previousImplementationSha256=previous,currentImplementationSha256=current)
     if family=='pitch-count':
         adapter=module(HERE/'pitch-count-admission.py','count_census_compatibility')
         if current==adapter.fingerprint():
@@ -563,8 +572,10 @@ def refresh_game(state,promotion,java,classpath,endpoint='http://127.0.0.1:3031/
     corrected=(corrected_player_source(api,state,promotion,individual)
                if batting.get('status')!='admitted' else None)
     if ((batting.get('status')!='admitted' or boundary.get('status')!='admitted')
-            and (individual is None or individual.get('implementationSha256') not in
+            and (individual is None or (individual.get('implementationSha256') not in
                  [PLAYER_PARTICIPATION.fingerprint(),*prior_versions('players',PLAYER_PARTICIPATION.fingerprint())]
+                 and individual.get('participationReuse',{}).get('implementationSha256')!=PLAYER_PARTICIPATION.fingerprint())
+                 or individual.get('paBoundaryRefreshPending')
                  or PLAYER_PARTICIPATION.PA.needs_overlap_refresh((individual or {}).get('paBoundaries'))
                  or PLAYER_PARTICIPATION.PA.needs_source_refresh(api,state,promotion,(individual or {}).get('paBoundaries'))
                  or PLAYER_PARTICIPATION.needs_compound_refresh(individual)

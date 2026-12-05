@@ -7,6 +7,7 @@ applicable B1 membership, result, assignment and count constraints.
 import copy
 import importlib.util
 import json
+import re
 from pathlib import Path
 import tempfile
 import urllib.request
@@ -242,7 +243,8 @@ def compound_expectations(source):
 def needs_compound_refresh(proof, *, implementation=None):
     # Older independent-response checks can reject the original graph's roster.
     # Retry that route and unrelated run-total refusals; retain successful checks.
-    if not proof or proof.get('implementationSha256')==(implementation or fingerprint()):return False
+    if not proof or (proof.get('participationReuse',{}).get('implementationSha256')
+            or proof.get('implementationSha256'))==(implementation or fingerprint()):return False
     return (('eligiblePlayers' not in proof and any(p.get('status')=='withheld' for p in proof.get('players',[])))
         or (proof.get('rosterComplete') is False
         and proof.get('retainedSourceEvidence',{}).get('kind')=='retained-source-response')
@@ -367,7 +369,7 @@ def retained_source(evidence,state,promotion):
     return compound_expectations(source),retained
 
 
-def load_version(evidence,state,promotion,version):
+def load_version(evidence,state,promotion,version,*,verify_boundary=True):
     path=evidence.refresh_path(state,promotion,'players',version)
     receipt=path.with_suffix('.receipt.json')
     if not receipt.is_file():return None
@@ -381,9 +383,42 @@ def load_version(evidence,state,promotion,version):
     if any(proof.get(k)!=v for k,v in expected.items()):raise ValueError('Player participation belongs to another graph')
     for suffix,key in (('.source.json','sourceCensusSha256'),('.shapes.ttl','shapeSha256'),('.report.ttl','reportSha256')):
         if evidence.sha(path.with_suffix(suffix))!=proof.get(key):raise ValueError('Player participation artifact changed')
-    PA.verify(evidence,state,promotion,proof.get('paBoundaries'))
+    if verify_boundary:PA.verify(evidence,state,promotion,proof.get('paBoundaries'))
     evidence.checked_marker(promotion)
     return dict(proof,proofSha256=record['proofSha256'])
+
+
+def reuse_participation(evidence,state,promotion):
+    """Reuse the same checked SHACL report independently of its PA child."""
+    owner=evidence.refresh_path(state,promotion,'players',fingerprint()).parent.parent.resolve()
+    candidates=sorted(owner.glob(promotion['promotionManifestSha256']+'-*/players.receipt.json'))
+    if not candidates:return None
+    retained=retained_source(evidence,state,promotion)
+    if retained is None:return None
+    source,witness=retained;shapes=shape_text(source).encode('utf-8')
+    for receipt in candidates:
+        if receipt.parent.resolve().parent!=owner:raise ValueError('Participation receipt escaped its game')
+        version=receipt.parent.name.removeprefix(promotion['promotionManifestSha256']+'-')
+        if not re.fullmatch('[0-9a-f]{64}',version):continue
+        proof=load_version(evidence,state,promotion,version,verify_boundary=False)
+        if proof is None:continue
+        path=receipt.with_name('players.json');original=evidence.read(path.with_suffix('.source.json'))
+        if (proof.get('engine')!='jena' or proof.get('promotionSourceSha256')!=promotion['rawSha256']
+                or proof.get('validationSourceSha256')!=source.get('sourceSha256')
+                or original.get('sourceSha256')!=source.get('sourceSha256')
+                or original.get('gamePk')!=promotion['gamePk'] or source.get('gamePk')!=promotion['gamePk']
+                or path.with_suffix('.shapes.ttl').read_bytes()!=shapes):continue
+        result=outcome(source,Graph().parse(path.with_suffix('.report.ttl'),format='turtle'))
+        reused=dict(proof,**result,participationReuse=dict(implementationSha256=fingerprint(),
+            originalProofPath=str(path),originalProofSha256=proof['proofSha256'],
+            retainedSourceEvidence=witness,shapeSha256=proof['shapeSha256']))
+        if not proof.get('paBoundaries'):reused['paBoundaryRefreshPending']=True
+        try:PA.verify(evidence,state,promotion,proof.get('paBoundaries'))
+        except ValueError as error:
+            if not isinstance(error,PA.LinkedProofChanged) and str(error)!='PA boundary producer is not compatible':raise
+            reused.pop('paBoundaries',None);reused['paBoundaryRefreshPending']=True
+        return reused
+    return None
 
 
 def unused_roster_omission(original,later):
@@ -422,7 +457,7 @@ def load(evidence,state,promotion):
             if (original.get('sourceSha256')==promotion.get('rawSha256')
                     and unused_roster_omission(original,fallback_source)):
                 return proof
-    return fallback
+    return fallback if fallback is not None else reuse_participation(evidence,state,promotion)
 
 
 def prove(evidence,state,promotion,retained,java,classpath,endpoint):

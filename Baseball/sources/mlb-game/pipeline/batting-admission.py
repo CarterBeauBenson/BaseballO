@@ -6,6 +6,7 @@ the independently promoted graph. This component never mints domain RDF.
 from __future__ import annotations
 
 import argparse
+import ast
 import copy
 from collections import Counter
 import hashlib
@@ -56,12 +57,24 @@ def sha(raw):
     return hashlib.sha256(raw).hexdigest()
 
 
-def fingerprint():
+def fingerprint(*, census_sha=None):
     paths = [Path(__file__), SHAPE, HERE / 'reconcile-metric-source.py',
              ROOT / 'scripts/pipeline/prepare-rml-context.py',
              ROOT / 'scripts/pipeline/validate-shacl.py']
-    return sha('\n'.join(p.relative_to(ROOT).as_posix()+':'+sha(p.read_bytes())
+    return sha('\n'.join(p.relative_to(ROOT).as_posix()+':'+(census_sha if census_sha and p==Path(__file__) else sha(p.read_bytes()))
                          for p in paths).encode())
+
+
+def previous_fingerprints():
+    # Dec 5 removed only the extra whole-source consistency guard from the
+    # already verified single-batter prefix. All other dependencies stay exact.
+    text=Path(__file__).read_text(encoding='utf-8');tree=ast.parse(text)
+    tree.body=[node for node in tree.body if not isinstance(node,(ast.FunctionDef,ast.AsyncFunctionDef))
+        or node.name not in {'fingerprint','previous_fingerprints'}]
+    if sha('\n'.join(ast.get_source_segment(text,node) for node in tree.body).encode())!='d251b5731886657098c00aba55da13d9cdee7e9bd78ad9651521f0f6617c45fc':return ()
+    return tuple(fingerprint(census_sha=value) for value in (
+        'd122d01d920df7dbd43aaa6e1dbc18d57421cd85dbe87de617c80208c5fa8418',
+        'c217a0637decca4477813191ba735bea10e002a72585a75e897814de88450962'))
 
 
 def integer(value):
