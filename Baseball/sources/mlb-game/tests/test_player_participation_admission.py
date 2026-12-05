@@ -16,6 +16,72 @@ E=P.B.module(ROOT/'sources/mlb-game/pipeline/admission-evidence.py','participati
 
 
 class PlayerParticipation(unittest.TestCase):
+    def test_current_boundary_census_rechecks_repaired_half_without_admitting_other_blockers(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            state=Path(temporary);pa=P.PA;game=str(BASE)+'data/game/1'
+            first=game+'/plate-appearance/0';second=game+'/plate-appearance/1'
+            halves={first:game+'/inning/1/top',second:game+'/inning/1/bottom'}
+            old_issue=dict(code='INCOMPLETE_PERSONAL_HISTORIES',detail=dict(inning=1,half='top',
+                status='withheld',issues=[dict(code='UNRESOLVED_REVIEW_EFFECT',atBatIndex=0)]))
+            remaining=dict(code='UNSUPPORTED_PA_START_BOUNDARY',detail=dict(atBatIndex=1,
+                code='C3_ADMINISTRATIVE_BASE_BOUNDARY'))
+            current=dict(gamePk='1',game=game,sourceSha256='repaired-source',issues=[remaining],
+                venue=str(BASE)+'data/venue/1',histories=[],awards=[],
+                boundaries=[dict(pa=p,outs=0,occupants=[]) for p in halves])
+            original=dict(copy.deepcopy(current),sourceSha256='original-source',issues=[old_issue,remaining])
+            old_path=state/'pipeline/evidence/mlb-game/1/original/runner-boundary-admission.json'
+            E.atomic(old_path.with_suffix('.source.json'),original)
+            E.atomic(old_path,dict(gamePk='1',sourceSha256='original-source',authoritativeRdfSha256='rdf',
+                implementationSha256=pa.B.fingerprint(),sourceCensusSha256=E.sha(old_path.with_suffix('.source.json'))))
+            marker=state/'marker.json';E.atomic(marker,dict(runnerBoundaryAdmission=str(old_path),
+                runnerBoundaryAdmissionSha256=E.sha(old_path)))
+            promotion=dict(gamePk='1',rawSha256='original-source',authoritativeGraph='graph',
+                authoritativeRdfSha256='rdf',promotionManifest=str(marker),promotionManifestSha256=E.sha(marker))
+            path=E.EXISTING_GRAPH.path_for(E,state,promotion,'runner-boundary',pa.B)
+            E.atomic(path.with_suffix('.source.json'),current)
+            proof=dict(artifactType='baseballo-runner-boundary-admission',contractVersion=1,
+                gamePk='1',graph='graph',authoritativeRdfSha256='rdf',promotionSourceSha256='original-source',
+                implementationSha256=E.EXISTING_GRAPH.fingerprint(E,pa.B),sourceProducerSha256=pa.B.fingerprint(),
+                sourceSha256=current['sourceSha256'],sourceCensusSha256=E.sha(path.with_suffix('.source.json')),
+                status='withheld',sourceReconciled=False,graphConforms=False)
+            def save(value):
+                E.atomic(path,value);E.atomic(path.with_suffix('.receipt.json'),dict(
+                    promotionManifestSha256=promotion['promotionManifestSha256'],proofSha256=E.sha(path)))
+            save(proof)
+            selected,witness=pa.retained_source(E,state,promotion)
+            self.assertEqual(selected,current)
+            self.assertEqual(witness,dict(kind='checked-boundary-census',path=str(path.with_suffix('.source.json')),
+                sha256=proof['sourceCensusSha256'],boundaryProofSha256=E.sha(path)))
+            text,members=pa.shape_text(selected,halves)
+            self.assertEqual(members[0]['status'],'pending')
+            self.assertEqual(members[1]['issues'],[remaining])
+            graph=Graph().parse(data=f'''
+                @prefix base: <{BASE}> . @prefix obo: <{OBO}> . @prefix cco: <{CCO}> .
+                <{first}> a base:PlateAppearance ; obo:BFO_0000132 <{halves[first]}> ; obo:BFO_0000199 <urn:interval> .
+                <{halves[first]}> a base:HalfInning ; obo:BFO_0000132 <urn:inning> .
+                <urn:inning> obo:BFO_0000132 <{game}> .
+                <urn:interval> a obo:BFO_0000038 ; obo:BFO_0000222 <urn:start> .
+                <urn:count> a base:PlateAppearanceStartOutCountICE ; cco:ont00001808 <{first}> ; cco:ont00001773 0 .
+            ''',format='turtle')
+            shapes=Graph().parse(data=text,format='turtle')
+            self.assertTrue(validate(graph,shacl_graph=shapes,advanced=True)[0])
+            graph.remove((URIRef('urn:count'),None,None))
+            self.assertFalse(validate(graph,shacl_graph=shapes,advanced=True)[0])
+            stale=dict(plateAppearances=[dict(status='withheld')],retainedSourceEvidence=dict(sha256='old-census'))
+            self.assertTrue(pa.needs_source_refresh(E,state,promotion,stale))
+            self.assertFalse(pa.needs_source_refresh(E,state,promotion,dict(stale,retainedSourceEvidence=witness)))
+            self.assertFalse(pa.needs_source_refresh(E,state,promotion,dict(stale,plateAppearances=[dict(status='admitted')])))
+            for field,value in (('authoritativeRdfSha256','other-rdf'),('sourceSha256','other-source')):
+                with self.subTest(mismatch=field):
+                    save(dict(proof,**{field:value}))
+                    with self.assertRaises(ValueError):pa.retained_source(E,state,promotion)
+            save(proof)
+            path.with_suffix('.receipt.json').unlink()
+            selected,witness=pa.retained_source(E,state,promotion)
+            self.assertEqual(selected,original)
+            self.assertEqual(witness['kind'],'promoted-boundary-census')
+            self.assertEqual(pa.source_issues(selected,first,halves[first]),[old_issue])
+
     def test_q4l_projected_independent_census_preserves_both_source_identities(self):
         with tempfile.TemporaryDirectory() as temporary:
             state=Path(temporary);path=state/'pipeline/evidence/mlb-game/1/repair/b1.json'

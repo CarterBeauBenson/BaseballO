@@ -32,9 +32,9 @@ def needs_overlap_refresh(proof):
 
 
 def retained_source(evidence,state,promotion):
-    # A successful later check is useful, but a failed check of a revised
-    # response must not displace the source revision that produced this RDF.
-    later=None
+    # The owning check binds this census to the exact promotion and RDF.
+    # Whole-game withholding does not invalidate a reconciled half: retain
+    # every current source issue and let the independent PA SHACL decide.
     current=evidence.EXISTING_GRAPH.load(evidence,state,promotion,'runner-boundary',B)
     if current is not None:
         path=evidence.refresh_path(state,promotion,'b2',current['implementationSha256'])
@@ -44,20 +44,18 @@ def retained_source(evidence,state,promotion):
         source=evidence.read(census)
         if source.get('gamePk')!=promotion['gamePk'] or source.get('sourceSha256')!=current.get('sourceSha256'):
             raise ValueError('Current PA boundary census belongs to another source')
-        later=(source,dict(kind='checked-boundary-census',path=str(census),sha256=evidence.sha(census),
-                          boundaryProofSha256=current['proofSha256']))
-        if current.get('status')=='admitted' or source['sourceSha256']==promotion.get('rawSha256'):
-            return later
+        return source,dict(kind='checked-boundary-census',path=str(census),sha256=evidence.sha(census),
+                           boundaryProofSha256=current['proofSha256'])
     marker=evidence.checked_marker(promotion);path=Path(marker.get('runnerBoundaryAdmission',''))
     owner=(Path(state)/'pipeline/evidence/mlb-game'/promotion['gamePk']).resolve()
-    if not path.is_file():return later
+    if not path.is_file():return None
     if not path.resolve().is_relative_to(owner) or evidence.sha(path)!=marker.get('runnerBoundaryAdmissionSha256'):
         raise ValueError('Retained PA boundary proof changed')
     proof=evidence.read(path);census=path.with_suffix('.source.json')
     if (proof.get('sourceSha256')!=promotion['rawSha256'] or proof.get('gamePk')!=promotion['gamePk']
-            or proof.get('authoritativeRdfSha256')!=promotion['authoritativeRdfSha256']):return later
+            or proof.get('authoritativeRdfSha256')!=promotion['authoritativeRdfSha256']):return None
     version=proof.get('implementationSha256')
-    if version!=B.fingerprint() and evidence.code_equivalence('runner-boundary',version,B.fingerprint()) is None:return later
+    if version!=B.fingerprint() and evidence.code_equivalence('runner-boundary',version,B.fingerprint()) is None:return None
     if evidence.sha(census)!=proof.get('sourceCensusSha256'):raise ValueError('Retained PA boundary census changed')
     source=evidence.read(census)
     if source.get('gamePk')!=promotion['gamePk'] or source.get('sourceSha256')!=promotion['rawSha256']:

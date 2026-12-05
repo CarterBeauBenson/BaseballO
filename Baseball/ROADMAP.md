@@ -272,6 +272,28 @@ The Dashboard SQL timer, materializer and retry owner are running and valid,
 with one update queued at this investigation. No duplicate request or new gate
 was added. The combined-publication box remains open until the owner publishes.
 
+The same publication has 10,049 TFS PA boundary gaps across 1,124 games, with
+overlapping causes. One reproduced defect in `pa-boundary-admission.py` preferred
+the old promoted census whenever a newer checked B2 census was withheld elsewhere.
+It now uses the exact promotion/RDF/source/receipt-bound current census, retaining
+all source issues and existing PA-specific SHACL; old evidence is a fallback only
+when no checked current census exists. One focused regression covers repaired-half
+admission, missing-fact refusal, unrelated C3 withholding and RDF/source mismatch
+refusal. Retained comparisons remove stale history issues at 823071/7 and
+823331/20-21; 822805/65 retains its independent administrative-boundary issue.
+NiFi's existing bounded refresh detects the changed census. No RML, RDF mutation,
+proof relabeling or compatibility-pin update was performed. New live population
+counts remain pending; this fix is not claimed to explain every boundary gap.
+
+Review-player integration also lacks specific upstream inputs, not just SQL
+plumbing. Current suite evidence has dispositions and some pitch-subject
+attribution, but no admitted review-mechanism population; review dependence also
+needs eligible never-reviewed decisions and supported outcome dependence.
+The existing review inventory explicitly remains diagnostic. Both player readers
+still return `REVIEW_PLAYER_POPULATION`, and the other-family builder does not
+prepare those aggregates. Connecting reducers alone cannot supply supported
+rankings; no empty storage or guessed mechanism classification was added.
+
 ### 2. Complete shared inputs and publish their dependent products
 
 These are shared repairs, not a requirement to finish all source families before
