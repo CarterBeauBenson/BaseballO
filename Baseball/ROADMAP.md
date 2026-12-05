@@ -17,6 +17,11 @@ denominators, selected-range completeness and unknown-value handling are unchang
 Dated counts and references to former thresholds below remain historical evidence;
 they do not reinstate those thresholds or describe a new measured population.
 
+Deployed in `d22217b4`: the same prepared full-season data now lists players on
+eleven of nineteen cards, with zero minimum exclusions. Contribution's five-row
+preview matches its 47-player detail. [The measured counts](serving/METRIC-READINESS.md#december-5-eleven-populated-leaderboards-after-removing-minimums)
+record this presentation delivery; full metric populations remain open.
+
 ## December 4 active execution checklist
 
 This is the current work queue. It takes precedence over priority wording in

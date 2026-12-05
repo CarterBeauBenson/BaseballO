@@ -43,7 +43,35 @@ publication freshness. It does not change the measured counts below. NiFi's
 `serving/dashboard-current.json` contains the independently published snapshots.
 The UI reads those prepared snapshots and labels retained results explicitly.
 
-## December 5: seven populated leaderboards
+## December 5: eleven populated leaderboards after removing minimums
+
+Decision `84f8e4f2` and implementation `d22217b4` remove participation minimums
+from every metric. After restarting only the Explorer, the live dashboard reads
+the same prepared publications over 2,429 regular-season games and reports
+eleven populated cards, eight unavailable cards and zero complete populations.
+There are zero participation-minimum exclusions. No RDF or SQL rebuild ran.
+
+| Populated leaderboard | Listed players |
+| --- | ---: |
+| Plate Appearance Contribution | 47 |
+| Offensive Reach | 489 |
+| Hidden Help | 521 |
+| Runner Out Rate | 45 |
+| Runner Loss per PA | 45 |
+| Scoring Opportunity Lost | 69 |
+| Empty Games | 655 |
+| Empty Game Damage | 139 |
+| Contribution Mix | 82 |
+| Scoring History Length | 564 |
+| Run Contributors | 249 |
+
+Contribution's five preview players match its 47-player detail ranking. Its
+first listed player has one observation, confirming the former sample cutoff
+is gone. Observation counts and descending scores remain visible. The eight
+unavailable cards and unresolved coverage still need their prepared inputs;
+removing minimums does not manufacture their values.
+
+## December 5, before minimum removal: seven populated leaderboards
 
 The live default dashboard and Empty Game Damage detail now read offense build
 `20261205T124821Z-dashboard-offense-9ac7bb9c`, published at 13:15:59 UTC.
