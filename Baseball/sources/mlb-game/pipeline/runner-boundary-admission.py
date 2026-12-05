@@ -47,12 +47,16 @@ def census(raw, game_pk):
     issues += [dict(code='UNSUPPORTED_PA_START_BOUNDARY', detail=i) for i in history.get('boundaryIssues', [])]
     if history['sourceConsistency']!='consistent' and not issues:
         issues.append(dict(code='SOURCE_RECONCILIATION'))
-    boundaries, active, half, outs, awards = [], {}, None, 0, []
+    boundaries, active, pending_entries, half, outs, awards = [], {}, {}, None, 0, []
     for play in doc['liveData']['plays']['allPlays']:
         current = (play['about']['inning'], play['about']['halfInning'])
         if current != half:
-            active, outs, half = {}, 0, current
+            active, pending_entries, outs, half = {}, {}, 0, current
         pa = str(play['atBatIndex'])
+        for witness in pending_entries.values():
+            issues.append(dict(code='UNSUPPORTED_PA_START_BOUNDARY',detail=dict(
+                code='C3_ADMINISTRATIVE_BASE_BOUNDARY',atBatIndex=int(pa),anchor=witness['anchor'],
+                sourcePointer=witness['sourcePointer'],entryAtBatIndex=witness['atBatIndex'])))
         aliases=CONTEXT.canonical_runner_observations(play)
         if aliases:
             # H10 identifies one aggregate hit/error episode, not its internal
@@ -85,14 +89,27 @@ def census(raw, game_pk):
                 for runner,base in sorted(active.items())]))
         # History membership is already source-verified above. Follow that
         # accepted chain, rather than treating omitted post-base fields as empty.
+        observed, replacements, entries = set(), set(), {}
         for whole in history['histories']:
             runner = whole['runnerId']
             for episode in whole['episodes']:
                 if episode['atBatIndex'] != pa: continue
                 row = play['runners'][int(episode['runnerIndex'])]
                 movement = row['movement']
+                observed.add(runner)
                 if movement['isOut'] or movement['end']=='score': active.pop(runner, None)
                 else: active[runner] = movement['end']
+            termination=whole.get('terminationWitness') or {}
+            if termination.get('form')=='replacement' and str(termination.get('atBatIndex'))==pa:
+                replacements.add(runner)
+            entry=whole.get('entryWitness') or {}
+            if entry.get('form') in {'replacement','placement'} and str(entry.get('atBatIndex'))==pa:
+                entries[runner]=entry
+        # C3 ends outgoing histories without an Out. Either administrative
+        # entry remains unknown until an actual episode establishes state.
+        for runner in replacements:active.pop(runner,None)
+        pending_entries.update(entries)
+        for runner in observed | replacements:pending_entries.pop(runner,None)
         outs = play['count']['outs']
     return dict(gamePk=game_pk, game=game, sourceSha256=B.sha(raw), sourceRevision=history['sourceRevision'],
         status='withheld' if issues else 'reconciled', issues=issues, boundaries=boundaries,

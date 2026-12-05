@@ -16,6 +16,47 @@ def history(doc,previous=None):return CONTEXT.personal_runner_histories(json.dum
 
 
 class RunnerBoundaryAnchors(unittest.TestCase):
+    def test_boundary_census_retires_replaced_person_without_inventing_incoming_location(self):
+        boundary=A.B.module(ROOT/'sources/mlb-game/pipeline/runner-boundary-admission.py','replacement_boundary')
+        result=boundary.census(json.dumps(source(825042)).encode(),'825042')
+        states={int(r['pa'].rsplit('/',1)[-1]):{r['player'].rsplit('/',1)[-1]:r['base']
+            for r in r['occupants']} for r in result['boundaries']}
+        # The incoming runner actually advances during PA59. Later PAs retain
+        # that supported state, without a phantom third runner at first.
+        self.assertEqual(states[59],{'691783':'1B'})
+        for index in (60,61):self.assertEqual(states[index],{'663457':'1B','678489':'2B'})
+        # A second substitution has no incoming movement until PA70. Retiring
+        # the old person does not infer the new person's administrative base.
+        self.assertEqual(states[69],{'694374':'1B'})
+        self.assertEqual(states[70],{})
+        blocked={i['detail']['atBatIndex'] for i in result['issues']
+            if i['code']=='UNSUPPORTED_PA_START_BOUNDARY'
+            and i['detail']['code']=='C3_ADMINISTRATIVE_BASE_BOUNDARY'}
+        self.assertTrue({59,69,70}<=blocked)
+        pa=A.B.module(ROOT/'sources/mlb-game/pipeline/pa-boundary-admission.py','replacement_pa_boundary')
+        issues=pa.source_issues(result,result['game']+'/plate-appearance/70',result['game']+'/inning/9/bottom')
+        self.assertTrue(any(i['code']=='UNSUPPORTED_PA_START_BOUNDARY'
+            and i['detail'].get('entryAtBatIndex')==69 for i in issues))
+        # Source withholding prevents an absent graph stasis from certifying
+        # this unknown incoming state as an empty base.
+        _,members=pa.shape_text(dict(result,boundaries=[next(r for r in result['boundaries']
+            if r['pa'].endswith('/70'))]),{result['game']+'/plate-appearance/70':result['game']+'/inning/9/bottom'})
+        self.assertEqual(members[0]['status'],'withheld')
+        self.assertEqual(result['status'],'withheld')
+        # Automatic placement has the same unknown-state obligation even
+        # when its accepted personal history contains no movement episodes.
+        placed=boundary.census(json.dumps(source(823585)).encode(),'823585')
+        selected=[r for r in placed['boundaries'] if int(r['pa'].rsplit('/',1)[-1]) in (74,75,76,77)]
+        _,members=pa.shape_text(dict(placed,boundaries=selected),
+            {r['pa']:placed['game']+'/inning/10/top' for r in selected})
+        self.assertEqual([r['status'] for r in members],['withheld']*4)
+        self.assertTrue(all(not any(o['player'].endswith('/666152') for o in r['occupants']) for r in selected))
+        for member in members[1:]:
+            self.assertTrue(any(i['detail'].get('entryAtBatIndex')==74
+                and i['detail'].get('anchor')=='placement/10/top/666152' for i in member['issues']))
+        self.assertFalse(any(i.get('detail',{}).get('entryAtBatIndex')==74
+            and i['detail']['atBatIndex']>=78 for i in placed['issues']))  # Next half resets pending state.
+
     def test_action_association_is_not_aliased_to_a_pitch(self):
         d=source(824233);result=history(d)
         self.assertTrue(all(h['status']=='reconciled' for h in result['halves']))

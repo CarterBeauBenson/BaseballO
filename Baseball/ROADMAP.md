@@ -324,6 +324,27 @@ separate corrected classification process remains under review; the user's SR1
 choice to preserve separate judgments does not implicitly accept that additional
 containment/input-chain pattern.
 
+The subsequent boundary-census fix retires an outgoing runner at its already
+reconciled replacement endpoint. In retained 822678, PAs 68-69 now expect the
+actual two runners rather than retaining the replaced person as an additional
+occupant. Independently supported incoming movement establishes later state;
+administrative replacement or automatic placement alone does not. Pending
+unknown entries now carry the existing C3 issue into later PAs until supported
+movement/termination, and reset at the next half. This prevents an absent graph
+stasis from being mistaken for an empty base. Two focused checks cover both
+replacement and zero-episode placement. Prepared metadata has 2,276 later
+graph-conformance rows in 495 games following replacements; that is an upper
+bound for investigation, not a claim that this fix resolves them all. Existing
+NiFi B2/PA refresh owns execution; no RML or RDF changes are required.
+
+At the December 5, 14:14 UTC bounded check, offense build
+`20261205T133047Z-dashboard-offense-fbc23873` was healthy: 2,460/2,460 game
+calculations and 2,200 player-game preparations, with a ten-second-old checkpoint.
+Season-range preparation and publication follow. Available host memory had
+recovered to approximately 1.6 GiB after the user's app cleanup. The last served
+snapshot still had seven populated cards; pending calculations are not recorded
+as delivered player gains.
+
 ### 2. Complete shared inputs and publish their dependent products
 
 These are shared repairs, not a requirement to finish all source families before
