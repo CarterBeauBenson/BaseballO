@@ -18,6 +18,66 @@ from test_rmlmapper_iterator_compatibility import installed_tools
 
 
 class FoulAddition(unittest.TestCase):
+    def test_refreshed_count_report_reopens_cached_case_and_keeps_exact_witness(self):
+        # 823812's old source withheld PA termination. The later checked
+        # graph report exposes counted fouls the promotion marker cannot see.
+        with tempfile.TemporaryDirectory() as temp:
+            state=Path(temp);pk='823812';game='https://baseballontology.org/data/game/'+pk
+            marker=state/'pipeline/evidence/nifi/game-promotion'/pk/'promotion.json'
+            original=state/'pipeline/evidence/mlb-game'/pk/'original-count.json'
+            F.W.atomic(original,dict(status='withheld',sourceReconciled=False,sourceSha256='original'))
+            F.W.atomic(marker,dict(gamePk=pk,promotedAtUtc='2026-12-03T00:00:00Z',rawSha256='original',
+                pitchCountAdmission=str(original),pitchCountAdmissionSha256=F.W.sha(original)))
+            promotion=dict(gamePk=pk,promotionManifest=str(marker),promotionManifestSha256=F.W.sha(marker),
+                rawSha256='original',authoritativeGraph='https://w3id.org/baseball/graph/game/'+pk,
+                authoritativeRdfSha256='promoted-rdf')
+            path=F.E.refresh_path(state,promotion,'m3','current')
+            with patch.object(F,'fingerprint',return_value='worker'), \
+                    patch.object(F.C,'fingerprint',return_value='producer'), \
+                    patch.object(F.E.EXISTING_GRAPH,'fingerprint',return_value='current'), \
+                    patch.object(F.W.I,'validated_promotion_record',return_value=promotion):
+                self.assertIsNone(F.next_case(state))
+                source=state/'pipeline/quarantine/mlb-game'/pk/'retained/input.json'
+                F.W.atomic(source,dict(gamePk=int(pk)))
+                witness=dict(kind='retained-source-response',path=str(source),sha256=F.W.sha(source))
+                F.W.atomic(path.with_suffix('.source.json'),dict(gamePk=pk,game=game,sourceSha256=witness['sha256'],
+                    plateAppearances=[dict(pa=game+'/plate-appearance/0',events=[dict(kind='pitch',
+                        playId='recorded-foul',call='F',strike=True,strikesAfter=1,
+                        start='2026-03-26T12:00:00Z',end='2026-03-26T12:00:01Z')])]))
+                path.with_suffix('.shapes.ttl').write_text('# retained shapes')
+                path.with_suffix('.report.ttl').write_text('@prefix sh: <http://www.w3.org/ns/shacl#> .\n'
+                    f'[] sh:sourceConstraintComponent sh:ClassConstraintComponent ; sh:focusNode <{game}/process/strike/recorded-foul> .')
+                proof=dict(artifactType='baseballo-pitch-count-admission',contractVersion=1,gamePk=pk,
+                    graph=promotion['authoritativeGraph'],authoritativeRdfSha256='promoted-rdf',
+                    promotionSourceSha256='original',sourceSha256=witness['sha256'],
+                    implementationSha256='current',sourceProducerSha256='producer',status='withheld',
+                    sourceReconciled=True,graphConforms=False,retainedSourceEvidence=witness)
+                proof.update({key:F.W.sha(path.with_suffix(suffix)) for suffix,key in (
+                    ('.source.json','sourceCensusSha256'),('.shapes.ttl','shapeSha256'),('.report.ttl','reportSha256'))})
+                def receipt(value):
+                    F.W.atomic(path,value)
+                    F.W.atomic(path.with_suffix('.receipt.json'),dict(artifactType='baseballo-admission-evidence-refresh',
+                        promotionManifestSha256=promotion['promotionManifestSha256'],proofSha256=F.W.sha(path),rdfChanged=False))
+                receipt(proof)
+                case=F.next_case(state)
+                self.assertEqual(case['selected'],[dict(atBatIndex='0',playId='recorded-foul')])
+                self.assertEqual(case['sourceWitness'],witness)
+                self.assertEqual(F.next_case(state),case)
+                with patch.object(F.urllib.request,'urlopen') as fetch:
+                    self.assertEqual(F.acquire(state,case),witness)
+                    source.write_text('changed')
+                    with self.assertRaisesRegex(ValueError,'retained input unavailable or changed'):F.acquire(state,case)
+                    fetch.assert_not_called()
+                # A later complete report supersedes the missing-class case;
+                # a current unreconciled source must not become repair scope.
+                for changes in (dict(status='admitted',graphConforms=True),dict(sourceReconciled=False)):
+                    receipt(dict(proof,**changes))
+                    self.assertIsNone(F.next_case(state))
+                receipt(dict(proof,authoritativeRdfSha256='another-rdf'))
+                with self.assertRaisesRegex(ValueError,'another input'):F.next_case(state)
+                receipt(proof);path.with_suffix('.report.ttl').write_text('changed report')
+                with self.assertRaisesRegex(ValueError,'artifact changed'):F.next_case(state)
+
     def test_new_selection_after_retirement_uses_its_own_input_and_preserves_old_receipts(self):
         import io
         with tempfile.TemporaryDirectory() as temp:

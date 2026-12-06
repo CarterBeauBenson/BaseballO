@@ -159,6 +159,16 @@ rejects unknown contexts/producers, changed inputs and negative old results.
 The retained 823486 readback is admitted and three focused checks pass. This
 repairs a consumer dependency; the full-season reference remains unpublished.
 
+Counted-foul discovery also read only the original promotion's count report,
+so it could miss actionable omissions found by the later existing-graph check.
+The worker now prefers that owner's compatible checked report and includes the
+refresh receipt in its discovery identity. It preserves current positive or
+unreconciled outcomes instead of falling back to an older missing-class report.
+Selected work retains the exact checked input and cannot fetch replacements
+when those bytes change. Game 823812's retained report now selects five missing
+counted-foul patterns (PAs 0, 58, 75, 78 and 80). Three focused worker checks
+pass; no manual repair ran, and the complete Recovery population remains open.
+
 Opening-day 823244 likewise has its exact independently retained input
 (`6495b5be410bab4ca353b9f8df6b04b4487490971a8ef2e542d4bd52d2254cac`).
 Its earlier B2 result is not safe to treat as current because later approved

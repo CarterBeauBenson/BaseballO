@@ -8,6 +8,7 @@ from pathlib import Path
 import subprocess
 import sys
 import tempfile
+from types import SimpleNamespace
 import urllib.request
 
 from rdflib import Graph, Namespace
@@ -16,6 +17,7 @@ HERE=Path(__file__).resolve().parent
 spec=importlib.util.spec_from_file_location('foul_transaction',HERE/'targeted-award-addition.py')
 W=importlib.util.module_from_spec(spec);spec.loader.exec_module(W)
 C=W.C;ROOT=W.ROOT
+E=W.module(HERE/'admission-evidence.py','foul_evidence_owner')
 DECISION='archive/design-records/mlb-game-counted-foul-completion/review.json'
 SCOPE='archive/design-records/metric-repair-scope-2026-09-30/answers.md'
 MAPS=('FoulStrikeProcessMap','FoulStrikeProcessMapRecordAboutMap',
@@ -51,6 +53,22 @@ def finished_attempt(previous,case,version):
             and (previous.get('status')=='partial' or previous.get('attempts',0)>=2))))
 
 
+def count_evidence(state,marker_path,marker,refresh_receipts):
+    """Prefer the count owner's checked result over the original report."""
+    if refresh_receipts:
+        promotion=W.I.validated_promotion_record(state,marker_path,str(marker['gamePk']),W.I.query_index_contract_admission())
+        proof=E.EXISTING_GRAPH.load(SimpleNamespace(**vars(E)),state,promotion,'pitch-count',C)
+        if proof is not None:
+            path=E.refresh_path(state,promotion,'m3',proof['implementationSha256'])
+            if W.sha(path)!=proof['proofSha256']:raise ValueError('Count repair refreshed proof changed')
+            return path,proof
+    path=Path(marker.get('pitchCountAdmission',''))
+    if path.is_file() and W.sha(path)==marker.get('pitchCountAdmissionSha256'):
+        proof=W.read(path)
+        if proof.get('sourceSha256')==marker['rawSha256']:return path,proof
+    return None
+
+
 def next_case(state,limit=25):
     excluded=W.A.SCOPE.excluded_games(state)
     control=state/'pipeline/control/mlb-game/foul-addition';path=control/'inventory.json'
@@ -73,7 +91,11 @@ def next_case(state,limit=25):
         paths=list(directory.glob('*.json'))
         if not paths:continue
         marker_path=max(paths,key=lambda p:(W.read(p)['promotedAtUtc'],p.name));marker=W.read(marker_path)
-        identity=[W.sha(marker_path),version];cached=inventory['games'].get(pk,{})
+        marker_sha=W.sha(marker_path)
+        refresh_receipts=sorted((state/'pipeline/evidence/mlb-game'/pk/'admission-refresh').glob(marker_sha+'-*/m3.receipt.json'))
+        identity=[marker_sha,version]
+        if refresh_receipts:identity.append([[str(p),W.sha(p)] for p in refresh_receipts])
+        cached=inventory['games'].get(pk,{})
         # A successful graph write may remove the missing-class report before
         # evidence refresh/cleanup finishes. Resume that exact recorded case.
         pending=previous.get('case')
@@ -85,11 +107,10 @@ def next_case(state,limit=25):
             if cached.get('status')=='selected' and not finished_attempt(previous,cached['case'],version):return cached['case']
             continue
         record=dict(identity=identity,status='not-applicable');inspected+=1
-        proof_path=Path(marker.get('pitchCountAdmission',''))
-        if proof_path.is_file() and W.sha(proof_path)==marker.get('pitchCountAdmissionSha256'):
-            proof=W.read(proof_path)
-            if (proof.get('sourceReconciled') is True and proof.get('graphConforms') is False
-                    and proof.get('sourceSha256')==marker['rawSha256']):
+        retained=count_evidence(state,marker_path,marker,refresh_receipts)
+        if retained:
+            proof_path,proof=retained
+            if proof.get('sourceReconciled') is True and proof.get('graphConforms') is False:
                 source_path=proof_path.with_suffix('.source.json');report_path=proof_path.with_suffix('.report.ttl')
                 if W.sha(source_path)!=proof['sourceCensusSha256'] or W.sha(report_path)!=proof['reportSha256']:
                     raise ValueError('Count repair evidence changed')
@@ -98,6 +119,8 @@ def next_case(state,limit=25):
                     case=dict(gamePk=pk,selected=selected,sourceCensus=str(source_path),
                         sourceCensusSha256=W.sha(source_path),report=str(report_path),reportSha256=W.sha(report_path),
                         promotionManifestSha256=identity[0],acquisitionDecision=SCOPE)
+                    if proof.get('retainedSourceEvidence'):
+                        case['sourceWitness']=dict(proof['retainedSourceEvidence'])
                     record.update(status='selected',case=case)
         inventory['games'][pk]=record
         W.atomic(path,inventory)
@@ -126,6 +149,16 @@ def retirement_receipt(state,game_pk,witness):
 def acquire(state,case):
     """Prefer retained bytes, otherwise fetch only the named manifest game."""
     pk=case['gamePk']
+    if case.get('sourceWitness'):
+        witness=case['sourceWitness'];source=Path(witness['path']).resolve()
+        owners=(state/'pipeline/quarantine/mlb-game'/pk,ROOT/'data/raw')
+        census=Path(case['sourceCensus'])
+        if (not any(source.is_relative_to(owner.resolve()) for owner in owners)
+                or not source.is_file() or W.sha(source)!=witness['sha256']
+                or W.sha(census)!=case['sourceCensusSha256']
+                or W.read(census).get('sourceSha256')!=witness['sha256']):
+            raise ValueError('Refreshed count repair retained input unavailable or changed; no fallback')
+        return witness
     # F9 authorizes these exact retained inputs, with no reacquisition fallback.
     for edge in W.read(EDGE_PACKAGE/'evidence.json')['cases']:
         if edge['gamePk']==pk and set((r['atBatIndex'],r['playId']) for r in case['selected']).issubset(

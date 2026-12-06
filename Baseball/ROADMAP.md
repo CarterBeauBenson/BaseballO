@@ -138,6 +138,13 @@ required. A recorded regression reopens only the affected box/dependents.
   reproduces the consumer defect; two focused regressions pass. Contribution
   Mix and immediate-boundary uncertainty remain separate. Close after the
   corrected player results reach the published SQL and dashboard.
+- [ ] **December 6 refreshed foul-report dispatch:** the foul worker now reads
+  the existing admission owner's checked count report before the original
+  promotion report. A new receipt invalidates its discovery cache; any selected
+  repair keeps that report's exact retained source, with no fallback acquisition
+  if those bytes change. Game 823812 exposes five missing counted-foul patterns
+  at PAs 0, 58, 75, 78 and 80. Three focused checks pass. NiFi's additions and
+  subsequent count-reference publication remain outstanding.
 
 **Finish line:** all nineteen public cards have complete applicable selected-range
 populations, with every supported player score included and zero unresolved
