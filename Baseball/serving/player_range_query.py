@@ -198,21 +198,29 @@ def query(m, products, db, request, scope, *, use_prepared=True, metric_ids=None
     params=(scope['gameSet'],scope['startDate'],scope['endDate'])
     if use_prepared and db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='dashboard_prepared_range'").fetchone():
         version=prepared_version(products)
-        row=db.execute('SELECT payload FROM dashboard_prepared_range WHERE game_set=? AND start_date=? AND end_date=? '
+        # Detail routes can arrive as a one-metric family dashboard request.
+        # Project the already verified payload in SQL before Python decodes it;
+        # all publication metadata and the exact prepared-row guards stay intact.
+        projection='r.payload';projection_params=()
+        if len(ids)==1:
+            projection="json_set(r.payload,'$.metrics',json((SELECT json_group_array(json(value)) " \
+                "FROM json_each(r.payload,'$.metrics') WHERE json_extract(value,'$.metricId')=?)))"
+            projection_params=(ids[0],)
+        row=db.execute(f'SELECT {projection} FROM dashboard_prepared_range r WHERE game_set=? AND start_date=? AND end_date=? '
             'AND query_sha256=? AND input_set_sha256=(SELECT input_set_sha256 FROM dashboard_build)',
-            (*params,version)).fetchone()
+            (*projection_params,*params,version)).fetchone()
         if not row:
             # Removing empty leading calendar days changes neither the game
             # population nor season references. Keep their year and cutoff,
             # and reuse only a complete prepared schedule over the same games.
-            row=db.execute('SELECT r.payload FROM dashboard_prepared_range r WHERE r.game_set=? '
+            row=db.execute(f'SELECT {projection} FROM dashboard_prepared_range r WHERE r.game_set=? '
                 'AND r.end_date=? AND r.start_date<=? AND substr(r.start_date,1,4)=? '
                 'AND r.query_sha256=? AND r.input_set_sha256=(SELECT input_set_sha256 FROM dashboard_build) '
                 "AND json_extract(r.payload,'$.schedule.complete')=1 "
                 'AND NOT EXISTS (SELECT 1 FROM game_dimension g WHERE g.game_set=r.game_set '
                 'AND (g.official_date BETWEEN r.start_date AND r.end_date) '
                 '<> (g.official_date BETWEEN ? AND ?)) ORDER BY r.start_date DESC LIMIT 1',
-                (scope['gameSet'],scope['endDate'],scope['startDate'],scope['startDate'][:4],
+                (*projection_params,scope['gameSet'],scope['endDate'],scope['startDate'],scope['startDate'][:4],
                  version,scope['startDate'],scope['endDate'])).fetchone()
         if row:
             result=json.loads(row[0]);metrics={r['metricId']:r for r in result.pop('metrics')}

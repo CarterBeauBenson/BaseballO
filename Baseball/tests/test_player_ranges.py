@@ -970,6 +970,7 @@ class PlayerRanges(unittest.TestCase):
         db.execute('CREATE TABLE dashboard_build(input_set_sha256 TEXT)')
         db.execute("INSERT INTO dashboard_build VALUES ('inputs-one')")
         for graph in (G+'1',G+'2'):
+            db.execute('INSERT INTO dashboard_defensive_contact_coverage VALUES (?,?,?,?,?)',(graph,0,0,0,0))
             for player in (U+'1',U+'2'):
                 db.execute('INSERT INTO dashboard_player_metric VALUES (?,?,?,?,?,?)',
                     (graph,player,'tfs',1,M._json(dict(kind='mean',sum=M.exact(3),count=4)),None))
@@ -981,8 +982,19 @@ class PlayerRanges(unittest.TestCase):
         with patch.object(Q,'player_records',side_effect=AssertionError('request-time range scan')):
             self.assertEqual(Q.query(M,P,db,dict(view='dashboard'),scope),expected)
             self.assertEqual(Q.query(M,P,db,dict(view='dashboard'),equivalent),expected_equivalent)
-            detail=Q.query(M,P,db,dict(metricId='tfs'),scope)
+            loads=json.loads;decoded=[]
+            def selected_only(text,*args,**kwargs):
+                value=loads(text,*args,**kwargs)
+                if isinstance(value,dict) and value.get('execution')=='materialized-sql' and 'metrics' in value:
+                    decoded.append([metric['metricId'] for metric in value['metrics']])
+                return value
+            with patch.object(Q.json,'loads',side_effect=selected_only):
+                detail=Q.query(M,P,db,dict(metricId='tfs'),scope)
+                family=Q.query(M,P,db,dict(view='dashboard'),equivalent,metric_ids=['tfs'])
+            self.assertEqual(decoded,[['tfs'],['tfs']])
             self.assertEqual(detail['metric'],next(r for r in expected['metrics'] if r['metricId']=='tfs'))
+            self.assertEqual(family,dict(expected_equivalent,metrics=[next(
+                r for r in expected_equivalent['metrics'] if r['metricId']=='tfs')]))
             detail=Q.query(M,P,db,dict(metricId='tfs'),equivalent)
             self.assertEqual(detail['dateScope'],equivalent)
             self.assertTrue(all(p['dateScope']==equivalent for p in detail['metric']['playerResults']))
@@ -1002,6 +1014,10 @@ class PlayerRanges(unittest.TestCase):
         db.execute("UPDATE dashboard_build SET input_set_sha256='different-publication'")
         with patch.object(Q,'player_records',wraps=Q.player_records) as scan:
             self.assertEqual(Q.query(M,P,db,dict(view='dashboard'),scope),expected)
+            self.assertTrue(scan.called)
+        with patch.object(Q,'player_records',wraps=Q.player_records) as scan:
+            self.assertEqual(Q.query(M,P,db,dict(metricId='tfs'),scope)['metric'],next(
+                r for r in expected['metrics'] if r['metricId']=='tfs'))
             self.assertTrue(scan.called)
 
     def test_unselected_exhibition_products_do_not_block_dashboard_preparation(self):

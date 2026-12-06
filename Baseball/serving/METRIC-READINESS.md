@@ -76,6 +76,13 @@ SQL, includes supported zero counts and applies no appearance minimum. The
 measured detail response took 5.29 seconds; that does not establish the existing
 first-load/warm performance targets.
 
+The paired detail reader previously decoded the entire 11.6 MB prepared family
+payload for one card. The updated reader projects only the requested metric in
+SQL before decoding, retaining the existing publication/input checks and all
+metadata. A focused prepared-range regression passes for both direct and
+family-routed detail requests. No latency improvement is claimed until that
+reader is published and measured; full-dashboard behavior is unchanged.
+
 Several offensive populations regressed from the December 5 snapshot, including
 Contribution (47 to 3). This is an open delivery defect, not a qualification
 change. PAQ, situation-adjusted PAQ, two-strike extension, both review cards and
