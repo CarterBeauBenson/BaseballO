@@ -225,6 +225,57 @@ class AdmissionEvidence(unittest.TestCase):
              patch.object(E.RETAINED_CENSUS,'load',return_value=None),patch.object(E,'refreshed',return_value=None):
             self.assertEqual(E.load(adapter,'state',{},'pitch-count'),proof)
 
+    def test_count_predecessor_chain_composes_through_recorded_intermediate(self):
+        adapter=E.module(E.HERE/'pitch-count-admission.py','count_intermediate_test')
+        prior=E.read(E.COMPATIBILITY_PATH)['priorClockIsolation']['families']['pitch-count']['previousImplementationSha256']
+        current=adapter.fingerprint()
+        reuse=E.code_equivalence('pitch-count',prior,current)
+        self.assertTrue(reuse['kind'].startswith('prior-stricter-'))
+        self.assertEqual(reuse['previousImplementationSha256'],prior)
+        self.assertEqual(reuse['currentImplementationSha256'],current)
+        self.assertIn('viaIntermediateImplementationSha256',reuse)
+        self.assertIsNone(E.code_equivalence('pitch-count',prior,'unrecorded-producer'))
+        # A changed context closes the recorded edge without inventing
+        # compatibility from equivalent-looking validation shapes.
+        self.assertIsNone(E.code_equivalence('pitch-count',prior,current,_context='changed-context'))
+
+    def test_composed_count_reuse_keeps_negative_input_and_order_refusals(self):
+        adapter=E.module(E.HERE/'pitch-count-admission.py','count_refusals_test')
+        prior=E.read(E.COMPATIBILITY_PATH)['priorClockIsolation']['families']['pitch-count']['previousImplementationSha256']
+        reuse=E.code_equivalence('pitch-count',prior,adapter.fingerprint())
+        with tempfile.TemporaryDirectory() as temp:
+            state=Path(temp);path=state/'pipeline/evidence/mlb-game/1/run/count.json'
+            source=dict(gamePk='1',sourceSha256='source',status='reconciled',issues=[],
+                plateAppearances=[dict(events=[dict(kind='pitch',start='2026-03-26T12:00:00Z',end='2026-03-26T12:00:01Z'),
+                                              dict(kind='pitch',start='2026-03-26T12:01:00Z',end='2026-03-26T12:01:01Z')])])
+            proof=dict(artifactType='baseballo-pitch-count-admission',contractVersion=1,gamePk='1',graph='graph',
+                sourceSha256='source',authoritativeRdfSha256='rdf',implementationSha256=prior,
+                status='admitted',sourceReconciled=True,graphConforms=True,engine='jena',issues=[])
+            marker=state/'promotion.json'
+            def persist():
+                for suffix,key,data in (('.source.json','sourceCensusSha256',source),
+                        ('.shapes.ttl','shapeSha256',{}),('.report.ttl','reportSha256',{})):
+                    E.atomic(path.with_suffix(suffix),data);proof[key]=E.sha(path.with_suffix(suffix))
+                E.atomic(path,proof);E.atomic(marker,dict(pitchCountAdmission=str(path),pitchCountAdmissionSha256=E.sha(path)))
+                return dict(gamePk='1',rawSha256='source',authoritativeRdfSha256='rdf',authoritativeGraph='graph',
+                    promotionManifest=str(marker),promotionManifestSha256=E.sha(marker))
+            promotion=persist();original=path.read_bytes()
+            with patch.object(E,'code_equivalence',return_value=reuse):
+                result=E.compatible_proof(state,promotion,'pitch-count',adapter.fingerprint())
+                self.assertEqual(result['implementationSha256'],prior)
+                self.assertEqual(result['proofSha256'],E.sha(path))
+                self.assertEqual(path.read_bytes(),original)
+                self.assertIsNone(E.compatible_proof(state,dict(promotion,authoritativeRdfSha256='changed'),
+                    'pitch-count',adapter.fingerprint()))
+                proof.update(status='withheld',graphConforms=False);promotion=persist()
+                self.assertIsNone(E.compatible_proof(state,promotion,'pitch-count',adapter.fingerprint()))
+                proof.update(status='admitted',graphConforms=True)
+                source['plateAppearances'][0]['events'][1]['start']='2026-03-26T12:00:00Z';promotion=persist()
+                self.assertIsNone(E.compatible_proof(state,promotion,'pitch-count',adapter.fingerprint()))
+                path.with_suffix('.report.ttl').write_text('tampered',encoding='utf-8')
+                with self.assertRaisesRegex(ValueError,'artifact changed'):
+                    E.compatible_proof(state,promotion,'pitch-count',adapter.fingerprint())
+
     def test_whole_game_batting_refresh_precedes_missing_individual_fallback(self):
         original=E.module
         def module(path,name):

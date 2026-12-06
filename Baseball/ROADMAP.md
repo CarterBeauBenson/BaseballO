@@ -117,6 +117,13 @@ required. A recorded regression reopens only the affected box/dependents.
   It retains the source hash, unchanged four maps, bounded retries and exact
   graph checks. Two focused discovery checks pass; additions and population
   recovery still belong to NiFi and the next defensive publication.
+- [ ] **December 6 count-proof handoff:** compose the already-recorded
+  pitch-count compatibility chain through its explicitly accepted intermediate
+  producers. Game 823486 now loads its original admitted count result rather
+  than reporting a missing/stale proof. Original evidence, producer identity,
+  positive-only restrictions and ordered-endpoint checks remain unchanged.
+  Three focused checks pass; complete Recovery reference publication remains
+  the delivery requirement. No new compatibility entries or semantic pins.
 
 **Finish line:** all nineteen public cards have complete applicable selected-range
 populations, with every supported player score included and zero unresolved

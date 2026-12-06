@@ -139,6 +139,15 @@ preserves ordinary scope exclusions and leaves completed witnesses behind on
 later ticks. Two focused discovery regressions pass. This is a queue correction
 within the accepted D1 repair scope, not a new source or a completed population.
 
+Recovery's next source-check failure, 823486, was also an evidence handoff:
+the original admitted count result could not traverse the already-accepted
+intermediate producer chain. The reader now composes those exact recorded
+edges under their pinned contexts. It preserves the original proof and
+producer, positive-only restrictions and ordered pitch-endpoint check; it
+rejects unknown contexts/producers, changed inputs and negative old results.
+The retained 823486 readback is admitted and three focused checks pass. This
+repairs a consumer dependency; the full-season reference remains unpublished.
+
 ## December 5: eleven populated leaderboards after removing minimums
 
 Decision `84f8e4f2` and implementation `d22217b4` remove participation minimums

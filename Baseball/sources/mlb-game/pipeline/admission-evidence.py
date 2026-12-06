@@ -169,7 +169,8 @@ def code_equivalence(family,previous,current,*,_context=None):
             return dict(reused,recordSha256=sha(COMPATIBILITY_PATH),
                 previousImplementationSha256=previous,currentImplementationSha256=current,
                 compatibilityReason='missing result now records existing unknown-result rejection')
-    for selection in selection_repairs(record):
+    selections=selection_repairs(record)
+    for selection_index,selection in enumerate(selections):
         bridge=selection.get('families',{}).get(family)
         if (bridge and context==selection.get('currentContextSha256')
                 and current==bridge['currentImplementationSha256']):
@@ -178,6 +179,21 @@ def code_equivalence(family,previous,current,*,_context=None):
             reused=(dict(kind=intermediate[previous]) if previous in intermediate else
                 dict(kind=bridge['reuseKind']) if previous==prior else
                 code_equivalence(family,previous,prior,_context=selection['previousContextSha256']))
+            if reused is None and family=='pitch-count':
+                # An explicitly accepted intermediate also admits its already
+                # established predecessors. Resolve that older edge under its
+                # own pinned context, not the latest review context. Follow
+                # only older recorded selections and retain positive-only
+                # implications; no unrecorded producer gains compatibility.
+                for earlier in selections[selection_index+1:]:
+                    candidate=earlier.get('families',{}).get(family,{}).get('currentImplementationSha256')
+                    if candidate not in intermediate or candidate in {current,prior}:continue
+                    reused=code_equivalence(family,previous,candidate,_context=earlier['currentContextSha256'])
+                    if reused is None:continue
+                    kind=intermediate[candidate]
+                    if kind.startswith('prior-stricter-'):reused=dict(reused,kind=kind)
+                    reused=dict(reused,viaIntermediateImplementationSha256=candidate)
+                    break
             if reused is not None:
                 if previous not in intermediate and bridge['reuseKind']!='unchanged-proof-dependencies' and reused['kind'] in {'unchanged-proof-dependencies','unchanged-admission-census'}:
                     reused=dict(reused,kind=bridge['reuseKind'])
