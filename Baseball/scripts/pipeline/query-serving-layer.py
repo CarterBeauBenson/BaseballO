@@ -949,13 +949,49 @@ def dashboard_database(state_root, pointer):
     finally: connection.close()
 
 
+def read_dashboard_display(connection, scope, result):
+    """Resolve exact prepared player/graph names with an indexed sparse read.
+
+    Keep this in the request reader: changing dashboard_display.py would change
+    its producer fingerprint and unnecessarily refresh unchanged label products.
+    """
+    records=[]
+    def collect(metric):
+        records.extend(metric.get('playerResults', []))
+        for group in metric.get('byMechanism', {}).values():collect(group)
+    for metric in result.get('metrics', [result.get('metric', {})]):collect(metric)
+    targets={}
+    for record in records:
+        targets.setdefault(record['player'],set()).update(record.get('graphs', []))
+    names={player:set() for player in targets}
+    if targets:
+        # The existing (graph_iri,entity) key reads only the requested pairs.
+        # Grouping removes repeated names before transporting them to Python;
+        # distinct conflicting labels remain distinct and therefore withheld.
+        selected=json.dumps({player:sorted(graphs) for player,graphs in targets.items()},separators=(',',':'))
+        for player,label in connection.execute(
+                'SELECT l.entity,l.label FROM dashboard_display_label l '
+                'WHERE (l.graph_iri,l.entity) IN (SELECT graph.value,person.key '
+                'FROM json_each(?) person CROSS JOIN json_each(person.value) graph) '
+                'AND l.graph_iri IN (SELECT graph_iri FROM game_dimension '
+                'WHERE game_set=? AND official_date BETWEEN ? AND ?) GROUP BY l.entity,l.label',
+                (selected,scope['gameSet'],scope['startDate'],scope['endDate'])):
+            names[player].add(label)
+    resolved={player:next(iter(labels)) for player,labels in names.items() if len(labels)==1}
+    for record in records:
+        record.pop('playerLabel',None)
+        if record['player'] in resolved:record['playerLabel']=resolved[record['player']]
+    return dict(source='prepared-sql-player-labels',labels=[],namedPlayers=len(resolved),
+                conflictingPlayers=sum(len(labels)>1 for labels in names.values()))
+
+
 def query_dashboard(args, request, pointer):
     if 'families' in pointer:return query_dashboard_families(args,request,pointer)
     started = time.perf_counter()
     with dashboard_database(args.state_root, pointer) as (connection, build):
         scope = resolve_scope(connection,request)
         result = _range_query.query(_metric_suite,_player_ranges,connection,request,scope)
-        result['display'] = _display.read(connection,scope,result)
+        result['display'] = read_dashboard_display(connection,scope,result)
         result['serving'] = dict(buildId=build[0],corpusFingerprint=build[1],publication='dashboard',
                                  durationMs=round((time.perf_counter()-started)*1000,3))
         return result
@@ -982,11 +1018,20 @@ def query_dashboard_families(args, request, pointer):
     spec=importlib.util.spec_from_file_location('dashboard_family_contract',ROOT/'serving/metric_families.py')
     families=importlib.util.module_from_spec(spec);spec.loader.exec_module(families)
     ids=_metric_suite.requested_metric_ids(request)
+    readers={}
+    def paired(publication):
+        # Several independent databases can share one immutable code release.
+        # Verify/import that exact descriptor once during this request only;
+        # legacy sidecars remain bound to their complete publication pointer.
+        descriptor=publication.get('runtimeRelease')
+        key=(descriptor is not None,json.dumps(descriptor if descriptor is not None else publication,sort_keys=True))
+        if key not in readers:readers[key]=paired_dashboard_reader(args.state_root,publication)
+        return readers[key]
     # A damaged primary file does not make the other independent publications
     # unreadable. Resolve the selection against the first readable snapshot.
     for primary in [pointer,*pointer['families'].values()]:
         try:
-            reader=paired_dashboard_reader(args.state_root,primary)
+            reader=paired(primary)
             with reader.dashboard_database(args.state_root,primary) as (db,build):
                 scope=reader.resolve_scope(db,request)
                 params=(scope['gameSet'],scope['startDate'],scope['endDate'])
@@ -1009,7 +1054,7 @@ def query_dashboard_families(args, request, pointer):
             if update_status in {'failed','waiting-for-source'}:
                 freshness.update(status='retained',updateStatus=
                     'retry-pending' if update_status=='failed' else 'source-checks-pending')
-            reader=paired_dashboard_reader(args.state_root,publication)
+            reader=paired(publication)
             # A newly added product may await its family's next publication.
             # Never ask an older paired reader to interpret the new identity,
             # or suppress its existing products because that identity is absent.
@@ -1035,7 +1080,7 @@ def query_dashboard_families(args, request, pointer):
                     result=reader._range_query.query(reader._metric_suite,reader._player_ranges,db,dict(view='dashboard'),scope)
                     result['metrics']=[r for r in result['metrics'] if r['metricId'] in readable]
                     freshness['status']='retained'
-                display=reader._display.read(db,scope,result)
+                display=read_dashboard_display(db,scope,result)
                 for label in display.get('labels',[]):labels[(label['entity'],label.get('graph'))]=label
                 if family=='offense' or schedule is None:
                     schedule=result.get('schedule');participation=result.get('participationCoverage')

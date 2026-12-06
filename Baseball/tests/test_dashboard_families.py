@@ -3,13 +3,61 @@ import sqlite3
 import json
 import unittest
 from datetime import datetime, timezone
-from contextlib import closing
+from contextlib import closing, contextmanager
 from types import SimpleNamespace
 from unittest.mock import patch
 
 import test_dashboard_materializer as fixture
 from test_contribution_sql import sample, PROOF
 D=fixture.D
+
+
+class DashboardFamilyReaderReuse(unittest.TestCase):
+    def test_shared_release_loads_once_per_request_but_each_database_is_checked(self):
+        reader=D.SOURCE._reader
+        scope=dict(gameSet='regular_season',startDate='2026-08-01',endDate='2026-08-01')
+        releases={key:dict(releaseId=key,manifestSha256=key,sourceCommit=key) for key in ('a','b')}
+        publications={family:dict(family=family,buildId=family,corpusFingerprint=family,
+            promotedAtUtc='published-'+family,runtimeRelease=releases['a' if family=='offense' else 'b'])
+            for family in ('offense','defense','combined','other')}
+        pointer=dict(publications['offense'],families=publications)
+        checked=[]
+        @contextmanager
+        def database(state,publication):
+            checked.append(publication['buildId'])
+            if publication.get('damaged'):raise ValueError('database checksum changed')
+            with sqlite3.connect(':memory:') as db:
+                db.execute('CREATE TABLE game_dimension(graph_iri TEXT,game_set TEXT,official_date TEXT)')
+                db.execute("INSERT INTO game_dimension VALUES ('g','regular_season','2026-08-01')")
+                yield db,(publication['buildId'],publication['corpusFingerprint'])
+        def query(m,products,db,request,scope,*,metric_ids,family):
+            return dict(metrics=[dict(metricId=metric,**m.available(m.Fraction(1,4))) for metric in metric_ids],
+                schedule=dict(complete=True),participationCoverage=dict(complete=True))
+        paired=SimpleNamespace(dashboard_database=database,resolve_scope=lambda *a:dict(scope),
+            _metric_suite=reader._metric_suite,_player_ranges=None,_range_query=SimpleNamespace(query=query),
+            _display=SimpleNamespace(read=lambda *a:dict(labels=[])))
+        request=dict(view='dashboard');args=SimpleNamespace(state_root=None)
+        with patch.object(reader,'paired_dashboard_reader',return_value=paired) as load:
+            first=reader.query_dashboard_families(args,request,pointer)
+            self.assertEqual(load.call_count,2)
+            self.assertEqual(checked,['offense','offense','defense','combined','other'])
+            self.assertTrue(all(row['value']==reader._metric_suite.exact(reader._metric_suite.Fraction(1,4))
+                                for row in first['metrics']))
+            for row in first['metrics']:
+                self.assertEqual(row['freshness']['publishedAtUtc'],'published-'+row['freshness']['family'])
+            # The next request verifies releases again. Reusing a code module
+            # cannot let a damaged sibling database bypass its own check.
+            publications['combined']['damaged']=True
+            second=reader.query_dashboard_families(args,request,pointer)
+            self.assertEqual(load.call_count,4)
+            self.assertEqual(checked.count('combined'),2)
+            self.assertEqual(second['serving']['families']['combined']['status'],'unavailable')
+            self.assertEqual(second['serving']['families']['defense']['status'],'published')
+            # A matching releaseId alone is insufficient: its complete
+            # manifest/commit descriptor must still be independently verified.
+            publications['other']['runtimeRelease']=dict(releases['b'],manifestSha256='changed')
+            reader.query_dashboard_families(args,request,pointer)
+            self.assertEqual(load.call_count,7)
 
 
 class DashboardFamilies(unittest.TestCase):

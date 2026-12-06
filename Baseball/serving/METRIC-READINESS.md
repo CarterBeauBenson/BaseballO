@@ -97,6 +97,14 @@ reader. The full dashboard still took 7.50 seconds, including 5.18 seconds in
 its reader. A bounded profile identifies repeated loading of the same paired
 readers and display-label reads as the next measured costs.
 
+The request reader now loads each identical immutable release once per request,
+while each family database retains its own checks. Player names use exact
+indexed player/graph pairs and SQL grouping instead of a full-season label scan.
+The label producer and its fingerprints remain unchanged. Against the same
+publications, bounded reader profiling fell from 6.05 to 3.48 seconds; the full
+response matches apart from elapsed time. Three focused checks pass. This is
+a serving improvement, not a change to player population or metric values.
+
 Several offensive populations regressed from the December 5 snapshot, including
 Contribution (47 to 3). This is an open delivery defect, not a qualification
 change. PAQ, situation-adjusted PAQ, two-strike extension, both review cards and
