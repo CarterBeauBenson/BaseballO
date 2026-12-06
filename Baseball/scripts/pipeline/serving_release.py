@@ -26,6 +26,8 @@ SCOPES = ('Baseball/scripts/pipeline', 'Baseball/serving', 'Baseball/sparql',
           'Baseball/sources/mlb-game', 'Baseball/mappings/policies', 'Baseball/shacl',
           'Baseball/archive/design-records')
 POINTER_ENV = 'BASEBALLO_PINNED_SERVING_POINTER'
+DASHBOARD_READERS = frozenset({'scripts/pipeline/query-serving-layer.py',
+    'scripts/pipeline/serving_release.py', 'serving/player_range_query.py'})
 
 
 def sha(data): return hashlib.sha256(data).hexdigest()
@@ -279,10 +281,39 @@ def query_pointer_path(state, request=None):
 
 def dashboard_reader_compatible(previous, current):
     """Reader-only deployment never certifies different SQL producer bytes."""
-    readers={'scripts/pipeline/query-serving-layer.py',
-             'scripts/pipeline/serving_release.py', 'serving/player_range_query.py'}
-    data=lambda record:{k:v for k,v in record['files'].items() if k not in readers}
+    data=lambda record:{k:v for k,v in record['files'].items() if k not in DASHBOARD_READERS}
     return data(previous)==data(current)
+
+
+def dashboard_reader_overlay(state, previous, selected):
+    """Retain published producers while deploying only the declared readers."""
+    base=own_descriptor(previous);reader=own_descriptor(selected)
+    if verify_release(state,base)!=previous or verify_release(state,reader)!=selected:
+        raise ValueError('Dashboard reader overlay has an unverified release')
+    original=read(previous.parent/'release.json');current=read(selected.parent/'release.json')
+    files=dict(original['files'])
+    replacements={name:current['files'][name] for name in DASHBOARD_READERS if name in current['files']}
+    files.update(replacements)
+    if files==original['files']:return previous,base
+    record=dict(original,files=files,readerOverlay=dict(baseRuntimeRelease=base,
+        readerRuntimeRelease=reader,files=sorted(replacements)))
+    raw=encoded(record);release_id=sha(raw)
+    descriptor=dict(releaseId=release_id,manifestSha256=sha(raw),sourceCommit=record['sourceCommit'])
+    releases=Path(state)/'serving/releases';target=releases/release_id
+    if not target.exists():
+        staging=Path(tempfile.mkdtemp(prefix='.capture-reader-',dir=releases))
+        try:
+            for name in files:
+                source=(selected if name in replacements else previous).joinpath(*safe_relative(name).parts)
+                destination=staging/'Baseball'/name;destination.parent.mkdir(parents=True,exist_ok=True)
+                shutil.copyfile(source,destination)
+            (staging/'release.json').write_bytes(raw)
+            try:os.rename(staging,target)
+            except OSError:
+                if not target.exists():raise
+        finally:
+            if staging.exists() and staging.resolve().parent==releases.resolve():shutil.rmtree(staging)
+    return verify_release(state,descriptor),descriptor
 
 
 def refresh_dashboard_reader(state, selected, descriptor):
@@ -303,7 +334,13 @@ def refresh_dashboard_reader(state, selected, descriptor):
             previous=resolve_pointer_release(state,pointer)
             if previous is None:return False
             if not dashboard_reader_compatible(read(previous.parent/'release.json'),read(selected.parent/'release.json')):
-                return False
+                selected,descriptor=dashboard_reader_overlay(state,previous,selected)
+                if pointer.get('runtimeRelease')==descriptor:return False
+                # Validate against the retained producer implementation, not
+                # pending source/math changes from the reader's source commit.
+                spec=importlib.util.spec_from_file_location('dashboard_overlay_deployment',
+                    selected/'scripts/pipeline/materialize-dashboard.py')
+                builder=importlib.util.module_from_spec(spec);spec.loader.exec_module(builder)
             with builder.SOURCE._reader.dashboard_database(Path(state),pointer):
                 pass
             updated=dict(pointer, runtimeRelease=descriptor,

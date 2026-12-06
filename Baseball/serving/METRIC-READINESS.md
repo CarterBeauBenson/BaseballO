@@ -105,6 +105,16 @@ publications, bounded reader profiling fell from 6.05 to 3.48 seconds; the full
 response matches apart from elapsed time. Three focused checks pass. This is
 a serving improvement, not a change to player population or metric values.
 
+The follow-up HTTP check still used the old outer reader: the existing reader
+deployment rejected a refresh whenever unrelated source or calculation files
+also changed. Its handoff now retains the verified published release and
+replaces only the same three declared reader files in an immutable copy.
+The manifest records both the retained base and reader release; data producers,
+family pointers, SQL files and publication identities stay unchanged. Three
+focused deployment checks pass, including actual dispatch, writer-lock deferral,
+idempotence and tamper refusal. The owning bounded deployment must complete
+before claiming the profiling improvement as live HTTP performance.
+
 Several offensive populations regressed from the December 5 snapshot, including
 Contribution (47 to 3). This is an open delivery defect, not a qualification
 change. PAQ, situation-adjusted PAQ, two-strike extension, both review cards and

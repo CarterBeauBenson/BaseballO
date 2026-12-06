@@ -156,6 +156,11 @@ required. A recorded regression reopens only the affected box/dependents.
   It is draft-only and requires named selection approval. Its table records the
   other eight scoring-history games' distinct unresolved causes. Implement
   only after publishing the accepted decision; preserve all unrelated RDF.
+- [ ] **December 6 live reader handoff:** deploy the published request-reader
+  improvements independently of pending source/calculation edits. The existing
+  owner now builds an immutable reader-only copy with explicit base/reader
+  provenance; published producers and SQL remain paired. Focused deployment
+  checks pass. Confirm the live pointer and HTTP result after its bounded handoff.
 
 **Finish line:** all nineteen public cards have complete applicable selected-range
 populations, with every supported player score included and zero unresolved

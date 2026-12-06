@@ -160,6 +160,67 @@ SOURCE=SimpleNamespace(_reader=SimpleNamespace(dashboard_database=database))
             changed={'files':dict(current['files'],**{name:'changed'})}
             self.assertFalse(R.dashboard_reader_compatible(previous,changed))
 
+    def test_reader_overlay_keeps_pending_source_and_math_out_of_published_sql(self):
+        builder='''from contextlib import contextmanager
+from types import SimpleNamespace
+@contextmanager
+def writer_lock(path):
+ if path.with_name('blocked').exists(): raise BlockingIOError('healthy writer')
+ yield
+@contextmanager
+def database(state,pointer):
+ if pointer.get('invalid'): raise ValueError('Invalid published database')
+ yield
+SOURCE=SimpleNamespace(_reader=SimpleNamespace(dashboard_database=database))
+'''
+        (self.pipeline/'materialize-dashboard.py').write_text(builder,newline='\n')
+        source=self.root/'sources/mlb-game/pipeline/batting-admission.py'
+        source.parent.mkdir(parents=True);source.write_text('# original source\n')
+        math=self.root/'serving/metric_suite.py';math.write_text('# original math\n')
+        ranges=self.root/'serving/player_range_query.py';ranges.write_text('# original reader\n')
+        self.commit();first=self.capture();base=R.verify_release(self.state,first)
+        path=self.state/'serving/dashboard-current.json'
+        family=dict(buildId='offense',databaseSha256='sql-hash',runtimeRelease=first)
+        pointer=dict(buildId='sql-one',databaseSha256='unchanged',notificationKey='pending-old-inputs',
+            runtimeRelease=first,promotedAtUtc='original-data-publication',families={'offense':family})
+        R.atomic(path,pointer)
+        source.write_text('# changed source\n');math.write_text('# changed math\n')
+        (self.root/'serving/value.txt').write_text('version-two')
+        ranges.write_text('# updated reader\n')
+        (self.pipeline/'query-serving-layer.py').write_text(
+            QUERY.replace("dict(build=pointer['buildId']", "dict(reader='updated',build=pointer['buildId']"),newline='\n')
+        self.commit();second=self.capture();current=R.verify_release(self.state,second)
+        blocked=self.state/'serving/dashboard/blocked';blocked.parent.mkdir(parents=True);blocked.touch()
+        releases=set((self.state/'serving/releases').iterdir())
+        self.assertFalse(R.refresh_dashboard_reader(self.state,current,second))
+        self.assertEqual(R.read(path),pointer)
+        self.assertEqual(set((self.state/'serving/releases').iterdir()),releases)
+        blocked.unlink()
+        self.assertTrue(R.refresh_dashboard_reader(self.state,current,second))
+        updated=R.read(path);overlay=R.verify_release(self.state,updated['runtimeRelease'])
+        manifest=R.read(overlay.parent/'release.json');original=R.read(base.parent/'release.json')
+        self.assertNotEqual(updated['runtimeRelease'],second)
+        self.assertEqual(manifest['sourceCommit'],first['sourceCommit'])
+        self.assertEqual(manifest['readerOverlay'],dict(baseRuntimeRelease=first,readerRuntimeRelease=second,
+            files=sorted(R.DASHBOARD_READERS)))
+        for name,digest in original['files'].items():
+            if name not in R.DASHBOARD_READERS:self.assertEqual(manifest['files'][name],digest)
+        for name in R.DASHBOARD_READERS:
+            self.assertEqual((overlay/name).read_bytes(),(current/name).read_bytes())
+        for key,value in pointer.items():
+            if key!='runtimeRelease':self.assertEqual(updated[key],value)
+        self.assertEqual(updated['dataRuntimeRelease'],first)
+        self.assertFalse(R.refresh_dashboard_reader(self.state,current,second))
+        self.assertEqual(R.read(path),updated)
+        out=io.StringIO()
+        with patch('sys.stdin',io.StringIO('{"route":"metric-suite"}')),contextlib.redirect_stdout(out):
+            self.assertEqual(R.dispatch(self.root,['--state-root',str(self.state)],mode='query'),0)
+        self.assertEqual(json.loads(out.getvalue()),dict(reader='updated',build='sql-one',code='version-one'))
+        (overlay/'serving/metric_suite.py').write_text('# tampered producer\n')
+        with self.assertRaisesRegex(ValueError,'file changed'):
+            R.refresh_dashboard_reader(self.state,current,second)
+        self.assertEqual(R.read(path),updated)
+
     def test_build_guard_uses_snapshot_and_still_rejects_snapshot_corruption(self):
         release=self.capture();root=R.verify_release(self.state,release);p=root/'serving/value.txt'
         guard=G.BuildInputGuard(paths={'runtime':p},metric_fingerprint=lambda:R.sha(p.read_bytes()),
