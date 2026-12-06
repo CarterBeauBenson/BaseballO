@@ -148,6 +148,16 @@ rejects unknown contexts/producers, changed inputs and negative old results.
 The retained 823486 readback is admitted and three focused checks pass. This
 repairs a consumer dependency; the full-season reference remains unpublished.
 
+Opening-day 823244 likewise has its exact independently retained input
+(`6495b5be410bab4ca353b9f8df6b04b4487490971a8ef2e542d4bd52d2254cac`).
+Its earlier B2 result is not safe to treat as current because later approved
+replacement/placement handling changed its constraints. The existing owner can
+check the current graph from that input, then finish the per-PA dependency.
+The queue now prioritizes these explicit missing/stale boundary and count
+placeholders rather than leaving them behind its general maintenance sweep.
+It does not retry completed source refusals merely because a card is empty.
+Eight queue checks pass. This changes dispatch only, not source or SHACL meaning.
+
 ## December 5: eleven populated leaderboards after removing minimums
 
 Decision `84f8e4f2` and implementation `d22217b4` remove participation minimums

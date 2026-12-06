@@ -124,6 +124,13 @@ required. A recorded regression reopens only the affected box/dependents.
   positive-only restrictions and ordered-endpoint checks remain unchanged.
   Three focused checks pass; complete Recovery reference publication remains
   the delivery requirement. No new compatibility entries or semantic pins.
+- [ ] **December 6 missing boundary/count dispatch:** the existing admission
+  queue now prioritizes explicit missing/stale boundary and pitch-count checks
+  for the current regular season, alongside its prior player dependencies.
+  Opening-day 823244 has its exact retained input and needs the ordinary B2/PA
+  sequence; it does not need acquisition or an unsafe legacy-proof shortcut.
+  Completed negative checks and unchanged terminal jobs retain their normal
+  skip behavior. Eight queue checks pass; population delivery stays open.
 
 **Finish line:** all nineteen public cards have complete applicable selected-range
 populations, with every supported player score included and zero unresolved

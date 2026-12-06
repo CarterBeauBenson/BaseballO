@@ -15,6 +15,61 @@ spec.loader.exec_module(Q)
 
 
 class DeferredEvidenceQueue(unittest.TestCase):
+    def test_missing_boundary_and_count_proofs_dispatch_without_repeating_terminal_checks(self):
+        with tempfile.TemporaryDirectory() as directory:
+            state=Path(directory);database=state/'serving/dashboard/builds/published.sqlite'
+            database.parent.mkdir(parents=True)
+            with closing(sqlite3.connect(database)) as db:
+                db.executescript('''
+                    CREATE TABLE game_dimension(graph_iri TEXT,game_pk TEXT,game_set TEXT,season INTEGER);
+                    CREATE TABLE metric_suite_admission(graph_iri TEXT,proof_json TEXT);
+                    CREATE TABLE dashboard_player_admission(graph_iri TEXT,proof_json TEXT);
+                    CREATE TABLE dashboard_player_game(graph_iri TEXT,plate_appearances INTEGER);
+                    CREATE TABLE metric_suite_boundary_admission(graph_iri TEXT,proof_json TEXT);
+                    CREATE TABLE metric_suite_count_admission(graph_iri TEXT,proof_json TEXT);
+                ''')
+                cases=[('823244','regular_season',2026,'boundary','withheld','RUNNER_BOUNDARY_PROOF_MISSING_OR_STALE'),
+                    ('823486','regular_season',2026,'count','withheld','PITCH_COUNT_PROOF_MISSING_OR_STALE'),
+                    ('3','regular_season',2026,'boundary','admitted','RUNNER_BOUNDARY_PROOF_MISSING_OR_STALE'),
+                    ('4','regular_season',2026,'boundary','withheld','INCOMPLETE_PERSONAL_HISTORIES'),
+                    ('5','regular_season',2026,'count','withheld','PITCH_COUNT_MAPPING_COVERAGE'),
+                    ('6','regular_season',2025,'boundary','withheld','RUNNER_BOUNDARY_PROOF_MISSING_OR_STALE'),
+                    ('7','postseason',2026,'count','withheld','PITCH_COUNT_PROOF_MISSING_OR_STALE'),
+                    ('8','all_star',2026,'boundary','withheld','RUNNER_BOUNDARY_PROOF_MISSING_OR_STALE'),
+                    ('9','regular_season',2026,'count','withheld','OTHER_PROOF_MISSING_OR_STALE')]
+                for game,scope,season,family,status,code in cases:
+                    graph='g'+game
+                    db.execute('INSERT INTO game_dimension VALUES (?,?,?,?)',(graph,game,scope,season))
+                    db.execute('INSERT INTO metric_suite_admission VALUES (?,?)',(graph,'{"status":"admitted"}'))
+                    db.execute(f'INSERT INTO metric_suite_{family}_admission VALUES (?,?)',
+                        (graph,json.dumps(dict(status=status,issues=[dict(code=code)]))))
+                db.commit()
+            Q.E.atomic(state/'serving/dashboard-current.json',dict(databasePath=str(database)))
+            self.assertEqual(Q.missing_player_games(state),{'823244','823486'})
+            for game in ('823244','823486'):
+                Q.E.atomic(state/f'pipeline/evidence/nifi/game-promotion/{game}/latest.json',
+                    dict(gamePk=game,promotedAtUtc='2026-12-06T00:00:00Z'))
+            inventory=SimpleNamespace(validated_promotion_record=lambda *a:dict(gamePk=a[2]),
+                                      query_index_contract_admission=lambda:{})
+            def module(path,name):
+                if Path(path).name=='work_scope.py':return SimpleNamespace(excluded_games=lambda state:set())
+                if Path(path).name=='game_promotion_inventory.py':return inventory
+                return SimpleNamespace(fingerprint=lambda:'producer')
+            with patch.object(Q.E,'module',side_effect=module),patch.object(Q.E,'fingerprint',return_value='producer'), \
+                 patch.object(Q.E,'preserve_interrupted_refresh',return_value=[]), \
+                 patch.object(Q.E,'refresh_game',return_value=dict(status='current',refreshed=[])) as refresh, \
+                 patch.object(Q.E,'tick',return_value={'status':'sweep'}) as sweep:
+                self.assertEqual(Q.tick(state,None,None)['resumedGames'],['823244','823486'])
+                self.assertEqual(Q.tick(state,None,None)['status'],'sweep')
+                self.assertEqual(refresh.call_count,2);sweep.assert_called_once()
+            # Older publications can lack one or both dependency tables.
+            with closing(sqlite3.connect(database)) as db:
+                db.execute('DROP TABLE metric_suite_count_admission');db.commit()
+            self.assertEqual(Q.missing_player_games(state),{'823244'})
+            with closing(sqlite3.connect(database)) as db:
+                db.execute('DROP TABLE metric_suite_boundary_admission');db.commit()
+            self.assertEqual(Q.missing_player_games(state),set())
+
     def test_empty_game_exclusions_select_existing_proofs_without_rate_or_old_season_work(self):
         with tempfile.TemporaryDirectory() as directory:
             state=Path(directory);database=state/'serving/dashboard/builds/published.sqlite'

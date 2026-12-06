@@ -69,6 +69,20 @@ def missing_player_games(state, *, empty_game_priority=None):
               AND EXISTS (SELECT 1 FROM dashboard_player_game p
                 WHERE p.graph_iri=a.graph_iri AND p.plate_appearances IS NULL)''')
             if E.PLAYER_PARTICIPATION.needs_compound_refresh(json.loads(text),implementation=implementation))
+        # Missing metric dependencies need the same prompt handoff as missing
+        # participation. Select only the owners' explicit missing/stale-proof
+        # placeholders; a completed negative check is not a retry request.
+        for table,code in (('metric_suite_boundary_admission','RUNNER_BOUNDARY_PROOF_MISSING_OR_STALE'),
+                           ('metric_suite_count_admission','PITCH_COUNT_PROOF_MISSING_OR_STALE')):
+            if not db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?",(table,)).fetchone():
+                continue
+            missing.update(row[0] for row in db.execute(f'''SELECT g.game_pk
+                FROM {table} p JOIN game_dimension g USING(graph_iri)
+                WHERE g.game_set='regular_season'
+                  AND g.season=(SELECT max(season) FROM game_dimension WHERE game_set='regular_season')
+                  AND json_extract(p.proof_json,'$.status')='withheld'
+                  AND EXISTS (SELECT 1 FROM json_each(p.proof_json,'$.issues') issue
+                    WHERE json_extract(issue.value,'$.code')=?)''',(code,)))
         # A player proof can exist yet still contain the few Empty Games
         # exclusions awaiting a repaired admission. Service those before the
         # general fingerprint sweep; unchanged terminal checks remain skipped
