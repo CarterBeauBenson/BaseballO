@@ -1027,6 +1027,40 @@ def independent_running_act(row):
     return None
 
 
+def uncaught_strike_running_entry(row):
+    """EG3's supported binary entry, without assigning a running weight."""
+    return (row.get('runner') and row.get('batter')==row['runner'] and segment_origin(row)==0
+        and row.get('destinationCode')=='1B' and row.get('hasSafeType')=='true'
+        and row.get('hasOutType')=='false' and row.get('hasRunType')=='false'
+        and all(row.get(k) for k in (*INDEPENDENT_RUNNING_FIELDS,'record','act','episode','resolution',
+                                     'safeJudgment','safeDecision','destinationBase'))
+        and row['independentRunningType'] in {'https://baseballontology.org/WildPitchProcess',
+                                             'https://baseballontology.org/PassedBallProcess'}
+        and not row.get('contactPlay') and not row.get('award'))
+
+
+def uncaught_strike_batting_zero(observations, movements):
+    """Return the unambiguous batter whose EG3 entry gives no batting credit.
+
+    Callers retain their complete official-PA and resolution admission. This
+    exact entry establishes neither a weighted running score nor other paths.
+    """
+    recognized=[r for r in observations if r.get('recognizedBattingResult') in ('true','1')]
+    if {r.get('paResultType') for r in recognized}!={'https://baseballontology.org/StrikeoutProcess'}:return None
+    credited={officially_credited_player(r) for r in recognized}
+    actors={r.get('player') for r in observations}
+    if len(credited)!=1 or None in credited or actors!=credited:return None
+    player=next(iter(credited))
+    own={_json(r):r for r in movements if r.get('runner')==player}
+    if len(own)!=1 or not uncaught_strike_running_entry(next(iter(own.values()))):return None
+    if any(any(r.get(k) for k in ('contactPlay','contactBatter','award','awardRule',
+            'rbiPlayer','rbiJudgment','rbiDecision','rbiRecord')) for r in movements):return None
+    if any(not r.get('runner') or (r['runner']!=player
+            and (r.get('hasSafeType'),r.get('hasOutType'),r.get('hasRunType'))!=('false','true','false')
+            and not independent_running_act(r)) for r in movements):return None
+    return player
+
+
 def movement_coverage(rows):
     """Count observed bindings, without certifying trajectory completeness."""
     groups = defaultdict(list)
@@ -3250,6 +3284,7 @@ def contribution_game_inputs(rows, *, graph, batting_admission, runner_resolutio
                     if result_type.endswith('/DoublePlayProcess') else dict(status='unavailable'))
         participants=[];supports=set();comparison_starts=dict(starts)
         no_actual_outs=all(r.get('hasOutType')=='false' for members in by_runner.values() for r in members)
+        uncaught_zero=(pa in no_out_turns and uncaught_strike_batting_zero(observations,movements[pa])==batter)
         complete_award=(result_type in {'https://baseballontology.org/WalkProcess','https://baseballontology.org/HitByPitchProcess'}
                         and (runner_boundary_admission.get('awardAttributionComplete') is True or pa in valid_boundaries))
         for runner,members in sorted(by_runner.items()):
@@ -3312,6 +3347,11 @@ def contribution_game_inputs(rows, *, graph, batting_admission, runner_resolutio
                     credit=runner==batter or allocation['kind']=='hit-and-run'
                 elif runner==batter and terminal=='out' and result_type.endswith('/StrikeoutProcess'):
                     supports.add(('strikeout',pa));credit=True
+                elif uncaught_zero and runner==batter:
+                    # EG3 fixes batting credit at zero. Its unweighted running
+                    # entry keeps the actual safe state and no attributed out;
+                    # do not turn it into a batting award or weighted advance.
+                    boundary_complete=False;unattributed.append(row['episode'])
                 elif terminal!='out' and end!=start and ((runner!=batter and (independent_running_act(row) or complete_award))
                         or (excluded and no_actual_outs) or error_step(row) is True):
                     # Existing outcome values still determine erosion. Complete
@@ -3335,7 +3375,7 @@ def contribution_game_inputs(rows, *, graph, batting_admission, runner_resolutio
         # positions and unresolved channels remain separate evidence; do not
         # require a contact/award link just to reproduce that known zero.
         if len(supports)!=1:
-            if excluded and no_actual_outs:boundary_complete=False
+            if (excluded and no_actual_outs) or uncaught_zero:boundary_complete=False
             else:reasons.append('MIXED_CONSEQUENCE_BOUNDARY')
         actual_outs=sum(r['terminal']=='out' for r in participants)
         attributed_outs=sum(r['creditOut'] for r in participants)

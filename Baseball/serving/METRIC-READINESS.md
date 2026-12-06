@@ -45,6 +45,17 @@ The UI reads those prepared snapshots and labels retained results explicitly.
 
 ## December 6: thirteen populated cards, one complete population
 
+The next contribution calculation fixes an EG3 dependency error: a supported
+uncaught-third-strike entry has known zero batting credit even though its
+numeric independent-running weight remains undefined. The shared input builder
+now preserves that zero and the actual safe end state, with the ordinary
+PA-start comparison state; it does not assign a runner weight or manufacture
+an immediate-consequence boundary. Complete PA and resolution admissions still
+apply. Two focused regressions pass. In retained game 822839, PA 60 scores zero;
+player 691016's game results become Contribution 1/48, Reach 2/4 and Help 0/3.
+Contribution Mix remains incomplete. These are retained-input readbacks, not
+new live leaderboard counts; NiFi publication remains outstanding.
+
 The live full-season dashboard reports 2,429 regular-season games, **13 of 19
 populated cards and one complete population**. Offense publication
 `20261206T140948Z-dashboard-offense-21f916b7` uses release `da2adfd5` and was

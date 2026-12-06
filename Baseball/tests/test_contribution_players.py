@@ -43,6 +43,55 @@ def qualification(result):
 
 
 class ContributionPlayers(unittest.TestCase):
+    def test_uncaught_strike_entry_zero_uses_shared_score_and_opening_state(self):
+        # 822839/60: an admitted safe entry on a wild pitch gives no batting
+        # progress or out. The independent runner's numeric weight is unset.
+        rows=fixture(outs=1,runner_base=None);pa=rows[0]['entity']
+        entry=rows[-1]
+        entry.update(hasSafeType='true',hasOutType='false',destinationCode='1B',
+            destinationBase=GAME+'/base/1',safeJudgment=pa+'/safe-judgment',safeDecision=pa+'/safe-decision',
+            independentRunningProcess=pa+'/wild-pitch',independentRunningJudgment=pa+'/wild-pitch-judgment',
+            independentRunningDecision=pa+'/wild-pitch-decision',
+            independentRunningType=BASE+'WildPitchProcess')
+        for kind in ('WildPitchProcess','PassedBallProcess'):
+            entry['independentRunningType']=BASE+kind
+            result=inputs(rows);self.assertTrue(result['complete'],result)
+            item,=result['plateAppearances']
+            self.assertEqual(item['score']['value'],M.exact(0))
+            self.assertTrue(all(value==M.exact(0) for value in item['score']['components'].values()))
+            self.assertEqual(item['participants'],[dict(participant=BATTER,start=0,end=1,terminal='safe',
+                creditProgress=False,creditedDistance=0,creditOut=False,attributed=False)])
+            self.assertEqual(item['comparisonState']['boundary'],'plate-appearance-start')
+            self.assertEqual(item['comparisonState']['occupiedBases'],[])
+            self.assertEqual(item['comparisonState']['outs'],1)
+            self.assertIsNone(item['immediateConsequenceState'])
+            self.assertEqual(item['independentPositive'],[])
+            self.assertEqual(item['unattributedNonbattingEpisodes'],[entry['episode']])
+            self.assertIsNone(M.independent_running_act(entry))
+            self.assertEqual(M.contribution_players('tfs',[result],qualification=qualification(result),
+                date_scope=SCOPE)['playerResults'][0]['aggregate']['sum'],M.exact(0))
+            ranked=M.paq_a_population([
+                dict(key='entry',score=item['score']['value'],comparisonState=item['comparisonState'],referencePopulation='2026'),
+                dict(key='peer',score=M.exact(1),comparisonState=item['comparisonState'],referencePopulation='2026')],
+                complete_population=True)
+            self.assertEqual(ranked['entry']['value'],M.exact(0))
+        for field in ('independentRunningDecision','safeDecision','record'):
+            changed=copy.deepcopy(rows);changed[-1].pop(field)
+            self.assertFalse(inputs(changed)['complete'],field)
+        for changes in (dict(independentRunningType='unknown'),dict(rbiPlayer=BATTER),dict(contactPlay='contact')):
+            changed=copy.deepcopy(rows);changed[-1].update(changes)
+            self.assertIsNone(M.uncaught_strike_batting_zero(changed[:1],changed[1:]))
+            if 'contactPlay' not in changes:self.assertFalse(inputs(changed)['complete'],changes)
+        for missing in ('batting_admission','runner_resolution_admission','runner_boundary_admission'):
+            self.assertFalse(inputs(rows,**{missing:{}})['complete'],missing)
+        ambiguous=copy.deepcopy(rows);ambiguous.append(dict(rows[0],player=RUNNER))
+        self.assertFalse(inputs(ambiguous)['complete'])
+        missing_state=copy.deepcopy(rows);missing_state[0].pop('paOutsBefore')
+        self.assertFalse(inputs(missing_state)['complete'])
+        # A real strikeout Out retains its existing nonzero destruction.
+        out=copy.deepcopy(rows);out[-1].update(hasSafeType='false',hasOutType='true')
+        self.assertEqual(inputs(out)['plateAppearances'][0]['score']['value'],M.exact(Fraction(-1,4)))
+
     def test_placement_anchor_preserves_movement_conflicts_in_this_and_later_pas(self):
         rows=fixture(outs=2,runner_base=None);first=rows[0]['entity']
         later=[{key:value.replace(first,GAME+'/plate-appearance/1') if isinstance(value,str) else value

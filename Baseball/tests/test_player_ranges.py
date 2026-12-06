@@ -212,6 +212,55 @@ class PlayerRanges(unittest.TestCase):
                     row['paResultType']='https://baseballontology.org/'+kind
             self.assertEqual(pa in P.batting_credit_exclusions(M,changed),kind!='SingleProcess')
 
+    def test_uncaught_strike_entry_keeps_zero_batting_credit_separate_from_running_weight(self):
+        # Retained 822839/60: EG3 proves a wild-pitch safe entry, but the
+        # weighted runner reader intentionally has no HOME-to-first weight.
+        from test_batting_progress_players import fixture, bindings, G1, GAME, P1, PROOF
+        rows=M.normalize_bindings(bindings(fixture(),[G1]),[G1])
+        pa=str(GAME)+'/plate-appearance/2'
+        entry=next(r for r in rows if r['kind']=='runner_movement'
+            and r['plateAppearance']==pa and r['runner']==str(P1))
+        entry.update(batter=str(P1),metricOrigin='0',destinationCode='1B',
+            destinationBase=str(GAME)+'/base/1',hasSafeType='true',hasOutType='false',hasRunType='false',
+            record=pa+'/runner-record',safeJudgment=pa+'/safe-judgment',safeDecision=pa+'/safe-decision',
+            independentRunningProcess=pa+'/wild-pitch',independentRunningJudgment=pa+'/wild-pitch-judgment',
+            independentRunningDecision=pa+'/wild-pitch-decision',
+            independentRunningType='https://baseballontology.org/WildPitchProcess')
+        for field in ('originCode','originBase','originDesignation'):entry.pop(field,None)
+        for kind in ('WildPitchProcess','PassedBallProcess'):
+            entry['independentRunningType']='https://baseballontology.org/'+kind
+            progress=M.batting_progress_evidence(rows)
+            self.assertIn(pa,{p['plateAppearance'] for p in progress['unresolvedPlateAppearances']})
+            self.assertEqual(P.batting_credit_exclusions(M,rows)[pa]['reach'],0)
+            for resolution in (PROOF,{}):
+                _,records=P.project(M,graph=G1,scope=SCOPE,rows=rows,
+                    proofs=dict(batting=PROOF,run={},resolution=resolution),
+                    inputs=dict(contribution={},progress=progress),runs={},run_people={},
+                    metric_ids={'offensive-reach','hidden-help-rate','contribution-path-diversity'})
+                own={r[2]:r for r in records if r[1]==str(P1)}
+                for metric in ('offensive-reach','hidden-help-rate'):
+                    self.assertEqual(own[metric][3],int(bool(resolution)),(kind,metric))
+                self.assertEqual(own['contribution-path-diversity'][3],0)
+                if resolution:
+                    self.assertEqual(json.loads(own['offensive-reach'][4]),P.mean(M,[M.Fraction(1),M.Fraction(1),M.Fraction(0)]))
+                    self.assertEqual(json.loads(own['hidden-help-rate'][4]),P.mean(M,[M.Fraction(1),M.Fraction(0)]))
+        for changes in (dict(independentRunningDecision=None),dict(independentRunningType='unknown'),
+                        dict(batter=U+'different'),dict(contactPlay='contact'),dict(rbiPlayer=str(P1))):
+            changed=copy.deepcopy(rows)
+            next(r for r in changed if r['kind']=='runner_movement'
+                and r['plateAppearance']==pa and r['runner']==str(P1)).update(changes)
+            self.assertNotIn(pa,P.batting_credit_exclusions(M,changed),changes)
+        ambiguous=copy.deepcopy(rows)
+        actor=next(r for r in ambiguous if r['kind']=='plate_appearance' and r['entity']==pa)
+        ambiguous.append(dict(actor,player=U+'replacement',act=pa+'/replacement-act',
+            creditedPlayer=str(P1),creditJudgment=pa+'/credit',creditDecision=pa+'/credit-decision',
+            creditRecord=pa+'/credit-record'))
+        self.assertNotIn(pa,P.batting_credit_exclusions(M,ambiguous))
+        unknown=copy.deepcopy(rows)
+        next(r for r in unknown if r['kind']=='runner_movement'
+            and r['plateAppearance']==pa and r['runner']!=str(P1)).pop('independentStealAct')
+        self.assertNotIn(pa,P.batting_credit_exclusions(M,unknown))
+
     def test_substituted_strikeout_keeps_official_credit_separate_from_actual_out(self):
         # Retained 824674/38 has two actual batters, a terminal participant's
         # Out, and official strikeout credit for the earlier batter. 824915/72

@@ -88,8 +88,9 @@ def batting_credit_exclusions(m, rows):
     Official credit can belong to a replaced batter; a second actual participant
     does not make this zero ambiguous when neither has a positive resolution.
     Other runners' uncertain safe advances cannot turn that Out into batting
-    progress. A strikeout label alone, an uncaught safe entry, or ambiguous
-    official credit is insufficient here. This is not a running classifier.
+    progress. EG3 also establishes no batting credit for its explicitly
+    supported uncaught-strike entry; its unknown running weight is separate.
+    A strikeout label or unsupported safe entry remains insufficient.
 
     The caller must still admit official PA credit and the complete runner
     resolution census. No missing observation or proof becomes a zero.
@@ -111,10 +112,13 @@ def batting_credit_exclusions(m, rows):
             if None in actors or player not in actors:continue
             moves=movements[pa]
             own=[r for r in moves if r.get('runner') in actors]
-            if not own or any((r.get('hasSafeType'),r.get('hasOutType'),r.get('hasRunType'))
-                    !=('false','true','false') for r in own):continue
+            if not own:continue
             if any(any(r.get(k) for k in ('contactPlay','contactBatter','award','awardRule',
                     'rbiPlayer','rbiJudgment','rbiDecision','rbiRecord')) for r in moves):continue
+            out_only=all((r.get('hasSafeType'),r.get('hasOutType'),r.get('hasRunType'))
+                         ==('false','true','false') for r in own)
+            if not out_only:
+                if m.uncaught_strike_batting_zero(observations,moves)!=player:continue
         output[pa]=dict(plateAppearance=pa,player=player,reach=0,
             batterPositive=False,otherPositivePlayers=[])
     return output
@@ -370,14 +374,7 @@ def empty_running_entries(m, rows, progress):
             # one resolution must never pass as a complete personal path.
             unique={m._json(r):r for r in states};states=list(unique.values())
             if len({r.get('resolution') for r in states})!=len(states):continue
-            entry=[r for r in states if r.get('batter')==runner and m.segment_origin(r)==0
-                and r.get('destinationCode')=='1B' and r.get('hasSafeType')=='true'
-                and r.get('hasOutType')=='false' and r.get('hasRunType')=='false'
-                and all(r.get(k) for k in (*m.INDEPENDENT_RUNNING_FIELDS,'record','act','episode','resolution',
-                                         'safeJudgment','safeDecision','destinationBase'))
-                and r['independentRunningType'] in {'https://baseballontology.org/WildPitchProcess',
-                                                    'https://baseballontology.org/PassedBallProcess'}
-                and not r.get('contactPlay') and not r.get('award')]
+            entry=[r for r in states if m.uncaught_strike_running_entry(r)]
             if len(entry)!=1:continue
             if len(states)>1:
                 path=m.runner_progress_path(states,histories,whole_rows)

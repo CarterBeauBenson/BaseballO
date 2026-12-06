@@ -131,6 +131,13 @@ required. A recorded regression reopens only the affected box/dependents.
   sequence; it does not need acquisition or an unsafe legacy-proof shortcut.
   Completed negative checks and unchanged terminal jobs retain their normal
   skip behavior. Eight queue checks pass; population delivery stays open.
+- [ ] **December 6 uncaught-strike contribution:** consume EG3's accepted zero
+  batting credit independently of its undefined numeric runner weight. The
+  shared contribution inputs and Reach/Help reader now preserve this supported
+  result, actual safe state and PA-start comparison state. Game 822839/60
+  reproduces the consumer defect; two focused regressions pass. Contribution
+  Mix and immediate-boundary uncertainty remain separate. Close after the
+  corrected player results reach the published SQL and dashboard.
 
 **Finish line:** all nineteen public cards have complete applicable selected-range
 populations, with every supported player score included and zero unresolved
