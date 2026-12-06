@@ -169,6 +169,22 @@ when those bytes change. Game 823812's retained report now selects five missing
 counted-foul patterns (PAs 0, 58, 75, 78 and 80). Three focused worker checks
 pass; no manual repair ran, and the complete Recovery population remains open.
 
+The history owner also recreated completed requests after unrelated pitch/review
+context edits. The 823483 and 824031 request pairs differed only in that full
+file hash. Requests now name the accepted history-selector baseline after the
+existing transitive-dependency check; actual execution hashes and original
+receipts remain unchanged. Four focused checks pass. Already reset records may
+need one ordinary rediscovery, but this does not authorize another mapping or
+make an unresolved history complete.
+
+The retained offensive publication localizes Scoring History Length exclusions
+to 13 games: two called-rain games retain incomplete global run censuses, and
+11 have 18 counted runs without selected personal histories. Three inspected
+history jobs already completed with no absent selected keys; their existing
+selectors withhold the relevant halves for missing terminal anchors or an
+unsupported error event. They are not unexecuted mapping jobs. H6B's accepted
+clock-only isolation does not cover those different selection conditions.
+
 Opening-day 823244 likewise has its exact independently retained input
 (`6495b5be410bab4ca353b9f8df6b04b4487490971a8ef2e542d4bd52d2254cac`).
 Its earlier B2 result is not safe to treat as current because later approved

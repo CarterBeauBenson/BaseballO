@@ -267,6 +267,51 @@ class HistoryRepairDiscovery(unittest.TestCase):
         self.assertNotEqual(before,D.history_context_bytes(raw.replace('def runner_boundary_anchors(document):',
             'def runner_boundary_anchors(document):\n    changed_dependency = True')))
 
+    def test_unrelated_context_edit_preserves_selected_request_and_original_provenance(self):
+        raw='def helper():\n    return 1\ndef personal_runner_histories(raw):\n    return helper()\ndef metric_pitch_context():\n    return 1\n'
+        with tempfile.TemporaryDirectory() as temp:
+            state=Path(temp);api=SimpleNamespace(**vars(H));api.ROOT=state/'repository'
+            context=api.ROOT/'scripts/pipeline/prepare-rml-context.py'
+            context.parent.mkdir(parents=True);context.write_text(raw)
+            original=H.sha(context)
+            contract=dict(contextBuilderSha256=original,historyContextSignature=dict(
+                method='personal-runner-histories-transitive-ast-v1',sourceSha256=original,
+                sha256=H.hashlib.sha256(D.history_context_bytes(raw)).hexdigest()))
+            manifest=state/'manifest.json'
+            H.atomic(manifest,dict(runnerHistoryReconciliation=dict(
+                sourceConsistency='consistent',histories=[],withheldHistories=[])))
+            marker=state/'pipeline/evidence/nifi/game-promotion/42/marker.json'
+            H.atomic(marker,dict(rmlManifest=str(manifest),rmlManifestSha256=H.sha(manifest)))
+            with patch.object(H.I,'retained_artifact',return_value=manifest):
+                D.checked_context(api,contract)
+                record=D.inspect_record(api,state,marker,contract,{})
+                request=Path(record['repairRequest']);before=request.read_bytes()
+                case=dict(gamePk='42',discovered=True,repairRequest=str(request),
+                    repairRequestSha256=H.sha(request),sourceSha256='retained-source',
+                    selectedHistoryKeys=[],graphHistoryInspection=dict(absentHistoryKeys=[]))
+                selected=dict(record,status='selected',case=case)
+                terminal=dict(status='evidence-refreshed',repairRequestSha256=H.sha(request),
+                    sourceSha256='retained-source',selectedHistoryKeys=[])
+                changed=raw.replace('def metric_pitch_context():\n    return 1',
+                                    'def metric_pitch_context():\n    return 2')
+                context.write_text(changed)
+                def admit():
+                    admitted=dict(path='Baseball/scripts/pipeline/prepare-rml-context.py',sha256=H.sha(context))
+                    H.atomic(api.ROOT/'governance/semantic-freeze.json',dict(runtimeAdmissions=[dict(
+                        moduleId='mlb-game',artifacts=dict(contextBuilder=admitted))]))
+                admit();self.assertEqual(D.checked_context(api,contract),H.sha(context))
+                self.assertNotEqual(original,H.sha(context))
+                resumed=D.inspect_record(api,state,marker,contract,selected)
+                self.assertEqual(resumed['status'],'selected');self.assertEqual(resumed['case'],case)
+                self.assertEqual(H.read(request)['contextBuilderSha256'],original)
+                self.assertTrue(H.completed_case(terminal,resumed['case']))
+                self.assertEqual(request.read_bytes(),before)
+                context.write_text(changed.replace('def helper():\n    return 1','def helper():\n    return 2'))
+                admit()
+                with self.assertRaisesRegex(ValueError,'accepted H3'):
+                    D.checked_context(api,contract)
+                self.assertEqual(request.read_bytes(),before)
+
     def test_named_legacy_gap_queues_only_existing_graph_evidence_without_inventing_census(self):
         with tempfile.TemporaryDirectory() as temp:
             state=Path(temp);_,_,manifest,promotion,witness=self.setup_case(state)
@@ -459,7 +504,7 @@ class HistoryRepairDiscovery(unittest.TestCase):
                 self.assertEqual(D.discover(api,state,set()),pk)
                 case=D.cases(api,state)[0];current=Path(case['repairRequest'])
                 self.assertNotEqual(current,legacy)
-                self.assertEqual(H.read(current)['contextBuilderSha256'],H.sha(H.ROOT/'scripts/pipeline/prepare-rml-context.py'))
+                self.assertEqual(H.read(current)['contextBuilderSha256'],H.read(H.SELECTION)['contextBuilderSha256'])
                 self.assertEqual(case['sourceWitness'],witness)
                 self.assertEqual(H.acquire_selection_source(state,case),witness)
                 self.assertEqual(case['selectedHistoryKeys'],[removed['lifetimeKey']])

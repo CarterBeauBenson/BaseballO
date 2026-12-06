@@ -364,8 +364,12 @@ def inspect_record(owner,state,marker_path,contract,previous):
             return dict(record,reason='source-inconsistency-still-blocks-histories')
         source_isolation = dict(decision=current['sourceIssueIsolationDecision'],
             sourceWitness=witness,excludedSourceHalves=current['excludedSourceHalves'])
+    # The request names the accepted history-selector baseline, not the actual
+    # executor. checked_context verifies its transitive history dependencies
+    # before inspection; execution/proof artifacts retain the actual code hash.
+    # Unrelated context edits must not replace this already completed request.
     request=dict(gamePk=pk,promotionManifestSha256=record['identity'][0],
-        rmlManifestSha256=marker['rmlManifestSha256'],contextBuilderSha256=owner.sha(owner.ROOT/'scripts/pipeline/prepare-rml-context.py'),
+        rmlManifestSha256=marker['rmlManifestSha256'],contextBuilderSha256=contract['contextBuilderSha256'],
         scopeDecision=SCOPE,historyFailures=[dict(inning=r['inning'],half=r['half'],issues=r['issues'])
             for r in (original or {}).get('withheldHistories',[])],boundaryIssues=(original or {}).get('boundaryIssues',[]))
     if legacy:request['legacyHistoryEvidence']=True

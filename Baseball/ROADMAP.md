@@ -145,6 +145,12 @@ required. A recorded regression reopens only the affected box/dependents.
   if those bytes change. Game 823812 exposes five missing counted-foul patterns
   at PAs 0, 58, 75, 78 and 80. Three focused checks pass. NiFi's additions and
   subsequent count-reference publication remain outstanding.
+- [ ] **December 6 history request identity:** unrelated pitch/review context
+  edits no longer replace a completed history repair request. Requests identify
+  the accepted history selector baseline after the existing transitive check;
+  execution and proof artifacts retain their actual code hashes. Four focused
+  checks pass. Verify NiFi's next ordinary handoff preserves completed requests;
+  remaining history selections and player populations stay separate work.
 
 **Finish line:** all nineteen public cards have complete applicable selected-range
 populations, with every supported player score included and zero unresolved
