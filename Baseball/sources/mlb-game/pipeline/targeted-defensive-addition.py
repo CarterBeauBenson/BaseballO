@@ -3,7 +3,9 @@ import argparse
 import copy
 import hashlib
 import json
+import sqlite3
 import time
+from contextlib import closing
 from pathlib import Path
 import importlib.util
 
@@ -75,6 +77,34 @@ def fingerprint():
     return hashlib.sha256(Path(__file__).read_bytes()+D.fingerprint().encode()+W.fingerprint().encode()).hexdigest()
 
 
+def pending_witnesses(state):
+    """Put published missing D1 facts before already completed input scans.
+
+    SQL supplies ordering and an existing retained witness, never defensive
+    facts or admission. The unchanged selector and targeted transaction still
+    determine the actual addition and check the resulting graph.
+    """
+    pointer=state/'serving/dashboard-current.json'
+    if not pointer.is_file():return {}
+    current=W.read(pointer);published=current.get('families',{}).get('defense',current)
+    if not published.get('databasePath'):return {}
+    database=Path(published['databasePath'])
+    if not database.is_file():return {}
+    selected={}
+    with closing(sqlite3.connect(database.as_uri()+'?mode=ro',uri=True)) as db:
+        for pk,text in db.execute('''SELECT g.game_pk,a.proof_json
+                FROM metric_suite_defensive_admission a JOIN game_dimension g USING(graph_iri)
+                WHERE g.game_set='regular_season' AND g.season=2026
+                AND json_extract(a.proof_json,'$.graphConforms')=0 ORDER BY g.game_pk'''):
+            witness=json.loads(text).get('retainedSourceEvidence',{})
+            if not witness.get('path') or not witness.get('sha256'):continue
+            source=Path(witness['path']).resolve()
+            owners=(state/'pipeline/quarantine/mlb-game'/str(pk),ROOT/'data/raw')
+            if source.is_file() and any(source.is_relative_to(owner.resolve()) for owner in owners):
+                selected[source]=(str(pk),witness['sha256'])
+    return selected
+
+
 def next_witness(state,limit=25):
     excluded=W.A.SCOPE.excluded_games(state)
     control=state/'pipeline/control/mlb-game/defensive-addition';path=control/'inventory.json'
@@ -96,7 +126,8 @@ def next_witness(state,limit=25):
         if cached.get('status')=='unresolved-source' and
         ('sourceIssues' not in cached or cached.get('identity',[None,None,None])[2]!=version)]
     fixture=ROOT/'data/raw/samples/2026-08-25/822693.json'
-    paths=[*sorted(retries),*sorted(diagnostics),fixture,*sorted((state/'pipeline/quarantine/mlb-game').glob('*/*/input.json')),
+    pending=pending_witnesses(state)
+    paths=[*sorted(retries),*pending,*sorted(diagnostics),fixture,*sorted((state/'pipeline/quarantine/mlb-game').glob('*/*/input.json')),
            *sorted((ROOT/'data/raw').rglob('*.json'))]
     inspected=0;seen=set()
     for source in paths:
@@ -123,7 +154,9 @@ def next_witness(state,limit=25):
         if pk in excluded or (isinstance(doc,dict) and W.A.SCOPE.exclusion_reason(doc)):continue
         identity[-1]=bool(pk.isdecimal() and (promoted/pk).is_dir())
         record=dict(identity=identity,sha256=hashlib.sha256(raw).hexdigest(),gamePk=pk,status='not-applicable')
-        if identity[-1]:
+        if source in pending and pending[source]!=(pk,record['sha256']):
+            record.update(status='retained-input-changed',error='Published defensive witness no longer matches retained input')
+        elif identity[-1]:
             checkpoint=control/(pk+'.json');previous=W.read(checkpoint) if checkpoint.is_file() else {}
             if previous.get('status') in SUCCESS and previous.get('implementationSha256')==version and previous.get('sourceSha256')==record['sha256']:record['status']='complete'
             elif previous.get('implementationSha256')==version and previous.get('sourceSha256')==record['sha256'] and previous.get('attempts',0)>=2:record['status']='retry-exhausted'

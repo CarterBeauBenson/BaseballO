@@ -110,6 +110,13 @@ required. A recorded regression reopens only the affected box/dependents.
   and rejects changed inputs/constraints or negative results. Four focused
   checks pass. The published snapshot has 85 incomplete batting admissions;
   close this dependency only after the complete reference census is published.
+- [ ] **December 6 defensive repair discovery:** prioritize retained inputs
+  named by failed defensive checks in the published regular-season SQL over
+  already-completed input scans. The existing D1 owner now finds 53 available
+  witnesses, including 823081 (30 selected acts absent in its recorded report).
+  It retains the source hash, unchanged four maps, bounded retries and exact
+  graph checks. Two focused discovery checks pass; additions and population
+  recovery still belong to NiFi and the next defensive publication.
 
 **Finish line:** all nineteen public cards have complete applicable selected-range
 populations, with every supported player score included and zero unresolved

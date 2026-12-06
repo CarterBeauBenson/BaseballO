@@ -120,6 +120,25 @@ entries lack usable retained inputs within RV1's no-acquisition scope. These
 repair counts do not establish complete review rates. NiFi is processing the
 next offensive publication independently.
 
+The later December 6 combined publication consumes the B1 reuse fix and reduces
+its incomplete batting admissions from 85 to 34. The offensive snapshot still
+predates those reader repairs, so its blank reference cards do not yet measure
+their effect. Its next measured player counts are Contribution 4, Reach 456,
+Hidden Help 489, Runner Out Rate/Loss 3 each, Opportunity Lost 9 and Empty Game
+Damage 11; Empty Games remains complete at 662. These small changes do not
+close the offensive regression.
+
+The current defensive snapshot has 436 nonconforming selected inventories and
+112 missing/stale checks. Existing reports identify absent mapped performances,
+not merely uncertainty about every physical defensive act. Game 823081's
+report identifies 30 missing selected acts. The existing D1 worker had not
+reached that retained input while cycling through earlier completed inputs.
+Discovery now gives published failing witnesses priority: 53 referenced retained
+responses are available. It verifies their source identities before selection,
+preserves ordinary scope exclusions and leaves completed witnesses behind on
+later ticks. Two focused discovery regressions pass. This is a queue correction
+within the accepted D1 repair scope, not a new source or a completed population.
+
 ## December 5: eleven populated leaderboards after removing minimums
 
 Decision `84f8e4f2` and implementation `d22217b4` remove participation minimums
