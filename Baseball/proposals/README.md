@@ -59,6 +59,17 @@ the original scoring history and connects the distinct corrected judgment to
 its predecessor decision using existing input/output relations, without placing
 the correction inside the original PA. It is under review, not implemented.
 
+[RV2: explicit ABS review evidence](mlb-abs-review-evidence/README.md) proposes
+a detachable MLB Savant evidence product and an exact post-promotion
+correspondence to existing review identities. Five retained reviews in game
+822773 have matching explicit ABS observations. The proposed scope starts
+with that fixture and then permits bounded incremental completion for already
+promoted 2026 regular-season games. It adds no ontology terms and preserves the
+existing MLB-game graphs. It is a draft, not an accepted source or identity
+policy. Traditional-review classification and Review Dependence's complete
+legal-decision denominator remain separate open work; see the
+[review delivery note](graph-native-metric-suite-batch-review/review-player-delivery-2026-12-06.md).
+
 The December 4 [H8R decision](../archive/design-records/mlb-game-h8-retrospective-history-inventory/README.md)
 is accepted and archived. It extends H8's retrospective inventory by four exact
 retained histories in games 823555 and 823897, using three unchanged maps for

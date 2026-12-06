@@ -1,0 +1,360 @@
+{
+  "status": "research-excerpt-not-admitted",
+  "checkedAt": "2026-12-06",
+  "sourceUrl": "https://baseballsavant.mlb.com/gf?game_pk=822773",
+  "rawSourceSha256": "62283c46075f16326a928c1036517970c7abcf3ce99b8bb2f036e5c53a564e80",
+  "rawSourceBytes": 2869955,
+  "gamePk": "822773",
+  "rootHasAbs": true,
+  "rawSourcePitchRows": 324,
+  "retainedMlbGameSourcePath": "Baseball/data/raw/samples/2026-08-25/822773.json",
+  "retainedMlbGameSourceSha256": "fa98482cc0ddb8760e77864cd7225ecac498ba8ee86b5a7bfcb8a1753483353d",
+  "retainedMlbGamePitchIds": 323,
+  "notes": [
+    "Research fetch only; no source module, mapped graph, admitted population, or approval is claimed.",
+    "Only selected source fields are excerpted. The original complete source response remains unchanged in a temporary research file.",
+    "The older retained full MLB-game source has 323 pitch IDs while this response has 324. All five selected ABS identities and final calls agree; no assertion of whole-game source equivalence is made.",
+    "is_abs_challenge=false or absent is not a traditional-mechanism assertion. Root hasAbs does not prove per-pitch technical availability."
+  ],
+  "observations": [
+    {
+      "pointer": "/team_home/42",
+      "selectedSourceFields": {
+        "game_pk": "822773",
+        "play_id": "bd0c549f-a5ca-3da7-a2e5-cd181bd3e484",
+        "batter": 695600,
+        "pitcher": 453286,
+        "catcher": 678218,
+        "ab_number": 16,
+        "pitch_number": 6,
+        "team_batting_id": 118,
+        "team_fielding_id": 141,
+        "description": "Called Strike",
+        "is_abs_challenge": true,
+        "abs_challenge": {
+          "is_batter": false,
+          "is_in_progress": false,
+          "is_overturned": true,
+          "challenge_team_id": 141,
+          "challenging_player_id": 678218,
+          "challenging_player_type": "catcher"
+        }
+      },
+      "retainedMlbGameCorrespondence": {
+        "atBatIndex": 15,
+        "eventIndex": 5,
+        "batter": 695600,
+        "call": "Called Strike",
+        "reviewDetailsPointer": "/liveData/plays/allPlays/15/reviewDetails",
+        "reviewDetails": {
+          "isOverturned": true,
+          "inProgress": false,
+          "reviewType": "MJ",
+          "challengeTeamId": 141,
+          "player": {
+            "id": 678218,
+            "fullName": "Brandon Valenzuela",
+            "link": "/api/v1/people/678218"
+          }
+        }
+      },
+      "existingCanonicalGraph": {
+        "identities": {
+          "review": "https://baseballontology.org/data/game/822773/review/15/act",
+          "originalJudgment": "https://baseballontology.org/data/game/822773/review/15/judgment/on-field",
+          "inputDecision": "https://baseballontology.org/data/game/822773/review/15/decision/on-field",
+          "operativeDecision": "https://baseballontology.org/data/game/822773/review/15/decision/replay",
+          "disposition": "https://baseballontology.org/data/game/822773/review/15/result",
+          "record": "https://baseballontology.org/data/game/822773/event-record/review/15",
+          "pitch": "https://baseballontology.org/data/game/822773/pitch/bd0c549f-a5ca-3da7-a2e5-cd181bd3e484"
+        },
+        "completedDispositionClass": "https://baseballontology.org/OverturningBaseballReplayReviewDispositionICE",
+        "checkedTriples": [
+          "<https://baseballontology.org/data/game/822773/review/15/act> <https://www.commoncoreontologies.org/ont00001921> <https://baseballontology.org/data/game/822773/review/15/decision/on-field> .",
+          "<https://baseballontology.org/data/game/822773/review/15/act> <https://www.commoncoreontologies.org/ont00001986> <https://baseballontology.org/data/game/822773/review/15/decision/replay> .",
+          "<https://baseballontology.org/data/game/822773/review/15/judgment/on-field> <https://www.commoncoreontologies.org/ont00001986> <https://baseballontology.org/data/game/822773/review/15/decision/on-field> .",
+          "<https://baseballontology.org/data/game/822773/review/15/result> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://baseballontology.org/OverturningBaseballReplayReviewDispositionICE> .",
+          "<https://baseballontology.org/data/game/822773/review/15/decision/replay> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://baseballontology.org/StrikeDecisionICE> .",
+          "<https://baseballontology.org/data/game/822773/event-record/review/15> <https://www.commoncoreontologies.org/ont00001808> <https://baseballontology.org/data/game/822773/pitch/bd0c549f-a5ca-3da7-a2e5-cd181bd3e484> .",
+          "<https://baseballontology.org/data/game/822773/event-record/review/15> <https://www.commoncoreontologies.org/ont00001808> <https://baseballontology.org/data/game/822773/review/15/act> .",
+          "<https://baseballontology.org/data/game/822773/event-record/review/15> <https://www.commoncoreontologies.org/ont00001808> <https://baseballontology.org/data/game/822773/review/15/decision/on-field> .",
+          "<https://baseballontology.org/data/game/822773/event-record/review/15> <https://www.commoncoreontologies.org/ont00001808> <https://baseballontology.org/data/game/822773/review/15/decision/replay> .",
+          "<https://baseballontology.org/data/game/822773/event-record/review/15> <https://www.commoncoreontologies.org/ont00001808> <https://baseballontology.org/data/game/822773/review/15/result> ."
+        ]
+      }
+    },
+    {
+      "pointer": "/team_home/59",
+      "selectedSourceFields": {
+        "game_pk": "822773",
+        "play_id": "0bae90df-7f2a-3a8d-b5a4-f7c8d22c206e",
+        "batter": 686555,
+        "pitcher": 453286,
+        "catcher": 678218,
+        "ab_number": 29,
+        "pitch_number": 4,
+        "team_batting_id": 118,
+        "team_fielding_id": 141,
+        "description": "Ball",
+        "is_abs_challenge": true,
+        "abs_challenge": {
+          "is_batter": false,
+          "is_in_progress": false,
+          "is_overturned": false,
+          "challenge_team_id": 141,
+          "challenging_player_id": 678218,
+          "challenging_player_type": "catcher"
+        }
+      },
+      "retainedMlbGameCorrespondence": {
+        "atBatIndex": 28,
+        "eventIndex": 3,
+        "batter": 686555,
+        "call": "Ball",
+        "reviewDetailsPointer": "/liveData/plays/allPlays/28/playEvents/3/reviewDetails",
+        "reviewDetails": {
+          "isOverturned": false,
+          "inProgress": false,
+          "reviewType": "MJ",
+          "challengeTeamId": 141,
+          "player": {
+            "id": 678218,
+            "fullName": "Brandon Valenzuela",
+            "link": "/api/v1/people/678218"
+          }
+        }
+      },
+      "existingCanonicalGraph": {
+        "identities": {
+          "review": "https://baseballontology.org/data/game/822773/judgment/ball/0bae90df-7f2a-3a8d-b5a4-f7c8d22c206e",
+          "originalJudgment": "https://baseballontology.org/data/game/822773/review/pitch/0bae90df-7f2a-3a8d-b5a4-f7c8d22c206e/judgment/on-field",
+          "inputDecision": "https://baseballontology.org/data/game/822773/review/pitch/0bae90df-7f2a-3a8d-b5a4-f7c8d22c206e/decision/on-field",
+          "operativeDecision": "https://baseballontology.org/data/game/822773/decision/ball/0bae90df-7f2a-3a8d-b5a4-f7c8d22c206e",
+          "disposition": "https://baseballontology.org/data/game/822773/review/pitch/0bae90df-7f2a-3a8d-b5a4-f7c8d22c206e/result",
+          "record": "https://baseballontology.org/data/game/822773/event-record/review/pitch/0bae90df-7f2a-3a8d-b5a4-f7c8d22c206e",
+          "pitch": "https://baseballontology.org/data/game/822773/pitch/0bae90df-7f2a-3a8d-b5a4-f7c8d22c206e"
+        },
+        "completedDispositionClass": "https://baseballontology.org/AffirmingBaseballReplayReviewDispositionICE",
+        "checkedTriples": [
+          "<https://baseballontology.org/data/game/822773/judgment/ball/0bae90df-7f2a-3a8d-b5a4-f7c8d22c206e> <https://www.commoncoreontologies.org/ont00001921> <https://baseballontology.org/data/game/822773/review/pitch/0bae90df-7f2a-3a8d-b5a4-f7c8d22c206e/decision/on-field> .",
+          "<https://baseballontology.org/data/game/822773/judgment/ball/0bae90df-7f2a-3a8d-b5a4-f7c8d22c206e> <https://www.commoncoreontologies.org/ont00001986> <https://baseballontology.org/data/game/822773/decision/ball/0bae90df-7f2a-3a8d-b5a4-f7c8d22c206e> .",
+          "<https://baseballontology.org/data/game/822773/review/pitch/0bae90df-7f2a-3a8d-b5a4-f7c8d22c206e/judgment/on-field> <https://www.commoncoreontologies.org/ont00001986> <https://baseballontology.org/data/game/822773/review/pitch/0bae90df-7f2a-3a8d-b5a4-f7c8d22c206e/decision/on-field> .",
+          "<https://baseballontology.org/data/game/822773/review/pitch/0bae90df-7f2a-3a8d-b5a4-f7c8d22c206e/result> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://baseballontology.org/AffirmingBaseballReplayReviewDispositionICE> .",
+          "<https://baseballontology.org/data/game/822773/decision/ball/0bae90df-7f2a-3a8d-b5a4-f7c8d22c206e> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://baseballontology.org/BallDecisionICE> .",
+          "<https://baseballontology.org/data/game/822773/event-record/review/pitch/0bae90df-7f2a-3a8d-b5a4-f7c8d22c206e> <https://www.commoncoreontologies.org/ont00001808> <https://baseballontology.org/data/game/822773/pitch/0bae90df-7f2a-3a8d-b5a4-f7c8d22c206e> .",
+          "<https://baseballontology.org/data/game/822773/event-record/review/pitch/0bae90df-7f2a-3a8d-b5a4-f7c8d22c206e> <https://www.commoncoreontologies.org/ont00001808> <https://baseballontology.org/data/game/822773/judgment/ball/0bae90df-7f2a-3a8d-b5a4-f7c8d22c206e> .",
+          "<https://baseballontology.org/data/game/822773/event-record/review/pitch/0bae90df-7f2a-3a8d-b5a4-f7c8d22c206e> <https://www.commoncoreontologies.org/ont00001808> <https://baseballontology.org/data/game/822773/review/pitch/0bae90df-7f2a-3a8d-b5a4-f7c8d22c206e/decision/on-field> .",
+          "<https://baseballontology.org/data/game/822773/event-record/review/pitch/0bae90df-7f2a-3a8d-b5a4-f7c8d22c206e> <https://www.commoncoreontologies.org/ont00001808> <https://baseballontology.org/data/game/822773/decision/ball/0bae90df-7f2a-3a8d-b5a4-f7c8d22c206e> .",
+          "<https://baseballontology.org/data/game/822773/event-record/review/pitch/0bae90df-7f2a-3a8d-b5a4-f7c8d22c206e> <https://www.commoncoreontologies.org/ont00001808> <https://baseballontology.org/data/game/822773/review/pitch/0bae90df-7f2a-3a8d-b5a4-f7c8d22c206e/result> ."
+        ]
+      }
+    },
+    {
+      "pointer": "/team_away/72",
+      "selectedSourceFields": {
+        "game_pk": "822773",
+        "play_id": "97ecd7ea-ec47-31af-a5fd-fcb3c0d8ac9d",
+        "batter": 664702,
+        "pitcher": 607625,
+        "catcher": 695600,
+        "ab_number": 41,
+        "pitch_number": 1,
+        "team_batting_id": 141,
+        "team_fielding_id": 118,
+        "description": "Ball",
+        "is_abs_challenge": true,
+        "abs_challenge": {
+          "is_batter": true,
+          "is_in_progress": false,
+          "is_overturned": true,
+          "challenge_team_id": 141,
+          "challenging_player_id": 664702,
+          "challenging_player_type": "batter"
+        }
+      },
+      "retainedMlbGameCorrespondence": {
+        "atBatIndex": 40,
+        "eventIndex": 0,
+        "batter": 664702,
+        "call": "Ball",
+        "reviewDetailsPointer": "/liveData/plays/allPlays/40/playEvents/0/reviewDetails",
+        "reviewDetails": {
+          "isOverturned": true,
+          "inProgress": false,
+          "reviewType": "MJ",
+          "challengeTeamId": 141,
+          "player": {
+            "id": 664702,
+            "fullName": "Myles Straw",
+            "link": "/api/v1/people/664702"
+          }
+        }
+      },
+      "existingCanonicalGraph": {
+        "identities": {
+          "review": "https://baseballontology.org/data/game/822773/judgment/ball/97ecd7ea-ec47-31af-a5fd-fcb3c0d8ac9d",
+          "originalJudgment": "https://baseballontology.org/data/game/822773/review/pitch/97ecd7ea-ec47-31af-a5fd-fcb3c0d8ac9d/judgment/on-field",
+          "inputDecision": "https://baseballontology.org/data/game/822773/review/pitch/97ecd7ea-ec47-31af-a5fd-fcb3c0d8ac9d/decision/on-field",
+          "operativeDecision": "https://baseballontology.org/data/game/822773/decision/ball/97ecd7ea-ec47-31af-a5fd-fcb3c0d8ac9d",
+          "disposition": "https://baseballontology.org/data/game/822773/review/pitch/97ecd7ea-ec47-31af-a5fd-fcb3c0d8ac9d/result",
+          "record": "https://baseballontology.org/data/game/822773/event-record/review/pitch/97ecd7ea-ec47-31af-a5fd-fcb3c0d8ac9d",
+          "pitch": "https://baseballontology.org/data/game/822773/pitch/97ecd7ea-ec47-31af-a5fd-fcb3c0d8ac9d"
+        },
+        "completedDispositionClass": "https://baseballontology.org/OverturningBaseballReplayReviewDispositionICE",
+        "checkedTriples": [
+          "<https://baseballontology.org/data/game/822773/judgment/ball/97ecd7ea-ec47-31af-a5fd-fcb3c0d8ac9d> <https://www.commoncoreontologies.org/ont00001921> <https://baseballontology.org/data/game/822773/review/pitch/97ecd7ea-ec47-31af-a5fd-fcb3c0d8ac9d/decision/on-field> .",
+          "<https://baseballontology.org/data/game/822773/judgment/ball/97ecd7ea-ec47-31af-a5fd-fcb3c0d8ac9d> <https://www.commoncoreontologies.org/ont00001986> <https://baseballontology.org/data/game/822773/decision/ball/97ecd7ea-ec47-31af-a5fd-fcb3c0d8ac9d> .",
+          "<https://baseballontology.org/data/game/822773/review/pitch/97ecd7ea-ec47-31af-a5fd-fcb3c0d8ac9d/judgment/on-field> <https://www.commoncoreontologies.org/ont00001986> <https://baseballontology.org/data/game/822773/review/pitch/97ecd7ea-ec47-31af-a5fd-fcb3c0d8ac9d/decision/on-field> .",
+          "<https://baseballontology.org/data/game/822773/review/pitch/97ecd7ea-ec47-31af-a5fd-fcb3c0d8ac9d/result> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://baseballontology.org/OverturningBaseballReplayReviewDispositionICE> .",
+          "<https://baseballontology.org/data/game/822773/decision/ball/97ecd7ea-ec47-31af-a5fd-fcb3c0d8ac9d> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://baseballontology.org/BallDecisionICE> .",
+          "<https://baseballontology.org/data/game/822773/event-record/review/pitch/97ecd7ea-ec47-31af-a5fd-fcb3c0d8ac9d> <https://www.commoncoreontologies.org/ont00001808> <https://baseballontology.org/data/game/822773/pitch/97ecd7ea-ec47-31af-a5fd-fcb3c0d8ac9d> .",
+          "<https://baseballontology.org/data/game/822773/event-record/review/pitch/97ecd7ea-ec47-31af-a5fd-fcb3c0d8ac9d> <https://www.commoncoreontologies.org/ont00001808> <https://baseballontology.org/data/game/822773/judgment/ball/97ecd7ea-ec47-31af-a5fd-fcb3c0d8ac9d> .",
+          "<https://baseballontology.org/data/game/822773/event-record/review/pitch/97ecd7ea-ec47-31af-a5fd-fcb3c0d8ac9d> <https://www.commoncoreontologies.org/ont00001808> <https://baseballontology.org/data/game/822773/review/pitch/97ecd7ea-ec47-31af-a5fd-fcb3c0d8ac9d/decision/on-field> .",
+          "<https://baseballontology.org/data/game/822773/event-record/review/pitch/97ecd7ea-ec47-31af-a5fd-fcb3c0d8ac9d> <https://www.commoncoreontologies.org/ont00001808> <https://baseballontology.org/data/game/822773/decision/ball/97ecd7ea-ec47-31af-a5fd-fcb3c0d8ac9d> .",
+          "<https://baseballontology.org/data/game/822773/event-record/review/pitch/97ecd7ea-ec47-31af-a5fd-fcb3c0d8ac9d> <https://www.commoncoreontologies.org/ont00001808> <https://baseballontology.org/data/game/822773/review/pitch/97ecd7ea-ec47-31af-a5fd-fcb3c0d8ac9d/result> ."
+        ]
+      }
+    },
+    {
+      "pointer": "/team_away/109",
+      "selectedSourceFields": {
+        "game_pk": "822773",
+        "play_id": "13fb4d56-0b55-3ae6-b48f-e166d4c24d71",
+        "batter": 672386,
+        "pitcher": 671162,
+        "catcher": 695600,
+        "ab_number": 62,
+        "pitch_number": 3,
+        "team_batting_id": 141,
+        "team_fielding_id": 118,
+        "description": "Ball",
+        "is_abs_challenge": true,
+        "abs_challenge": {
+          "is_batter": false,
+          "is_in_progress": false,
+          "is_overturned": false,
+          "challenge_team_id": 118,
+          "challenging_player_id": 695600,
+          "challenging_player_type": "catcher"
+        }
+      },
+      "retainedMlbGameCorrespondence": {
+        "atBatIndex": 61,
+        "eventIndex": 4,
+        "batter": 672386,
+        "call": "Ball",
+        "reviewDetailsPointer": "/liveData/plays/allPlays/61/playEvents/4/reviewDetails",
+        "reviewDetails": {
+          "isOverturned": false,
+          "inProgress": false,
+          "reviewType": "MJ",
+          "challengeTeamId": 118,
+          "player": {
+            "id": 695600,
+            "fullName": "Carter Jensen",
+            "link": "/api/v1/people/695600"
+          }
+        }
+      },
+      "existingCanonicalGraph": {
+        "identities": {
+          "review": "https://baseballontology.org/data/game/822773/judgment/ball/13fb4d56-0b55-3ae6-b48f-e166d4c24d71",
+          "originalJudgment": "https://baseballontology.org/data/game/822773/review/pitch/13fb4d56-0b55-3ae6-b48f-e166d4c24d71/judgment/on-field",
+          "inputDecision": "https://baseballontology.org/data/game/822773/review/pitch/13fb4d56-0b55-3ae6-b48f-e166d4c24d71/decision/on-field",
+          "operativeDecision": "https://baseballontology.org/data/game/822773/decision/ball/13fb4d56-0b55-3ae6-b48f-e166d4c24d71",
+          "disposition": "https://baseballontology.org/data/game/822773/review/pitch/13fb4d56-0b55-3ae6-b48f-e166d4c24d71/result",
+          "record": "https://baseballontology.org/data/game/822773/event-record/review/pitch/13fb4d56-0b55-3ae6-b48f-e166d4c24d71",
+          "pitch": "https://baseballontology.org/data/game/822773/pitch/13fb4d56-0b55-3ae6-b48f-e166d4c24d71"
+        },
+        "completedDispositionClass": "https://baseballontology.org/AffirmingBaseballReplayReviewDispositionICE",
+        "checkedTriples": [
+          "<https://baseballontology.org/data/game/822773/judgment/ball/13fb4d56-0b55-3ae6-b48f-e166d4c24d71> <https://www.commoncoreontologies.org/ont00001921> <https://baseballontology.org/data/game/822773/review/pitch/13fb4d56-0b55-3ae6-b48f-e166d4c24d71/decision/on-field> .",
+          "<https://baseballontology.org/data/game/822773/judgment/ball/13fb4d56-0b55-3ae6-b48f-e166d4c24d71> <https://www.commoncoreontologies.org/ont00001986> <https://baseballontology.org/data/game/822773/decision/ball/13fb4d56-0b55-3ae6-b48f-e166d4c24d71> .",
+          "<https://baseballontology.org/data/game/822773/review/pitch/13fb4d56-0b55-3ae6-b48f-e166d4c24d71/judgment/on-field> <https://www.commoncoreontologies.org/ont00001986> <https://baseballontology.org/data/game/822773/review/pitch/13fb4d56-0b55-3ae6-b48f-e166d4c24d71/decision/on-field> .",
+          "<https://baseballontology.org/data/game/822773/review/pitch/13fb4d56-0b55-3ae6-b48f-e166d4c24d71/result> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://baseballontology.org/AffirmingBaseballReplayReviewDispositionICE> .",
+          "<https://baseballontology.org/data/game/822773/decision/ball/13fb4d56-0b55-3ae6-b48f-e166d4c24d71> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://baseballontology.org/BallDecisionICE> .",
+          "<https://baseballontology.org/data/game/822773/event-record/review/pitch/13fb4d56-0b55-3ae6-b48f-e166d4c24d71> <https://www.commoncoreontologies.org/ont00001808> <https://baseballontology.org/data/game/822773/pitch/13fb4d56-0b55-3ae6-b48f-e166d4c24d71> .",
+          "<https://baseballontology.org/data/game/822773/event-record/review/pitch/13fb4d56-0b55-3ae6-b48f-e166d4c24d71> <https://www.commoncoreontologies.org/ont00001808> <https://baseballontology.org/data/game/822773/judgment/ball/13fb4d56-0b55-3ae6-b48f-e166d4c24d71> .",
+          "<https://baseballontology.org/data/game/822773/event-record/review/pitch/13fb4d56-0b55-3ae6-b48f-e166d4c24d71> <https://www.commoncoreontologies.org/ont00001808> <https://baseballontology.org/data/game/822773/review/pitch/13fb4d56-0b55-3ae6-b48f-e166d4c24d71/decision/on-field> .",
+          "<https://baseballontology.org/data/game/822773/event-record/review/pitch/13fb4d56-0b55-3ae6-b48f-e166d4c24d71> <https://www.commoncoreontologies.org/ont00001808> <https://baseballontology.org/data/game/822773/decision/ball/13fb4d56-0b55-3ae6-b48f-e166d4c24d71> .",
+          "<https://baseballontology.org/data/game/822773/event-record/review/pitch/13fb4d56-0b55-3ae6-b48f-e166d4c24d71> <https://www.commoncoreontologies.org/ont00001808> <https://baseballontology.org/data/game/822773/review/pitch/13fb4d56-0b55-3ae6-b48f-e166d4c24d71/result> ."
+        ]
+      }
+    },
+    {
+      "pointer": "/team_away/129",
+      "selectedSourceFields": {
+        "game_pk": "822773",
+        "play_id": "89aa22eb-c486-3ed7-b43c-2dd82469d059",
+        "batter": 660821,
+        "pitcher": 663878,
+        "catcher": 695600,
+        "ab_number": 72,
+        "pitch_number": 1,
+        "team_batting_id": 141,
+        "team_fielding_id": 118,
+        "description": "Ball",
+        "is_abs_challenge": true,
+        "abs_challenge": {
+          "is_batter": true,
+          "is_in_progress": false,
+          "is_overturned": true,
+          "challenge_team_id": 141,
+          "challenging_player_id": 660821,
+          "challenging_player_type": "batter"
+        }
+      },
+      "retainedMlbGameCorrespondence": {
+        "atBatIndex": 71,
+        "eventIndex": 0,
+        "batter": 660821,
+        "call": "Ball",
+        "reviewDetailsPointer": "/liveData/plays/allPlays/71/playEvents/0/reviewDetails",
+        "reviewDetails": {
+          "isOverturned": true,
+          "inProgress": false,
+          "reviewType": "MJ",
+          "challengeTeamId": 141,
+          "player": {
+            "id": 660821,
+            "fullName": "Jesús Sánchez",
+            "link": "/api/v1/people/660821"
+          }
+        }
+      },
+      "existingCanonicalGraph": {
+        "identities": {
+          "review": "https://baseballontology.org/data/game/822773/judgment/ball/89aa22eb-c486-3ed7-b43c-2dd82469d059",
+          "originalJudgment": "https://baseballontology.org/data/game/822773/review/pitch/89aa22eb-c486-3ed7-b43c-2dd82469d059/judgment/on-field",
+          "inputDecision": "https://baseballontology.org/data/game/822773/review/pitch/89aa22eb-c486-3ed7-b43c-2dd82469d059/decision/on-field",
+          "operativeDecision": "https://baseballontology.org/data/game/822773/decision/ball/89aa22eb-c486-3ed7-b43c-2dd82469d059",
+          "disposition": "https://baseballontology.org/data/game/822773/review/pitch/89aa22eb-c486-3ed7-b43c-2dd82469d059/result",
+          "record": "https://baseballontology.org/data/game/822773/event-record/review/pitch/89aa22eb-c486-3ed7-b43c-2dd82469d059",
+          "pitch": "https://baseballontology.org/data/game/822773/pitch/89aa22eb-c486-3ed7-b43c-2dd82469d059"
+        },
+        "completedDispositionClass": "https://baseballontology.org/OverturningBaseballReplayReviewDispositionICE",
+        "checkedTriples": [
+          "<https://baseballontology.org/data/game/822773/judgment/ball/89aa22eb-c486-3ed7-b43c-2dd82469d059> <https://www.commoncoreontologies.org/ont00001921> <https://baseballontology.org/data/game/822773/review/pitch/89aa22eb-c486-3ed7-b43c-2dd82469d059/decision/on-field> .",
+          "<https://baseballontology.org/data/game/822773/judgment/ball/89aa22eb-c486-3ed7-b43c-2dd82469d059> <https://www.commoncoreontologies.org/ont00001986> <https://baseballontology.org/data/game/822773/decision/ball/89aa22eb-c486-3ed7-b43c-2dd82469d059> .",
+          "<https://baseballontology.org/data/game/822773/review/pitch/89aa22eb-c486-3ed7-b43c-2dd82469d059/judgment/on-field> <https://www.commoncoreontologies.org/ont00001986> <https://baseballontology.org/data/game/822773/review/pitch/89aa22eb-c486-3ed7-b43c-2dd82469d059/decision/on-field> .",
+          "<https://baseballontology.org/data/game/822773/review/pitch/89aa22eb-c486-3ed7-b43c-2dd82469d059/result> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://baseballontology.org/OverturningBaseballReplayReviewDispositionICE> .",
+          "<https://baseballontology.org/data/game/822773/decision/ball/89aa22eb-c486-3ed7-b43c-2dd82469d059> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://baseballontology.org/BallDecisionICE> .",
+          "<https://baseballontology.org/data/game/822773/event-record/review/pitch/89aa22eb-c486-3ed7-b43c-2dd82469d059> <https://www.commoncoreontologies.org/ont00001808> <https://baseballontology.org/data/game/822773/pitch/89aa22eb-c486-3ed7-b43c-2dd82469d059> .",
+          "<https://baseballontology.org/data/game/822773/event-record/review/pitch/89aa22eb-c486-3ed7-b43c-2dd82469d059> <https://www.commoncoreontologies.org/ont00001808> <https://baseballontology.org/data/game/822773/judgment/ball/89aa22eb-c486-3ed7-b43c-2dd82469d059> .",
+          "<https://baseballontology.org/data/game/822773/event-record/review/pitch/89aa22eb-c486-3ed7-b43c-2dd82469d059> <https://www.commoncoreontologies.org/ont00001808> <https://baseballontology.org/data/game/822773/review/pitch/89aa22eb-c486-3ed7-b43c-2dd82469d059/decision/on-field> .",
+          "<https://baseballontology.org/data/game/822773/event-record/review/pitch/89aa22eb-c486-3ed7-b43c-2dd82469d059> <https://www.commoncoreontologies.org/ont00001808> <https://baseballontology.org/data/game/822773/decision/ball/89aa22eb-c486-3ed7-b43c-2dd82469d059> .",
+          "<https://baseballontology.org/data/game/822773/event-record/review/pitch/89aa22eb-c486-3ed7-b43c-2dd82469d059> <https://www.commoncoreontologies.org/ont00001808> <https://baseballontology.org/data/game/822773/review/pitch/89aa22eb-c486-3ed7-b43c-2dd82469d059/result> ."
+        ]
+      }
+    }
+  ],
+  "retainedAuthoritativeGraph": {
+    "manifestPath": "pipeline/manifests/game-822773-rml.json",
+    "manifestSha256": "6c46e513b8757dfa130818bdfafcd8abe634b0ff4889c6241e39354760212ef7",
+    "outputPath": "pipeline/evidence/mlb-game/822773/2a390d093f6840dea38dffe4dc9089b5/authoritative-with-addition.nt",
+    "outputSha256": "6918ec8deca858717fc3220ccdce045ee219f4264147bb071bef36f9b85e4441",
+    "completedAtUtc": "2026-12-05T23:58:44.407755Z",
+    "graphIri": "https://w3id.org/baseball/graph/game/822773",
+    "note": "Read-only check of retained current promoted artifact. No graph or source transformation was executed."
+  }
+}
