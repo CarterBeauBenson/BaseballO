@@ -83,6 +83,18 @@ PAQ with tie-breakers remain unavailable. Four lack complete season references;
 the review cards still lack their complete player/mechanism populations and
 prepared integration.
 
+The admission owner had a reproduced scheduling defect: player participation
+could finish before B2 supplied its retained boundary census, and an ordinary
+late-ready census did not trigger the missing per-PA child check. Games 822678
+and 822680 previously retained 71 admitted PA checks each, but their newer
+parents had no child. The owner now dispatches the existing PA check when that
+exact input becomes available and prioritizes these handoffs in its existing
+queue. Existing child checks keep their original retry rules. No semantic
+producer fingerprint, SHACL, RML or RDF changes are involved. The published
+snapshot contains 412 potential handoffs (60 with the current parent producer);
+these are candidates for checking, not 412 promised admissions. Three focused
+owner/queue checks passed. Restoration remains pending NiFi and SQL publication.
+
 RV1's existing NiFi worker has completed 156 game receipts with no failed
 receipts: 9,570 additions and 638 authorized agency removals. Another 58 inventory
 entries lack usable retained inputs within RV1's no-acquisition scope. These

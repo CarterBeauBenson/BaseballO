@@ -646,6 +646,18 @@ def corrected_player_source(api,state,promotion,individual):
         battingRepairProofSha256=proof['proofSha256'])
 
 
+def needs_pa_boundary_refresh(api,state,promotion,proof):
+    """Finish a missing child once its exact B2 census reaches this owner.
+
+    Player checks may finish before B2. A later ordinary boundary census must
+    reach the existing PA check just like a placement census; this changes no
+    proof producer or source/SHACL decision. Existing children keep their
+    owner's source-change and placement-specific retry rules.
+    """
+    if not proof:return PLAYER_PARTICIPATION.PA.retained_source(api,state,promotion) is not None
+    return PLAYER_PARTICIPATION.PA.needs_source_refresh(api,state,promotion,proof)
+
+
 def refresh_game(state,promotion,java,classpath,endpoint='http://127.0.0.1:3031/baseball-dev/query'):
     marker=checked_marker(promotion)
     adapters={family:module(HERE/(family+'-admission.py'),'refresh_'+family.replace('-','_')) for family in FIELDS}
@@ -681,7 +693,7 @@ def refresh_game(state,promotion,java,classpath,endpoint='http://127.0.0.1:3031/
                  and individual.get('participationReuse',{}).get('implementationSha256')!=PLAYER_PARTICIPATION.fingerprint())
                  or individual.get('paBoundaryRefreshPending')
                  or PLAYER_PARTICIPATION.PA.needs_overlap_refresh((individual or {}).get('paBoundaries'))
-                 or PLAYER_PARTICIPATION.PA.needs_source_refresh(api,state,promotion,(individual or {}).get('paBoundaries'))
+                 or needs_pa_boundary_refresh(api,state,promotion,(individual or {}).get('paBoundaries'))
                  or PLAYER_PARTICIPATION.needs_compound_refresh(individual)
                  or corrected is not None)):
         retained=corrected or PLAYER_PARTICIPATION.retained_source(api,state,promotion)
@@ -796,6 +808,13 @@ def dashboard_game_priorities(state):
         for pk, in connection.execute('''SELECT g.game_pk FROM game_dimension g
                 JOIN metric_suite_runner_resolution_admission r USING(graph_iri)
                 WHERE g.game_set='regular_season' AND json_extract(r.proof_json,'$.status')!='admitted' '''):
+            if pk in priority:priority[pk]=min(priority[pk],2)
+        for pk, in connection.execute('''SELECT g.game_pk FROM game_dimension g
+                JOIN dashboard_player_admission p USING(graph_iri)
+                JOIN metric_suite_boundary_admission b USING(graph_iri)
+                WHERE g.game_set='regular_season' AND json_extract(p.proof_json,'$.paBoundaries') IS NULL
+                AND json_extract(b.proof_json,'$.status')!='admitted'
+                AND json_extract(b.proof_json,'$.sourceCensusSha256') IS NOT NULL '''):
             if pk in priority:priority[pk]=min(priority[pk],2)
         for pk, in connection.execute("SELECT game_pk FROM game_dimension g LEFT JOIN dashboard_player_game p USING(graph_iri) "
                 "WHERE game_set='regular_season' GROUP BY g.graph_iri HAVING MAX(COALESCE(p.roster_complete,0))=0"):

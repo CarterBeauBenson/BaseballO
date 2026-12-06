@@ -28,6 +28,56 @@ def current_implementation(family, entry):
 
 
 class AdmissionEvidence(unittest.TestCase):
+    def test_late_boundary_census_finishes_missing_child_without_retrying_checked_input(self):
+        owner=E.PLAYER_PARTICIPATION.PA
+        promotion=dict(gamePk='822678',promotionManifestSha256='exact-promotion')
+        source=dict(status='withheld',issues=[dict(code='UNSUPPORTED_PA_START_BOUNDARY')])
+        selected=(source,dict(kind='checked-boundary-census',sha256='exact-source'))
+        child=dict(implementationSha256=owner.fingerprint(),
+            plateAppearances=[dict(status='withheld')],retainedSourceEvidence=dict(sha256='exact-source'))
+        original=copy.deepcopy(child)
+        with patch.object(owner,'retained_source',return_value=selected), \
+             patch.object(owner.B,'metric_placement_boundaries',return_value={}):
+            self.assertTrue(E.needs_pa_boundary_refresh(E,'state',promotion,None))
+            self.assertFalse(E.needs_pa_boundary_refresh(E,'state',promotion,child))
+            self.assertFalse(E.needs_pa_boundary_refresh(E,'state',promotion,
+                dict(child,plateAppearances=[dict(status='admitted')])))
+            self.assertTrue(E.needs_pa_boundary_refresh(E,'state',promotion,
+                dict(child,retainedSourceEvidence=dict(sha256='earlier-source'))))
+        with patch.object(owner,'retained_source',return_value=None):
+            self.assertFalse(E.needs_pa_boundary_refresh(E,'state',promotion,None))
+            self.assertFalse(E.needs_pa_boundary_refresh(E,'state',promotion,child))
+        self.assertEqual(child,original)
+
+    def test_refresh_owner_dispatches_current_player_with_late_ordinary_boundary_census(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            promotion=dict(gamePk='822678',promotionManifestSha256='exact-promotion')
+            player=dict(implementationSha256='current-player',paBoundaries=None,
+                        rosterComplete=True,players=[dict(status='admitted')])
+            adapter=SimpleNamespace(fingerprint=lambda:'current-adapter')
+            def module(path,name):
+                return (SimpleNamespace(available_memory=lambda:2*1024**3)
+                    if Path(path).name=='process_state.py' else adapter)
+            def load(selected,state,promotion,family):
+                return dict(status='admitted' if family=='batting' else 'withheld')
+            with patch.object(E,'module',side_effect=module), \
+                 patch.object(E,'checked_marker',return_value={}), \
+                 patch.object(E,'diagnostic',return_value=dict(evidenceState='current')), \
+                 patch.object(E,'load',side_effect=load), \
+                 patch.object(E.PLAYER_PARTICIPATION,'fingerprint',return_value='current-player'), \
+                 patch.object(E.PLAYER_PARTICIPATION,'load',return_value=player), \
+                 patch.object(E,'prior_versions',return_value=[]), \
+                 patch.object(E.PLAYER_PARTICIPATION.PA,'retained_source',return_value=(
+                     dict(status='withheld'),dict(kind='checked-boundary-census',sha256='ready-source'))), \
+                 patch.object(E.PLAYER_PARTICIPATION,'retained_source',return_value=(
+                     dict(roster=[]),dict(kind='retained-b1-census',sha256='batting-source'))), \
+                 patch.object(E.PLAYER_PARTICIPATION,'prove',return_value=player) as prove:
+                result=E.refresh_game(temporary,promotion,None,None)
+            self.assertEqual(result['status'],'partial-refreshed')
+            self.assertEqual(result['refreshed'],['player-participation'])
+            self.assertFalse(result['rdfChanged'])
+            prove.assert_called_once()
+
     def test_unrelated_batting_census_edits_preserve_exact_runner_proof_chain(self):
         bridge=E.read(E.COMPATIBILITY_PATH)['offensiveHistoryCompletion']['families']
         producers={'runner-resolution':'242481762b475aa93ea653c73b01d4785cb620202aa55c98209289e537538666',
@@ -860,6 +910,7 @@ class AdmissionEvidence(unittest.TestCase):
                 db.executescript('''CREATE TABLE game_dimension(graph_iri TEXT,game_pk TEXT,game_set TEXT,season INTEGER);
                     CREATE TABLE metric_suite_admission(graph_iri TEXT,proof_json TEXT);
                     CREATE TABLE metric_suite_runner_resolution_admission(graph_iri TEXT,proof_json TEXT);
+                    CREATE TABLE metric_suite_boundary_admission(graph_iri TEXT,proof_json TEXT);
                     CREATE TABLE dashboard_player_admission(graph_iri TEXT,proof_json TEXT);
                     CREATE TABLE dashboard_player_game(graph_iri TEXT,roster_complete INTEGER);''')
                 for pk,season in [('100',2025),('101',2026),('102',2026),('103',2026),('104',2026)]:
@@ -875,6 +926,15 @@ class AdmissionEvidence(unittest.TestCase):
             self.assertEqual(sorted(priority,key=lambda pk:(priority[pk],pk)),['104','101','102','103'])
             self.assertNotIn('100',priority)
             self.assertEqual(priority['102'],priority['103'])
+            with closing(sqlite3.connect(database)) as db, db:
+                db.execute('INSERT INTO metric_suite_boundary_admission VALUES (?,?)',
+                    ('g102',json.dumps(dict(status='withheld',sourceCensusSha256='ready-source'))))
+            self.assertEqual(E.dashboard_game_priorities(state)['102'],2)
+            with closing(sqlite3.connect(database)) as db, db:
+                db.execute('UPDATE dashboard_player_admission SET proof_json=? WHERE graph_iri=?',
+                    (json.dumps(dict(implementationSha256=E.PLAYER_PARTICIPATION.fingerprint(),
+                        paBoundaries=dict(plateAppearances=[dict(status='withheld')]))),'g102'))
+            self.assertEqual(E.dashboard_game_priorities(state)['102'],3)
             with closing(sqlite3.connect(database)) as db, db:
                 db.execute('INSERT INTO metric_suite_runner_resolution_admission VALUES (?,?)',
                     ('g103',json.dumps(dict(status='withheld'))))

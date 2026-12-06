@@ -97,6 +97,13 @@ Record a short dated completion note with the commit/build, population and link
 to existing evidence. No additional report, validation gate or proof package is
 required. A recorded regression reopens only the affected box/dependents.
 
+- [ ] **December 6 offensive regression:** finish the existing per-PA boundary
+  check when its exact B2 census arrives after player participation. The owner
+  now dispatches and prioritizes that missing dependency without changing a
+  semantic producer or regenerating RDF. Games 822678/822680 reproduce the loss
+  of previously admitted PA children. Focused owner/queue checks pass; close
+  this item only after the affected player populations recover in published SQL.
+
 **Finish line:** all nineteen public cards have complete applicable selected-range
 populations, with every supported player score included and zero unresolved
 applicable exclusions. Default full-season and custom-range cards, details and
