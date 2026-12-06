@@ -101,20 +101,40 @@ technical failures and position-player pitching. These definitions align with
 the chosen policy; exact field membership and usable per-game date scope still
 need to be established before adopting aggregate totals.
 
-The page's shipped script exposes a pitch-detail service with explicit ABS
-review/outcome fields. Two bounded requests returned HTTP 500. A requested
-single-day page response contained 69 candidate takes for Myles Straw, so it was
-not accepted as a valid one-day result. These observations identify interface
-work still to resolve, not proof that MLB lacks date-filtered data. No bulk
-collection was performed.
+The page's shipped script exposes a working [pitch-detail service](https://baseballsavant.mlb.com/leaderboard/services/abs/664702_2026?challengeType=batter&level=mlb&season%5B%5D=2026&gameType%5B%5D=R&minChal=0&minOppChal=0&id=664702&year=2026&groupBy=).
+The exact client request succeeded after removing `dateStart` and `dateEnd`;
+requests retaining those date parameters returned HTTP 500. The successful
+Myles Straw response contains 65 distinct pitch IDs with game IDs and dates:
+32 for-side rows (14 challenges plus 18 missed overturn opportunities) and
+33 against-side rows (15 plus 18). The corresponding full-season leaderboard
+has 262 and 453 legal opportunities, respectively. Thus these 65 detail rows
+do not enumerate the complete 715-decision population. Dates permit filtering
+this supported subset, not reconstructing the omitted eligible decisions.
+A requested single-day leaderboard response also contained 69 candidate takes
+for Straw and was not accepted as a valid one-day result. The date-interface
+behavior remains unresolved; it is not evidence that MLB lacks the data.
 
-The [official replay database](https://baseballsavant.mlb.com/replay) lists two
-traditional reviews for KC/TOR on August 25: an affirmed outfield fair/foul
-review and an affirmed umpire tag review. That corroborates the corresponding
-source observations, but its inspected table does not expose every
-never-reviewed eligible decision or uniquely attribute a tag review to one
-runner. No traditional-mechanism classification is inferred from a false ABS
-flag.
+The detail service additionally supplies `original_isStrike_ump`. For the
+matched 822773 PA 40 pitch it explicitly reports an original strike, alongside
+the overturned review and retained final Ball. This is direct original-call
+evidence, but it is outside RV2's frozen field selection and does not authorize
+changing the currently generic original decision. The successful detail
+response SHA-256 is
+`b128947405a8932849ae7ae56f5e55d6ff917c5080365fa56803df4a8e5a25cc`.
+No bulk collection or executable source change was performed.
+
+The [official replay database](https://baseballsavant.mlb.com/replay) embeds
+`play_id`, date, team IDs, review category and overturn status behind its visible
+table. The two KC/TOR observations on August 25 join exactly to retained MLB
+events: affirmed outfield fair/foul review
+`c1415c68-c1f4-30b5-b950-81acdc526025` at PA 11, and affirmed umpire tag review
+`31d63bee-b632-3456-b321-5cf1390ddc21` at PA 83. Stable event correspondence is
+therefore available without a date/name-only identity guess. The embedded
+batter and pitcher names do not identify which runner's tag decision was
+reviewed when several runners participated. Neither does this completed-review
+table enumerate never-reviewed eligible decisions. No traditional mechanism
+is inferred from a false ABS flag. The inspected page SHA-256 is
+`4ce2c12009d81c360adbb8c19e6bcb07b59b4d7b587b10b97c653ab9d2131ed9`.
 
 Review Dependence still needs the exact legal-decision population. The Savant
 gamefeed supplies a game-level `hasAbs`, not a per-pitch outage/remaining-token
