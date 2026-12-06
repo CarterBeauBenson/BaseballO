@@ -1,0 +1,607 @@
+{
+  "artifactType": "baseballo-proposed-source-selection-evidence",
+  "proposal": "F6H",
+  "status": "draft",
+  "observedAt": "2026-12-06T22:27:54.637327+00:00",
+  "runtimePathBase": "C:/Users/carte/AppData/Local/BaseballO/state",
+  "gamePk": "823172",
+  "existingCensus": {
+    "path": "pipeline/evidence/mlb-game/823172/5ed9bdc25d904c07b7fb6721bc8ce985/runner-history-admission.source.json",
+    "artifactSha256": "b0a16ab0bf66ebb1123b7cc8277d372e542ca20e9bf4fa015beb1709f5c887bf",
+    "sourceSha256": "015a1ae3822340da1796a9fe41f4b4434e4e9d621b764574456cde71e431ac84",
+    "sourceReconciled": true,
+    "sourceConsistency": "consistent",
+    "graphBlockingIssues": []
+  },
+  "retainedSource": {
+    "path": "pipeline/quarantine/mlb-game/823172/targeted-history-0e06c242366207ba/input.json",
+    "sha256": "015a1ae3822340da1796a9fe41f4b4434e4e9d621b764574456cde71e431ac84"
+  },
+  "existingHalfIssues": [
+    {
+      "atBatIndex": 20,
+      "code": "UNSUPPORTED_EVENT_EFFECT:error"
+    }
+  ],
+  "proposedHistoryKeys": [
+    "18f78befc09eb92b192829dfee89a93a3a7c9dcc364860857b410e0b370aa947",
+    "6e70893eb05bd5e1e7d7031e4d9b7b4c629a35d14caf61a275d24a569883d1d4",
+    "b65936f401c362a0965eb42a6361cc4674ff0e1061282b154c521748eb83c8bb"
+  ],
+  "existingScoringCandidates": [
+    {
+      "earliestStartBound": "2026-09-09T20:31:46.118Z",
+      "entryAnchor": "f7fca141-1130-3645-8652-c999908cce4c",
+      "episodes": [
+        {
+          "atBatIndex": "21",
+          "resolutionKind": "score",
+          "runnerId": "699024",
+          "runnerIndex": "0"
+        }
+      ],
+      "half": "top",
+      "inning": "3",
+      "latestEndBound": "2026-09-09T20:32:15.243Z",
+      "lifetimeKey": "18f78befc09eb92b192829dfee89a93a3a7c9dcc364860857b410e0b370aa947",
+      "runnerId": "699024",
+      "terminal": "score",
+      "terminationAnchor": "f7fca141-1130-3645-8652-c999908cce4c"
+    },
+    {
+      "earliestStartBound": "2026-09-09T20:27:22.422Z",
+      "entryAnchor": "ec405655-39a5-369b-a7ca-5cddb038951a",
+      "episodes": [
+        {
+          "atBatIndex": "19",
+          "resolutionKind": "reach",
+          "runnerId": "671056",
+          "runnerIndex": "0"
+        },
+        {
+          "atBatIndex": "20",
+          "resolutionKind": "advance",
+          "runnerId": "671056",
+          "runnerIndex": "0"
+        },
+        {
+          "atBatIndex": "21",
+          "resolutionKind": "score",
+          "runnerId": "671056",
+          "runnerIndex": "1"
+        }
+      ],
+      "half": "top",
+      "inning": "3",
+      "latestEndBound": "2026-09-09T20:32:15.243Z",
+      "lifetimeKey": "6e70893eb05bd5e1e7d7031e4d9b7b4c629a35d14caf61a275d24a569883d1d4",
+      "runnerId": "671056",
+      "terminal": "score",
+      "terminationAnchor": "f7fca141-1130-3645-8652-c999908cce4c"
+    },
+    {
+      "earliestStartBound": "2026-09-09T20:30:47.760Z",
+      "entryAnchor": "c35ddb58-beb2-39ad-befc-4431850fdeab",
+      "episodes": [
+        {
+          "atBatIndex": "20",
+          "resolutionKind": "reach",
+          "runnerId": "676475",
+          "runnerIndex": "1"
+        },
+        {
+          "atBatIndex": "21",
+          "resolutionKind": "score",
+          "runnerId": "676475",
+          "runnerIndex": "2"
+        }
+      ],
+      "half": "top",
+      "inning": "3",
+      "latestEndBound": "2026-09-09T20:32:15.243Z",
+      "lifetimeKey": "b65936f401c362a0965eb42a6361cc4674ff0e1061282b154c521748eb83c8bb",
+      "runnerId": "676475",
+      "terminal": "score",
+      "terminationAnchor": "f7fca141-1130-3645-8652-c999908cce4c"
+    }
+  ],
+  "retainedLiteralExcerpts": [
+    {
+      "sourcePointer": "/liveData/plays/allPlays/19",
+      "about": {
+        "atBatIndex": 19,
+        "halfInning": "top",
+        "isTopInning": true,
+        "inning": 3,
+        "startTime": "2026-09-09T20:26:50.142Z",
+        "endTime": "2026-09-09T20:27:33.458Z",
+        "isComplete": true,
+        "isScoringPlay": false,
+        "hasReview": false,
+        "hasOut": false,
+        "captivatingIndex": 33
+      },
+      "result": {
+        "type": "atBat",
+        "event": "Single",
+        "eventType": "single",
+        "description": "Iván Herrera singles on a ground ball to right fielder Jung Hoo Lee.",
+        "rbi": 0,
+        "awayScore": 1,
+        "homeScore": 1,
+        "isOut": false
+      },
+      "count": {
+        "balls": 0,
+        "strikes": 1,
+        "outs": 1
+      },
+      "batter": {
+        "id": 671056,
+        "fullName": "Iván Herrera",
+        "link": "/api/v1/people/671056"
+      },
+      "runners": [
+        {
+          "movement": {
+            "originBase": null,
+            "start": null,
+            "end": "1B",
+            "outBase": null,
+            "isOut": false,
+            "outNumber": null
+          },
+          "details": {
+            "event": "Single",
+            "eventType": "single",
+            "movementReason": null,
+            "runner": {
+              "id": 671056,
+              "fullName": "Iván Herrera",
+              "link": "/api/v1/people/671056"
+            },
+            "responsiblePitcher": null,
+            "isScoringEvent": false,
+            "rbi": false,
+            "earned": false,
+            "teamUnearned": false,
+            "playIndex": 1
+          },
+          "credits": [
+            {
+              "player": {
+                "id": 808982,
+                "link": "/api/v1/people/808982"
+              },
+              "position": {
+                "code": "9",
+                "name": "Outfielder",
+                "type": "Outfielder",
+                "abbreviation": "RF"
+              },
+              "credit": "f_fielded_ball"
+            }
+          ]
+        }
+      ],
+      "playEvents": [
+        {
+          "index": 1,
+          "type": "pitch",
+          "isPitch": true,
+          "playId": "ec405655-39a5-369b-a7ca-5cddb038951a",
+          "pitchNumber": 2,
+          "details": {
+            "call": {
+              "code": "D",
+              "description": "In play, no out"
+            },
+            "description": "In play, no out",
+            "code": "D",
+            "ballColor": "rgba(26, 86, 190, 1.0)",
+            "trailColor": "rgba(188, 0, 33, 1.0)",
+            "isInPlay": true,
+            "isStrike": false,
+            "isBall": false,
+            "type": {
+              "code": "FF",
+              "description": "Four-Seam Fastball"
+            },
+            "isOut": false,
+            "hasReview": false
+          },
+          "count": {
+            "balls": 0,
+            "strikes": 1,
+            "outs": 1
+          },
+          "startTime": "2026-09-09T20:27:22.422Z",
+          "endTime": "2026-09-09T20:27:33.458Z"
+        }
+      ]
+    },
+    {
+      "sourcePointer": "/liveData/plays/allPlays/20",
+      "about": {
+        "atBatIndex": 20,
+        "halfInning": "top",
+        "isTopInning": true,
+        "inning": 3,
+        "startTime": "2026-09-09T20:27:35.277Z",
+        "endTime": "2026-09-09T20:30:53.983Z",
+        "isComplete": true,
+        "isScoringPlay": false,
+        "hasReview": false,
+        "hasOut": false,
+        "captivatingIndex": 0
+      },
+      "result": {
+        "type": "atBat",
+        "event": "Walk",
+        "eventType": "walk",
+        "description": "Alec Burleson walks.",
+        "rbi": 0,
+        "awayScore": 1,
+        "homeScore": 1,
+        "isOut": false
+      },
+      "count": {
+        "balls": 4,
+        "strikes": 2,
+        "outs": 1
+      },
+      "batter": {
+        "id": 676475,
+        "fullName": "Alec Burleson",
+        "link": "/api/v1/people/676475"
+      },
+      "runners": [
+        {
+          "movement": {
+            "originBase": "1B",
+            "start": "1B",
+            "end": "2B",
+            "outBase": null,
+            "isOut": false,
+            "outNumber": null
+          },
+          "details": {
+            "event": "Error",
+            "eventType": "error",
+            "movementReason": "r_adv_play",
+            "runner": {
+              "id": 671056,
+              "fullName": "Iván Herrera",
+              "link": "/api/v1/people/671056"
+            },
+            "responsiblePitcher": null,
+            "isScoringEvent": false,
+            "rbi": false,
+            "earned": false,
+            "teamUnearned": false,
+            "playIndex": 2
+          },
+          "credits": [
+            {
+              "player": {
+                "id": 694918,
+                "link": "/api/v1/people/694918"
+              },
+              "position": {
+                "code": "1",
+                "name": "Pitcher",
+                "type": "Pitcher",
+                "abbreviation": "P"
+              },
+              "credit": "f_assist"
+            },
+            {
+              "player": {
+                "id": 694918,
+                "link": "/api/v1/people/694918"
+              },
+              "position": {
+                "code": "1",
+                "name": "Pitcher",
+                "type": "Pitcher",
+                "abbreviation": "P"
+              },
+              "credit": "f_interference"
+            }
+          ]
+        },
+        {
+          "movement": {
+            "originBase": null,
+            "start": null,
+            "end": "1B",
+            "outBase": null,
+            "isOut": false,
+            "outNumber": null
+          },
+          "details": {
+            "event": "Walk",
+            "eventType": "walk",
+            "movementReason": null,
+            "runner": {
+              "id": 676475,
+              "fullName": "Alec Burleson",
+              "link": "/api/v1/people/676475"
+            },
+            "responsiblePitcher": null,
+            "isScoringEvent": false,
+            "rbi": false,
+            "earned": false,
+            "teamUnearned": false,
+            "playIndex": 7
+          },
+          "credits": []
+        }
+      ],
+      "playEvents": [
+        {
+          "index": 1,
+          "type": "no_pitch",
+          "isPitch": false,
+          "playId": "7e00db1d-1fbc-414c-b8e3-757df7c384d5",
+          "details": {
+            "code": "N",
+            "isOut": false,
+            "hasReview": false
+          },
+          "count": {
+            "balls": 1,
+            "strikes": 0,
+            "outs": 1
+          },
+          "startTime": "2026-09-09T20:28:18.971Z",
+          "endTime": "2026-09-09T20:28:28.835Z"
+        },
+        {
+          "index": 2,
+          "type": "action",
+          "isPitch": false,
+          "isBaseRunningPlay": true,
+          "actionPlayId": "7e00db1d-1fbc-414c-b8e3-757df7c384d5",
+          "details": {
+            "description": "Interference error by pitcher Blade Tidwell.",
+            "event": "Error",
+            "eventType": "error",
+            "awayScore": 1,
+            "homeScore": 1,
+            "isScoringPlay": false,
+            "isOut": false,
+            "hasReview": false
+          },
+          "count": {
+            "balls": 1,
+            "strikes": 0,
+            "outs": 1
+          },
+          "startTime": "2026-09-09T20:29:06.649Z",
+          "endTime": "2026-09-09T20:29:06.650Z",
+          "player": {
+            "id": 671056,
+            "link": "/api/v1/people/671056"
+          }
+        },
+        {
+          "index": 7,
+          "type": "pitch",
+          "isPitch": true,
+          "playId": "c35ddb58-beb2-39ad-befc-4431850fdeab",
+          "pitchNumber": 6,
+          "details": {
+            "call": {
+              "code": "B",
+              "description": "Ball"
+            },
+            "description": "Ball",
+            "code": "B",
+            "ballColor": "rgba(39, 161, 39, 1.0)",
+            "trailColor": "rgba(0, 0, 254, 1.0)",
+            "isInPlay": false,
+            "isStrike": false,
+            "isBall": true,
+            "type": {
+              "code": "SL",
+              "description": "Slider"
+            },
+            "isOut": false,
+            "hasReview": false
+          },
+          "count": {
+            "balls": 4,
+            "strikes": 2,
+            "outs": 1
+          },
+          "startTime": "2026-09-09T20:30:47.760Z",
+          "endTime": "2026-09-09T20:30:53.983Z"
+        }
+      ]
+    },
+    {
+      "sourcePointer": "/liveData/plays/allPlays/21",
+      "about": {
+        "atBatIndex": 21,
+        "halfInning": "top",
+        "isTopInning": true,
+        "inning": 3,
+        "startTime": "2026-09-09T20:30:52.665Z",
+        "endTime": "2026-09-09T20:32:15.243Z",
+        "isComplete": true,
+        "isScoringPlay": true,
+        "hasReview": false,
+        "hasOut": false,
+        "captivatingIndex": 75
+      },
+      "result": {
+        "type": "atBat",
+        "event": "Home Run",
+        "eventType": "home_run",
+        "description": "Leo Bernal homers (2) on a fly ball to right field. Iván Herrera scores. Alec Burleson scores.",
+        "rbi": 3,
+        "awayScore": 4,
+        "homeScore": 1,
+        "isOut": false
+      },
+      "count": {
+        "balls": 1,
+        "strikes": 1,
+        "outs": 1
+      },
+      "batter": {
+        "id": 699024,
+        "fullName": "Leo Bernal",
+        "link": "/api/v1/people/699024"
+      },
+      "runners": [
+        {
+          "movement": {
+            "originBase": null,
+            "start": null,
+            "end": "score",
+            "outBase": null,
+            "isOut": false,
+            "outNumber": null
+          },
+          "details": {
+            "event": "Home Run",
+            "eventType": "home_run",
+            "movementReason": null,
+            "runner": {
+              "id": 699024,
+              "fullName": "Leo Bernal",
+              "link": "/api/v1/people/699024"
+            },
+            "responsiblePitcher": {
+              "id": 694918,
+              "link": "/api/v1/people/694918"
+            },
+            "isScoringEvent": true,
+            "rbi": true,
+            "earned": true,
+            "teamUnearned": false,
+            "playIndex": 2
+          },
+          "credits": []
+        },
+        {
+          "movement": {
+            "originBase": "2B",
+            "start": "2B",
+            "end": "score",
+            "outBase": null,
+            "isOut": false,
+            "outNumber": null
+          },
+          "details": {
+            "event": "Home Run",
+            "eventType": "home_run",
+            "movementReason": "r_adv_force",
+            "runner": {
+              "id": 671056,
+              "fullName": "Iván Herrera",
+              "link": "/api/v1/people/671056"
+            },
+            "responsiblePitcher": {
+              "id": 694918,
+              "link": "/api/v1/people/694918"
+            },
+            "isScoringEvent": true,
+            "rbi": true,
+            "earned": false,
+            "teamUnearned": true,
+            "playIndex": 2
+          },
+          "credits": []
+        },
+        {
+          "movement": {
+            "originBase": "1B",
+            "start": "1B",
+            "end": "score",
+            "outBase": null,
+            "isOut": false,
+            "outNumber": null
+          },
+          "details": {
+            "event": "Home Run",
+            "eventType": "home_run",
+            "movementReason": "r_adv_force",
+            "runner": {
+              "id": 676475,
+              "fullName": "Alec Burleson",
+              "link": "/api/v1/people/676475"
+            },
+            "responsiblePitcher": {
+              "id": 694918,
+              "link": "/api/v1/people/694918"
+            },
+            "isScoringEvent": true,
+            "rbi": true,
+            "earned": true,
+            "teamUnearned": false,
+            "playIndex": 2
+          },
+          "credits": []
+        }
+      ],
+      "playEvents": [
+        {
+          "index": 2,
+          "type": "pitch",
+          "isPitch": true,
+          "playId": "f7fca141-1130-3645-8652-c999908cce4c",
+          "pitchNumber": 3,
+          "details": {
+            "call": {
+              "code": "E",
+              "description": "In play, run(s)"
+            },
+            "description": "In play, run(s)",
+            "code": "E",
+            "ballColor": "rgba(26, 86, 190, 1.0)",
+            "trailColor": "rgba(188, 0, 33, 1.0)",
+            "isInPlay": true,
+            "isStrike": false,
+            "isBall": false,
+            "type": {
+              "code": "FF",
+              "description": "Four-Seam Fastball"
+            },
+            "isOut": false,
+            "hasReview": false
+          },
+          "count": {
+            "balls": 1,
+            "strikes": 1,
+            "outs": 1
+          },
+          "startTime": "2026-09-09T20:31:46.118Z",
+          "endTime": "2026-09-09T20:32:15.243Z"
+        }
+      ]
+    }
+  ],
+  "readOnlyExistingRecognizerObservation": {
+    "function": "counted_foul_running_prefix",
+    "source": "scripts/pipeline/prepare-rml-context.py",
+    "gamePk": "823172",
+    "atBatIndex": 20,
+    "eventIndex": 2,
+    "priorBallsAndStrikes": [
+      1,
+      0
+    ],
+    "result": "reconciled-running-count",
+    "scope": "Only the unchanged existing event recognizer was called. No whole-history context execution, RML, SHACL, graph query or promotion."
+  },
+  "excludedCounterexample": {
+    "gamePk": "822762",
+    "atBatIndex": 61,
+    "eventIndex": 4,
+    "existingF6Result": null,
+    "reason": "Two scoring runners fail the existing one-runner safe-base error branch; EG5 classification does not change that scope."
+  }
+}

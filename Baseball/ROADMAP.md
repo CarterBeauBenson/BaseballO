@@ -160,7 +160,14 @@ required. A recorded regression reopens only the affected box/dependents.
   improvements independently of pending source/calculation edits. The existing
   owner now builds an immutable reader-only copy with explicit base/reader
   provenance; published producers and SQL remain paired. Focused deployment
-  checks pass. Confirm the live pointer and HTTP result after its bounded handoff.
+  checks pass. The bounded handoff of `0e84cbd5` deferred to an active writer;
+  data/family pointers are unchanged. The existing NiFi launcher retries on its
+  next launch. Confirm the live pointer and HTTP result after that handoff.
+- [ ] **F6H selection decision:** [reuse the accepted F6 recognizer in histories](proposals/mlb-game-f6-personal-history-reuse/README.md).
+  Game 823172/20 already passes the unchanged event recognizer, but the personal
+  history selector rejects its error effect. The draft covers three scoring
+  histories and six existing episodes, retaining full C1/C3 reconciliation.
+  Its new selection use and execution scope require named approval.
 
 **Finish line:** all nineteen public cards have complete applicable selected-range
 populations, with every supported player score included and zero unresolved

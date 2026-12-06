@@ -78,6 +78,13 @@ future selection rule and exact retained execution keys for 823144, 822842 and
 H6B's accepted clock-only isolation does not cover these new conditions. H11
 is a draft; no executable selector or RDF has changed under this package.
 
+[F6H: F6 recognition in personal histories](mlb-game-f6-personal-history-reuse/README.md)
+proposes reusing the unchanged accepted one-runner error-advance recognizer in
+the history selector, with three exact retained scoring histories in 823172.
+F6 already interprets that event for counted fouls; this draft requests the new
+history-selection use and targeted execution. It does not cover arbitrary
+errors or the two error-scoring runners in 822762. No implementation is recorded.
+
 The December 4 [H8R decision](../archive/design-records/mlb-game-h8-retrospective-history-inventory/README.md)
 is accepted and archived. It extends H8's retrospective inventory by four exact
 retained histories in games 823555 and 823897, using three unchanged maps for

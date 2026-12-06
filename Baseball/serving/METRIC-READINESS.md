@@ -114,6 +114,12 @@ family pointers, SQL files and publication identities stay unchanged. Three
 focused deployment checks pass, including actual dispatch, writer-lock deferral,
 idempotence and tamper refusal. The owning bounded deployment must complete
 before claiming the profiling improvement as live HTTP performance.
+One bounded handoff of committed `0e84cbd5` deferred under the active SQL writer
+lock. It preserved every data/family pointer and did not interrupt the build.
+The live outer reader therefore remains unchanged until the existing NiFi
+launcher can complete the next handoff; its last HTTP measurement was 7.73
+seconds. Empty Games detail remained complete at 662 players and zero excluded
+players, taking 2.14 seconds.
 
 Several offensive populations regressed from the December 5 snapshot, including
 Contribution (47 to 3). This is an open delivery defect, not a qualification
@@ -209,6 +215,11 @@ The [H11 draft](../proposals/mlb-game-completed-history-dependency-isolation/REA
 now specifies three supported earlier scoring lifetimes and records why the
 other eight games remain outside that proposed selection. No H11 execution
 or semantic approval is recorded.
+The separate [F6H draft](../proposals/mlb-game-f6-personal-history-reuse/README.md)
+identifies an existing accepted recognizer that can support three more scoring
+histories in 823172: its interference-error event already passes F6, but that
+recognizer is not used by the personal-history effect check. This new selection
+use is prepared for review; the other seven classified cases remain separate.
 
 Opening-day 823244 likewise has its exact independently retained input
 (`6495b5be410bab4ca353b9f8df6b04b4487490971a8ef2e542d4bd52d2254cac`).
