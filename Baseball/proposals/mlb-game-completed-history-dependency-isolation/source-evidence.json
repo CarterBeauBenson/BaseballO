@@ -1,0 +1,2430 @@
+{
+  "artifactType": "baseballo-proposed-source-selection-evidence",
+  "proposal": "H11",
+  "status": "draft",
+  "observedAt": "2026-12-06T22:12:28.941235+00:00",
+  "scope": "Existing diagnostic census and retained source excerpts only. No current-context execution, source admission, RML, SHACL or graph mutation was performed.",
+  "runtimePathBase": "C:/Users/carte/AppData/Local/BaseballO/state",
+  "retrospectiveHistoryKeys": {
+    "823144": "b2785b09cb54323d773fca6c3c6fe4e5ae90d4d7ec301f5f04bf8347cfbd5da5",
+    "822842": "3e326b6c61451c6196e352f9d61f38cd1fe88ebccdbb454523cd7cf39f2651e6",
+    "823814": "e72337e7b8b477053e5239be8054a9c694b2766b8dc0c9ce3f32842961088365"
+  },
+  "games": [
+    {
+      "gamePk": "823483",
+      "proposedSelection": false,
+      "classification": "Missing stable anchor at the selected scoring endpoint.",
+      "existingCensus": {
+        "path": "pipeline/evidence/mlb-game/823483/114a1a8826964723b84206fb0726a8b9/runner-history-admission.source.json",
+        "artifactSha256": "bbea173a971db778c83de6aa7e190bcb3c6703cdc9d80a3e360fb75e434395c7",
+        "sourceSha256": "371a64acdbef75fdc6650e20881c69a61bb2906bc0c37b23386533df05df7cfe",
+        "sourceReconciled": true,
+        "sourceConsistency": "consistent",
+        "graphBlockingIssues": []
+      },
+      "retainedSource": {
+        "path": "pipeline/quarantine/mlb-game/823483/targeted-history-36bd7600667363a2/input.json",
+        "sha256": "8d10a4126a922fba161b45028cdecefc8fc9470cc7c542ffbdc1ac254f464d01"
+      },
+      "withheldScoringCandidates": [
+        {
+          "inning": 2,
+          "half": "top",
+          "issues": [
+            {
+              "atBatIndex": 12,
+              "code": "MISSING_STABLE_MOVEMENT_ANCHOR"
+            }
+          ],
+          "scoringCandidates": [
+            {
+              "earliestStartBound": "2026-04-01T17:25:03.143Z",
+              "entryAnchor": "b071fdd5-b5b3-3334-bd15-292521b92019",
+              "episodes": [
+                {
+                  "atBatIndex": "8",
+                  "resolutionKind": "reach",
+                  "runnerId": "686894",
+                  "runnerIndex": "0"
+                },
+                {
+                  "atBatIndex": "9",
+                  "resolutionKind": "advance",
+                  "runnerId": "686894",
+                  "runnerIndex": "0"
+                },
+                {
+                  "atBatIndex": "11",
+                  "resolutionKind": "advance",
+                  "runnerId": "686894",
+                  "runnerIndex": "0"
+                },
+                {
+                  "atBatIndex": "12",
+                  "resolutionKind": "score",
+                  "runnerId": "686894",
+                  "runnerIndex": "1"
+                }
+              ],
+              "half": "top",
+              "inning": "2",
+              "latestEndBound": "2026-04-01T17:38:37.771Z",
+              "lifetimeKey": "09e453ed876fe1b41dca128d860406c072454c8c900baaf54e0f36b3a40abff5",
+              "runnerId": "686894",
+              "terminal": "score",
+              "terminationAnchor": ""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "gamePk": "823156",
+      "proposedSelection": false,
+      "classification": "Nonmonotonic reviewed-event bounds occur inside the scoring paths.",
+      "existingCensus": {
+        "path": "pipeline/evidence/mlb-game/823156/c6603651c3a14e54901a7f42fb1972bc/runner-history-admission.source.json",
+        "artifactSha256": "7c1961c3de09a83bf353338c84aa20e7846efba566597a4dfc102ed8602cb85d",
+        "sourceSha256": "8f880d9985b956d642226fcfa1b4a70fc98f97811164e96334d2866f178d9fed",
+        "sourceReconciled": true,
+        "sourceConsistency": "consistent",
+        "graphBlockingIssues": []
+      },
+      "retainedSource": {
+        "path": "pipeline/quarantine/mlb-game/823156/targeted-history-5c42be96a7ff26e1/input.json",
+        "sha256": "8f880d9985b956d642226fcfa1b4a70fc98f97811164e96334d2866f178d9fed"
+      },
+      "withheldScoringCandidates": [
+        {
+          "inning": 2,
+          "half": "top",
+          "issues": [
+            {
+              "atBatIndex": 17,
+              "code": "UNSUPPORTED_EVENT_TIME_ORDER"
+            }
+          ],
+          "scoringCandidates": [
+            {
+              "earliestStartBound": "2026-04-11T02:16:35.714Z",
+              "entryAnchor": "64aa14d6-063d-361f-b10e-4a068134e2c8",
+              "episodes": [
+                {
+                  "atBatIndex": "14",
+                  "resolutionKind": "reach",
+                  "runnerId": "621043",
+                  "runnerIndex": "0"
+                },
+                {
+                  "atBatIndex": "17",
+                  "resolutionKind": "advance",
+                  "runnerId": "621043",
+                  "runnerIndex": "1"
+                },
+                {
+                  "atBatIndex": "17",
+                  "resolutionKind": "score",
+                  "runnerId": "621043",
+                  "runnerIndex": "2"
+                }
+              ],
+              "half": "top",
+              "inning": "2",
+              "latestEndBound": "2026-04-11T02:23:15.656Z",
+              "lifetimeKey": "2d577a54aac9d787bf8b4e4070157feac3a9923f48183e08fa065e65d10bb6ad",
+              "runnerId": "621043",
+              "terminal": "score",
+              "terminationAnchor": "87f739ed-4dc8-30e1-b80d-66b1aaebdd1c"
+            },
+            {
+              "earliestStartBound": "2026-04-11T02:12:25.880Z",
+              "entryAnchor": "903d73c2-2bdc-3b84-bd04-01032cfd9a89",
+              "episodes": [
+                {
+                  "atBatIndex": "12",
+                  "resolutionKind": "reach",
+                  "runnerId": "670623",
+                  "runnerIndex": "0"
+                },
+                {
+                  "atBatIndex": "13",
+                  "resolutionKind": "advance",
+                  "runnerId": "670623",
+                  "runnerIndex": "0"
+                },
+                {
+                  "atBatIndex": "14",
+                  "resolutionKind": "advance",
+                  "runnerId": "670623",
+                  "runnerIndex": "1"
+                },
+                {
+                  "atBatIndex": "17",
+                  "resolutionKind": "score",
+                  "runnerId": "670623",
+                  "runnerIndex": "3"
+                }
+              ],
+              "half": "top",
+              "inning": "2",
+              "latestEndBound": "2026-04-11T02:23:15.656Z",
+              "lifetimeKey": "07cf7d6f7a34cbd696ccfef441e54cb61b93afa9974f4c4dcf119e3609da8937",
+              "runnerId": "670623",
+              "terminal": "score",
+              "terminationAnchor": "87f739ed-4dc8-30e1-b80d-66b1aaebdd1c"
+            },
+            {
+              "earliestStartBound": "2026-04-11T02:15:55.472Z",
+              "entryAnchor": "4d15d21a-b507-3398-a49a-5ad92b497904",
+              "episodes": [
+                {
+                  "atBatIndex": "13",
+                  "resolutionKind": "reach",
+                  "runnerId": "572233",
+                  "runnerIndex": "1"
+                },
+                {
+                  "atBatIndex": "14",
+                  "resolutionKind": "advance",
+                  "runnerId": "572233",
+                  "runnerIndex": "2"
+                },
+                {
+                  "atBatIndex": "17",
+                  "resolutionKind": "score",
+                  "runnerId": "572233",
+                  "runnerIndex": "4"
+                }
+              ],
+              "half": "top",
+              "inning": "2",
+              "latestEndBound": "2026-04-11T02:23:15.656Z",
+              "lifetimeKey": "7c8aabb4a3e275909da499ffd0e69be0a18aa0bb97eeaf92da334788345a751d",
+              "runnerId": "572233",
+              "terminal": "score",
+              "terminationAnchor": "87f739ed-4dc8-30e1-b80d-66b1aaebdd1c"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "gamePk": "822749",
+      "proposedSelection": false,
+      "classification": "Ambiguous same-runner movements and base-state disagreements inside the dependency span.",
+      "existingCensus": {
+        "path": "pipeline/evidence/mlb-game/822749/e05228db53c84be7b1533dd5fbff1b60/runner-history-admission.source.json",
+        "artifactSha256": "54cb0f5320e8624d211147d96c8bc82a59dc01e994fdc5bb4ed08b98081e3589",
+        "sourceSha256": "fe409092c3d16c07e9cc4fed47004ccbb7177106ba927d1b4396f43bf817ee6f",
+        "sourceReconciled": true,
+        "sourceConsistency": "consistent",
+        "graphBlockingIssues": []
+      },
+      "retainedSource": {
+        "path": "pipeline/quarantine/mlb-game/822749/targeted-history-0f6941e4f55953a6/input.json",
+        "sha256": "fe409092c3d16c07e9cc4fed47004ccbb7177106ba927d1b4396f43bf817ee6f"
+      },
+      "withheldScoringCandidates": [
+        {
+          "inning": 9,
+          "half": "top",
+          "issues": [
+            {
+              "atBatIndex": 66,
+              "code": "AMBIGUOUS_RUNNER_SEGMENT_CHAIN"
+            },
+            {
+              "atBatIndex": 66,
+              "code": "CONFLICTING_BASE_OCCUPANCY"
+            },
+            {
+              "atBatIndex": 66,
+              "code": "POST_BASE_RECONCILIATION_FAILED"
+            },
+            {
+              "atBatIndex": 67,
+              "code": "AMBIGUOUS_RUNNER_SEGMENT_CHAIN"
+            },
+            {
+              "atBatIndex": 67,
+              "code": "CONFLICTING_BASE_OCCUPANCY"
+            },
+            {
+              "atBatIndex": 68,
+              "code": "CONFLICTING_BASE_OCCUPANCY"
+            },
+            {
+              "atBatIndex": 68,
+              "code": "CONFLICTING_BASE_OCCUPANCY"
+            },
+            {
+              "atBatIndex": 68,
+              "code": "CONFLICTING_BASE_OCCUPANCY"
+            },
+            {
+              "atBatIndex": 68,
+              "code": "CONFLICTING_BASE_OCCUPANCY"
+            },
+            {
+              "atBatIndex": 68,
+              "code": "CONFLICTING_BASE_OCCUPANCY"
+            },
+            {
+              "atBatIndex": 68,
+              "code": "CONFLICTING_BASE_OCCUPANCY"
+            },
+            {
+              "atBatIndex": 69,
+              "code": "CONFLICTING_BASE_OCCUPANCY"
+            },
+            {
+              "atBatIndex": 69,
+              "code": "CONFLICTING_BASE_OCCUPANCY"
+            },
+            {
+              "atBatIndex": 69,
+              "code": "CONFLICTING_BASE_OCCUPANCY"
+            },
+            {
+              "atBatIndex": 69,
+              "code": "CONFLICTING_BASE_OCCUPANCY"
+            },
+            {
+              "atBatIndex": 69,
+              "code": "CONFLICTING_BASE_OCCUPANCY"
+            },
+            {
+              "atBatIndex": 70,
+              "code": "CONFLICTING_BASE_OCCUPANCY"
+            },
+            {
+              "atBatIndex": 70,
+              "code": "CONFLICTING_BASE_OCCUPANCY"
+            },
+            {
+              "atBatIndex": 70,
+              "code": "CONFLICTING_BASE_OCCUPANCY"
+            }
+          ],
+          "scoringCandidates": [
+            {
+              "earliestStartBound": "2026-04-21T00:59:55.059Z",
+              "entryAnchor": "f5f8f45b-0229-38c5-a58f-69d69b3809b2",
+              "episodes": [
+                {
+                  "atBatIndex": "66",
+                  "resolutionKind": "reach",
+                  "runnerId": "573262",
+                  "runnerIndex": "2"
+                },
+                {
+                  "atBatIndex": "67",
+                  "resolutionKind": "advance",
+                  "runnerId": "573262",
+                  "runnerIndex": "2"
+                },
+                {
+                  "atBatIndex": "68",
+                  "resolutionKind": "advance",
+                  "runnerId": "573262",
+                  "runnerIndex": "0"
+                },
+                {
+                  "atBatIndex": "69",
+                  "resolutionKind": "score",
+                  "runnerId": "573262",
+                  "runnerIndex": "2"
+                }
+              ],
+              "half": "top",
+              "inning": "9",
+              "latestEndBound": "2026-04-21T01:06:29.264Z",
+              "lifetimeKey": "a1162dbaf5c000403ebb6e0e95e41afc711648ebb7c3c146042b6ba4e1c033eb",
+              "runnerId": "573262",
+              "terminal": "score",
+              "terminationAnchor": "43840f58-8134-3568-a914-d0fef9704872"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "gamePk": "823144",
+      "proposedSelection": true,
+      "classification": "Candidate scoring path ends before later unsupported catcher-pickoff anchor.",
+      "existingCensus": {
+        "path": "pipeline/evidence/mlb-game/823144/8bee5fcbcfce4b15b575dcc1bdc4824c/runner-history-admission.source.json",
+        "artifactSha256": "6e0e420c304566e9e28f85fbbb9924c5f8eba576d324d0768b08c4b1f1869ccd",
+        "sourceSha256": "0e4b5ebdc554af223e094c75ee42adf6328cd5e593883ead1e4edb12e1a1bfbf",
+        "sourceReconciled": true,
+        "sourceConsistency": "consistent",
+        "graphBlockingIssues": []
+      },
+      "retainedSource": {
+        "path": "pipeline/quarantine/mlb-game/823144/targeted-history-4a77b8774cb03bce/input.json",
+        "sha256": "0e4b5ebdc554af223e094c75ee42adf6328cd5e593883ead1e4edb12e1a1bfbf"
+      },
+      "withheldScoringCandidates": [
+        {
+          "inning": 5,
+          "half": "bottom",
+          "issues": [
+            {
+              "atBatIndex": 41,
+              "code": "MISSING_STABLE_MOVEMENT_ANCHOR"
+            },
+            {
+              "atBatIndex": null,
+              "code": "UNSUPPORTED_THIRD_OUT_ANCHOR"
+            }
+          ],
+          "scoringCandidates": [
+            {
+              "earliestStartBound": "2026-05-03T03:12:43.261Z",
+              "entryAnchor": "c7bebd02-7cdf-37b3-81c4-68504dd8497b",
+              "episodes": [
+                {
+                  "atBatIndex": "36",
+                  "resolutionKind": "reach",
+                  "runnerId": "660844",
+                  "runnerIndex": "0"
+                },
+                {
+                  "atBatIndex": "37",
+                  "resolutionKind": "advance",
+                  "runnerId": "660844",
+                  "runnerIndex": "1"
+                },
+                {
+                  "atBatIndex": "38",
+                  "resolutionKind": "advance",
+                  "runnerId": "660844",
+                  "runnerIndex": "1"
+                },
+                {
+                  "atBatIndex": "39",
+                  "resolutionKind": "score",
+                  "runnerId": "660844",
+                  "runnerIndex": "0"
+                }
+              ],
+              "half": "bottom",
+              "inning": "5",
+              "latestEndBound": "2026-05-03T03:19:45.674Z",
+              "lifetimeKey": "b2785b09cb54323d773fca6c3c6fe4e5ae90d4d7ec301f5f04bf8347cfbd5da5",
+              "runnerId": "660844",
+              "terminal": "score",
+              "terminationAnchor": "action/e316b601-94f4-3eb9-a3ea-c0541ff26f2e/wild_pitch/660844",
+              "terminationWitness": {
+                "anchor": "action/e316b601-94f4-3eb9-a3ea-c0541ff26f2e/wild_pitch/660844",
+                "associationId": "e316b601-94f4-3eb9-a3ea-c0541ff26f2e",
+                "atBatIndex": 39,
+                "earliestStartBound": "2026-05-03T03:19:28.424Z",
+                "eventIndex": 5,
+                "eventType": "wild_pitch",
+                "form": "action",
+                "latestEndBound": "2026-05-03T03:19:45.674Z",
+                "runnerId": "660844",
+                "runnerPointers": [
+                  "/liveData/plays/allPlays/39/runners/0"
+                ],
+                "sourcePointer": "/liveData/plays/allPlays/39/playEvents/5",
+                "terminalRecords": 1
+              }
+            }
+          ]
+        }
+      ],
+      "selectedCandidate": {
+        "earliestStartBound": "2026-05-03T03:12:43.261Z",
+        "entryAnchor": "c7bebd02-7cdf-37b3-81c4-68504dd8497b",
+        "episodes": [
+          {
+            "atBatIndex": "36",
+            "resolutionKind": "reach",
+            "runnerId": "660844",
+            "runnerIndex": "0"
+          },
+          {
+            "atBatIndex": "37",
+            "resolutionKind": "advance",
+            "runnerId": "660844",
+            "runnerIndex": "1"
+          },
+          {
+            "atBatIndex": "38",
+            "resolutionKind": "advance",
+            "runnerId": "660844",
+            "runnerIndex": "1"
+          },
+          {
+            "atBatIndex": "39",
+            "resolutionKind": "score",
+            "runnerId": "660844",
+            "runnerIndex": "0"
+          }
+        ],
+        "half": "bottom",
+        "inning": "5",
+        "latestEndBound": "2026-05-03T03:19:45.674Z",
+        "lifetimeKey": "b2785b09cb54323d773fca6c3c6fe4e5ae90d4d7ec301f5f04bf8347cfbd5da5",
+        "runnerId": "660844",
+        "terminal": "score",
+        "terminationAnchor": "action/e316b601-94f4-3eb9-a3ea-c0541ff26f2e/wild_pitch/660844",
+        "terminationWitness": {
+          "anchor": "action/e316b601-94f4-3eb9-a3ea-c0541ff26f2e/wild_pitch/660844",
+          "associationId": "e316b601-94f4-3eb9-a3ea-c0541ff26f2e",
+          "atBatIndex": 39,
+          "earliestStartBound": "2026-05-03T03:19:28.424Z",
+          "eventIndex": 5,
+          "eventType": "wild_pitch",
+          "form": "action",
+          "latestEndBound": "2026-05-03T03:19:45.674Z",
+          "runnerId": "660844",
+          "runnerPointers": [
+            "/liveData/plays/allPlays/39/runners/0"
+          ],
+          "sourcePointer": "/liveData/plays/allPlays/39/playEvents/5",
+          "terminalRecords": 1
+        }
+      },
+      "retainedLiteralExcerpts": [
+        {
+          "sourcePointer": "/liveData/plays/allPlays/36",
+          "about": {
+            "atBatIndex": 36,
+            "halfInning": "bottom",
+            "isTopInning": false,
+            "inning": 5,
+            "startTime": "2026-05-03T03:11:42.867Z",
+            "endTime": "2026-05-03T03:12:55.762Z",
+            "isComplete": true,
+            "isScoringPlay": false,
+            "hasReview": false,
+            "hasOut": false,
+            "captivatingIndex": 33
+          },
+          "result": {
+            "type": "atBat",
+            "event": "Single",
+            "eventType": "single",
+            "description": "Leo Rivas singles on a line drive to right fielder Jac Caglianone.",
+            "rbi": 0,
+            "awayScore": 1,
+            "homeScore": 1,
+            "isOut": false
+          },
+          "count": {
+            "balls": 2,
+            "strikes": 1,
+            "outs": 1
+          },
+          "batter": {
+            "id": 660844,
+            "fullName": "Leo Rivas",
+            "link": "/api/v1/people/660844"
+          },
+          "selectedRunnerRows": [
+            0
+          ],
+          "runners": [
+            {
+              "movement": {
+                "originBase": null,
+                "start": null,
+                "end": "1B",
+                "outBase": null,
+                "isOut": false,
+                "outNumber": null
+              },
+              "details": {
+                "event": "Single",
+                "eventType": "single",
+                "movementReason": null,
+                "runner": {
+                  "id": 660844,
+                  "fullName": "Leo Rivas",
+                  "link": "/api/v1/people/660844"
+                },
+                "responsiblePitcher": null,
+                "isScoringEvent": false,
+                "rbi": false,
+                "earned": false,
+                "teamUnearned": false,
+                "playIndex": 3
+              }
+            }
+          ],
+          "playEvents": [
+            {
+              "index": 3,
+              "type": "pitch",
+              "playId": "c7bebd02-7cdf-37b3-81c4-68504dd8497b",
+              "isPitch": true,
+              "startTime": "2026-05-03T03:12:43.261Z",
+              "endTime": "2026-05-03T03:12:55.762Z",
+              "details": {
+                "call": {
+                  "code": "D",
+                  "description": "In play, no out"
+                },
+                "description": "In play, no out",
+                "code": "D",
+                "isOut": false,
+                "hasReview": false
+              },
+              "count": {
+                "balls": 2,
+                "strikes": 1,
+                "outs": 1
+              }
+            }
+          ]
+        },
+        {
+          "sourcePointer": "/liveData/plays/allPlays/37",
+          "about": {
+            "atBatIndex": 37,
+            "halfInning": "bottom",
+            "isTopInning": false,
+            "inning": 5,
+            "startTime": "2026-05-03T03:13:17.847Z",
+            "endTime": "2026-05-03T03:14:20.963Z",
+            "isComplete": true,
+            "isScoringPlay": false,
+            "hasReview": false,
+            "hasOut": false,
+            "captivatingIndex": 33
+          },
+          "result": {
+            "type": "atBat",
+            "event": "Single",
+            "eventType": "single",
+            "description": "J.P. Crawford singles on a ground ball to left fielder Isaac Collins. Leo Rivas to 2nd.",
+            "rbi": 0,
+            "awayScore": 1,
+            "homeScore": 1,
+            "isOut": false
+          },
+          "count": {
+            "balls": 1,
+            "strikes": 1,
+            "outs": 1
+          },
+          "batter": {
+            "id": 641487,
+            "fullName": "J.P. Crawford",
+            "link": "/api/v1/people/641487"
+          },
+          "selectedRunnerRows": [
+            1
+          ],
+          "runners": [
+            {
+              "movement": {
+                "originBase": null,
+                "start": null,
+                "end": "1B",
+                "outBase": null,
+                "isOut": false,
+                "outNumber": null
+              },
+              "details": {
+                "event": "Single",
+                "eventType": "single",
+                "movementReason": null,
+                "runner": {
+                  "id": 641487,
+                  "fullName": "J.P. Crawford",
+                  "link": "/api/v1/people/641487"
+                },
+                "responsiblePitcher": null,
+                "isScoringEvent": false,
+                "rbi": false,
+                "earned": false,
+                "teamUnearned": false,
+                "playIndex": 3
+              }
+            },
+            {
+              "movement": {
+                "originBase": "1B",
+                "start": "1B",
+                "end": "2B",
+                "outBase": null,
+                "isOut": false,
+                "outNumber": null
+              },
+              "details": {
+                "event": "Single",
+                "eventType": "single",
+                "movementReason": "r_adv_force",
+                "runner": {
+                  "id": 660844,
+                  "fullName": "Leo Rivas",
+                  "link": "/api/v1/people/660844"
+                },
+                "responsiblePitcher": null,
+                "isScoringEvent": false,
+                "rbi": false,
+                "earned": false,
+                "teamUnearned": false,
+                "playIndex": 3
+              }
+            }
+          ],
+          "playEvents": [
+            {
+              "index": 3,
+              "type": "pitch",
+              "playId": "0ccfe327-9e60-3ad8-8491-099ee3f2522c",
+              "isPitch": true,
+              "startTime": "2026-05-03T03:14:09.587Z",
+              "endTime": "2026-05-03T03:14:20.963Z",
+              "details": {
+                "call": {
+                  "code": "D",
+                  "description": "In play, no out"
+                },
+                "description": "In play, no out",
+                "code": "D",
+                "isOut": false,
+                "hasReview": false
+              },
+              "count": {
+                "balls": 1,
+                "strikes": 1,
+                "outs": 1
+              }
+            }
+          ]
+        },
+        {
+          "sourcePointer": "/liveData/plays/allPlays/38",
+          "about": {
+            "atBatIndex": 38,
+            "halfInning": "bottom",
+            "isTopInning": false,
+            "inning": 5,
+            "startTime": "2026-05-03T03:14:35.522Z",
+            "endTime": "2026-05-03T03:16:20.821Z",
+            "isComplete": true,
+            "isScoringPlay": false,
+            "hasReview": false,
+            "hasOut": false,
+            "captivatingIndex": 33
+          },
+          "result": {
+            "type": "atBat",
+            "event": "Single",
+            "eventType": "single",
+            "description": "Julio Rodríguez singles on a ground ball to shortstop Bobby Witt Jr. Leo Rivas to 3rd. J.P. Crawford to 2nd.",
+            "rbi": 0,
+            "awayScore": 1,
+            "homeScore": 1,
+            "isOut": false
+          },
+          "count": {
+            "balls": 2,
+            "strikes": 2,
+            "outs": 1
+          },
+          "batter": {
+            "id": 677594,
+            "fullName": "Julio Rodríguez",
+            "link": "/api/v1/people/677594"
+          },
+          "selectedRunnerRows": [
+            1
+          ],
+          "runners": [
+            {
+              "movement": {
+                "originBase": null,
+                "start": null,
+                "end": "1B",
+                "outBase": null,
+                "isOut": false,
+                "outNumber": null
+              },
+              "details": {
+                "event": "Single",
+                "eventType": "single",
+                "movementReason": null,
+                "runner": {
+                  "id": 677594,
+                  "fullName": "Julio Rodríguez",
+                  "link": "/api/v1/people/677594"
+                },
+                "responsiblePitcher": null,
+                "isScoringEvent": false,
+                "rbi": false,
+                "earned": false,
+                "teamUnearned": false,
+                "playIndex": 5
+              }
+            },
+            {
+              "movement": {
+                "originBase": "2B",
+                "start": "2B",
+                "end": "3B",
+                "outBase": null,
+                "isOut": false,
+                "outNumber": null
+              },
+              "details": {
+                "event": "Single",
+                "eventType": "single",
+                "movementReason": "r_adv_force",
+                "runner": {
+                  "id": 660844,
+                  "fullName": "Leo Rivas",
+                  "link": "/api/v1/people/660844"
+                },
+                "responsiblePitcher": null,
+                "isScoringEvent": false,
+                "rbi": false,
+                "earned": false,
+                "teamUnearned": false,
+                "playIndex": 5
+              }
+            },
+            {
+              "movement": {
+                "originBase": "1B",
+                "start": "1B",
+                "end": "2B",
+                "outBase": null,
+                "isOut": false,
+                "outNumber": null
+              },
+              "details": {
+                "event": "Single",
+                "eventType": "single",
+                "movementReason": "r_adv_force",
+                "runner": {
+                  "id": 641487,
+                  "fullName": "J.P. Crawford",
+                  "link": "/api/v1/people/641487"
+                },
+                "responsiblePitcher": null,
+                "isScoringEvent": false,
+                "rbi": false,
+                "earned": false,
+                "teamUnearned": false,
+                "playIndex": 5
+              }
+            }
+          ],
+          "playEvents": [
+            {
+              "index": 5,
+              "type": "pitch",
+              "playId": "adef4e9b-7a5d-3d4a-a459-f127fff009bf",
+              "isPitch": true,
+              "startTime": "2026-05-03T03:16:13.776Z",
+              "endTime": "2026-05-03T03:16:20.821Z",
+              "details": {
+                "call": {
+                  "code": "D",
+                  "description": "In play, no out"
+                },
+                "description": "In play, no out",
+                "code": "D",
+                "isOut": false,
+                "hasReview": false
+              },
+              "count": {
+                "balls": 2,
+                "strikes": 2,
+                "outs": 1
+              }
+            }
+          ]
+        },
+        {
+          "sourcePointer": "/liveData/plays/allPlays/39",
+          "about": {
+            "atBatIndex": 39,
+            "halfInning": "bottom",
+            "isTopInning": false,
+            "inning": 5,
+            "startTime": "2026-05-03T03:16:40.416Z",
+            "endTime": "2026-05-03T03:20:08.904Z",
+            "isComplete": true,
+            "isScoringPlay": false,
+            "hasReview": false,
+            "hasOut": true,
+            "captivatingIndex": 14
+          },
+          "result": {
+            "type": "atBat",
+            "event": "Strikeout",
+            "eventType": "strikeout",
+            "description": "Josh Naylor strikes out swinging.",
+            "rbi": 0,
+            "awayScore": 1,
+            "homeScore": 2,
+            "isOut": true
+          },
+          "count": {
+            "balls": 2,
+            "strikes": 3,
+            "outs": 2
+          },
+          "batter": {
+            "id": 647304,
+            "fullName": "Josh Naylor",
+            "link": "/api/v1/people/647304"
+          },
+          "selectedRunnerRows": [
+            0
+          ],
+          "runners": [
+            {
+              "movement": {
+                "originBase": "3B",
+                "start": "3B",
+                "end": "score",
+                "outBase": null,
+                "isOut": false,
+                "outNumber": null
+              },
+              "details": {
+                "event": "Wild Pitch",
+                "eventType": "wild_pitch",
+                "movementReason": "r_adv_play",
+                "runner": {
+                  "id": 660844,
+                  "fullName": "Leo Rivas",
+                  "link": "/api/v1/people/660844"
+                },
+                "responsiblePitcher": {
+                  "id": 607625,
+                  "link": "/api/v1/people/607625"
+                },
+                "isScoringEvent": true,
+                "rbi": false,
+                "earned": true,
+                "teamUnearned": false,
+                "playIndex": 5
+              }
+            },
+            {
+              "movement": {
+                "originBase": "2B",
+                "start": "2B",
+                "end": "3B",
+                "outBase": null,
+                "isOut": false,
+                "outNumber": null
+              },
+              "details": {
+                "event": "Wild Pitch",
+                "eventType": "wild_pitch",
+                "movementReason": "r_adv_play",
+                "runner": {
+                  "id": 641487,
+                  "fullName": "J.P. Crawford",
+                  "link": "/api/v1/people/641487"
+                },
+                "responsiblePitcher": null,
+                "isScoringEvent": false,
+                "rbi": false,
+                "earned": false,
+                "teamUnearned": false,
+                "playIndex": 5
+              }
+            },
+            {
+              "movement": {
+                "originBase": "1B",
+                "start": "1B",
+                "end": "2B",
+                "outBase": null,
+                "isOut": false,
+                "outNumber": null
+              },
+              "details": {
+                "event": "Wild Pitch",
+                "eventType": "wild_pitch",
+                "movementReason": "r_adv_play",
+                "runner": {
+                  "id": 677594,
+                  "fullName": "Julio Rodríguez",
+                  "link": "/api/v1/people/677594"
+                },
+                "responsiblePitcher": null,
+                "isScoringEvent": false,
+                "rbi": false,
+                "earned": false,
+                "teamUnearned": false,
+                "playIndex": 5
+              }
+            },
+            {
+              "movement": {
+                "originBase": null,
+                "start": null,
+                "end": null,
+                "outBase": "1B",
+                "isOut": true,
+                "outNumber": 2
+              },
+              "details": {
+                "event": "Strikeout",
+                "eventType": "strikeout",
+                "movementReason": null,
+                "runner": {
+                  "id": 647304,
+                  "fullName": "Josh Naylor",
+                  "link": "/api/v1/people/647304"
+                },
+                "responsiblePitcher": null,
+                "isScoringEvent": false,
+                "rbi": false,
+                "earned": false,
+                "teamUnearned": false,
+                "playIndex": 7
+              }
+            }
+          ],
+          "playEvents": [
+            {
+              "index": 5,
+              "type": "action",
+              "actionPlayId": "e316b601-94f4-3eb9-a3ea-c0541ff26f2e",
+              "isPitch": false,
+              "startTime": "2026-05-03T03:19:28.424Z",
+              "endTime": "2026-05-03T03:19:45.674Z",
+              "details": {
+                "description": "Wild pitch by pitcher Seth Lugo. Leo Rivas scores. J.P. Crawford to 3rd. Julio Rodríguez to 2nd.",
+                "event": "Wild Pitch",
+                "eventType": "wild_pitch",
+                "isScoringPlay": true,
+                "isOut": false,
+                "hasReview": false
+              },
+              "count": {
+                "balls": 2,
+                "strikes": 2,
+                "outs": 1
+              },
+              "player": {
+                "id": 660844,
+                "link": "/api/v1/people/660844"
+              }
+            }
+          ]
+        },
+        {
+          "sourcePointer": "/liveData/plays/allPlays/41",
+          "about": {
+            "atBatIndex": 41,
+            "halfInning": "bottom",
+            "isTopInning": false,
+            "inning": 5,
+            "startTime": "2026-05-03T03:23:09.123Z",
+            "endTime": "2026-05-03T03:26:45.920Z",
+            "isComplete": true,
+            "isScoringPlay": false,
+            "hasReview": false,
+            "hasOut": true,
+            "captivatingIndex": 0
+          },
+          "result": {
+            "type": "atBat",
+            "event": "Pickoff Caught Stealing 2B",
+            "eventType": "pickoff_caught_stealing_2b",
+            "description": "With Cole Young batting, Randy Arozarena picked off and caught stealing 2nd base, first baseman Vinnie Pasquantino.",
+            "rbi": 0,
+            "awayScore": 1,
+            "homeScore": 2,
+            "isOut": true
+          },
+          "count": {
+            "balls": 3,
+            "strikes": 2,
+            "outs": 3
+          },
+          "batter": {
+            "id": 702284,
+            "fullName": "Cole Young",
+            "link": "/api/v1/people/702284"
+          },
+          "selectedRunnerRows": [],
+          "runners": [
+            {
+              "movement": {
+                "originBase": "1B",
+                "start": "1B",
+                "end": null,
+                "outBase": "2B",
+                "isOut": true,
+                "outNumber": 3
+              },
+              "details": {
+                "event": "Pickoff Caught Stealing 2B",
+                "eventType": "pickoff_caught_stealing_2b",
+                "movementReason": "r_pickoff_caught_stealing_2b",
+                "runner": {
+                  "id": 668227,
+                  "fullName": "Randy Arozarena",
+                  "link": "/api/v1/people/668227"
+                },
+                "responsiblePitcher": null,
+                "isScoringEvent": false,
+                "rbi": false,
+                "earned": false,
+                "teamUnearned": false,
+                "playIndex": 7
+              }
+            }
+          ],
+          "playEvents": [
+            {
+              "index": 7,
+              "type": "pickoff",
+              "actionPlayId": "0ef2e29c-be6d-3b58-b3bd-5ff377d0ee41",
+              "isPitch": false,
+              "startTime": "2026-05-03T03:26:45.919Z",
+              "endTime": "2026-05-03T03:26:45.920Z",
+              "details": {
+                "description": "Pickoff Attempt 1B",
+                "code": "1",
+                "isOut": true,
+                "hasReview": false,
+                "fromCatcher": true
+              },
+              "count": {
+                "balls": 3,
+                "strikes": 2,
+                "outs": 2
+              }
+            }
+          ]
+        }
+      ],
+      "comparisonLimit": "Candidate runner IDs, episode coordinates, entry/terminal anchors and original endpoint bounds are compared to the diagnostic census. A different full-source hash is not declared equivalent; implementation must freshly select from these exact retained bytes and keep unresolved full-source/half diagnostics."
+    },
+    {
+      "gamePk": "824031",
+      "proposedSelection": false,
+      "classification": "Placement/award overlap and downstream reconciliation disagreement inside the dependency span.",
+      "existingCensus": {
+        "path": "pipeline/evidence/mlb-game/824031/da1b73cb196043e7873a8af8e91d86f5/runner-history-admission.source.json",
+        "artifactSha256": "93d874002cea173dcaa1b3442f88dab5ae595da2e4c612d25d12638a646c079d",
+        "sourceSha256": "88fa459485e39cbd72a85f420be1d05e94eae1d56cd64733a9f28c4bd924ff46",
+        "sourceReconciled": true,
+        "sourceConsistency": "consistent",
+        "graphBlockingIssues": []
+      },
+      "retainedSource": {
+        "path": "pipeline/quarantine/mlb-game/824031/targeted-history-0fd6c1a0224a5cea/input.json",
+        "sha256": "88fa459485e39cbd72a85f420be1d05e94eae1d56cd64733a9f28c4bd924ff46"
+      },
+      "withheldScoringCandidates": [
+        {
+          "inning": 10,
+          "half": "top",
+          "issues": [
+            {
+              "atBatIndex": 69,
+              "code": "UNSUPPORTED_C3_ADMINISTRATIVE_BOUNDARY"
+            },
+            {
+              "atBatIndex": 69,
+              "code": "UNSUPPORTED_EVENT_EFFECT:runner_placed"
+            },
+            {
+              "atBatIndex": 69,
+              "code": "POST_BASE_RECONCILIATION_FAILED"
+            },
+            {
+              "atBatIndex": 70,
+              "code": "UNSUPPORTED_RUNNER_ENTRY"
+            },
+            {
+              "atBatIndex": 70,
+              "code": "POST_BASE_RECONCILIATION_FAILED"
+            },
+            {
+              "atBatIndex": 71,
+              "code": "UNSUPPORTED_RUNNER_ENTRY"
+            },
+            {
+              "atBatIndex": 71,
+              "code": "POST_PA_OUT_COUNT_MISMATCH"
+            },
+            {
+              "atBatIndex": 72,
+              "code": "PRE_EVENT_OUT_COUNT_MISMATCH"
+            },
+            {
+              "atBatIndex": 72,
+              "code": "DISTINCT_OUT_RECONCILIATION_FAILED"
+            },
+            {
+              "atBatIndex": 72,
+              "code": "POST_PA_OUT_COUNT_MISMATCH"
+            },
+            {
+              "atBatIndex": 73,
+              "code": "PRE_EVENT_OUT_COUNT_MISMATCH"
+            },
+            {
+              "atBatIndex": 73,
+              "code": "POST_ACTION_OUT_COUNT_MISMATCH"
+            },
+            {
+              "atBatIndex": 73,
+              "code": "PRE_EVENT_OUT_COUNT_MISMATCH"
+            },
+            {
+              "atBatIndex": 73,
+              "code": "PRE_EVENT_OUT_COUNT_MISMATCH"
+            },
+            {
+              "atBatIndex": 73,
+              "code": "PRE_EVENT_OUT_COUNT_MISMATCH"
+            },
+            {
+              "atBatIndex": 73,
+              "code": "PRE_EVENT_OUT_COUNT_MISMATCH"
+            },
+            {
+              "atBatIndex": 73,
+              "code": "PRE_EVENT_OUT_COUNT_MISMATCH"
+            },
+            {
+              "atBatIndex": 73,
+              "code": "POST_PA_OUT_COUNT_MISMATCH"
+            },
+            {
+              "atBatIndex": 74,
+              "code": "PRE_EVENT_OUT_COUNT_MISMATCH"
+            },
+            {
+              "atBatIndex": 74,
+              "code": "PRE_EVENT_OUT_COUNT_MISMATCH"
+            },
+            {
+              "atBatIndex": 74,
+              "code": "PRE_EVENT_OUT_COUNT_MISMATCH"
+            },
+            {
+              "atBatIndex": 74,
+              "code": "PRE_EVENT_OUT_COUNT_MISMATCH"
+            },
+            {
+              "atBatIndex": 74,
+              "code": "PRE_EVENT_OUT_COUNT_MISMATCH"
+            },
+            {
+              "atBatIndex": 74,
+              "code": "PRE_EVENT_OUT_COUNT_MISMATCH"
+            },
+            {
+              "atBatIndex": 74,
+              "code": "DISTINCT_OUT_RECONCILIATION_FAILED"
+            },
+            {
+              "atBatIndex": 74,
+              "code": "POST_PA_OUT_COUNT_MISMATCH"
+            },
+            {
+              "atBatIndex": null,
+              "code": "UNSUPPORTED_HALF_TERMINATION"
+            }
+          ],
+          "scoringCandidates": [
+            {
+              "earliestStartBound": "2026-05-22T04:16:37.264Z",
+              "entryAnchor": "08240316-0706-1033-000c-f08cd117d70a",
+              "episodes": [
+                {
+                  "atBatIndex": "69",
+                  "resolutionKind": "reach",
+                  "runnerId": "701762",
+                  "runnerIndex": "0"
+                },
+                {
+                  "atBatIndex": "70",
+                  "resolutionKind": "advance",
+                  "runnerId": "701762",
+                  "runnerIndex": "1"
+                },
+                {
+                  "atBatIndex": "71",
+                  "resolutionKind": "advance",
+                  "runnerId": "701762",
+                  "runnerIndex": "1"
+                },
+                {
+                  "atBatIndex": "72",
+                  "resolutionKind": "score",
+                  "runnerId": "701762",
+                  "runnerIndex": "1"
+                }
+              ],
+              "half": "top",
+              "inning": "10",
+              "latestEndBound": "2026-05-22T04:20:11.760Z",
+              "lifetimeKey": "e42ebdeb0d8859abab3ef7193f062337adee132d873a3f30ad289b632449f718",
+              "runnerId": "701762",
+              "terminal": "score",
+              "terminationAnchor": "99b99c34-4789-38f2-8594-4385eec875c3"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "gamePk": "824961",
+      "proposedSelection": false,
+      "classification": "Unresolved reviewed pickoff-error movement lies inside the scoring path.",
+      "existingCensus": {
+        "path": "pipeline/evidence/mlb-game/824961/5f887650490b4e1d8b2a06d13a695bce/runner-history-admission.source.json",
+        "artifactSha256": "1c8e45fa26e11b542f470de39a642b29a81428146603f829e745c7f6cce9814b",
+        "sourceSha256": "a547d36026ccc438b314f97b6330f7bfbbbf9b7bd61f82f8950cd8e4df5e274f",
+        "sourceReconciled": true,
+        "sourceConsistency": "consistent",
+        "graphBlockingIssues": []
+      },
+      "retainedSource": {
+        "path": "pipeline/quarantine/mlb-game/824961/targeted-history-565fbfded3968bfa/input.json",
+        "sha256": "8073efbdb92df320242319d86413aa2e01aaaa251803859bd95d3268f1ab3e1b"
+      },
+      "withheldScoringCandidates": [
+        {
+          "inning": 3,
+          "half": "top",
+          "issues": [
+            {
+              "atBatIndex": 14,
+              "code": "UNRESOLVED_REVIEW_EFFECT"
+            },
+            {
+              "atBatIndex": 14,
+              "code": "UNRESOLVED_REVIEW_EFFECT"
+            }
+          ],
+          "scoringCandidates": [
+            {
+              "earliestStartBound": "2026-08-30T02:35:48.333Z",
+              "entryAnchor": "b15c046f-720b-38a0-9f18-2b721ba1ecf8",
+              "episodes": [
+                {
+                  "atBatIndex": "13",
+                  "resolutionKind": "reach",
+                  "runnerId": "691723",
+                  "runnerIndex": "0"
+                },
+                {
+                  "atBatIndex": "14",
+                  "resolutionKind": "advance",
+                  "runnerId": "691723",
+                  "runnerIndex": "0"
+                },
+                {
+                  "atBatIndex": "14",
+                  "resolutionKind": "advance",
+                  "runnerId": "691723",
+                  "runnerIndex": "2"
+                },
+                {
+                  "atBatIndex": "15",
+                  "resolutionKind": "score",
+                  "runnerId": "691723",
+                  "runnerIndex": "1"
+                }
+              ],
+              "half": "top",
+              "inning": "3",
+              "latestEndBound": "2026-08-30T02:43:00.415Z",
+              "lifetimeKey": "8a5c1b843e5d97f3b599250a1b4e40ab9ff6e5e1753d5348aeb40bfa86502a7c",
+              "runnerId": "691723",
+              "terminal": "score",
+              "terminationAnchor": "6c9ac6c5-7088-3744-9734-a08634bec5ad"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "gamePk": "823172",
+      "proposedSelection": false,
+      "classification": "Earlier interference-error action affects the half; outside this later-defect-only scope.",
+      "existingCensus": {
+        "path": "pipeline/evidence/mlb-game/823172/5ed9bdc25d904c07b7fb6721bc8ce985/runner-history-admission.source.json",
+        "artifactSha256": "b0a16ab0bf66ebb1123b7cc8277d372e542ca20e9bf4fa015beb1709f5c887bf",
+        "sourceSha256": "015a1ae3822340da1796a9fe41f4b4434e4e9d621b764574456cde71e431ac84",
+        "sourceReconciled": true,
+        "sourceConsistency": "consistent",
+        "graphBlockingIssues": []
+      },
+      "retainedSource": {
+        "path": "pipeline/quarantine/mlb-game/823172/targeted-history-0e06c242366207ba/input.json",
+        "sha256": "015a1ae3822340da1796a9fe41f4b4434e4e9d621b764574456cde71e431ac84"
+      },
+      "withheldScoringCandidates": [
+        {
+          "inning": 3,
+          "half": "top",
+          "issues": [
+            {
+              "atBatIndex": 20,
+              "code": "UNSUPPORTED_EVENT_EFFECT:error"
+            }
+          ],
+          "scoringCandidates": [
+            {
+              "earliestStartBound": "2026-09-09T20:31:46.118Z",
+              "entryAnchor": "f7fca141-1130-3645-8652-c999908cce4c",
+              "episodes": [
+                {
+                  "atBatIndex": "21",
+                  "resolutionKind": "score",
+                  "runnerId": "699024",
+                  "runnerIndex": "0"
+                }
+              ],
+              "half": "top",
+              "inning": "3",
+              "latestEndBound": "2026-09-09T20:32:15.243Z",
+              "lifetimeKey": "18f78befc09eb92b192829dfee89a93a3a7c9dcc364860857b410e0b370aa947",
+              "runnerId": "699024",
+              "terminal": "score",
+              "terminationAnchor": "f7fca141-1130-3645-8652-c999908cce4c"
+            },
+            {
+              "earliestStartBound": "2026-09-09T20:27:22.422Z",
+              "entryAnchor": "ec405655-39a5-369b-a7ca-5cddb038951a",
+              "episodes": [
+                {
+                  "atBatIndex": "19",
+                  "resolutionKind": "reach",
+                  "runnerId": "671056",
+                  "runnerIndex": "0"
+                },
+                {
+                  "atBatIndex": "20",
+                  "resolutionKind": "advance",
+                  "runnerId": "671056",
+                  "runnerIndex": "0"
+                },
+                {
+                  "atBatIndex": "21",
+                  "resolutionKind": "score",
+                  "runnerId": "671056",
+                  "runnerIndex": "1"
+                }
+              ],
+              "half": "top",
+              "inning": "3",
+              "latestEndBound": "2026-09-09T20:32:15.243Z",
+              "lifetimeKey": "6e70893eb05bd5e1e7d7031e4d9b7b4c629a35d14caf61a275d24a569883d1d4",
+              "runnerId": "671056",
+              "terminal": "score",
+              "terminationAnchor": "f7fca141-1130-3645-8652-c999908cce4c"
+            },
+            {
+              "earliestStartBound": "2026-09-09T20:30:47.760Z",
+              "entryAnchor": "c35ddb58-beb2-39ad-befc-4431850fdeab",
+              "episodes": [
+                {
+                  "atBatIndex": "20",
+                  "resolutionKind": "reach",
+                  "runnerId": "676475",
+                  "runnerIndex": "1"
+                },
+                {
+                  "atBatIndex": "21",
+                  "resolutionKind": "score",
+                  "runnerId": "676475",
+                  "runnerIndex": "2"
+                }
+              ],
+              "half": "top",
+              "inning": "3",
+              "latestEndBound": "2026-09-09T20:32:15.243Z",
+              "lifetimeKey": "b65936f401c362a0965eb42a6361cc4674ff0e1061282b154c521748eb83c8bb",
+              "runnerId": "676475",
+              "terminal": "score",
+              "terminationAnchor": "f7fca141-1130-3645-8652-c999908cce4c"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "gamePk": "822762",
+      "proposedSelection": false,
+      "classification": "Unsupported error action is the terminal event of both scoring candidates.",
+      "existingCensus": {
+        "path": "pipeline/evidence/mlb-game/822762/fbfd9c25bc9146998a202ec00024d2b6/runner-history-admission.source.json",
+        "artifactSha256": "5f7083c84784aff00c14c4361dca02e4931ca1f7eb0536a7d51fc9573dbc1491",
+        "sourceSha256": "140e5d7388ac81f79abda88f4b9e7e9c810949882bbbf9e6c419a4f078c32890",
+        "sourceReconciled": true,
+        "sourceConsistency": "consistent",
+        "graphBlockingIssues": []
+      },
+      "retainedSource": {
+        "path": "pipeline/quarantine/mlb-game/822762/targeted-history-211dbcbeb828faa4/input.json",
+        "sha256": "616946d30b1527ed81c7452ac478e0ac2a4e1c9a5bd1d1a38c9d852b1412c617"
+      },
+      "withheldScoringCandidates": [
+        {
+          "inning": 8,
+          "half": "top",
+          "issues": [
+            {
+              "atBatIndex": 61,
+              "code": "UNSUPPORTED_EVENT_EFFECT:error"
+            }
+          ],
+          "scoringCandidates": [
+            {
+              "earliestStartBound": "2026-09-16T01:25:11.570Z",
+              "entryAnchor": "9716c5b9-339c-3a42-b1f6-63255c2683db",
+              "episodes": [
+                {
+                  "atBatIndex": "59",
+                  "resolutionKind": "reach",
+                  "runnerId": "703601",
+                  "runnerIndex": "1"
+                },
+                {
+                  "atBatIndex": "60",
+                  "resolutionKind": "advance",
+                  "runnerId": "703601",
+                  "runnerIndex": "1"
+                },
+                {
+                  "atBatIndex": "61",
+                  "resolutionKind": "score",
+                  "runnerId": "703601",
+                  "runnerIndex": "0"
+                }
+              ],
+              "half": "top",
+              "inning": "8",
+              "latestEndBound": "2026-09-16T01:29:25.892Z",
+              "lifetimeKey": "f53b47b1b1b328ce0d1562c86d26ac8534d5d5db437f96ab9d486b21c1e0b323",
+              "runnerId": "703601",
+              "terminal": "score",
+              "terminationAnchor": "action/229a2e37-dae6-3d6b-af93-e6bfed51c784/error/703601",
+              "terminationWitness": {
+                "anchor": "action/229a2e37-dae6-3d6b-af93-e6bfed51c784/error/703601",
+                "associationId": "229a2e37-dae6-3d6b-af93-e6bfed51c784",
+                "atBatIndex": 61,
+                "earliestStartBound": "2026-09-16T01:29:25.891Z",
+                "eventIndex": 4,
+                "eventType": "error",
+                "form": "action",
+                "latestEndBound": "2026-09-16T01:29:25.892Z",
+                "runnerId": "703601",
+                "runnerPointers": [
+                  "/liveData/plays/allPlays/61/runners/0"
+                ],
+                "sourcePointer": "/liveData/plays/allPlays/61/playEvents/4",
+                "terminalRecords": 1
+              }
+            },
+            {
+              "earliestStartBound": "2026-09-16T01:27:04.075Z",
+              "entryAnchor": "44a7e01b-9aeb-3ce8-a63b-0f10da3a16f8",
+              "episodes": [
+                {
+                  "atBatIndex": "60",
+                  "resolutionKind": "reach",
+                  "runnerId": "679529",
+                  "runnerIndex": "0"
+                },
+                {
+                  "atBatIndex": "61",
+                  "resolutionKind": "score",
+                  "runnerId": "679529",
+                  "runnerIndex": "1"
+                }
+              ],
+              "half": "top",
+              "inning": "8",
+              "latestEndBound": "2026-09-16T01:29:25.892Z",
+              "lifetimeKey": "633bb49357db39f5af9356f254b3b03229d4970f8042b0b130b180f176069a5d",
+              "runnerId": "679529",
+              "terminal": "score",
+              "terminationAnchor": "action/229a2e37-dae6-3d6b-af93-e6bfed51c784/error/679529",
+              "terminationWitness": {
+                "anchor": "action/229a2e37-dae6-3d6b-af93-e6bfed51c784/error/679529",
+                "associationId": "229a2e37-dae6-3d6b-af93-e6bfed51c784",
+                "atBatIndex": 61,
+                "earliestStartBound": "2026-09-16T01:29:25.891Z",
+                "eventIndex": 4,
+                "eventType": "error",
+                "form": "action",
+                "latestEndBound": "2026-09-16T01:29:25.892Z",
+                "runnerId": "679529",
+                "runnerPointers": [
+                  "/liveData/plays/allPlays/61/runners/1"
+                ],
+                "sourcePointer": "/liveData/plays/allPlays/61/playEvents/4",
+                "terminalRecords": 1
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "gamePk": "822842",
+      "proposedSelection": true,
+      "classification": "Candidate home-run history ends before later unsupported catcher-pickoff anchor.",
+      "existingCensus": {
+        "path": "pipeline/evidence/mlb-game/822842/f936cd688d7141059faf0417c3e80777/runner-history-admission.source.json",
+        "artifactSha256": "296b0fbc2b03e20dfb4d561bf4fc22e800eb518573a49a7f400a0d2f5b708826",
+        "sourceSha256": "d34381d0ec634d68dd879a4045eea57b242dafe74db88b3da7b092b47d2ee1cf",
+        "sourceReconciled": true,
+        "sourceConsistency": "consistent",
+        "graphBlockingIssues": []
+      },
+      "retainedSource": {
+        "path": "pipeline/quarantine/mlb-game/822842/targeted-history-2d68112df3baf5da/input.json",
+        "sha256": "1783fcd9b6744a2c5ad342682b967a01ba5c20ddb2ed22616d4e6b300c3116f4"
+      },
+      "withheldScoringCandidates": [
+        {
+          "inning": 6,
+          "half": "bottom",
+          "issues": [
+            {
+              "atBatIndex": 46,
+              "code": "MISSING_STABLE_MOVEMENT_ANCHOR"
+            },
+            {
+              "atBatIndex": null,
+              "code": "UNSUPPORTED_THIRD_OUT_ANCHOR"
+            }
+          ],
+          "scoringCandidates": [
+            {
+              "earliestStartBound": "2026-09-24T20:11:29.227Z",
+              "entryAnchor": "10c970b5-c1d8-3e4e-810b-97a725521634",
+              "episodes": [
+                {
+                  "atBatIndex": "41",
+                  "resolutionKind": "score",
+                  "runnerId": "608369",
+                  "runnerIndex": "0"
+                }
+              ],
+              "half": "bottom",
+              "inning": "6",
+              "latestEndBound": "2026-09-24T20:11:52.835Z",
+              "lifetimeKey": "3e326b6c61451c6196e352f9d61f38cd1fe88ebccdbb454523cd7cf39f2651e6",
+              "runnerId": "608369",
+              "terminal": "score",
+              "terminationAnchor": "10c970b5-c1d8-3e4e-810b-97a725521634"
+            }
+          ]
+        }
+      ],
+      "selectedCandidate": {
+        "earliestStartBound": "2026-09-24T20:11:29.227Z",
+        "entryAnchor": "10c970b5-c1d8-3e4e-810b-97a725521634",
+        "episodes": [
+          {
+            "atBatIndex": "41",
+            "resolutionKind": "score",
+            "runnerId": "608369",
+            "runnerIndex": "0"
+          }
+        ],
+        "half": "bottom",
+        "inning": "6",
+        "latestEndBound": "2026-09-24T20:11:52.835Z",
+        "lifetimeKey": "3e326b6c61451c6196e352f9d61f38cd1fe88ebccdbb454523cd7cf39f2651e6",
+        "runnerId": "608369",
+        "terminal": "score",
+        "terminationAnchor": "10c970b5-c1d8-3e4e-810b-97a725521634"
+      },
+      "retainedLiteralExcerpts": [
+        {
+          "sourcePointer": "/liveData/plays/allPlays/41",
+          "about": {
+            "atBatIndex": 41,
+            "halfInning": "bottom",
+            "isTopInning": false,
+            "inning": 6,
+            "startTime": "2026-09-24T20:11:06.395Z",
+            "endTime": "2026-09-24T20:11:52.835Z",
+            "isComplete": true,
+            "isScoringPlay": true,
+            "hasReview": false,
+            "hasOut": false,
+            "captivatingIndex": 75
+          },
+          "result": {
+            "type": "atBat",
+            "event": "Home Run",
+            "eventType": "home_run",
+            "description": "Corey Seager homers (19) on a fly ball to right field.",
+            "rbi": 1,
+            "awayScore": 1,
+            "homeScore": 3,
+            "isOut": false
+          },
+          "count": {
+            "balls": 1,
+            "strikes": 0,
+            "outs": 0
+          },
+          "batter": {
+            "id": 608369,
+            "fullName": "Corey Seager",
+            "link": "/api/v1/people/608369"
+          },
+          "selectedRunnerRows": [
+            0
+          ],
+          "runners": [
+            {
+              "movement": {
+                "originBase": null,
+                "start": null,
+                "end": "score",
+                "outBase": null,
+                "isOut": false,
+                "outNumber": null
+              },
+              "details": {
+                "event": "Home Run",
+                "eventType": "home_run",
+                "movementReason": null,
+                "runner": {
+                  "id": 608369,
+                  "fullName": "Corey Seager",
+                  "link": "/api/v1/people/608369"
+                },
+                "responsiblePitcher": {
+                  "id": 642376,
+                  "link": "/api/v1/people/642376"
+                },
+                "isScoringEvent": true,
+                "rbi": true,
+                "earned": true,
+                "teamUnearned": false,
+                "playIndex": 2
+              }
+            }
+          ],
+          "playEvents": [
+            {
+              "index": 2,
+              "type": "pitch",
+              "playId": "10c970b5-c1d8-3e4e-810b-97a725521634",
+              "isPitch": true,
+              "startTime": "2026-09-24T20:11:29.227Z",
+              "endTime": "2026-09-24T20:11:52.835Z",
+              "details": {
+                "call": {
+                  "code": "E",
+                  "description": "In play, run(s)"
+                },
+                "description": "In play, run(s)",
+                "code": "E",
+                "isOut": false,
+                "hasReview": false
+              },
+              "count": {
+                "balls": 1,
+                "strikes": 0,
+                "outs": 0
+              }
+            }
+          ]
+        },
+        {
+          "sourcePointer": "/liveData/plays/allPlays/46",
+          "about": {
+            "atBatIndex": 46,
+            "halfInning": "bottom",
+            "isTopInning": false,
+            "inning": 6,
+            "startTime": "2026-09-24T20:20:35.071Z",
+            "endTime": "2026-09-24T20:24:25.691Z",
+            "isComplete": true,
+            "isScoringPlay": false,
+            "hasReview": false,
+            "hasOut": true,
+            "captivatingIndex": 0
+          },
+          "result": {
+            "type": "atBat",
+            "event": "Pickoff Caught Stealing 3B",
+            "eventType": "pickoff_caught_stealing_3b",
+            "description": "Jake Burger picked off and caught stealing 3rd base, catcher Luis Torrens to second baseman Marcus Semien.",
+            "rbi": 0,
+            "awayScore": 1,
+            "homeScore": 3,
+            "isOut": true
+          },
+          "count": {
+            "balls": 3,
+            "strikes": 2,
+            "outs": 3
+          },
+          "batter": {
+            "id": 677649,
+            "fullName": "Ezequiel Duran",
+            "link": "/api/v1/people/677649"
+          },
+          "selectedRunnerRows": [],
+          "runners": [
+            {
+              "movement": {
+                "originBase": "2B",
+                "start": "2B",
+                "end": null,
+                "outBase": "3B",
+                "isOut": true,
+                "outNumber": 3
+              },
+              "details": {
+                "event": "Pickoff Caught Stealing 3B",
+                "eventType": "pickoff_caught_stealing_3b",
+                "movementReason": "r_pickoff_caught_stealing_3b",
+                "runner": {
+                  "id": 669394,
+                  "fullName": "Jake Burger",
+                  "link": "/api/v1/people/669394"
+                },
+                "responsiblePitcher": null,
+                "isScoringEvent": false,
+                "rbi": false,
+                "earned": false,
+                "teamUnearned": false,
+                "playIndex": 9
+              }
+            }
+          ],
+          "playEvents": [
+            {
+              "index": 9,
+              "type": "pickoff",
+              "actionPlayId": "9a670acd-1fb1-3b00-b128-aad79b29753e",
+              "isPitch": false,
+              "startTime": "2026-09-24T20:24:25.667Z",
+              "endTime": "2026-09-24T20:24:25.691Z",
+              "details": {
+                "description": "Pickoff Attempt 2B",
+                "code": "2",
+                "isOut": true,
+                "hasReview": false,
+                "fromCatcher": true
+              },
+              "count": {
+                "balls": 3,
+                "strikes": 2,
+                "outs": 2
+              }
+            }
+          ]
+        }
+      ],
+      "comparisonLimit": "Candidate runner IDs, episode coordinates, entry/terminal anchors and original endpoint bounds are compared to the diagnostic census. A different full-source hash is not declared equivalent; implementation must freshly select from these exact retained bytes and keep unresolved full-source/half diagnostics."
+    },
+    {
+      "gamePk": "823087",
+      "proposedSelection": false,
+      "classification": "All-null strikeout placeholder plus error-only safe entry is outside accepted EG2 continuation.",
+      "existingCensus": {
+        "path": "pipeline/evidence/mlb-game/823087/6fc5a6dcb8da4196bdf75d1966d8bb8e/runner-history-admission.source.json",
+        "artifactSha256": "37183ddec4945f159ae0523e23c5038553699402a7ae36457effa75703d8217d",
+        "sourceSha256": "a411d4180877eea0e630400abdd1191c178a39bcc624102022a729aaf2ed766f",
+        "sourceReconciled": true,
+        "sourceConsistency": "consistent",
+        "graphBlockingIssues": []
+      },
+      "retainedSource": {
+        "path": "pipeline/quarantine/mlb-game/823087/targeted-history-155ea515bee61809/input.json",
+        "sha256": "e1f9a5d02efed73b975c2ad5f9069deb72d36b4697c6c109a0d155ce8617d99d"
+      },
+      "withheldScoringCandidates": [
+        {
+          "inning": 5,
+          "half": "top",
+          "issues": [
+            {
+              "atBatIndex": 34,
+              "code": "UNSUPPORTED_RUNNER_EPISODE"
+            },
+            {
+              "atBatIndex": 34,
+              "code": "UNSUPPORTED_RUNNER_ENTRY"
+            },
+            {
+              "atBatIndex": 34,
+              "code": "POST_BASE_RECONCILIATION_FAILED"
+            },
+            {
+              "atBatIndex": 35,
+              "code": "UNSUPPORTED_RUNNER_ENTRY"
+            },
+            {
+              "atBatIndex": 35,
+              "code": "POST_BASE_RECONCILIATION_FAILED"
+            },
+            {
+              "atBatIndex": 36,
+              "code": "UNSUPPORTED_RUNNER_ENTRY"
+            }
+          ],
+          "scoringCandidates": [
+            {
+              "earliestStartBound": "2026-09-25T02:53:51.087Z",
+              "entryAnchor": "8c723d0e-d680-3031-bb2c-067b24ee3dae",
+              "episodes": [
+                {
+                  "atBatIndex": "33",
+                  "resolutionKind": "reach",
+                  "runnerId": "666139",
+                  "runnerIndex": "0"
+                },
+                {
+                  "atBatIndex": "34",
+                  "resolutionKind": "advance",
+                  "runnerId": "666139",
+                  "runnerIndex": "0"
+                },
+                {
+                  "atBatIndex": "35",
+                  "resolutionKind": "score",
+                  "runnerId": "666139",
+                  "runnerIndex": "1"
+                }
+              ],
+              "half": "top",
+              "inning": "5",
+              "latestEndBound": "2026-09-25T02:58:08.791Z",
+              "lifetimeKey": "81a9aa21e8a1aede99d27031fbf9640dd7a6bd2ae7d88ea01766f28e7d4b1613",
+              "runnerId": "666139",
+              "terminal": "score",
+              "terminationAnchor": "8301c8b4-88b2-3908-b68a-db4a4a94cb7b"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "gamePk": "823814",
+      "proposedSelection": true,
+      "classification": "Candidate home-run history ends before an explicitly different later reviewed pickoff event.",
+      "existingCensus": {
+        "path": "pipeline/evidence/mlb-game/823814/04ce1fe5dbdc461cbbe27e72ffbaacec/runner-history-admission.source.json",
+        "artifactSha256": "4070596f51de0686daa65a15ddce4f7324f274d18f8816d6ff9b67e62e84c761",
+        "sourceSha256": "68dad48435e29e48e2cc6e3388c3d0c25cd7dda406e3ee9717ff0d8a476e6642",
+        "sourceReconciled": true,
+        "sourceConsistency": "consistent",
+        "graphBlockingIssues": []
+      },
+      "retainedSource": {
+        "path": "pipeline/quarantine/mlb-game/823814/targeted-history-11954bd5ce867e4b/input.json",
+        "sha256": "e4160830fcdd08dd63b86fb034d838c06878ae89c262a35931bf7d30e918fc99"
+      },
+      "withheldScoringCandidates": [
+        {
+          "inning": 4,
+          "half": "bottom",
+          "issues": [
+            {
+              "atBatIndex": 29,
+              "code": "UNRESOLVED_REVIEW_EFFECT"
+            },
+            {
+              "atBatIndex": 29,
+              "code": "UNRESOLVED_REVIEW_EFFECT"
+            }
+          ],
+          "scoringCandidates": [
+            {
+              "earliestStartBound": "2026-09-27T19:58:29.837Z",
+              "entryAnchor": "b2245bf0-e2a1-3086-b6be-397bdbc3c953",
+              "episodes": [
+                {
+                  "atBatIndex": "25",
+                  "resolutionKind": "score",
+                  "runnerId": "681715",
+                  "runnerIndex": "0"
+                }
+              ],
+              "half": "bottom",
+              "inning": "4",
+              "latestEndBound": "2026-09-27T19:58:54.959Z",
+              "lifetimeKey": "e72337e7b8b477053e5239be8054a9c694b2766b8dc0c9ce3f32842961088365",
+              "runnerId": "681715",
+              "terminal": "score",
+              "terminationAnchor": "b2245bf0-e2a1-3086-b6be-397bdbc3c953"
+            }
+          ]
+        }
+      ],
+      "selectedCandidate": {
+        "earliestStartBound": "2026-09-27T19:58:29.837Z",
+        "entryAnchor": "b2245bf0-e2a1-3086-b6be-397bdbc3c953",
+        "episodes": [
+          {
+            "atBatIndex": "25",
+            "resolutionKind": "score",
+            "runnerId": "681715",
+            "runnerIndex": "0"
+          }
+        ],
+        "half": "bottom",
+        "inning": "4",
+        "latestEndBound": "2026-09-27T19:58:54.959Z",
+        "lifetimeKey": "e72337e7b8b477053e5239be8054a9c694b2766b8dc0c9ce3f32842961088365",
+        "runnerId": "681715",
+        "terminal": "score",
+        "terminationAnchor": "b2245bf0-e2a1-3086-b6be-397bdbc3c953"
+      },
+      "retainedLiteralExcerpts": [
+        {
+          "sourcePointer": "/liveData/plays/allPlays/25",
+          "about": {
+            "atBatIndex": 25,
+            "halfInning": "bottom",
+            "isTopInning": false,
+            "inning": 4,
+            "startTime": "2026-09-27T19:58:11.513Z",
+            "endTime": "2026-09-27T19:58:54.959Z",
+            "isComplete": true,
+            "isScoringPlay": true,
+            "hasReview": false,
+            "hasOut": false,
+            "captivatingIndex": 75
+          },
+          "result": {
+            "type": "atBat",
+            "event": "Home Run",
+            "eventType": "home_run",
+            "description": "Heriberto Hernández homers (25) on a fly ball to left center field.",
+            "rbi": 1,
+            "awayScore": 1,
+            "homeScore": 1,
+            "isOut": false
+          },
+          "count": {
+            "balls": 1,
+            "strikes": 0,
+            "outs": 0
+          },
+          "batter": {
+            "id": 681715,
+            "fullName": "Heriberto Hernández",
+            "link": "/api/v1/people/681715"
+          },
+          "selectedRunnerRows": [
+            0
+          ],
+          "runners": [
+            {
+              "movement": {
+                "originBase": null,
+                "start": null,
+                "end": "score",
+                "outBase": null,
+                "isOut": false,
+                "outNumber": null
+              },
+              "details": {
+                "event": "Home Run",
+                "eventType": "home_run",
+                "movementReason": null,
+                "runner": {
+                  "id": 681715,
+                  "fullName": "Heriberto Hernández",
+                  "link": "/api/v1/people/681715"
+                },
+                "responsiblePitcher": {
+                  "id": 702275,
+                  "link": "/api/v1/people/702275"
+                },
+                "isScoringEvent": true,
+                "rbi": true,
+                "earned": true,
+                "teamUnearned": false,
+                "playIndex": 3
+              }
+            }
+          ],
+          "playEvents": [
+            {
+              "index": 3,
+              "type": "pitch",
+              "playId": "b2245bf0-e2a1-3086-b6be-397bdbc3c953",
+              "isPitch": true,
+              "startTime": "2026-09-27T19:58:29.837Z",
+              "endTime": "2026-09-27T19:58:54.959Z",
+              "details": {
+                "call": {
+                  "code": "E",
+                  "description": "In play, run(s)"
+                },
+                "description": "In play, run(s)",
+                "code": "E",
+                "isOut": false,
+                "hasReview": false
+              },
+              "count": {
+                "balls": 1,
+                "strikes": 0,
+                "outs": 0
+              }
+            }
+          ]
+        },
+        {
+          "sourcePointer": "/liveData/plays/allPlays/28",
+          "about": {
+            "atBatIndex": 28,
+            "halfInning": "bottom",
+            "isTopInning": false,
+            "inning": 4,
+            "startTime": "2026-09-27T20:02:23.938Z",
+            "endTime": "2026-09-27T20:05:33.479Z",
+            "isComplete": true,
+            "isScoringPlay": false,
+            "hasReview": false,
+            "hasOut": true,
+            "captivatingIndex": 0
+          },
+          "result": {
+            "type": "atBat",
+            "event": "Forceout",
+            "eventType": "force_out",
+            "description": "Esteury Ruiz grounds into a force out, shortstop Ha-Seong Kim to second baseman Kyle Farmer. Graham Pauley out at 2nd. Esteury Ruiz to 1st.",
+            "rbi": 0,
+            "awayScore": 1,
+            "homeScore": 1,
+            "isOut": true
+          },
+          "count": {
+            "balls": 0,
+            "strikes": 2,
+            "outs": 2
+          },
+          "batter": {
+            "id": 665923,
+            "fullName": "Esteury Ruiz",
+            "link": "/api/v1/people/665923"
+          },
+          "selectedRunnerRows": [],
+          "runners": [
+            {
+              "movement": {
+                "originBase": "1B",
+                "start": "1B",
+                "end": null,
+                "outBase": "2B",
+                "isOut": true,
+                "outNumber": 2
+              },
+              "details": {
+                "event": "Forceout",
+                "eventType": "force_out",
+                "movementReason": "r_force_out",
+                "runner": {
+                  "id": 688363,
+                  "fullName": "Graham Pauley",
+                  "link": "/api/v1/people/688363"
+                },
+                "responsiblePitcher": null,
+                "isScoringEvent": false,
+                "rbi": false,
+                "earned": false,
+                "teamUnearned": false,
+                "playIndex": 7
+              }
+            },
+            {
+              "movement": {
+                "originBase": null,
+                "start": null,
+                "end": "1B",
+                "outBase": null,
+                "isOut": false,
+                "outNumber": null
+              },
+              "details": {
+                "event": "Forceout",
+                "eventType": "force_out",
+                "movementReason": null,
+                "runner": {
+                  "id": 665923,
+                  "fullName": "Esteury Ruiz",
+                  "link": "/api/v1/people/665923"
+                },
+                "responsiblePitcher": null,
+                "isScoringEvent": false,
+                "rbi": false,
+                "earned": false,
+                "teamUnearned": false,
+                "playIndex": 7
+              }
+            }
+          ],
+          "playEvents": [
+            {
+              "index": 7,
+              "type": "pitch",
+              "playId": "ce15244e-fec1-3484-9588-0313e8bceb80",
+              "isPitch": true,
+              "startTime": "2026-09-27T20:05:25.486Z",
+              "endTime": "2026-09-27T20:05:33.479Z",
+              "details": {
+                "call": {
+                  "code": "X",
+                  "description": "In play, out(s)"
+                },
+                "description": "In play, out(s)",
+                "code": "X",
+                "isOut": true,
+                "hasReview": false
+              },
+              "count": {
+                "balls": 0,
+                "strikes": 2,
+                "outs": 1
+              }
+            }
+          ]
+        },
+        {
+          "sourcePointer": "/liveData/plays/allPlays/29",
+          "about": {
+            "atBatIndex": 29,
+            "halfInning": "bottom",
+            "isTopInning": false,
+            "inning": 4,
+            "startTime": "2026-09-27T20:06:12.966Z",
+            "endTime": "2026-09-27T20:10:42.612Z",
+            "isComplete": true,
+            "isScoringPlay": false,
+            "hasReview": false,
+            "hasOut": true,
+            "captivatingIndex": 0
+          },
+          "result": {
+            "type": "atBat",
+            "event": "Groundout",
+            "eventType": "field_out",
+            "description": "Deyvison De Los Santos grounds out, pitcher JR Ritchie to first baseman Dominic Smith.",
+            "rbi": 0,
+            "awayScore": 1,
+            "homeScore": 1,
+            "isOut": true
+          },
+          "count": {
+            "balls": 3,
+            "strikes": 1,
+            "outs": 3
+          },
+          "batter": {
+            "id": 691277,
+            "fullName": "Deyvison De Los Santos",
+            "link": "/api/v1/people/691277"
+          },
+          "selectedRunnerRows": [],
+          "runners": [
+            {
+              "movement": {
+                "originBase": "1B",
+                "start": "1B",
+                "end": "2B",
+                "outBase": null,
+                "isOut": false,
+                "outNumber": null
+              },
+              "details": {
+                "event": "Stolen Base 2B",
+                "eventType": "stolen_base_2b",
+                "movementReason": "r_stolen_base_2b",
+                "runner": {
+                  "id": 665923,
+                  "fullName": "Esteury Ruiz",
+                  "link": "/api/v1/people/665923"
+                },
+                "responsiblePitcher": null,
+                "isScoringEvent": false,
+                "rbi": false,
+                "earned": false,
+                "teamUnearned": false,
+                "playIndex": 6
+              }
+            },
+            {
+              "movement": {
+                "originBase": null,
+                "start": null,
+                "end": null,
+                "outBase": "1B",
+                "isOut": true,
+                "outNumber": 3
+              },
+              "details": {
+                "event": "Groundout",
+                "eventType": "field_out",
+                "movementReason": null,
+                "runner": {
+                  "id": 691277,
+                  "fullName": "Deyvison De Los Santos",
+                  "link": "/api/v1/people/691277"
+                },
+                "responsiblePitcher": null,
+                "isScoringEvent": false,
+                "rbi": false,
+                "earned": false,
+                "teamUnearned": false,
+                "playIndex": 8
+              }
+            }
+          ],
+          "playEvents": [
+            {
+              "index": 1,
+              "type": "pitch",
+              "playId": "af0e4f93-59ec-3e5a-bf2b-3be4a68f3acc",
+              "isPitch": true,
+              "startTime": "2026-09-27T20:06:15.200Z",
+              "endTime": "2026-09-27T20:06:19.071Z",
+              "details": {
+                "call": {
+                  "code": "B",
+                  "description": "Ball"
+                },
+                "description": "Ball",
+                "code": "B",
+                "isOut": false,
+                "hasReview": true
+              },
+              "count": {
+                "balls": 1,
+                "strikes": 0,
+                "outs": 2
+              },
+              "reviewDetails": {
+                "isOverturned": false,
+                "inProgress": false,
+                "reviewType": "MJ",
+                "challengeTeamId": 144,
+                "player": {
+                  "id": 669221,
+                  "fullName": "Sean Murphy",
+                  "link": "/api/v1/people/669221"
+                }
+              }
+            },
+            {
+              "index": 2,
+              "type": "pickoff",
+              "playId": "bdbdca2b-d46f-38b0-a6ab-2c21b11d16b6",
+              "isPitch": false,
+              "startTime": "2026-09-27T20:06:44.923Z",
+              "endTime": "2026-09-27T20:06:49.062Z",
+              "details": {
+                "description": "Pickoff Attempt 1B",
+                "code": "1",
+                "isOut": false,
+                "hasReview": false,
+                "fromCatcher": false
+              },
+              "count": {
+                "balls": 1,
+                "strikes": 0,
+                "outs": 2
+              }
+            },
+            {
+              "index": 3,
+              "type": "pickoff",
+              "actionPlayId": "bdbdca2b-d46f-38b0-a6ab-2c21b11d16b6",
+              "isPitch": false,
+              "startTime": "2026-09-27T20:06:54.603Z",
+              "endTime": "2026-09-27T20:09:35.517Z",
+              "details": {
+                "description": "Pickoff Attempt 1B",
+                "code": "1",
+                "isOut": false,
+                "hasReview": true,
+                "fromCatcher": true
+              },
+              "count": {
+                "balls": 1,
+                "strikes": 0,
+                "outs": 2
+              },
+              "reviewDetails": {
+                "isOverturned": true,
+                "inProgress": false,
+                "reviewType": "MA",
+                "challengeTeamId": 146
+              }
+            },
+            {
+              "index": 6,
+              "type": "action",
+              "actionPlayId": "76ea09fe-e49c-36f4-8eba-de1a2cbc5295",
+              "isPitch": false,
+              "startTime": "2026-09-27T20:10:16.822Z",
+              "endTime": "2026-09-27T20:10:16.823Z",
+              "details": {
+                "description": "Esteury Ruiz steals (34) 2nd base.",
+                "event": "Stolen Base 2B",
+                "eventType": "stolen_base_2b",
+                "isScoringPlay": false,
+                "isOut": false,
+                "hasReview": false
+              },
+              "count": {
+                "balls": 2,
+                "strikes": 1,
+                "outs": 2
+              },
+              "player": {
+                "id": 665923,
+                "link": "/api/v1/people/665923"
+              }
+            },
+            {
+              "index": 8,
+              "type": "pitch",
+              "playId": "47fc62b3-e568-3f67-9419-f8a99302bad0",
+              "isPitch": true,
+              "startTime": "2026-09-27T20:10:34.885Z",
+              "endTime": "2026-09-27T20:10:42.612Z",
+              "details": {
+                "call": {
+                  "code": "X",
+                  "description": "In play, out(s)"
+                },
+                "description": "In play, out(s)",
+                "code": "X",
+                "isOut": true,
+                "hasReview": false
+              },
+              "count": {
+                "balls": 3,
+                "strikes": 1,
+                "outs": 2
+              }
+            }
+          ]
+        }
+      ],
+      "comparisonLimit": "Candidate runner IDs, episode coordinates, entry/terminal anchors and original endpoint bounds are compared to the diagnostic census. A different full-source hash is not declared equivalent; implementation must freshly select from these exact retained bytes and keep unresolved full-source/half diagnostics."
+    }
+  ]
+}

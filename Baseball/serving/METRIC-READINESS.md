@@ -58,22 +58,22 @@ new live leaderboard counts; NiFi publication remains outstanding.
 
 The live full-season dashboard reports 2,429 regular-season games, **13 of 19
 populated cards and one complete population**. Offense publication
-`20261206T140948Z-dashboard-offense-21f916b7` uses release `da2adfd5` and was
-published at 09:58 Eastern. Defense publication
-`20261206T151238Z-dashboard-defense-34f1a751` was published at 10:37 Eastern.
+`20261206T175246Z-dashboard-offense-8501b567` uses release `da2adfd5` and was
+published at 13:41 Eastern. Defense publication
+`20261206T185303Z-dashboard-defense-617e5fbc` was published at 14:28 Eastern.
 These are measured results, not an assurance that the other populations are
 complete.
 
 | Populated leaderboard | Listed players | Population complete |
 | --- | ---: | --- |
-| Plate Appearance Contribution | 3 | No |
-| Offensive Reach | 453 | No |
-| Hidden Help | 486 | No |
-| Runner Out Rate | 2 | No |
-| Runner Loss per PA | 2 | No |
-| Scoring Opportunity Lost | 8 | No |
+| Plate Appearance Contribution | 4 | No |
+| Offensive Reach | 456 | No |
+| Hidden Help | 489 | No |
+| Runner Out Rate | 3 | No |
+| Runner Loss per PA | 3 | No |
+| Scoring Opportunity Lost | 9 | No |
 | Empty Games | 662 | Yes |
-| Empty Game Damage | 10 | No |
+| Empty Game Damage | 11 | No |
 | Contribution Mix | 96 | No |
 | Recorded Defensive Acts | 35 | No |
 | Recorded Defenders Involved | 35 | No |
@@ -84,15 +84,18 @@ The Empty Games detail API independently returns the same 662 ranked players,
 with zero incomplete exclusions across 1,486 rostered players; players without
 an eligible batting game have no applicable count. It executes from prepared
 SQL, includes supported zero counts and applies no appearance minimum. The
-measured detail response took 5.29 seconds; that does not establish the existing
-first-load/warm performance targets.
+latest measured detail response took 2.18 seconds, with 898 ms in the reader;
+the earlier observation was 5.29 seconds. These are individual measurements,
+not a controlled benchmark or proof of the first-load/warm performance targets.
 
 The paired detail reader previously decoded the entire 11.6 MB prepared family
 payload for one card. The updated reader projects only the requested metric in
 SQL before decoding, retaining the existing publication/input checks and all
 metadata. A focused prepared-range regression passes for both direct and
-family-routed detail requests. No latency improvement is claimed until that
-reader is published and measured; full-dashboard behavior is unchanged.
+family-routed detail requests. The later live measurement above uses that
+reader. The full dashboard still took 7.50 seconds, including 5.18 seconds in
+its reader. A bounded profile identifies repeated loading of the same paired
+readers and display-label reads as the next measured costs.
 
 Several offensive populations regressed from the December 5 snapshot, including
 Contribution (47 to 3). This is an open delivery defect, not a qualification
@@ -184,6 +187,10 @@ history jobs already completed with no absent selected keys; their existing
 selectors withhold the relevant halves for missing terminal anchors or an
 unsupported error event. They are not unexecuted mapping jobs. H6B's accepted
 clock-only isolation does not cover those different selection conditions.
+The [H11 draft](../proposals/mlb-game-completed-history-dependency-isolation/README.md)
+now specifies three supported earlier scoring lifetimes and records why the
+other eight games remain outside that proposed selection. No H11 execution
+or semantic approval is recorded.
 
 Opening-day 823244 likewise has its exact independently retained input
 (`6495b5be410bab4ca353b9f8df6b04b4487490971a8ef2e542d4bd52d2254cac`).

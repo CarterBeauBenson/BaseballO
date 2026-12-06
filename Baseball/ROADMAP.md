@@ -20,7 +20,7 @@ they do not reinstate those thresholds or describe a new measured population.
 **December 6 measured delivery:** thirteen of nineteen cards contain players;
 Empty Games has a complete 662-player population with zero unresolved
 exclusions. Both recorded-defense cards list 35 players. Several offensive
-populations regressed, including Contribution from 47 to 3; diagnosing and
+populations regressed, including Contribution from 47 to 4; diagnosing and
 repairing that regression takes priority over declaring another partial
 publication successful. [The measured counts](serving/METRIC-READINESS.md#december-6-thirteen-populated-cards-one-complete-population)
 identify the published builds and remaining gaps. No appearance minimums apply.
@@ -151,6 +151,11 @@ required. A recorded regression reopens only the affected box/dependents.
   execution and proof artifacts retain their actual code hashes. Four focused
   checks pass. Verify NiFi's next ordinary handoff preserves completed requests;
   remaining history selections and player populations stay separate work.
+- [ ] **H11 selection decision:** the [prepared three-history package](proposals/mlb-game-completed-history-dependency-isolation/README.md)
+  isolates completed scores from later unrelated missing-anchor/review defects.
+  It is draft-only and requires named selection approval. Its table records the
+  other eight scoring-history games' distinct unresolved causes. Implement
+  only after publishing the accepted decision; preserve all unrelated RDF.
 
 **Finish line:** all nineteen public cards have complete applicable selected-range
 populations, with every supported player score included and zero unresolved

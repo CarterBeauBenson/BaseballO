@@ -70,6 +70,14 @@ policy. Traditional-review classification and Review Dependence's complete
 legal-decision denominator remain separate open work; see the
 [review delivery note](graph-native-metric-suite-batch-review/review-player-delivery-2026-12-06.md).
 
+[H11: completed-history dependency isolation](mlb-game-completed-history-dependency-isolation/README.md)
+proposes preserving three independently completed scoring histories before a
+later unrelated missing-anchor or review defect. It specifies the generic
+future selection rule and exact retained execution keys for 823144, 822842 and
+823814, while classifying eight other unresolved games outside that scope.
+H6B's accepted clock-only isolation does not cover these new conditions. H11
+is a draft; no executable selector or RDF has changed under this package.
+
 The December 4 [H8R decision](../archive/design-records/mlb-game-h8-retrospective-history-inventory/README.md)
 is accepted and archived. It extends H8's retrospective inventory by four exact
 retained histories in games 823555 and 823897, using three unchanged maps for

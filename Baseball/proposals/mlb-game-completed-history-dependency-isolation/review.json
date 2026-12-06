@@ -1,0 +1,36 @@
+{
+  "$schema": "../../governance/proposal-review.schema.json",
+  "artifactType": "baseballo-semantic-proposal-review",
+  "schemaVersion": 1,
+  "proposalId": "mlb-game-completed-history-dependency-isolation",
+  "title": "H11: independently completed scoring histories before later unresolved plays",
+  "status": "draft",
+  "proposedIris": [],
+  "artifacts": {
+    "competencyQuestions": [
+      {
+        "path": "README.md",
+        "sha256": "439dfaeab507a536f2e0d04e4d43166dc0c31a1955dcf67ddb309e5a7b58eb01"
+      }
+    ],
+    "sourceEvidence": [
+      {
+        "path": "source-evidence.json",
+        "sha256": "04de35a2197bbeb421d49d9e230ce37af640defd4ac35a1d2aa5bbcd51620c4e"
+      }
+    ],
+    "fieldSelectionInventory": [
+      {
+        "path": "README.md",
+        "sha256": "439dfaeab507a536f2e0d04e4d43166dc0c31a1955dcf67ddb309e5a7b58eb01"
+      }
+    ],
+    "sourceIndependentMermaid": [
+      {
+        "path": "README.md",
+        "sha256": "439dfaeab507a536f2e0d04e4d43166dc0c31a1955dcf67ddb309e5a7b58eb01"
+      }
+    ]
+  },
+  "ontologistDecision": null
+}
