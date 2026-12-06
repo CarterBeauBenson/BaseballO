@@ -103,6 +103,13 @@ required. A recorded regression reopens only the affected box/dependents.
   semantic producer or regenerating RDF. Games 822678/822680 reproduce the loss
   of previously admitted PA children. Focused owner/queue checks pass; close
   this item only after the affected player populations recover in published SQL.
+- [ ] **December 6 percentile census handoff:** consume already-admitted B1
+  repairs whose original producer fingerprint differs but whose exact current
+  source census and SHACL are unchanged. The generic retained-batting reader
+  now reads game 824865's existing admitted result, preserves its provenance,
+  and rejects changed inputs/constraints or negative results. Four focused
+  checks pass. The published snapshot has 85 incomplete batting admissions;
+  close this dependency only after the complete reference census is published.
 
 **Finish line:** all nineteen public cards have complete applicable selected-range
 populations, with every supported player score included and zero unresolved

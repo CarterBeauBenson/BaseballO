@@ -10,6 +10,7 @@ import hashlib
 import importlib.util
 import json
 from pathlib import Path
+import re
 import tempfile
 import urllib.request
 
@@ -43,6 +44,28 @@ def load(evidence,state,promotion):
                     *evidence.prior_versions('retained-batting',fingerprint())):
         proof=evidence.refreshed(state,promotion,'batting',version)
         if proof is not None:return proof
+    # A dependency fingerprint can change without changing this retained
+    # census or its B1 constraints. Reuse the original checked result only
+    # when today's source owner and shape generator reproduce both exactly.
+    owner=evidence.refresh_path(state,promotion,'batting',fingerprint()).parent.parent.resolve()
+    candidates=sorted(owner.glob(promotion['promotionManifestSha256']+'-*/batting.receipt.json'))
+    if not candidates:return None
+    source=source_census(evidence,state,promotion)
+    if source is None:return None
+    shapes=B.shape_text(source).encode('utf-8')
+    current={k:v for k,v in source.items() if k!='implementationSha256'}
+    for receipt in candidates:
+        if receipt.parent.resolve().parent!=owner:raise ValueError('Retained batting receipt escaped its game')
+        version=receipt.parent.name.removeprefix(promotion['promotionManifestSha256']+'-')
+        if not re.fullmatch('[0-9a-f]{64}',version):continue
+        proof=evidence.refreshed(state,promotion,'batting',version)
+        if not proof or proof.get('status')!='admitted' or proof.get('engine')!='jena':continue
+        path=receipt.with_name('batting.json');original=evidence.read(path.with_suffix('.source.json'))
+        if ({k:v for k,v in original.items() if k!='implementationSha256'}!=current
+                or path.with_suffix('.shapes.ttl').read_bytes()!=shapes):continue
+        return dict(proof,retainedBattingReuse=dict(implementationSha256=fingerprint(),
+            originalProofPath=str(path),originalProofSha256=proof['proofSha256'],
+            sourceCensusSha256=proof['sourceCensusSha256'],shapeSha256=proof['shapeSha256']))
     return None
 
 

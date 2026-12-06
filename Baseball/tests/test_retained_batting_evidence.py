@@ -138,6 +138,71 @@ class RetainedBattingEvidence(unittest.TestCase):
                 self.assertIs(R.load(E,'state',{}),proof)
             self.assertEqual(read.call_args_list[-1].args[-1],R.PREVIOUS_IMPLEMENTATION)
 
+    def checked_repair(self,state,promotion):
+        source=R.source_census(E,state,promotion)
+        version='7'*64
+        source['implementationSha256']=version
+        path=E.refresh_path(state,promotion,'batting',version)
+        E.atomic(path.with_suffix('.source.json'),source)
+        path.with_suffix('.shapes.ttl').write_bytes(R.B.shape_text(source).encode('utf-8'))
+        path.with_suffix('.report.ttl').write_text(
+            '@prefix sh: <http://www.w3.org/ns/shacl#> . [] a sh:ValidationReport ; sh:conforms true .',encoding='utf-8')
+        proof=dict(artifactType='baseballo-batting-admission',contractVersion=1,
+            gamePk=promotion['gamePk'],graph=promotion['authoritativeGraph'],sourceSha256=promotion['rawSha256'],
+            authoritativeRdfSha256=promotion['authoritativeRdfSha256'],implementationSha256=version,
+            status='admitted',sourceReconciled=True,graphConforms=True,engine='jena',issues=[],
+            sourceCensusSha256=E.sha(path.with_suffix('.source.json')),
+            shapeSha256=E.sha(path.with_suffix('.shapes.ttl')),reportSha256=E.sha(path.with_suffix('.report.ttl')))
+        E.atomic(path,proof)
+        E.atomic(path.with_suffix('.receipt.json'),dict(
+            promotionManifestSha256=promotion['promotionManifestSha256'],proofSha256=E.sha(path),rdfChanged=False))
+        return path,proof
+
+    def test_same_census_and_current_shapes_reuse_admitted_producer_without_rewriting_evidence(self):
+        with tempfile.TemporaryDirectory() as temp:
+            state=Path(temp);promotion,_,_,_=self.fixture(state)
+            path,original=self.checked_repair(state,promotion)
+            before={p:p.read_bytes() for p in path.parent.iterdir()}
+            proof=R.load(E,state,promotion)
+            self.assertEqual(proof['implementationSha256'],original['implementationSha256'])
+            self.assertEqual(proof['status'],'admitted')
+            self.assertEqual(proof['retainedBattingReuse']['originalProofSha256'],E.sha(path))
+            self.assertEqual(proof['retainedBattingReuse']['implementationSha256'],R.fingerprint())
+            self.assertEqual(before,{p:p.read_bytes() for p in path.parent.iterdir()})
+
+    def test_changed_census_or_shapes_and_negative_results_are_not_reused(self):
+        for fault in ('census','shapes','negative','engine'):
+            with self.subTest(fault=fault),tempfile.TemporaryDirectory() as temp:
+                state=Path(temp);promotion,_,_,_=self.fixture(state)
+                path,proof=self.checked_repair(state,promotion)
+                if fault=='census':
+                    source=E.read(path.with_suffix('.source.json'));source['members'][0]['player']+='-different'
+                    E.atomic(path.with_suffix('.source.json'),source)
+                    proof['sourceCensusSha256']=E.sha(path.with_suffix('.source.json'))
+                elif fault=='shapes':
+                    shape=path.with_suffix('.shapes.ttl');shape.write_bytes(shape.read_bytes()+b'\n# Changed constraint bytes\n')
+                    proof['shapeSha256']=E.sha(shape)
+                elif fault=='negative':proof.update(status='withheld',graphConforms=False)
+                else:proof['engine']='unknown'
+                E.atomic(path,proof)
+                E.atomic(path.with_suffix('.receipt.json'),dict(
+                    promotionManifestSha256=promotion['promotionManifestSha256'],proofSha256=E.sha(path)))
+                self.assertIsNone(R.load(E,state,promotion))
+
+    def test_reuse_preserves_input_binding_and_artifact_tamper_failures(self):
+        for fault in ('rdf','artifact'):
+            with self.subTest(fault=fault),tempfile.TemporaryDirectory() as temp:
+                state=Path(temp);promotion,_,_,_=self.fixture(state)
+                path,proof=self.checked_repair(state,promotion)
+                if fault=='rdf':
+                    proof['authoritativeRdfSha256']='another-graph'
+                    E.atomic(path,proof)
+                    E.atomic(path.with_suffix('.receipt.json'),dict(
+                        promotionManifestSha256=promotion['promotionManifestSha256'],proofSha256=E.sha(path)))
+                else:path.with_suffix('.report.ttl').write_text('changed',encoding='utf-8')
+                with self.assertRaisesRegex(ValueError,'different inputs|artifact changed'):
+                    R.load(E,state,promotion)
+
     def test_unrelated_source_errors_and_changed_retained_artifacts_never_receive_new_admission(self):
         with tempfile.TemporaryDirectory() as temp:
             state=Path(temp);promotion,original,path,manifest=self.fixture(state)

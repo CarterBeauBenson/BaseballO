@@ -95,6 +95,18 @@ snapshot contains 412 potential handoffs (60 with the current parent producer);
 these are candidates for checking, not 412 promised admissions. Three focused
 owner/queue checks passed. Restoration remains pending NiFi and SQL publication.
 
+The reference audit found that all 183 cutoffs after opening day stop at the
+batting census: 85 published regular-season game admissions remain incomplete.
+This is a published-evidence count, not a count of bad RDF games. The earliest,
+824865, already has an admitted B1 result for the exact promoted graph. Its
+reader had missed that result after a dependency fingerprint changed. The
+retained-batting owner now reuses an original admitted Jena result only when the
+current reconstructed census matches (apart from its producer fingerprint),
+the current SHACL bytes match exactly, and the existing input/artifact checks
+pass. Original evidence and producer identity remain intact. The 824865
+readback succeeds; four focused reuse/refusal checks pass. Other withheld
+games and complete reference publication still need their owning work.
+
 RV1's existing NiFi worker has completed 156 game receipts with no failed
 receipts: 9,570 additions and 638 authorized agency removals. Another 58 inventory
 entries lack usable retained inputs within RV1's no-acquisition scope. These
