@@ -3197,9 +3197,9 @@ def contribution_game_inputs(rows, *, graph, batting_admission, runner_resolutio
             evidence.update(row[f] for f in ('stasis','stasisInterval','occupiedBase','baseSite') if row.get(f))
         for history in placement_boundaries.get(pa,[]):
             candidates=placements[history]
-            fields=('game','entity','player','trajectoryHalf','trajectoryInterval',
-                    'placementDecision','placementRule','placementBase','placementBaseCode')
-            if len({tuple(r.get(f) for f in fields) for r in candidates})!=1:
+            placement_fields=('game','entity','player','trajectoryHalf','trajectoryInterval',
+                              'placementDecision','placementRule','placementBase','placementBaseCode')
+            if len({tuple(r.get(f) for f in placement_fields) for r in candidates})!=1:
                 reasons.append('UNSUPPORTED_METRIC_PLACEMENT');continue
             row=candidates[0];runner=row.get('player')
             if (row.get('game')!=game or row.get('trajectoryHalf')!=half or not runner or runner==batter
@@ -3208,7 +3208,7 @@ def contribution_game_inputs(rows, *, graph, batting_admission, runner_resolutio
                 reasons.append('UNSUPPORTED_METRIC_PLACEMENT');continue
             if runner in starts and starts[runner]!=2:reasons.append('CONFLICTING_START_OCCUPANCY')
             starts[runner]=2
-            evidence.update([history,*(row[f] for f in fields if f!='placementBaseCode')])
+            evidence.update([history,*(row[f] for f in placement_fields if f!='placementBaseCode')])
         if len(set(starts.values()))!=len(starts):reasons.append('CONFLICTING_START_OCCUPANCY')
         opening_evidence=sorted(evidence)
         resolutions=defaultdict(list)

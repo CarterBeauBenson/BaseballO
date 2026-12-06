@@ -17,10 +17,13 @@ denominators, selected-range completeness and unknown-value handling are unchang
 Dated counts and references to former thresholds below remain historical evidence;
 they do not reinstate those thresholds or describe a new measured population.
 
-Deployed in `d22217b4`: the same prepared full-season data now lists players on
-eleven of nineteen cards, with zero minimum exclusions. Contribution's five-row
-preview matches its 47-player detail. [The measured counts](serving/METRIC-READINESS.md#december-5-eleven-populated-leaderboards-after-removing-minimums)
-record this presentation delivery; full metric populations remain open.
+**December 6 measured delivery:** thirteen of nineteen cards contain players;
+Empty Games has a complete 662-player population with zero unresolved
+exclusions. Both recorded-defense cards list 35 players. Several offensive
+populations regressed, including Contribution from 47 to 3; diagnosing and
+repairing that regression takes priority over declaring another partial
+publication successful. [The measured counts](serving/METRIC-READINESS.md#december-6-thirteen-populated-cards-one-complete-population)
+identify the published builds and remaining gaps. No appearance minimums apply.
 
 The remaining-card repair now keeps D4's checked recorded-act inventory
 independent of an absent inning run aggregate. It requires the existing Q6
@@ -28,7 +31,8 @@ independent of an absent inning run aggregate. It requires the existing Q6
 the original withheld proof, and still rejects incomplete plays, contradictory
 totals and every other source or graph defect. Strict defense and PAQ-2.1 are
 unchanged. Two focused checks cover the supported case and retained refusals;
-NiFi must still publish the defensive products.
+NiFi has published both recorded defensive products; their full populations
+remain open.
 
 The same repair restores the existing exact runner-resolution/scoring proof
 compatibility chain across two guarded batting-census-only edits. Original
@@ -68,7 +72,7 @@ the dated December 3 narrative below. Keep this checklist current instead of
 creating another plan. The detailed inventory remains the requirements reference.
 
 **Current user priority:** full population of all nineteen metrics. Consume the
-approved targeted source repairs, finish the remaining Empty Games exclusions,
+approved targeted source repairs, preserve the complete Empty Games population,
 and repair shared admission, calculation and publication defects. Continue
 independent supported families while one family awaits source execution or a
 specific modeling decision. Code or a partial leaderboard does not close a
@@ -92,6 +96,18 @@ unknown applicability is not.
 Record a short dated completion note with the commit/build, population and link
 to existing evidence. No additional report, validation gate or proof package is
 required. A recorded regression reopens only the affected box/dependents.
+
+**Finish line:** all nineteen public cards have complete applicable selected-range
+populations, with every supported player score included and zero unresolved
+applicable exclusions. Default full-season and custom-range cards, details and
+exports agree on names, values, denominators and observation counts. The page
+loads automatically, shows descending top fives and opens the full rankings.
+Supported zero values remain visible; an undefined denominator or genuinely
+inapplicable metric is explained instead of assigned zero. Prepared SQL serves
+the requests within the existing five-second first-load/two-second warm targets.
+NiFi keeps those products current through the existing incremental pipeline,
+without manual repair loops or unrelated RDF rebuilds. No new validation gate
+or additional completion artifact is introduced by this definition.
 
 ### 1. Fix the known delivery defects
 
@@ -121,7 +137,7 @@ required. A recorded regression reopens only the affected box/dependents.
 - [x] Record the December 4, 08:13 Eastern baseline: 2,429 selected games, five populated leaderboards, zero complete public populations. This is a dated measurement, not a completed metric.
 - [ ] **Bulk RML repair, December 4:** let the existing NiFi owners complete the approved matching attribution, compound and history additions; retry the five retained games that never reached their first promotion. Consume resulting source evidence and publish affected metric products. The implementation/submission record below is intermediate progress, not closure of source or metric populations.
 - [x] **Historical Empty Game Damage qualification repair:** `cf9bd40d` isolated unknown participation to affected rows under the then-current 40% rule. December 5 live dashboard and detail APIs both returned ten ranked players from offense build `20261205T124821Z-dashboard-offense-9ac7bb9c`; one unknown qualification row no longer suppressed the board. The later December 5 decision removes that appearance rule. The full metric population remains open.
-- [ ] **Empty Games classification:** clear the seven player exclusions in the December 5 publication (six in 823082, one in 824295), repair their actual failing owners and publish the complete eligible population, including zero counts and no appearance minimum. Owners: M1/M2 and offense publication. This also closes its metric box below once delivered.
+- [x] **Empty Games classification:** December 6 offense build `20261206T140948Z-dashboard-offense-21f916b7` publishes all 662 applicable players with zero unresolved exclusions. The live card and detail API agree, including zero counts and no appearance minimum. [Measured delivery](serving/METRIC-READINESS.md#december-6-thirteen-populated-cards-one-complete-population). Range/performance work remains tracked separately below.
 - [ ] **Review inputs and prepared integration:** first complete M7's mechanism and affected-player census for resolved reviews, and the separate eligible-decision population for dependence. The current mapped-review diagnostics do not supply either complete population; SQL wiring alone cannot populate these cards. Then connect the existing reducers to player/game/mechanism SQL and range readers, replacing `REVIEW_PLAYER_POPULATION` only for supported products. Owners: the existing MLB review contract/query, `serving/player_ranges.py`, `serving/player_range_query.py` and family build.
 - [ ] **Combined publication handoff:** resolve the recorded "PA boundary admission changed" failure in its owning evidence/build handoff and publish the supported combined product through bounded retry. Preserve the retained snapshot while pending. Full PAQ tie-breaker population remains open below.
 
@@ -599,7 +615,7 @@ the full requirements in its [inventory row](#all-nineteen-public-metrics) and
 the delivery rule above. This is the authoritative completion checklist; repair
 boxes above do not substitute for it. M9 publication is part of every delivery.
 
-- [ ] **Empty Games** - every eligible player's complete game count, including zero; no appearance minimum. Dependencies: M1/M2.
+- [x] **Empty Games** - December 6 full-season card/detail: 662 applicable players, zero unresolved exclusions, supported zeros included and no appearance minimum. Build `20261206T140948Z-dashboard-offense-21f916b7`; [delivery evidence](serving/METRIC-READINESS.md#december-6-thirteen-populated-cards-one-complete-population). Dependencies: M1/M2.
 - [ ] **Offensive Reach** - complete average distinct positively helped histories per PA. Dependencies: M1/M2.
 - [ ] **Help Without Advancing** - complete helping numerator and zero-batter-progress PA denominator. Dependencies: M1/M2.
 - [ ] **Contribution Mix** - complete pooled play/channel counts and supported batting/running attribution. Dependencies: M2.
@@ -611,7 +627,7 @@ boxes above do not substitute for it. M9 publication is part of every delivery.
 - [ ] **Scoring History Length** - complete mean state-changing episodes per counted run scored by the player. Dependencies: M4.
 - [ ] **Run Contributors** - complete mean distinct supported offensive contributors per run scored by the player. Dependencies: M2/M4.
 - [ ] **Plate Appearance Quality** - complete player means of season-reference PA contribution percentiles. Dependencies: M1/M3/M8.
-- [ ] **Situation-Adjusted PAQ** - complete player means of immediate-base/out-cohort percentiles. Dependencies: M1/M3/M8.
+- [ ] **Situation-Adjusted PAQ** - complete player means of PA-opening base/out-cohort percentiles under PQA1. Dependencies: M1/M3/M8.
 - [ ] **Two-Strike Extension Rank** - complete applicable extension percentiles and observation counts. Dependencies: M1/M5/M8.
 - [ ] **Recorded Defensive Acts** - complete recorded-act averages for players who actually acted in the verified recorded plays, with D4 contact coverage and sample counts. Dependencies: M6/D4.
 - [ ] **Recorded Defenders Involved** - complete distinct recorded-agent averages for those recorded participating plays, with the same coverage disclosure and no appearance minimum. Dependencies: M6/D4.

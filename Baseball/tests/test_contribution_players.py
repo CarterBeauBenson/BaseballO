@@ -43,6 +43,36 @@ def qualification(result):
 
 
 class ContributionPlayers(unittest.TestCase):
+    def test_placement_anchor_preserves_movement_conflicts_in_this_and_later_pas(self):
+        rows=fixture(outs=2,runner_base=None);first=rows[0]['entity']
+        later=[{key:value.replace(first,GAME+'/plate-appearance/1') if isinstance(value,str) else value
+                for key,value in row.items()} for row in fixture(outs=0,runner_base=None)]
+        later[0]['paHalf']=GAME+'/next-half'
+        rows.extend(later)
+        history=GAME+'/runner-trajectory/placed'
+        rows.append(dict(kind='runner_placement',graph=G1,game=GAME,entity=history+'/judgment',
+            player=RUNNER,trajectory=history,trajectoryHalf=rows[0]['paHalf'],
+            trajectoryInterval=history+'/interval',placementDecision=history+'/decision',
+            placementRule=BASE+'data/rule/2026/extra-inning-placement',
+            placementBase=GAME+'/base/2',placementBaseCode='2B'))
+        individual=dict(paBoundaries=dict(plateAppearances=[dict(plateAppearance=first,status='admitted',
+            metricPlacementDecision='archive/design-records/metric-placement-boundary-anchor/review.json',
+            metricPlacementHistories=[history])]))
+        baseline=inputs(rows,player_admission=individual)
+        self.assertTrue(baseline['complete'],baseline)
+        self.assertEqual([M.fraction(pa['score']['value']) for pa in baseline['plateAppearances']],
+                         [Fraction(-3,4),Fraction(-1,4)])
+        for pa in (first,later[0]['entity']):
+            with self.subTest(plateAppearance=pa):
+                movement=next(r for r in rows if r['kind']=='runner_movement' and r['plateAppearance']==pa)
+                changed=rows+[dict(movement,metricOrigin='1')]
+                result=inputs(changed,player_admission=individual)
+                self.assertFalse(result['complete'])
+                withheld,=result['unresolvedPlateAppearances']
+                self.assertEqual(withheld['plateAppearance'],pa)
+                self.assertIn('CONFLICTING_SEGMENT_STATE',withheld['gaps'])
+                self.assertEqual(inputs(list(reversed(changed)),player_admission=individual),result)
+
     def test_pqa1_uses_opening_state_without_inventing_independent_steal_timing(self):
         rows=fixture(outs=2,runner_base=1);pa=rows[0]['entity']
         rows.append(dict(rows[-1],runner=RUNNER,act='steal-act',independentStealAct='steal-act',

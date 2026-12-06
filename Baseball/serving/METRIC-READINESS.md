@@ -16,8 +16,8 @@ D4 was accepted December 5: the public defensive cards now use the separately
 identified **Recorded Defensive Acts** and **Recorded Defenders Involved**
 products. They disclose participating-play counts, contact
 coverage and sample counts. The strict products and PAQ-2.1 are unchanged.
-Their first recorded-product publication is pending; the dated counts below
-do not claim that either new card is populated.
+Their December 6 recorded-product publication lists 35 players on each card;
+neither recorded population is complete. See the measured snapshot below.
 
 The [October 12 full RML cross-metric audit](RML-CROSS-METRIC-AUDIT.md) covers
 565 triple maps across all seven source modules and their relationship to the
@@ -42,6 +42,52 @@ publication freshness. It does not change the measured counts below. NiFi's
 `serving/dashboard/progress-<family>.json` records each family's execution;
 `serving/dashboard-current.json` contains the independently published snapshots.
 The UI reads those prepared snapshots and labels retained results explicitly.
+
+## December 6: thirteen populated cards, one complete population
+
+The live full-season dashboard reports 2,429 regular-season games, **13 of 19
+populated cards and one complete population**. Offense publication
+`20261206T140948Z-dashboard-offense-21f916b7` uses release `da2adfd5` and was
+published at 09:58 Eastern. Defense publication
+`20261206T151238Z-dashboard-defense-34f1a751` was published at 10:37 Eastern.
+These are measured results, not an assurance that the other populations are
+complete.
+
+| Populated leaderboard | Listed players | Population complete |
+| --- | ---: | --- |
+| Plate Appearance Contribution | 3 | No |
+| Offensive Reach | 453 | No |
+| Hidden Help | 486 | No |
+| Runner Out Rate | 2 | No |
+| Runner Loss per PA | 2 | No |
+| Scoring Opportunity Lost | 8 | No |
+| Empty Games | 662 | Yes |
+| Empty Game Damage | 10 | No |
+| Contribution Mix | 96 | No |
+| Recorded Defensive Acts | 35 | No |
+| Recorded Defenders Involved | 35 | No |
+| Scoring History Length | 564 | No |
+| Run Contributors | 324 | No |
+
+The Empty Games detail API independently returns the same 662 ranked players,
+with zero incomplete exclusions across 1,486 rostered players; players without
+an eligible batting game have no applicable count. It executes from prepared
+SQL, includes supported zero counts and applies no appearance minimum. The
+measured detail response took 5.29 seconds; that does not establish the existing
+first-load/warm performance targets.
+
+Several offensive populations regressed from the December 5 snapshot, including
+Contribution (47 to 3). This is an open delivery defect, not a qualification
+change. PAQ, situation-adjusted PAQ, two-strike extension, both review cards and
+PAQ with tie-breakers remain unavailable. Four lack complete season references;
+the review cards still lack their complete player/mechanism populations and
+prepared integration.
+
+RV1's existing NiFi worker has completed 156 game receipts with no failed
+receipts: 9,570 additions and 638 authorized agency removals. Another 58 inventory
+entries lack usable retained inputs within RV1's no-acquisition scope. These
+repair counts do not establish complete review rates. NiFi is processing the
+next offensive publication independently.
 
 ## December 5: eleven populated leaderboards after removing minimums
 
