@@ -1,0 +1,35 @@
+{
+  "$schema": "../../../governance/proposal-review.schema.json",
+  "artifactType": "baseballo-semantic-proposal-review",
+  "schemaVersion": 1,
+  "proposalId": "metric-repair-implementation-batch-2026-12-06",
+  "title": "Engineering ownership for the accepted SR1B RV2 H11 F6H batch",
+  "status": "accepted",
+  "proposedIris": [],
+  "artifacts": {
+    "competencyQuestions": [
+      {
+        "path": "README.md",
+        "sha256": "26607be5250860cf27ee87921e688dfe2da60f555fd07d2330d2613957963d8e"
+      }
+    ],
+    "sourceEvidence": [],
+    "fieldSelectionInventory": [],
+    "sourceIndependentMermaid": []
+  },
+  "ontologistDecision": {
+    "disposition": "accepted",
+    "decidedBy": "Carter Beau Benson",
+    "decidedAt": "2026-12-06",
+    "rationale": "The user approved the four named packages together; their decisions were already published in 1bf36cda. This is a consolidated engineering ownership record for that same acceptance, with no new semantic scope. Each linked accepted package remains authoritative.",
+    "authorizedArtifacts": [
+      "Baseball/scripts/pipeline/prepare-rml-context.py",
+      "Baseball/sources/mlb-game/mapping/mlb-game.rml.ttl",
+      "Baseball/sources/source-modules.json",
+      "Baseball/sources/mlb-abs-review/mapping/iri-policy.yaml",
+      "Baseball/sources/mlb-abs-review/mapping/mlb-abs-review.rml.ttl",
+      "Baseball/sources/mlb-abs-review/mapping/prepare-context.py",
+      "Baseball/sources/mlb-abs-review/review/semantic-status.json"
+    ]
+  }
+}

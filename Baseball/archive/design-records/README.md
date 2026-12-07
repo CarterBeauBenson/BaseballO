@@ -120,3 +120,5 @@ important records but is not intended to enumerate every archived package.
   plane or use its handoff as an implementation plan; current NiFi contracts
   live under source modules, [`../../infra/nifi/`](../../infra/nifi/), and
   [`../../serving/`](../../serving/).
+
+- [December 6 repair implementation ownership](metric-repair-implementation-batch-2026-12-06/README.md) consolidates the already accepted SR1B/RV2/H11/F6H scopes for the existing Git gate.
