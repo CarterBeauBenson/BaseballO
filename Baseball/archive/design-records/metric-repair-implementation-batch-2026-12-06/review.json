@@ -29,7 +29,8 @@
       "Baseball/sources/mlb-abs-review/mapping/iri-policy.yaml",
       "Baseball/sources/mlb-abs-review/mapping/mlb-abs-review.rml.ttl",
       "Baseball/sources/mlb-abs-review/mapping/prepare-context.py",
-      "Baseball/sources/mlb-abs-review/review/semantic-status.json"
+      "Baseball/sources/mlb-abs-review/review/semantic-status.json",
+      "Baseball/sources/mlb-game/review/rml-mermaid-manifest.json"
     ]
   }
 }
