@@ -13,9 +13,24 @@
         "sha256": "26607be5250860cf27ee87921e688dfe2da60f555fd07d2330d2613957963d8e"
       }
     ],
-    "sourceEvidence": [],
-    "fieldSelectionInventory": [],
-    "sourceIndependentMermaid": []
+    "sourceEvidence": [
+      {
+        "path": "README.md",
+        "sha256": "26607be5250860cf27ee87921e688dfe2da60f555fd07d2330d2613957963d8e"
+      }
+    ],
+    "fieldSelectionInventory": [
+      {
+        "path": "README.md",
+        "sha256": "26607be5250860cf27ee87921e688dfe2da60f555fd07d2330d2613957963d8e"
+      }
+    ],
+    "sourceIndependentMermaid": [
+      {
+        "path": "README.md",
+        "sha256": "26607be5250860cf27ee87921e688dfe2da60f555fd07d2330d2613957963d8e"
+      }
+    ]
   },
   "ontologistDecision": {
     "disposition": "accepted",
