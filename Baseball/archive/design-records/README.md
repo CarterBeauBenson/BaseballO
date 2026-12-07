@@ -11,6 +11,10 @@ it. Use [`../../ROADMAP.md`](../../ROADMAP.md), the active subsystem READMEs,
 and machine-readable contracts for current behavior. The list below highlights
 important records but is not intended to enumerate every archived package.
 
+- [SR1B](mlb-game-revised-scoring-process/README.md), accepted December 6, 2026: preserve the original scoring account and add the separate corrected process and decision-input chain for 824785/47.
+- [RV2](mlb-abs-review-evidence/README.md), accepted December 6, 2026: independently promoted explicit ABS observations and exact canonical-review correspondence, with bounded 2026 execution.
+- [H11](mlb-game-completed-history-dependency-isolation/README.md), accepted December 6, 2026: three independently completed scoring histories before later unrelated defects.
+- [F6H](mlb-game-f6-personal-history-reuse/README.md), accepted December 6, 2026: accepted F6 recognition reused in history selection; three exact 823172 histories.
 - [PQA1](paq-a-start-state-comparison/README.md), accepted December 5, 2026: uniform PA-opening comparison cohorts for PAQ-A; existing contribution scoring and complete reference population preserved.
 - [RV1](mlb-game-reviewed-pitch-completion/README.md), accepted December 5, 2026: explicitly overturned called-pitch reviews through the existing M2 policy, with scoped agency transfers and retained-input targeted completion.
 - [C4](metric-placement-boundary-anchor/README.md), accepted December 5, 2026: zero-credit metric projection from supported adjudicated placement, preserving physical-location and order requirements.

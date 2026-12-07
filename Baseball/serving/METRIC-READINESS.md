@@ -211,15 +211,14 @@ history jobs already completed with no absent selected keys; their existing
 selectors withhold the relevant halves for missing terminal anchors or an
 unsupported error event. They are not unexecuted mapping jobs. H6B's accepted
 clock-only isolation does not cover those different selection conditions.
-The [H11 draft](../proposals/mlb-game-completed-history-dependency-isolation/README.md)
+The [accepted H11 decision](../archive/design-records/mlb-game-completed-history-dependency-isolation/README.md)
 now specifies three supported earlier scoring lifetimes and records why the
-other eight games remain outside that proposed selection. No H11 execution
-or semantic approval is recorded.
-The separate [F6H draft](../proposals/mlb-game-f6-personal-history-reuse/README.md)
+other eight games remain outside that proposed selection. H11 was accepted December 6; execution remains outstanding.
+The separate [accepted F6H decision](../archive/design-records/mlb-game-f6-personal-history-reuse/README.md)
 identifies an existing accepted recognizer that can support three more scoring
 histories in 823172: its interference-error event already passes F6, but that
-recognizer is not used by the personal-history effect check. This new selection
-use is prepared for review; the other seven classified cases remain separate.
+recognizer is not used by the personal-history effect check. This new selection use was accepted December 6; execution remains outstanding
+and the other seven classified cases remain separate.
 
 Opening-day 823244 likewise has its exact independently retained input
 (`6495b5be410bab4ca353b9f8df6b04b4487490971a8ef2e542d4bd52d2254cac`).

@@ -1,0 +1,46 @@
+{
+  "$schema": "../../../governance/proposal-review.schema.json",
+  "artifactType": "baseballo-semantic-proposal-review",
+  "schemaVersion": 1,
+  "proposalId": "mlb-game-f6-personal-history-reuse",
+  "title": "F6H: accepted error-advance recognition in personal-history selection",
+  "status": "accepted",
+  "proposedIris": [],
+  "artifacts": {
+    "competencyQuestions": [
+      {
+        "path": "README.md",
+        "sha256": "4a0d5f475203b19f56d3a4ae70e00d82e9c856fa62b3d310cfeb81fcb78b48e8"
+      },
+      {
+        "path": "user-decision.md",
+        "sha256": "c103db43e0f8f8ab550ffe06691377c30b06d7ee085720484e0a94fabf04c98b"
+      }
+    ],
+    "sourceEvidence": [
+      {
+        "path": "source-evidence.json",
+        "sha256": "ea740cc18bc91c1acd78357ae142609478c629557a5f913250f93f60186bbf46"
+      }
+    ],
+    "fieldSelectionInventory": [
+      {
+        "path": "README.md",
+        "sha256": "4a0d5f475203b19f56d3a4ae70e00d82e9c856fa62b3d310cfeb81fcb78b48e8"
+      }
+    ],
+    "sourceIndependentMermaid": [
+      {
+        "path": "README.md",
+        "sha256": "4a0d5f475203b19f56d3a4ae70e00d82e9c856fa62b3d310cfeb81fcb78b48e8"
+      }
+    ]
+  },
+  "ontologistDecision": {
+    "disposition": "accepted",
+    "decidedBy": "Carter Beau Benson",
+    "decidedAt": "2026-12-06",
+    "rationale": "The user replied \"approve\" to the preceding update naming SR1B, RV2, H11 and F6H. Reuse the unchanged accepted F6 error-advance recognizer in personal-history selection, with all existing C1/C3 reconciliation. Retrospective execution is limited to the three exact histories and six existing episodes in 823172. This accepts the new history-selection use, not arbitrary error events, new contribution credit or changed event interpretation. Acceptance is recorded and published before implementation; see user-decision.md.",
+    "authorizedArtifacts": []
+  }
+}

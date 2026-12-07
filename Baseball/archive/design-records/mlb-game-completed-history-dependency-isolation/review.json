@@ -1,0 +1,46 @@
+{
+  "$schema": "../../../governance/proposal-review.schema.json",
+  "artifactType": "baseballo-semantic-proposal-review",
+  "schemaVersion": 1,
+  "proposalId": "mlb-game-completed-history-dependency-isolation",
+  "title": "H11: independently completed scoring histories before later unresolved plays",
+  "status": "accepted",
+  "proposedIris": [],
+  "artifacts": {
+    "competencyQuestions": [
+      {
+        "path": "README.md",
+        "sha256": "fdbe7183c6a9583ebb92b2fc68ed7f412e6fff1207ca4c41aacd8622f8a7a830"
+      },
+      {
+        "path": "user-decision.md",
+        "sha256": "8fbc478722e70511f6f72b0042747a7ab8135fd3996518fd4acd58352b416ac5"
+      }
+    ],
+    "sourceEvidence": [
+      {
+        "path": "source-evidence.json",
+        "sha256": "35192c4e5e41a8c13a59523ea56a38f08980a0bf587b8d8ec1d1fb4ee906728e"
+      }
+    ],
+    "fieldSelectionInventory": [
+      {
+        "path": "README.md",
+        "sha256": "fdbe7183c6a9583ebb92b2fc68ed7f412e6fff1207ca4c41aacd8622f8a7a830"
+      }
+    ],
+    "sourceIndependentMermaid": [
+      {
+        "path": "README.md",
+        "sha256": "fdbe7183c6a9583ebb92b2fc68ed7f412e6fff1207ca4c41aacd8622f8a7a830"
+      }
+    ]
+  },
+  "ontologistDecision": {
+    "disposition": "accepted",
+    "decidedBy": "Carter Beau Benson",
+    "decidedAt": "2026-12-06",
+    "rationale": "The user replied \"approve\" to the preceding update naming SR1B, RV2, H11 and F6H. Use the reviewed generic dependency-isolation rule for independently completed scoring histories before later unrelated missing-anchor/review defects. Retrospective execution is limited to the three exact keys and retained sources in 823144, 822842 and 823814. Preserve later defects, prior histories, source revisions and current graph dependencies; no blanket completed-candidate admission. Acceptance is recorded and published before implementation; see user-decision.md.",
+    "authorizedArtifacts": []
+  }
+}

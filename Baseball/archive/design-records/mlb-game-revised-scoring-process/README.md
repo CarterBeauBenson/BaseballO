@@ -1,7 +1,7 @@
 # SR1B: contain the corrected scoring judgment separately
 
-Status: under review; no executable changes. This completes the implementation
-design for the [accepted SR1 decision](../../archive/design-records/mlb-game-revised-official-result/README.md)
+Status: **accepted December 6, 2026**. Decision published before implementation; see [user-decision.md](user-decision.md). This completes the implementation
+design for the [accepted SR1 decision](../mlb-game-revised-official-result/README.md)
 to preserve separate scoring judgments for game 824785, PA 47.
 
 ## Why the existing containment cannot simply be copied

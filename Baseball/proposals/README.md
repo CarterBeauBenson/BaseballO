@@ -53,37 +53,16 @@ separately. Implementation follows the separately published decision, using
 accepted terms and supported provenance. PA 70's independent running addition
 has already completed; it does not claim that PA 47 is repaired.
 
-[SR1B: corrected scoring process](mlb-game-revised-scoring-process/README.md)
-proposes the remaining containment and correction-chain pattern. It preserves
-the original scoring history and connects the distinct corrected judgment to
-its predecessor decision using existing input/output relations, without placing
-the correction inside the original PA. It is under review, not implemented.
+The user accepted the following four named packages on December 6, 2026.
+Their decisions are archived and published before implementation; the active
+roadmap tracks execution, not this catalog.
 
-[RV2: explicit ABS review evidence](mlb-abs-review-evidence/README.md) proposes
-a detachable MLB Savant evidence product and an exact post-promotion
-correspondence to existing review identities. Five retained reviews in game
-822773 have matching explicit ABS observations. The proposed scope starts
-with that fixture and then permits bounded incremental completion for already
-promoted 2026 regular-season games. It adds no ontology terms and preserves the
-existing MLB-game graphs. It is a draft, not an accepted source or identity
-policy. Traditional-review classification and Review Dependence's complete
-legal-decision denominator remain separate open work; see the
-[review delivery note](graph-native-metric-suite-batch-review/review-player-delivery-2026-12-06.md).
-
-[H11: completed-history dependency isolation](mlb-game-completed-history-dependency-isolation/README.md)
-proposes preserving three independently completed scoring histories before a
-later unrelated missing-anchor or review defect. It specifies the generic
-future selection rule and exact retained execution keys for 823144, 822842 and
-823814, while classifying eight other unresolved games outside that scope.
-H6B's accepted clock-only isolation does not cover these new conditions. H11
-is a draft; no executable selector or RDF has changed under this package.
-
-[F6H: F6 recognition in personal histories](mlb-game-f6-personal-history-reuse/README.md)
-proposes reusing the unchanged accepted one-runner error-advance recognizer in
-the history selector, with three exact retained scoring histories in 823172.
-F6 already interprets that event for counted fouls; this draft requests the new
-history-selection use and targeted execution. It does not cover arbitrary
-errors or the two error-scoring runners in 822762. No implementation is recorded.
+| Package | Accepted boundary |
+| --- | --- |
+| [SR1B](../archive/design-records/mlb-game-revised-scoring-process/README.md) | Separate corrected scoring process and explicit predecessor-decision chain; retained 824785/47 only. |
+| [RV2](../archive/design-records/mlb-abs-review-evidence/README.md) | Detachable explicit ABS source and exact post-promotion review correspondence; 822773 fixture followed by bounded existing 2026 regular-season games. Traditional replay and legal-eligibility populations remain separate. |
+| [H11](../archive/design-records/mlb-game-completed-history-dependency-isolation/README.md) | Independently completed scoring histories before later unrelated anchor/review defects; three exact retained histories. |
+| [F6H](../archive/design-records/mlb-game-f6-personal-history-reuse/README.md) | Reuse the unchanged F6 error-advance recognizer in personal histories; three retained scoring histories in 823172. |
 
 The December 4 [H8R decision](../archive/design-records/mlb-game-h8-retrospective-history-inventory/README.md)
 is accepted and archived. It extends H8's retrospective inventory by four exact

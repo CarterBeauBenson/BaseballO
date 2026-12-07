@@ -1,9 +1,9 @@
 # RV2: explicit ABS review evidence
 
-Status: draft for ontologist review, December 6, 2026. This package proposes a
-detachable source product and an explicit cross-source event-identity rule.
-It is not approved or implemented. Research reads have occurred; no ingester
-acquisition, RML execution, promotion or source module is created by this draft.
+Status: **accepted December 6, 2026**. The detachable source product and explicit
+cross-source event-identity rule were approved; see [user-decision.md](user-decision.md).
+The decision is published before implementation. Research reads preceded this
+record; no acquisition, mapping execution or promotion is performed by it.
 
 ## Decision requested
 

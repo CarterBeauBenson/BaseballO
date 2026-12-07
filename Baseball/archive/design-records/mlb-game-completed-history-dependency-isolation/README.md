@@ -1,8 +1,6 @@
 # H11: preserve scoring histories completed before a later unresolved play
 
-Status: **draft for ontologist review, December 6, 2026**. No executable
-selector, mapping, source proof, approval record or RDF is changed by this
-package.
+Status: **accepted December 6, 2026**. See [user-decision.md](user-decision.md). The decision is published before implementation. No executable selector, mapping, source proof or RDF is changed by this decision record.
 
 ## Decision requested
 
@@ -13,7 +11,7 @@ half's failures, its unresolved histories and all existing identities. Apply
 the generic rule to future inputs and make retained-input, additive repairs
 for **exactly three history keys in games 823144, 822842 and 823814**.
 
-This is a new source-selection decision. [H6B](../../archive/design-records/mlb-game-history-selection-completion/README.md)
+This is a new source-selection decision. [H6B](../mlb-game-history-selection-completion/README.md)
 allows independence from an inverted internal clock; it expressly excludes
 missing stable anchors and unresolved reviews. H11 does not reinterpret that
 approval as permission for all completed candidates.

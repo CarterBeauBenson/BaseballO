@@ -1,0 +1,50 @@
+{
+  "$schema": "../../../governance/proposal-review.schema.json",
+  "artifactType": "baseballo-semantic-proposal-review",
+  "schemaVersion": 1,
+  "proposalId": "mlb-abs-review-evidence",
+  "title": "RV2: explicit ABS review evidence and exact cross-source review identity",
+  "status": "accepted",
+  "proposedIris": [],
+  "artifacts": {
+    "competencyQuestions": [
+      {
+        "path": "README.md",
+        "sha256": "de3a42c5cfc4498303c3d2501461f48fba9faf4967f609ee099cf233c26342c2"
+      },
+      {
+        "path": "user-decision.md",
+        "sha256": "9058dc03bef1a957739c1d3337875e1b5c097bad4f04544427250a6ec6556199"
+      }
+    ],
+    "sourceEvidence": [
+      {
+        "path": "README.md",
+        "sha256": "de3a42c5cfc4498303c3d2501461f48fba9faf4967f609ee099cf233c26342c2"
+      },
+      {
+        "path": "source-evidence.json",
+        "sha256": "080e02ba5d8f44c40ce0ee6a9432b901f4ca7f7097a62c5383159f92cf4cc811"
+      }
+    ],
+    "fieldSelectionInventory": [
+      {
+        "path": "README.md",
+        "sha256": "de3a42c5cfc4498303c3d2501461f48fba9faf4967f609ee099cf233c26342c2"
+      }
+    ],
+    "sourceIndependentMermaid": [
+      {
+        "path": "README.md",
+        "sha256": "de3a42c5cfc4498303c3d2501461f48fba9faf4967f609ee099cf233c26342c2"
+      }
+    ]
+  },
+  "ontologistDecision": {
+    "disposition": "accepted",
+    "decidedBy": "Carter Beau Benson",
+    "decidedAt": "2026-12-06",
+    "rationale": "The user replied \"approve\" to the preceding update naming SR1B, RV2, H11 and F6H. Create the reviewed detachable MLB ABS review evidence product, beginning with the 822773 fixture, then bounded NiFi completion for already-promoted 2026 regular-season games. Use explicit ABS observations and the exact post-promotion canonical-review correspondence. Preserve independent source validation and original MLB-game RDF. This does not resolve traditional replay or the complete legal-eligibility denominator. Acceptance is recorded and published before implementation; see user-decision.md.",
+    "authorizedArtifacts": []
+  }
+}

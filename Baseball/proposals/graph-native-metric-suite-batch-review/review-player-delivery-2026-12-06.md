@@ -85,8 +85,8 @@ explicit ABS reviews, each joined to an existing retained pitch ID with the
 same final call and affected batter. Mechanism evidence is therefore publicly
 available; it must not be described as missing from MLB merely because our
 current source graph omits it. [RV2's concrete proposed source and identity
-pattern](../mlb-abs-review-evidence/README.md) is separate from the existing
-metric decision and is not yet accepted.
+pattern](../../archive/design-records/mlb-abs-review-evidence/README.md) is separate from the existing
+metric decision. RV2 was accepted December 6; its implementation follows the separately published decision.
 
 The [official leaderboard](https://baseballsavant.mlb.com/leaderboard/abs-challenges)
 also embeds player IDs, `n_total_sample`, attempts, overturns and corresponding

@@ -1,0 +1,46 @@
+{
+  "$schema": "../../../governance/proposal-review.schema.json",
+  "artifactType": "baseballo-semantic-proposal-review",
+  "schemaVersion": 1,
+  "proposalId": "mlb-game-revised-scoring-process",
+  "title": "SR1B: separate corrected scoring process and decision-input chain",
+  "status": "accepted",
+  "proposedIris": [],
+  "artifacts": {
+    "competencyQuestions": [
+      {
+        "path": "README.md",
+        "sha256": "630f27e72402c869fccebc8a832a3ed55a1370c3ad85ecbab2fa8b3ee88a5fc2"
+      },
+      {
+        "path": "user-decision.md",
+        "sha256": "28dc889698657374b92f6394002dbbaf83907ab8a241681f6712ff1215a4e38e"
+      }
+    ],
+    "sourceEvidence": [
+      {
+        "path": "README.md",
+        "sha256": "630f27e72402c869fccebc8a832a3ed55a1370c3ad85ecbab2fa8b3ee88a5fc2"
+      }
+    ],
+    "fieldSelectionInventory": [
+      {
+        "path": "README.md",
+        "sha256": "630f27e72402c869fccebc8a832a3ed55a1370c3ad85ecbab2fa8b3ee88a5fc2"
+      }
+    ],
+    "sourceIndependentMermaid": [
+      {
+        "path": "README.md",
+        "sha256": "630f27e72402c869fccebc8a832a3ed55a1370c3ad85ecbab2fa8b3ee88a5fc2"
+      }
+    ]
+  },
+  "ontologistDecision": {
+    "disposition": "accepted",
+    "decidedBy": "Carter Beau Benson",
+    "decidedAt": "2026-12-06",
+    "rationale": "The user replied \"approve\" to the preceding update naming SR1B, RV2, H11 and F6H. Preserve the original scoring process, judgment, decision and source record for 824785/47. Add the separate corrected Error Process/Judgment/Decision outside original PA/game containment, with the predecessor decision as input. Use the explicit terminal correction chain for the operative result. Retrospective execution is limited to the named retained evidence and game/PA. Acceptance is recorded and published before implementation; see user-decision.md.",
+    "authorizedArtifacts": []
+  }
+}

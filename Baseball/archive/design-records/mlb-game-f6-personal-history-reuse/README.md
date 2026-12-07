@@ -1,7 +1,6 @@
 # F6H: reuse the accepted error-advance recognizer in personal histories
 
-Status: **draft for ontologist review, December 6, 2026**. No executable or
-approval record changes are included.
+Status: **accepted December 6, 2026**. See [user-decision.md](user-decision.md). The decision is published before implementation. No executable changes are included in this decision record.
 
 ## New decision requested
 
@@ -11,7 +10,7 @@ error advance, that event should not by itself withhold an otherwise fully
 reconciled C1 history. Apply this generic reuse to future inputs and authorize
 retained-input additions of only the three scoring histories below.
 
-[F6](../../archive/design-records/mlb-game-error-count-prefix/README.md)
+[F6](../mlb-game-error-count-prefix/README.md)
 already accepted this event interpretation for counted fouls, including the
 same game and PA. F6H requests its **new use in personal-history selection and
 targeted execution**, not reconsideration of the error's meaning. It does not

@@ -65,6 +65,14 @@ and 19 checked acts. This is a recorded-defense-only fallback for a missing or
 stale check; current substantive failures and strict/combined reads retain their
 original behavior. The focused source and family integration checks passed.
 
+The user accepted **SR1B, RV2, H11 and F6H on December 6**. The separate
+archived decision commit precedes executable work. SR1B preserves the original
+824785/47 scoring account and adds the explicit correction chain; RV2 owns its
+new ABS source boundary and canonical-review join. H11/F6H add six named
+retained scoring histories through the existing history owner. No approval
+changes metric definitions, grants arbitrary source expansion or authorizes a
+rebuild. Completion still means published complete player populations.
+
 ## December 4 active execution checklist
 
 This is the current work queue. It takes precedence over priority wording in
@@ -151,11 +159,11 @@ required. A recorded regression reopens only the affected box/dependents.
   execution and proof artifacts retain their actual code hashes. Four focused
   checks pass. Verify NiFi's next ordinary handoff preserves completed requests;
   remaining history selections and player populations stay separate work.
-- [ ] **H11 selection decision:** the [prepared three-history package](proposals/mlb-game-completed-history-dependency-isolation/README.md)
+- [ ] **H11 execution:** the [accepted three-history package](archive/design-records/mlb-game-completed-history-dependency-isolation/README.md)
   isolates completed scores from later unrelated missing-anchor/review defects.
-  It is draft-only and requires named selection approval. Its table records the
-  other eight scoring-history games' distinct unresolved causes. Implement
-  only after publishing the accepted decision; preserve all unrelated RDF.
+  It was approved December 6. Its table records the other eight scoring-history
+  games' distinct unresolved causes. Implement the generic selector and bounded
+  additions after publishing the decision; preserve all unrelated RDF.
 - [ ] **December 6 live reader handoff:** deploy the published request-reader
   improvements independently of pending source/calculation edits. The existing
   owner now builds an immutable reader-only copy with explicit base/reader
@@ -163,11 +171,11 @@ required. A recorded regression reopens only the affected box/dependents.
   checks pass. The bounded handoff of `0e84cbd5` deferred to an active writer;
   data/family pointers are unchanged. The existing NiFi launcher retries on its
   next launch. Confirm the live pointer and HTTP result after that handoff.
-- [ ] **F6H selection decision:** [reuse the accepted F6 recognizer in histories](proposals/mlb-game-f6-personal-history-reuse/README.md).
+- [ ] **F6H execution:** [reuse the accepted F6 recognizer in histories](archive/design-records/mlb-game-f6-personal-history-reuse/README.md).
   Game 823172/20 already passes the unchanged event recognizer, but the personal
-  history selector rejects its error effect. The draft covers three scoring
-  histories and six existing episodes, retaining full C1/C3 reconciliation.
-  Its new selection use and execution scope require named approval.
+  history selector rejects its error effect. The December 6 approval covers three scoring histories and six existing
+  episodes, retaining full C1/C3 reconciliation. Implement its new selection
+  use and bounded execution after publishing that decision.
 
 **Finish line:** all nineteen public cards have complete applicable selected-range
 populations, with every supported player score included and zero unresolved
