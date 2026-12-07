@@ -54,6 +54,16 @@ withholds its affected game instead of silently serving the older complete
 account. Traditional replay and legal unreviewed-decision eligibility are not
 inferred from ABS flags or completed challenge counts.
 
+Implementation [17b04bd1](https://github.com/CarterBeauBenson/BaseballO/commit/17b04bd1)
+is published. The existing history/attribution and Dashboard SQL NiFi owners
+are running and valid. The new MLB ABS Review group submitted fixture 822773;
+its RML processor was active in the launch snapshot, and its bounded dispatcher
+was waiting for the configured memory allowance. This is execution evidence,
+not a claim that the new source or resulting player population has completed.
+The scoring owner recorded `waiting-for-retained-source`, zero attempts, for
+824785. [SR1R](../proposals/mlb-game-scoring-revision-recovery/README.md) remains
+an unapproved one-response recovery request. Optional deferred work is unchanged.
+
 A later December 6 HTTP recheck, while this approved batch was still being
 implemented, reported Offensive Reach **491**, Hidden Help **525**, and Empty
 Game Damage **12** players. Empty Games remained **662**, complete; overall
