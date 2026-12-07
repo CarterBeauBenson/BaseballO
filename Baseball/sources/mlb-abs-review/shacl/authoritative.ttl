@@ -1,0 +1,68 @@
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix obo: <http://purl.obolibrary.org/obo/> .
+@prefix cco: <https://www.commoncoreontologies.org/> .
+@prefix base: <https://baseballontology.org/> .
+@prefix shape: <https://baseballontology.org/shacl/mlb-abs-review/> .
+
+shape:Review a sh:NodeShape ; sh:targetClass base:BaseballReplayReviewAct ;
+  sh:nodeKind sh:IRI ;
+  sh:pattern "^https://baseballontology\\.org/data/source/mlb-abs-review/game/[0-9]+/pitch/[A-Za-z0-9_-]+/review$" ;
+  sh:property [ sh:path cco:ont00001920 ; sh:minCount 1 ; sh:maxCount 1 ;
+    sh:hasValue <https://baseballontology.org/data/source/mlb-abs-review/rule/2026-mlb-abs-challenge-regulation> ] ;
+  sh:property [ sh:path cco:ont00001921 ; sh:minCount 1 ; sh:maxCount 1 ; sh:class base:ReviewedOnFieldBaseballDecisionICE ] ;
+  sh:property [ sh:path cco:ont00001986 ; sh:qualifiedValueShape [ sh:class base:BaseballReplayDecisionICE ] ; sh:qualifiedMinCount 1 ; sh:qualifiedMaxCount 1 ] ;
+  sh:property [ sh:path cco:ont00001986 ; sh:qualifiedValueShape [ sh:class base:BaseballReplayReviewDispositionICE ] ; sh:qualifiedMinCount 1 ; sh:qualifiedMaxCount 1 ] ;
+  sh:property [ sh:path cco:ont00001833 ; sh:maxCount 0 ] .
+
+shape:Challenge a sh:NodeShape ; sh:targetClass base:PlayerChallengeAct ;
+  sh:property [ sh:path cco:ont00001833 ; sh:minCount 1 ; sh:maxCount 1 ; sh:class cco:ont00001262 ] ;
+  sh:property [ sh:path obo:BFO_0000055 ; sh:minCount 1 ; sh:maxCount 1 ; sh:class base:PlayerRole ] ;
+  sh:property [ sh:path obo:BFO_0000063 ; sh:minCount 1 ; sh:maxCount 1 ; sh:class base:BaseballReplayReviewAct ] ;
+  sh:sparql [ sh:message "Challenge agent must bear its realized existing Player Role." ; sh:select """
+    PREFIX cco: <https://www.commoncoreontologies.org/>
+    PREFIX obo: <http://purl.obolibrary.org/obo/>
+    SELECT $this WHERE { $this cco:ont00001833 ?person ; obo:BFO_0000055 ?role .
+      FILTER NOT EXISTS { ?role obo:BFO_0000197 ?person . ?person obo:BFO_0000053 ?role } }
+  """ ] .
+
+shape:Original a sh:NodeShape ; sh:targetClass base:ReviewedOnFieldBaseballDecisionICE ;
+  sh:not [ sh:or ( [ sh:class base:BallDecisionICE ] [ sh:class base:StrikeDecisionICE ] ) ] ;
+  sh:property [ sh:path cco:ont00001841 ; sh:minCount 1 ; sh:maxCount 1 ; sh:class base:BaseballReplayReviewAct ] .
+shape:OriginalJudgment a sh:NodeShape ; sh:targetClass base:ReviewedOnFieldUmpireJudgmentAct ;
+  sh:property [ sh:path cco:ont00001986 ; sh:minCount 1 ; sh:maxCount 1 ; sh:class base:ReviewedOnFieldBaseballDecisionICE ] ;
+  sh:property [ sh:path obo:BFO_0000063 ; sh:minCount 1 ; sh:maxCount 1 ; sh:class base:PlayerChallengeAct ] ;
+  sh:property [ sh:path cco:ont00001833 ; sh:maxCount 0 ] .
+
+shape:Operative a sh:NodeShape ; sh:targetClass base:BaseballReplayDecisionICE ;
+  sh:xone ( [ sh:class base:BallDecisionICE ] [ sh:class base:StrikeDecisionICE ] ) ;
+  sh:property [ sh:path cco:ont00001816 ; sh:minCount 1 ; sh:maxCount 1 ; sh:class base:BaseballReplayReviewAct ] .
+shape:Disposition a sh:NodeShape ; sh:targetClass base:BaseballReplayReviewDispositionICE ;
+  sh:xone ( [ sh:class base:AffirmingBaseballReplayReviewDispositionICE ] [ sh:class base:OverturningBaseballReplayReviewDispositionICE ] ) ;
+  sh:property [ sh:path cco:ont00001816 ; sh:minCount 1 ; sh:maxCount 1 ; sh:class base:BaseballReplayReviewAct ] ;
+  sh:property [ sh:path cco:ont00001808 ; sh:qualifiedValueShape [ sh:class base:ReviewedOnFieldBaseballDecisionICE ] ; sh:qualifiedMinCount 1 ; sh:qualifiedMaxCount 1 ] ;
+  sh:property [ sh:path cco:ont00001808 ; sh:qualifiedValueShape [ sh:class base:BaseballReplayDecisionICE ] ; sh:qualifiedMinCount 1 ; sh:qualifiedMaxCount 1 ] .
+
+shape:Record a sh:NodeShape ; sh:targetClass base:BaseballReplayReviewEventRecord ;
+  sh:nodeKind sh:IRI ;
+  sh:pattern "^https://baseballontology\\.org/data/source/mlb-abs-review/game/[0-9]+/pitch/[A-Za-z0-9_-]+/record/[0-9a-f]{64}$" ;
+  sh:property [ sh:path cco:ont00001808 ; sh:qualifiedValueShape [ sh:class base:BaseballReplayReviewAct ] ; sh:qualifiedMinCount 1 ; sh:qualifiedMaxCount 1 ] ;
+  sh:property [ sh:path cco:ont00001808 ; sh:qualifiedValueShape [ sh:class base:ReviewedOnFieldBaseballDecisionICE ] ; sh:qualifiedMinCount 1 ; sh:qualifiedMaxCount 1 ] ;
+  sh:property [ sh:path cco:ont00001808 ; sh:qualifiedValueShape [ sh:class base:BaseballReplayDecisionICE ] ; sh:qualifiedMinCount 1 ; sh:qualifiedMaxCount 1 ] ;
+  sh:property [ sh:path cco:ont00001808 ; sh:qualifiedValueShape [ sh:class base:BaseballReplayReviewDispositionICE ] ; sh:qualifiedMinCount 1 ; sh:qualifiedMaxCount 1 ] ;
+  sh:property [ sh:path cco:ont00001808 ; sh:qualifiedValueShape [ sh:class cco:ont00001262 ] ; sh:qualifiedMinCount 1 ; sh:qualifiedMaxCount 1 ] ;
+  sh:property [ sh:path cco:ont00001808 ; sh:qualifiedValueShape [ sh:class base:PitchAct ] ; sh:qualifiedMinCount 1 ; sh:qualifiedMaxCount 1 ] ;
+  sh:property [ sh:path cco:ont00001808 ; sh:qualifiedValueShape [ sh:class base:BaseballGame ] ; sh:qualifiedMinCount 1 ; sh:qualifiedMaxCount 1 ] ;
+  sh:sparql [ sh:message "Record must identify the exact review's input, output, disposition and source pitch." ; sh:select """
+    PREFIX base: <https://baseballontology.org/>
+    PREFIX cco: <https://www.commoncoreontologies.org/>
+    SELECT $this WHERE {
+      $this cco:ont00001808 ?review . ?review a base:BaseballReplayReviewAct ;
+        cco:ont00001921 ?old ; cco:ont00001986 ?new, ?disposition .
+      ?new a base:BaseballReplayDecisionICE . ?disposition a base:BaseballReplayReviewDispositionICE .
+      FILTER (NOT EXISTS { $this cco:ont00001808 ?old, ?new, ?disposition }
+        || NOT EXISTS { ?disposition cco:ont00001808 ?old, ?new ; cco:ont00001816 ?review }
+        || NOT EXISTS { $this cco:ont00001808 ?pitch .
+          FILTER(REGEX(STR(?pitch), "^https://baseballontology.org/data/game/[0-9]+/pitch/[A-Za-z0-9_-]+$")) })
+    }
+  """ ] .

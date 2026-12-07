@@ -5,7 +5,8 @@ param(
     [Parameter(Mandatory = $true)][string] $MappingFile,
     [Parameter(Mandatory = $true)][ValidatePattern('^[A-Za-z0-9._-]+[.]json$')][string] $MappingContextName,
     [Parameter(Mandatory = $true)][string] $OutputFile,
-    [Parameter(Mandatory = $true)][string] $ManifestFile
+    [Parameter(Mandatory = $true)][string] $ManifestFile,
+    [ValidatePattern('^[1-9][0-9]*[mMgG]$')][string] $MaxHeap = '2g'
 )
 
 Set-StrictMode -Version Latest
@@ -69,7 +70,7 @@ try {
     try {
         $priorPreference = $ErrorActionPreference
         $ErrorActionPreference = 'Continue'
-        $mapperOutput = & $java '-Xmx2g' '-jar' $mapper '-m' $stageMapping '-o' $stageOutput '-s' 'turtle' '-b' "https://baseballontology.org/mapping/$ModuleId" '--strict' 2>&1
+        $mapperOutput = & $java "-Xmx$MaxHeap" '-jar' $mapper '-m' $stageMapping '-o' $stageOutput '-s' 'turtle' '-b' "https://baseballontology.org/mapping/$ModuleId" '--strict' 2>&1
         $mapperExitCode = $LASTEXITCODE
         $ErrorActionPreference = $priorPreference
         $mapperOutput | Set-Content -LiteralPath $stageLog -Encoding UTF8

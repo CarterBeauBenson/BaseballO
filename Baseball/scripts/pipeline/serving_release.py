@@ -23,7 +23,7 @@ import uuid
 import zipfile
 
 SCOPES = ('Baseball/scripts/pipeline', 'Baseball/serving', 'Baseball/sparql',
-          'Baseball/sources/mlb-game', 'Baseball/mappings/policies', 'Baseball/shacl',
+          'Baseball/sources/mlb-game', 'Baseball/sources/mlb-abs-review', 'Baseball/mappings/policies', 'Baseball/shacl',
           'Baseball/archive/design-records')
 POINTER_ENV = 'BASEBALLO_PINNED_SERVING_POINTER'
 DASHBOARD_READERS = frozenset({'scripts/pipeline/query-serving-layer.py',

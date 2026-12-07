@@ -227,6 +227,45 @@
       "derivedOutputs": [
         "rebuildable cross-source query products"
       ]
+    },
+    {
+      "id": "mlb-abs-review",
+      "label": "MLB Savant explicit ABS reviews",
+      "kind": "external-authoritative",
+      "operationalStatus": "active",
+      "semanticStatus": "approved",
+      "extensionPolicy": "approved-designs-only",
+      "semanticStatusRecord": "sources/mlb-abs-review/review/semantic-status.json",
+      "moduleRoot": "sources/mlb-abs-review",
+      "schemaRoot": "sources/mlb-abs-review/schema",
+      "mappingRoot": "sources/mlb-abs-review/mapping",
+      "reviewRoot": "sources/mlb-abs-review/review",
+      "rml": [
+        "sources/mlb-abs-review/mapping/mlb-abs-review.rml.ttl"
+      ],
+      "policies": [
+        "sources/mlb-abs-review/mapping/iri-policy.yaml"
+      ],
+      "shacl": [
+        "sources/mlb-abs-review/shacl/authoritative.ttl"
+      ],
+      "authoritativeGraphPrefixes": [
+        "https://w3id.org/baseball/graph/event/mlb-abs-review/"
+      ],
+      "nifiProcessGroups": [
+        "MLB ABS Review"
+      ],
+      "nifiContract": "sources/mlb-abs-review/nifi/flow-contract.json",
+      "nifiProvisioner": "sources/mlb-abs-review/nifi/provision.ps1",
+      "integrationBoundary": "promoted authoritative RDF",
+      "disconnectPolicy": {
+        "stopsOnlyThisModule": true,
+        "retainsPromotedAuthoritativeRdf": true,
+        "unrelatedModulesRemainRunnable": true
+      },
+      "derivedOutputs": [
+        "prepared ABS review player/game results"
+      ]
     }
   ]
 }

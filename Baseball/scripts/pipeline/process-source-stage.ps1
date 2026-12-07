@@ -55,8 +55,11 @@ if (
 
 $shaclEngine = 'pyshacl'
 $shaclJenaMaxHeap = '384m'
+$rmlMaxHeap = '2g'
 $runtimeExecutionProperty = $contract.PSObject.Properties['runtimeExecution']
 if ($null -ne $runtimeExecutionProperty) {
+    $rmlHeapProperty = $runtimeExecutionProperty.Value.PSObject.Properties['rmlMaxHeap']
+    if ($null -ne $rmlHeapProperty) { $rmlMaxHeap = [string]$rmlHeapProperty.Value }
     $sourceShaclProperty = $runtimeExecutionProperty.Value.PSObject.Properties['sourceShacl']
     if ($null -ne $sourceShaclProperty) {
         $engineProperty = $sourceShaclProperty.Value.PSObject.Properties['engine']
@@ -172,6 +175,7 @@ function Expand-ContextArgument([string] $Argument) {
     $tokens = [ordered]@{
         '{context}' = $contextPath
         '{prepare.manifest}' = $prepareManifestPath
+        '{state.root}' = $script:StateRoot
         '{request.scope}' = $RequestScope
         '{scope.key}' = $ScopeKey
         '{season}' = $Season
@@ -205,6 +209,10 @@ switch ($Action) {
         if (-not (Test-Path -LiteralPath $contextPath -PathType Leaf)) {
             throw "$moduleId context builder produced no execution context."
         }
+        if ($contract.PSObject.Properties.Name -contains 'retainSourceCensus' -and $contract.retainSourceCensus -eq $true) {
+            if (-not (Test-Path -LiteralPath $prepareManifestPath -PathType Leaf)) { throw 'Source census was not produced.' }
+            Copy-Item -LiteralPath $prepareManifestPath -Destination (Join-Path $evidenceRoot 'source-census.json') -Force
+        }
         $inputEvidence = [ordered]@{}
         foreach ($entry in $inputs.GetEnumerator()) {
             $inputEvidence[$entry.Key] = [ordered]@{
@@ -225,7 +233,7 @@ switch ($Action) {
         $runner = Join-Path $repositoryRoot 'scripts\pipeline\run-source-rml.ps1'
         $mapping = Resolve-ModuleArtifact ([string]$contract.mapping)
         Invoke-LoggedCommand -FailureMessage "$moduleId RML failed." -Command {
-            & $runner -ModuleId $moduleId -ContextJson $contextPath -MappingFile $mapping -MappingContextName ([string]$contract.context.contextName) -OutputFile $rdfPath -ManifestFile $manifestPath
+            & $runner -ModuleId $moduleId -ContextJson $contextPath -MappingFile $mapping -MappingContextName ([string]$contract.context.contextName) -OutputFile $rdfPath -ManifestFile $manifestPath -MaxHeap $rmlMaxHeap
         }
         Write-StageResult @{
             rdfPath = $rdfPath
@@ -279,7 +287,23 @@ switch ($Action) {
         if ([string]$manifest.shaclStatus -ne 'validated') {
             throw "$moduleId RDF has not passed source SHACL."
         }
+        $revisionConflict = $false
+        $protectRevision = $contract.PSObject.Properties.Name -contains 'preserveAcceptedRevision' -and $contract.preserveAcceptedRevision -eq $true
+        if ($protectRevision) {
+            $candidateCensus = Get-Content -LiteralPath (Join-Path $evidenceRoot 'source-census.json') -Raw | ConvertFrom-Json
+            $currentPath = Join-Path $pipelineRoot "control\$moduleId\promotions\$ScopeKey.json"
+            $priorSource = $null
+            if (Test-Path -LiteralPath $currentPath -PathType Leaf) { $priorSource = [string](Get-Content -LiteralPath $currentPath -Raw | ConvertFrom-Json).sourceSha256 }
+            if ([string]$candidateCensus.priorSourceSha256 -ne [string]$priorSource) { throw 'Accepted source revision changed after context preparation.' }
+            $revisionConflict = @($candidateCensus.revisionConflicts).Count -gt 0
+        }
         $graphIri = ([string]$contract.authoritativeGraphTemplate).Replace('{scope.key}', $ScopeKey)
+        foreach ($entry in $inputs.GetEnumerator()) {
+            $token = "{input.$($entry.Key).sha256}"
+            if ($graphIri.Contains($token)) {
+                $graphIri = $graphIri.Replace($token, (Get-FileHash -LiteralPath $entry.Value -Algorithm SHA256).Hash.ToLowerInvariant())
+            }
+        }
         $catalog = Get-Content -LiteralPath (Join-Path $repositoryRoot 'sources\source-modules.json') -Raw | ConvertFrom-Json
         $module = @($catalog.modules | Where-Object { $_.id -eq $moduleId })
         if ($module.Count -ne 1 -or -not (@($module[0].authoritativeGraphPrefixes) | Where-Object { $graphIri.StartsWith([string]$_, [System.StringComparison]::Ordinal) })) {
@@ -331,7 +355,44 @@ switch ($Action) {
             rdfSha256 = (Get-FileHash -LiteralPath $rdfPath -Algorithm SHA256).Hash.ToLowerInvariant()
             replacedPriorGraph = $priorExists
         }
+        $sourceCensusPath = Join-Path $evidenceRoot 'source-census.json'
+        if ($contract.PSObject.Properties.Name -contains 'retainSourceCensus' -and $contract.retainSourceCensus -eq $true) {
+            $census = Get-Content -LiteralPath $sourceCensusPath -Raw | ConvertFrom-Json
+            $promotion.sourceCensusPath = $sourceCensusPath
+            $promotion.sourceCensusSha256 = (Get-FileHash -LiteralPath $sourceCensusPath -Algorithm SHA256).Hash.ToLowerInvariant()
+            $promotion.sourceSha256 = [string]$census.sourceSha256
+            $promotion.gamePk = [string]$census.gamePk
+            $promotion.rmlManifest = $manifestPath
+            $promotion.mappingSha256 = [string]$manifest.mappingSha256
+            $promotion.shaclShapeSha256 = [string]$manifest.shaclShapeSha256
+            $promotion.shaclReport = Join-Path $evidenceRoot 'shacl-report.json'
+            $promotion.shaclReportSha256 = (Get-FileHash -LiteralPath $promotion.shaclReport -Algorithm SHA256).Hash.ToLowerInvariant()
+        }
         Write-AtomicJsonFile -Path $promotionPath -Value $promotion -Depth 12
+        if ($contract.PSObject.Properties.Name -contains 'retainSourceCensus' -and $contract.retainSourceCensus -eq $true) {
+            $currentPromotion = Join-Path $pipelineRoot "control\$moduleId\promotions\$ScopeKey.json"
+            [void](New-Item -ItemType Directory -Force -Path (Split-Path -Parent $currentPromotion))
+            $conflictPath = Join-Path $pipelineRoot "control\$moduleId\conflicts\$ScopeKey.json"
+            if ($revisionConflict) {
+                [void](New-Item -ItemType Directory -Force -Path (Split-Path -Parent $conflictPath))
+                Write-AtomicJsonFile -Path $conflictPath -Value ([ordered]@{
+                    artifactType = 'baseballo-source-revision-conflict'; contractVersion = 1; status = 'unresolved'; gamePk = $ScopeKey
+                    priorSourceSha256 = [string]$candidateCensus.priorSourceSha256; attemptedSourceSha256 = [string]$candidateCensus.sourceSha256
+                    attemptedSourceCensusPath = $sourceCensusPath; attemptedSourceCensusSha256 = $promotion.sourceCensusSha256
+                    attemptedGraph = $graphIri; conflicts = @($candidateCensus.revisionConflicts)
+                }) -Depth 16
+            }
+            else {
+                Write-AtomicJsonFile -Path $currentPromotion -Value $promotion -Depth 12
+                if ($protectRevision -and (Test-Path -LiteralPath $conflictPath -PathType Leaf)) {
+                    $conflict = Get-Content -LiteralPath $conflictPath -Raw | ConvertFrom-Json
+                    $conflict.status = 'resolved'
+                    $conflict | Add-Member -NotePropertyName 'resolvedBySourceSha256' -NotePropertyValue $promotion.sourceSha256 -Force
+                    $conflict | Add-Member -NotePropertyName 'resolvedByPromotion' -NotePropertyValue $promotionPath -Force
+                    Write-AtomicJsonFile -Path $conflictPath -Value $conflict -Depth 16
+                }
+            }
+        }
         Write-StageResult @{
             authoritativeGraph = $graphIri
             tripleCount = $tripleCount
@@ -360,6 +421,24 @@ switch ($Action) {
     }
     'cleanup' {
         $deleted = @()
+        $retained = @()
+        $sourceCensusPath = Join-Path $evidenceRoot 'source-census.json'
+        if ($contract.PSObject.Properties.Name -contains 'retainSourceCensus' -and $contract.retainSourceCensus -eq $true) {
+            $census = Get-Content -LiteralPath $sourceCensusPath -Raw | ConvertFrom-Json
+            if ($census.populationComplete -ne $true) {
+                $quarantineRoot = Join-Path $pipelineRoot "quarantine\$moduleId\$ScopeKey\$RunId"
+                [void](New-Item -ItemType Directory -Force -Path $quarantineRoot)
+                foreach ($entry in $inputs.GetEnumerator()) {
+                    $destination = Join-Path $quarantineRoot (Split-Path -Leaf $entry.Value)
+                    if (Test-Path -LiteralPath $entry.Value -PathType Leaf) {
+                        Move-Item -LiteralPath $entry.Value -Destination $destination -Force
+                    }
+                    if (Test-Path -LiteralPath $destination -PathType Leaf) {
+                        $retained += [ordered]@{ key = $entry.Key; path = $destination; sha256 = (Get-FileHash -LiteralPath $destination -Algorithm SHA256).Hash.ToLowerInvariant() }
+                    }
+                }
+            }
+        }
         foreach ($path in @($inputs.Values) + @($contextPath, $prepareManifestPath, $rdfPath)) {
             if (-not [string]::IsNullOrWhiteSpace([string]$path) -and (Test-Path -LiteralPath $path -PathType Leaf)) {
                 Remove-Item -LiteralPath $path -Force
@@ -368,6 +447,7 @@ switch ($Action) {
         }
         Write-StageResult @{
             deletedTransientArtifacts = $deleted
+            retainedInputs = $retained
             authoritativeRdfRemainsInGraphStore = $true
         }
     }

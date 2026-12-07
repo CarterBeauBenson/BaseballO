@@ -2,12 +2,12 @@
   "artifactType": "baseballo-targeted-history-repair-inventory",
   "scopeDecision": "archive/design-records/metric-repair-scope-2026-09-30/README.md",
   "implementationRecord": "sources/mlb-game/review/rml-selection-repair-2026-10-01.md",
-  "contextBuilderSha256": "77d5cfcf480fff1183de1863c074e5dcc6c558c549080c77c167308e3ca0c0b0",
-  "contextAlignmentDecision": "archive/design-records/mlb-game-history-selection-completion/review.json",
+  "contextBuilderSha256": "efe924686d3af8d2c4d320816f0f11668fd010c4ed982e8c3f8121df419e1fbc",
+  "contextAlignmentDecision": "archive/design-records/mlb-game-completed-history-dependency-isolation/review.json",
   "historyContextSignature": {
     "method": "personal-runner-histories-transitive-ast-v1",
-    "sourceSha256": "77d5cfcf480fff1183de1863c074e5dcc6c558c549080c77c167308e3ca0c0b0",
-    "sha256": "3bbb0d936a59240d4ece3a5a9b4cad78c3738e5bd6ec720d025ee9e8b43e4d34"
+    "sourceSha256": "efe924686d3af8d2c4d320816f0f11668fd010c4ed982e8c3f8121df419e1fbc",
+    "sha256": "8451caaac8d0b475334d4a2edaca04b1bf8a1813c587938db0adf605dc7b72f5"
   },
   "cases": [
     {
@@ -5271,6 +5271,70 @@
           ]
         }
       }
+    },
+    "H11": {
+      "decision": "archive/design-records/mlb-game-completed-history-dependency-isolation/review.json",
+      "games": {
+        "823144": {
+          "sourceSha256": "0e4b5ebdc554af223e094c75ee42adf6328cd5e593883ead1e4edb12e1a1bfbf",
+          "historyKeys": [
+            "b2785b09cb54323d773fca6c3c6fe4e5ae90d4d7ec301f5f04bf8347cfbd5da5"
+          ],
+          "executionDecision": "archive/design-records/mlb-game-completed-history-dependency-isolation/review.json",
+          "retainedOnly": true,
+          "mapNames": [
+            "PersonalRunnerProcessMap",
+            "PersonalRunnerIntervalMap",
+            "PersonalRunnerMembershipMap"
+          ]
+        },
+        "822842": {
+          "sourceSha256": "1783fcd9b6744a2c5ad342682b967a01ba5c20ddb2ed22616d4e6b300c3116f4",
+          "historyKeys": [
+            "3e326b6c61451c6196e352f9d61f38cd1fe88ebccdbb454523cd7cf39f2651e6"
+          ],
+          "executionDecision": "archive/design-records/mlb-game-completed-history-dependency-isolation/review.json",
+          "retainedOnly": true,
+          "mapNames": [
+            "PersonalRunnerProcessMap",
+            "PersonalRunnerIntervalMap",
+            "PersonalRunnerMembershipMap"
+          ]
+        },
+        "823814": {
+          "sourceSha256": "e4160830fcdd08dd63b86fb034d838c06878ae89c262a35931bf7d30e918fc99",
+          "historyKeys": [
+            "e72337e7b8b477053e5239be8054a9c694b2766b8dc0c9ce3f32842961088365"
+          ],
+          "executionDecision": "archive/design-records/mlb-game-completed-history-dependency-isolation/review.json",
+          "retainedOnly": true,
+          "mapNames": [
+            "PersonalRunnerProcessMap",
+            "PersonalRunnerIntervalMap",
+            "PersonalRunnerMembershipMap"
+          ]
+        }
+      }
+    },
+    "F6H": {
+      "decision": "archive/design-records/mlb-game-f6-personal-history-reuse/review.json",
+      "games": {
+        "823172": {
+          "sourceSha256": "015a1ae3822340da1796a9fe41f4b4434e4e9d621b764574456cde71e431ac84",
+          "historyKeys": [
+            "18f78befc09eb92b192829dfee89a93a3a7c9dcc364860857b410e0b370aa947",
+            "6e70893eb05bd5e1e7d7031e4d9b7b4c629a35d14caf61a275d24a569883d1d4",
+            "b65936f401c362a0965eb42a6361cc4674ff0e1061282b154c521748eb83c8bb"
+          ],
+          "executionDecision": "archive/design-records/mlb-game-f6-personal-history-reuse/review.json",
+          "retainedOnly": true,
+          "mapNames": [
+            "PersonalRunnerProcessMap",
+            "PersonalRunnerIntervalMap",
+            "PersonalRunnerMembershipMap"
+          ]
+        }
+      }
     }
   },
   "contextAlignmentDecisions": [
@@ -5278,7 +5342,9 @@
     "archive/design-records/mlb-game-history-without-clock-measurement/review.json",
     "archive/design-records/mlb-game-final-review-effect-completion/review.json",
     "archive/design-records/mlb-game-history-anchor-completion/review.json",
-    "archive/design-records/mlb-game-duplicate-runner-observation/review.json"
+    "archive/design-records/mlb-game-duplicate-runner-observation/review.json",
+    "archive/design-records/mlb-game-completed-history-dependency-isolation/review.json",
+    "archive/design-records/mlb-game-f6-personal-history-reuse/review.json"
   ],
   "priorityReviewEvidence": [
     "archive/design-records/mlb-game-history-anchor-completion/source-evidence.json",

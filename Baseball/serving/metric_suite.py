@@ -34,6 +34,8 @@ _block_spec.loader.exec_module(_blocks)
 _kernel_spec=importlib.util.spec_from_file_location('baseballo_kernel_execution',ROOT/'serving/kernel_execution.py')
 _kernels=importlib.util.module_from_spec(_kernel_spec)
 _kernel_spec.loader.exec_module(_kernels)
+_review_spec=importlib.util.spec_from_file_location('baseballo_review_products',ROOT/'serving/review_products.py')
+_reviews=importlib.util.module_from_spec(_review_spec);_review_spec.loader.exec_module(_reviews)
 
 
 def _block_api():
@@ -72,7 +74,7 @@ def policies():
 
 
 def fingerprint():
-    paths = [Path(__file__), ROOT / 'serving/metric_blocks.py', ROOT / 'serving/kernel_execution.py', ROOT / 'serving/metric-suite-schema.sql',
+    paths = [Path(__file__), ROOT / 'serving/metric_blocks.py', ROOT / 'serving/kernel_execution.py', ROOT / 'serving/review_products.py', ROOT / 'serving/metric-suite-schema.sql',
              METRICS / 'metric-catalog.json', METRICS / 'gap-register.json',
              METRICS / 'batch-release-policy.json', METRICS / 'trajectory-origin-policy.json']
     paths.extend(sorted(METRICS.glob('*.rq')))
@@ -110,7 +112,7 @@ def calculation_fingerprint():
     calculation over identical validated inputs. The serving manifest retains
     the broader fingerprint above, as do the build guard and SQL reader.
     """
-    paths = [Path(__file__), ROOT / 'serving/metric_blocks.py', ROOT / 'serving/kernel_execution.py', ROOT / 'serving/metric-suite-schema.sql',
+    paths = [Path(__file__), ROOT / 'serving/metric_blocks.py', ROOT / 'serving/kernel_execution.py', ROOT / 'serving/review_products.py', ROOT / 'serving/metric-suite-schema.sql',
              *sorted(METRICS.glob('*.json')), *sorted(METRICS.glob('*.rq'))]
     paths.extend(ROOT / e['authoritativeQuery'] for e in [*catalog()['metrics'], *catalog().get('components', [])])
     return _hash('\n'.join(p.relative_to(ROOT).as_posix() + ':' + hashlib.sha256(p.read_bytes()).hexdigest()
@@ -875,7 +877,7 @@ def public_catalog():
 
 
 def evidence_query(graphs, *, prior_empty_game=False, prior_placement=False, prior_review_subject=False,
-                   prior_review_overturn=False):
+                   prior_review_overturn=False, prior_scoring_correction=False):
     """Compose accepted inventories within explicit promoted game graphs."""
     graph_list = sorted(set(graphs))
     if any(not isinstance(g, str) or not re.fullmatch(r'https://w3id\.org/baseball/graph/game/[0-9]+', g)
@@ -888,6 +890,11 @@ def evidence_query(graphs, *, prior_empty_game=False, prior_placement=False, pri
     prefixes, queries = set(), []
     for name in ('suite-evidence.rq', 'runner-movement-evidence.rq', 'pitch-count-evidence.rq', 'runner-location-evidence.rq'):
         source = (METRICS / name).read_text(encoding='utf-8')
+        if prior_scoring_correction and name=='suite-evidence.rq':
+            start=source.index('        # SR1B: original containment')
+            end=source.index('        # SR1B end.\n',start)+len('        # SR1B end.\n')
+            source=source[:start]+'        ?paResult a base:BaseballInstitutionalProcess, ?paResultType ; obo:BFO_0000132 ?entity .\n        # EG6: a sacrifice-fly double play is one batting result, with a compound out whole.\n        FILTER(?paResultType != base:DoublePlayProcess || NOT EXISTS { ?paResult a base:SacrificeFlyProcess })\n        ?paResultJudgment a base:BaseballAdjudicationAct ; obo:BFO_0000132 ?paResult ;\n            cco:ont00001986 ?paResultDecision .\n        ?paResultDecision a base:BaseballDecisionICE ; cco:ont00001808 ?paResult .\n        ?paResultRecord a base:BaseballEventRecord ;\n            cco:ont00001808 ?paResult, ?paResultJudgment, ?paResultDecision .\n'+source[end:]
+            source=source.replace('                ?paOriginalResult ?paOriginalJudgment ?paOriginalDecision ?paOriginalRecord\n','')
         if prior_empty_game and name=='runner-movement-evidence.rq':
             source=source.replace('?batter ?metricOrigin ?awardRule ?contactBatter','?batter ?metricOrigin ?awardRule')
             start=source.index('      OPTIONAL {\n        ?contactPlay bfo:BFO_0000117 ?contact .')
@@ -950,6 +957,7 @@ def normalize_bindings(bindings, graphs):
         for field in ('graph', 'game', 'entity', 'player', 'act', 'roleType', 'reviewRecord',
                       'playerTeamRole', 'team', 'teamRole', 'paResult', 'paResultType',
                       'paResultJudgment', 'paResultDecision', 'paResultRecord', 'compoundOut',
+                      'paOriginalResult','paOriginalJudgment','paOriginalDecision','paOriginalRecord',
                       'creditedPlayer','creditJudgment','creditDecision','creditRecord',
                       'secondaryError','errorJudgment','errorDecision','errorContactPlay','contactBatter',
                       'rbiPlayer','rbiJudgment','rbiDecision','rbiRecord',
@@ -3516,6 +3524,7 @@ def contribution_players(metric_id, inputs, *, qualification, date_scope):
 
 
 def initialize_sql(connection):
+    _reviews.initialize(connection)
     connection.executescript((ROOT / 'serving/metric-suite-schema.sql').read_text(encoding='utf-8'))
     connection.execute('INSERT OR REPLACE INTO metric_suite_manifest VALUES (1,?,?)', (VERSION, fingerprint()))
 

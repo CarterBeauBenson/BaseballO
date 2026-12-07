@@ -1331,6 +1331,122 @@ def isolate_independently_bounded_histories(result, document):
     return result
 
 
+def isolate_completed_histories_before_later_defects(result, document):
+    """H11: retain a complete scoring lifetime, not its unresolved later half."""
+    if result.get('sourceConsistency') != 'consistent':
+        return result
+    plays = {p['atBatIndex']: p for p in document['liveData']['plays']['allPlays']}
+    anchors = defaultdict(list)
+    events = {}
+    for pa, play in plays.items():
+        for event in play['playEvents']:
+            events[(pa, event['index'])] = event
+            if event.get('playId'):
+                anchors[event['playId']].append(event)
+    witnesses = {w['anchor']: w for w in result.get('boundaryAnchorCensus', [])}
+
+    def boundary(history, name):
+        anchor = history[name + 'Anchor']
+        found = anchors.get(anchor, [])
+        witness = history.get(name + 'Witness')
+        if witness:
+            if (witness != witnesses.get(anchor) or witness.get('form') != 'action'
+                    or witness.get('runnerId') != history['runnerId']):
+                return None
+            return events.get((witness['atBatIndex'], witness['eventIndex']))
+        return found[0] if len(found) == 1 else None
+
+    def bounds(event):
+        pair = clock_pair(event or {})
+        if not all(pair):return None
+        try:
+            values = tuple(datetime.fromisoformat(v.replace('Z', '+00:00')) for v in pair)
+            return values if all(v.tzinfo for v in values) and values[0] <= values[1] else None
+        except (AttributeError, ValueError):return None
+
+    def explicit_later_review(play):
+        # A PA-level review or an appeal of an earlier play has no exact later
+        # subject here. Event attachment is evidence, not a mechanism inference.
+        if play.get('reviewDetails') or play.get('about', {}).get('hasReview') is not False:
+            return False
+        reviewed = [e for e in play['playEvents']
+                    if e.get('reviewDetails') or e.get('details', {}).get('hasReview') is True]
+        if not reviewed:return False
+        for event in reviewed:
+            review = event.get('reviewDetails', {})
+            if review.get('inProgress') is not False or type(review.get('isOverturned')) is not bool:
+                return False
+            if event.get('isPitch') is True and len(anchors.get(event.get('playId'), [])) == 1:
+                continue
+            if event.get('type') != 'pickoff' or event.get('details', {}).get('code') not in {'1', '2', '3'}:
+                return False
+            targets = [e for e in play['playEvents'] if e.get('playId') == event.get('actionPlayId')
+                       and e['index'] < event['index'] and e.get('type') in {'pitch', 'pickoff'}]
+            if len(targets) != 1 or len(anchors.get(targets[0]['playId'], [])) != 1:
+                return False
+        return True
+
+    known = {h['lifetimeKey'] for h in result['histories']}
+    allowed = {'MISSING_STABLE_MOVEMENT_ANCHOR', 'UNSUPPORTED_THIRD_OUT_ANCHOR', 'UNRESOLVED_REVIEW_EFFECT'}
+    for half in result['withheldHistories']:
+        issues = half['issues']
+        if not issues or any(i['code'] not in allowed for i in issues):continue
+        affected = {i.get('atBatIndex') for i in issues if i['code'] != 'UNSUPPORTED_THIRD_OUT_ANCHOR'}
+        if not affected or any(pa not in plays for pa in affected):continue
+        half_plays = [p for p in plays.values() if (p['about']['inning'], p['about']['halfInning'])
+                      == (half['inning'], half['half'])]
+        if any(plays[pa] not in half_plays for pa in affected):continue
+        if any(i['code'] == 'UNSUPPORTED_THIRD_OUT_ANCHOR' for i in issues):
+            final = half_plays[-1]
+            terminal = [r for r in final['runners'] if r['movement'].get('isOut') is True
+                        and r['movement'].get('outNumber') == 3]
+            if (len(terminal) != 1 or (final['atBatIndex'], terminal[0]['details']['playIndex']) not in events
+                    or not any(i['code'] == 'MISSING_STABLE_MOVEMENT_ANCHOR'
+                               and i.get('atBatIndex') == final['atBatIndex'] for i in issues)):
+                continue
+        if any(not explicit_later_review(plays[pa]) for pa in affected
+               if any(i['code'] == 'UNRESOLVED_REVIEW_EFFECT' and i.get('atBatIndex') == pa for i in issues)):
+            continue
+        later_bounds = [bounds(e) for pa in affected for e in plays[pa]['playEvents']]
+        if not later_bounds or any(pair is None for pair in later_bounds):continue
+        selected = []
+        for history in half['completedCandidates']:
+            episodes = history['episodes']
+            if (history.get('terminal') != 'score' or not episodes or history.get('placement')
+                    or any(int(e['atBatIndex']) >= min(affected) for e in episodes)):
+                continue
+            first, last = boundary(history, 'entry'), boundary(history, 'termination')
+            first_bounds, last_bounds = bounds(first), bounds(last)
+            if (not first_bounds or not last_bounds or first_bounds[0] > last_bounds[1]
+                    or first['startTime'] != history.get('earliestStartBound')
+                    or last['endTime'] != history.get('latestEndBound')
+                    or any(last_bounds[1] >= pair[0] for pair in later_bounds)):
+                continue
+            first_row = plays[int(episodes[0]['atBatIndex'])]['runners'][int(episodes[0]['runnerIndex'])]
+            last_row = plays[int(episodes[-1]['atBatIndex'])]['runners'][int(episodes[-1]['runnerIndex'])]
+            if (first_row['movement'].get('start') is not None
+                    or first_row['details']['playIndex'] != first['index']
+                    or last_row['details']['playIndex'] != last['index']
+                    or last_row['movement'].get('end') != 'score'
+                    or last_row['details'].get('isScoringEvent') is not True):
+                continue
+            # The full C1 walk already reconciled every state/episode before
+            # these strictly later issues; do not run a second interpreter.
+            selected.append(history)
+            if history['lifetimeKey'] not in known:
+                result['histories'].append(history)
+                result['episodeMembership'].extend(dict(lifetimeKey=history['lifetimeKey'], **e) for e in episodes)
+                known.add(history['lifetimeKey'])
+        if selected:
+            keys = {h['lifetimeKey'] for h in selected}
+            result.setdefault('selectionDependencies', []).append(dict(decision='H11', historyKeys=sorted(keys)))
+            half['isolatedHistoryKeys'] = sorted(set(half.get('isolatedHistoryKeys', [])) | keys)
+            for census in result['halves']:
+                if (census['inning'], census['half']) == (half['inning'], half['half']):
+                    census['personalHistories'] = len(half['isolatedHistoryKeys'])
+    return result
+
+
 def reconciled_action_pitch_overlap(play, earlier, following):
     """A PB/WP effect and the next counted pitch can have overlapping bounds.
 
@@ -1819,9 +1935,12 @@ def personal_runner_histories(raw: bytes, previous=None) -> dict:
                     and not any(details.get(k) is True for k in ('isBall', 'isStrike', 'isInPlay'))
                     and all(type(prior_count.get(k)) is int and event.get('count', {}).get(k) == prior_count[k]
                             for k in ('balls', 'strikes', 'outs')) and prior_count['outs'] == outs)
+                f6_history_effect = (event_type == 'error' and counted_foul_running_prefix(
+                    document, play, event, (prior_count.get('balls'), prior_count.get('strikes'))))
+                if f6_history_effect:selection_decisions.add('F6H')
                 supported = (event.get('isPitch') is True or kind in {'pickoff', 'stepoff', 'no_pitch'}
                              or event_type in neutral or event_type in independent
-                             or batting_only or delay_only or administrative_supported
+                             or batting_only or delay_only or administrative_supported or f6_history_effect
                              or runner_state_neutral_event(play, event, prior_count)
                              or (event_type == 'game_advisory' and details.get('description') in advisories))
                 if not supported:
@@ -1972,6 +2091,7 @@ def personal_runner_histories(raw: bytes, previous=None) -> dict:
     isolate_zero_episode_histories(result)
     isolate_independently_bounded_histories(result, document)
     isolate_unmeasured_entry_histories(result, document)
+    isolate_completed_histories_before_later_defects(result, document)
     verify_runner_history_correction(result, previous)
     return result
 
@@ -2100,8 +2220,15 @@ def defensive_indifference_evidence(play, histories=None):
     selected=[];positions={'1B':1,'2B':2,'3B':3,'score':4}
     rows=play.get('runners',[])
     membership=defaultdict(list)
+    # H11/F6H authorize personal-history completion only. Preserve the D2
+    # input that preceded those selections; they do not expand independent
+    # running classification merely by supplying a new complete history.
+    history_only={key for dependency in (histories or {}).get('selectionDependencies',[])
+                  if dependency.get('decision') in {'H11','F6H'}
+                  for key in dependency.get('historyKeys',[])}
     for item in (histories or {}).get('episodeMembership',[]):
-        if item['atBatIndex']==str(index):membership[item['runnerIndex']].append(item)
+        if item['atBatIndex']==str(index) and item.get('lifetimeKey') not in history_only:
+            membership[item['runnerIndex']].append(item)
     def reconciled(indices):
         return (histories and histories.get('sourceConsistency')=='consistent'
             and all(len(membership[str(i)])==1 and membership[str(i)][0].get('lifetimeKey')

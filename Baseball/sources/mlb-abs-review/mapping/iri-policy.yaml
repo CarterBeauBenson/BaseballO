@@ -1,0 +1,18 @@
+artifactType: baseballo-source-iri-policy
+contractVersion: 1
+moduleId: mlb-abs-review
+acceptedReview: archive/design-records/mlb-abs-review-evidence/review.json
+identity:
+  eventStem: https://baseballontology.org/data/source/mlb-abs-review/game/{gamePk}/pitch/{playId}/
+  components: [original-judgment, challenge, review, input-decision, output-decision, disposition]
+  record: "{eventStem}record/{sourceSha256}"
+  player: https://baseballontology.org/data/player/{playerId}
+  playerRole: https://baseballontology.org/data/player/{playerId}/team/{teamId}/role/player
+  pitch: https://baseballontology.org/data/game/{gamePk}/pitch/{playId}
+  directive: https://baseballontology.org/data/source/mlb-abs-review/rule/2026-mlb-abs-challenge-regulation
+  collisions: Refuse distinct or conflicting same-pitch observations before minting world-side identities.
+graphPolicy:
+  template: https://w3id.org/baseball/graph/event/mlb-abs-review/{gamePk}/{sourceSha256}
+  revision: Immutable source version; current promotion pointer selects the source revision.
+  integration: Exact post-promotion cross-source correspondence; no owl:sameAs or physical-event duplication.
+nullPolicy: Missing ABS evidence is unresolved, never false or traditional by default.

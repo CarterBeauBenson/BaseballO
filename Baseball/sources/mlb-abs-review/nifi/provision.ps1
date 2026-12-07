@@ -1,0 +1,6 @@
+[CmdletBinding()]
+param([switch] $RunProof)
+try {
+    & (Join-Path $PSScriptRoot '..\..\..\scripts\infra\provision-nifi-source.ps1') -ContractPath (Join-Path $PSScriptRoot 'flow-contract.json') -RunProof:$RunProof
+}
+catch { Write-Error $_; exit 1 }

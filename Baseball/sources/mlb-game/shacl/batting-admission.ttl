@@ -23,6 +23,7 @@ SELECT $this WHERE {
     ?result a base:BaseballInstitutionalProcess ; obo:BFO_0000132 ?pa ; a ?type .
     FILTER(?type IN (__RESULT_TYPES__))
     FILTER(CONCAT(STR(?pa), "|", STR(?result), "|", STR(?type)) NOT IN (__RESULTS__))
+    __CORRECTED_RESULTS__
   }
 }""" ] ;
    sh:sparql [ sh:message "B1 game-specific player/team exposure differs from the final roster" ;

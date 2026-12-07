@@ -1,0 +1,36 @@
+{
+  "$schema": "../../governance/proposal-review.schema.json",
+  "artifactType": "baseballo-semantic-proposal-review",
+  "schemaVersion": 1,
+  "proposalId": "mlb-game-scoring-revision-recovery",
+  "title": "SR1R: one current witness for the approved 824785/47 scoring correction",
+  "status": "draft",
+  "proposedIris": [],
+  "artifacts": {
+    "competencyQuestions": [
+      {
+        "path": "README.md",
+        "sha256": "35cef6e6b8e9007b2133bf4e4a33e296b62ba64b944ecefce7ca302628c1d1d5"
+      }
+    ],
+    "sourceEvidence": [
+      {
+        "path": "README.md",
+        "sha256": "35cef6e6b8e9007b2133bf4e4a33e296b62ba64b944ecefce7ca302628c1d1d5"
+      }
+    ],
+    "fieldSelectionInventory": [
+      {
+        "path": "README.md",
+        "sha256": "35cef6e6b8e9007b2133bf4e4a33e296b62ba64b944ecefce7ca302628c1d1d5"
+      }
+    ],
+    "sourceIndependentMermaid": [
+      {
+        "path": "README.md",
+        "sha256": "35cef6e6b8e9007b2133bf4e4a33e296b62ba64b944ecefce7ca302628c1d1d5"
+      }
+    ]
+  },
+  "ontologistDecision": null
+}

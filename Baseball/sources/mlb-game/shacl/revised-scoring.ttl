@@ -1,0 +1,65 @@
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+
+# SR1B checks its source-selected correction without placing that correction
+# inside the old PA/game or copying the old named scorer, location or time.
+[] a sh:NodeShape ; sh:targetNode <__TARGET__> ;
+  sh:sparql [ sh:message "SR1B correction differs from its retained scoring accounts." ;
+    sh:select """
+PREFIX base: <https://baseballontology.org/>
+PREFIX obo: <http://purl.obolibrary.org/obo/>
+PREFIX cco: <https://www.commoncoreontologies.org/>
+SELECT $this WHERE {
+  { FILTER NOT EXISTS {
+      __plateAppearance__ a base:PlateAppearance .
+      __previousProcessIri__ a base:SingleProcess ; obo:BFO_0000132 __plateAppearance__ ;
+        obo:BFO_0000117 __previousJudgmentIri__ .
+      __previousJudgmentIri__ a base:HitJudgmentAct ; obo:BFO_0000132 __previousProcessIri__ ;
+        cco:ont00001921 <https://baseballontology.org/data/rule/hit> ;
+        cco:ont00001986 __predecessorDecisionIri__ .
+      __predecessorDecisionIri__ a base:HitDecisionICE ; cco:ont00001808 __previousProcessIri__ .
+      __previousRecordIri__ a base:BaseballEventRecord ;
+        cco:ont00001808 __previousProcessIri__, __previousJudgmentIri__, __predecessorDecisionIri__ .
+      __contactPlay__ a base:BattedBallPlayProcess .
+      __processIri__ a base:ErrorProcess, base:ScoringClassificationProcess, base:BaseballInstitutionalProcess ;
+        obo:BFO_0000117 __judgmentIri__ .
+      __judgmentIri__ a base:ErrorJudgmentAct, base:ScoringJudgmentAct, base:BaseballAdjudicationAct ;
+        obo:BFO_0000132 __processIri__ ; cco:ont00001921 __predecessorDecisionIri__, __ruleIri__ ;
+        cco:ont00001986 __decisionIri__ .
+      __ruleIri__ a base:ErrorRule .
+      __decisionIri__ a base:ErrorDecisionICE, base:BaseballDecisionICE ; cco:ont00001808 __processIri__ .
+      $this a base:BaseballEventRecord ; cco:ont00001765 __description__ ;
+        cco:ont00001808 __processIri__, __judgmentIri__, __decisionIri__ .
+  } }
+  UNION { __processIri__ obo:BFO_0000132 ?parent . }
+  UNION { ?parent obo:BFO_0000117 __processIri__ . }
+  UNION { __judgmentIri__ obo:BFO_0000132 ?parent . FILTER(?parent != __processIri__) }
+  UNION { ?parent obo:BFO_0000117 __judgmentIri__ . FILTER(?parent != __processIri__) }
+  UNION { __decisionIri__ obo:BFO_0000132 ?parent . }
+  UNION { ?parent obo:BFO_0000117 __decisionIri__ . }
+  UNION { ?node ?property ?invented .
+          FILTER(?node IN (__processIri__, __judgmentIri__) &&
+            ?property IN (obo:BFO_0000057, obo:BFO_0000055, obo:BFO_0000199,
+              cco:ont00001833, cco:ont00001918)) }
+  UNION { __judgmentIri__ cco:ont00001921 ?input .
+          FILTER(?input NOT IN (__predecessorDecisionIri__, __ruleIri__)) }
+  UNION { __judgmentIri__ cco:ont00001986 ?output . FILTER(?output != __decisionIri__) }
+  UNION { __decisionIri__ cco:ont00001808 ?about . FILTER(?about != __processIri__) }
+  UNION { $this cco:ont00001808 ?about .
+          FILTER(?about NOT IN (__processIri__, __judgmentIri__, __decisionIri__)) }
+  UNION { $this cco:ont00001765 ?text . FILTER(?text != __description__) }
+  UNION { __previousProcessIri__ a base:ErrorProcess . }
+  UNION { __previousJudgmentIri__ a base:ErrorJudgmentAct . }
+  UNION { __predecessorDecisionIri__ a base:ErrorDecisionICE . }
+  UNION { __processIri__ a base:HitProcess . }
+  UNION { __processIri__ a base:SingleProcess . }
+  UNION { __judgmentIri__ a base:HitJudgmentAct . }
+  UNION { __decisionIri__ a base:HitDecisionICE . }
+  UNION { ?competing a base:ErrorJudgmentAct ;
+            cco:ont00001921 __predecessorDecisionIri__, __ruleIri__ ; cco:ont00001986 ?output .
+          FILTER(?competing != __judgmentIri__ || ?output != __decisionIri__) }
+  UNION { __decisionIri__ (^cco:ont00001921/cco:ont00001986)+ __predecessorDecisionIri__ . }
+  # SR1B's zero-RBI account has no authority to remove or revise an existing
+  # credit judgment about these same runs.
+  UNION { __rbiConflict__ }
+}
+""" ] .

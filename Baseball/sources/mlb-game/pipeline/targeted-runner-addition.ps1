@@ -14,6 +14,12 @@ Invoke-MlbRepairBudget -StateRoot $script:StateRoot -Worker 'targeted-runner-add
     if ($LASTEXITCODE -ne 0) { throw 'RV1 retained-review inventory failed.' }
     $candidate = $selection | ConvertFrom-Json
     if ($null -eq $candidate) {
+        $worker = Join-Path $PSScriptRoot 'targeted-scoring-revision.py'
+        $selection = & python -B $worker --state-root $script:StateRoot --next
+        if ($LASTEXITCODE -ne 0) { throw 'SR1B retained-scoring inventory failed.' }
+        $candidate = $selection | ConvertFrom-Json
+    }
+    if ($null -eq $candidate) {
         $worker = Join-Path $PSScriptRoot 'targeted-empty-game-addition.py'
         $selection = & python -B $worker --state-root $script:StateRoot --next
         if ($LASTEXITCODE -ne 0) { throw 'Empty Games repair inventory failed.' }
@@ -53,7 +59,7 @@ Invoke-MlbRepairBudget -StateRoot $script:StateRoot -Worker 'targeted-runner-add
     $sourceRecovery = [System.IO.Path]::GetFileName($worker) -eq 'targeted-batting-witness-recovery.py'
     $reviewRepair = [System.IO.Path]::GetFileName($worker) -eq 'targeted-review-addition.py'
     $managedRepair = [System.IO.Path]::GetFileName($worker) -in @(
-        'targeted-review-addition.py', 'targeted-empty-game-addition.py', 'targeted-offensive-attribution-addition.py', 'targeted-batting-witness-recovery.py')
+        'targeted-review-addition.py', 'targeted-scoring-revision.py', 'targeted-empty-game-addition.py', 'targeted-offensive-attribution-addition.py', 'targeted-batting-witness-recovery.py')
     $batch = [Diagnostics.Stopwatch]::StartNew()
     $processed = 0
     # Keep the existing single-worker lease for a bounded batch. Otherwise a

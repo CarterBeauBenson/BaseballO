@@ -1,0 +1,75 @@
+PREFIX base: <https://baseballontology.org/>
+PREFIX cco: <https://www.commoncoreontologies.org/>
+PREFIX obo: <http://purl.obolibrary.org/obo/>
+
+# RV2: two independently promoted source graphs, never a raw-source shortcut.
+# The owning build supplies exact current graph/game IRIs at __VALUES__.
+# Preserve each ABS observation even when canonical correspondence is missing.
+SELECT DISTINCT ?absGraph ?graph ?game ?absRecord ?absReview ?pitch
+                ?sourceBatter ?challenger ?review ?original ?operative
+                ?disposition ?decision ?affectedPlayer ?reviewBatterAct
+WHERE {
+  VALUES (?absGraph ?graph ?game) { __VALUES__ }
+  GRAPH ?absGraph {
+    ?absRecord a base:BaseballReplayReviewEventRecord ;
+      cco:ont00001808 ?absReview, ?pitch, ?game, ?sourceBatter, ?challenge, ?absNew, ?absDisposition .
+    ?sourceBatter a cco:ont00001262 .
+    ?challenge a base:PlayerChallengeAct ; cco:ont00001833 ?challenger ;
+      obo:BFO_0000063 ?absReview .
+    ?absReview a base:BaseballReplayReviewAct ;
+      cco:ont00001920 <https://baseballontology.org/data/source/mlb-abs-review/rule/2026-mlb-abs-challenge-regulation> ;
+      cco:ont00001986 ?absNew, ?absDisposition .
+    ?absNew a ?callClass .
+    VALUES ?callClass { base:BallDecisionICE base:StrikeDecisionICE }
+    ?absDisposition a ?dispositionClass ; cco:ont00001816 ?absReview .
+    VALUES (?dispositionClass ?decision) {
+      (base:AffirmingBaseballReplayReviewDispositionICE "affirmed")
+      (base:OverturningBaseballReplayReviewDispositionICE "reversed")
+    }
+    FILTER(STRSTARTS(STR(?pitch), CONCAT(STR(?game), "/pitch/")))
+  }
+  OPTIONAL {
+    GRAPH ?graph {
+      ?game a base:BaseballGame ; obo:BFO_0000132 ?phase .
+      ?phase a base:BaseballRegularSeasonPhase .
+      ?record a base:BaseballReplayReviewEventRecord ;
+        cco:ont00001808 ?review, ?pitch, ?original, ?operative, ?disposition .
+      ?review a base:BaseballReplayReviewAct ; cco:ont00001921 ?original ;
+        cco:ont00001986 ?operative .
+      ?original a base:ReviewedOnFieldBaseballDecisionICE .
+      ?operative a base:BaseballReplayDecisionICE, ?callClass .
+      ?disposition a ?dispositionClass ; cco:ont00001816 ?review ;
+        cco:ont00001808 ?original, ?operative .
+      ?pitch a base:PitchAct ; obo:BFO_0000132 ?pa .
+      ?pa a base:PlateAppearance ; obo:BFO_0000132/obo:BFO_0000132/obo:BFO_0000132 ?game .
+      ?reviewBatterAct a base:BatterAct ; obo:BFO_0000132 ?pa ;
+        obo:BFO_0000057 ?sourceBatter ; obo:BFO_0000055 ?role .
+      ?role a base:BatterRole ; obo:BFO_0000197 ?sourceBatter .
+      FILTER NOT EXISTS {
+        ?otherRecord a base:BaseballReplayReviewEventRecord ; cco:ont00001808 ?pitch, ?otherReview .
+        ?otherReview a base:BaseballReplayReviewAct . FILTER(?otherReview != ?review)
+      }
+      FILTER NOT EXISTS {
+        ?record cco:ont00001808 ?otherDisposition .
+        ?otherDisposition cco:ont00001816 ?review ; a ?otherDispositionClass .
+        VALUES ?otherDispositionClass { base:AffirmingBaseballReplayReviewDispositionICE base:OverturningBaseballReplayReviewDispositionICE }
+        FILTER(?otherDispositionClass != ?dispositionClass)
+      }
+      FILTER NOT EXISTS {
+        ?review cco:ont00001986 ?otherDecision . ?otherDecision a base:BaseballReplayDecisionICE, ?otherCallClass .
+        VALUES ?otherCallClass { base:BallDecisionICE base:StrikeDecisionICE }
+        FILTER(?otherDecision != ?operative || ?otherCallClass != ?callClass)
+      }
+      FILTER NOT EXISTS {
+        ?otherAct a base:BatterAct ; obo:BFO_0000132 ?pa ; obo:BFO_0000057 ?sourceBatter .
+        FILTER(?otherAct != ?reviewBatterAct)
+      }
+      FILTER NOT EXISTS {
+        ?reviewBatterAct obo:BFO_0000055 ?otherRole .
+        ?otherRole a base:BatterRole ; obo:BFO_0000197 ?otherPerson .
+        FILTER(?otherPerson != ?sourceBatter)
+      }
+      BIND(?sourceBatter AS ?affectedPlayer)
+    }
+  }
+}

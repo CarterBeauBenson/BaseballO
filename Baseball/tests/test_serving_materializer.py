@@ -458,6 +458,42 @@ class ServingMaterializerTests(unittest.TestCase):
                 sorted(routing["legacyManifestBridge"]["fixedImplementationSha256"]),
             )
 
+    def test_inventory_preserves_checked_scoring_revision_across_later_additions(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            state = Path(temporary)
+            marker_path = make_promotion(state, "1")
+            marker = json.loads(marker_path.read_text(encoding="utf-8"))
+            revision_path = state / "pipeline/evidence/mlb-game/1/scoring/scoring-revisions.json"
+            revision = {
+                "artifactType": "baseballo-scoring-revision-inventory", "contractVersion": 1,
+                "gamePk": "1", "revisions": [{"authoritativeRdfSha256": digest("earlier-rdf")}],
+            }
+            write_json(revision_path, revision)
+            marker.update(scoringRevisionManifest=str(revision_path.resolve()),
+                          scoringRevisionManifestSha256=file_sha(revision_path))
+            write_json(marker_path, marker)
+            record = MODULE.promotion_inventory(state.resolve())["games"]["1"]
+            self.assertEqual(record["scoringRevisionManifest"], str(revision_path.resolve()))
+            self.assertEqual(record["scoringRevisionManifestSha256"], file_sha(revision_path))
+            self.assertEqual(record["authoritativeRdfSha256"], digest("rdf-1"))
+            # A missing, edited, cross-game, or unbound receipt must not silently
+            # become an ordinary promotion eligible for pre-correction queries.
+            for case in ("changed-bytes", "wrong-game", "wrong-contract", "missing-hash", "missing-file"):
+                with self.subTest(case=case):
+                    value = dict(revision)
+                    modified_marker = dict(marker)
+                    if case == "wrong-game": value["gamePk"] = "2"
+                    if case == "wrong-contract": value["artifactType"] = "other"
+                    if case == "changed-bytes": value["revisions"] = []
+                    write_json(revision_path, value)
+                    if case in ("wrong-game", "wrong-contract"):
+                        modified_marker["scoringRevisionManifestSha256"] = file_sha(revision_path)
+                    if case == "missing-hash": modified_marker.pop("scoringRevisionManifestSha256")
+                    if case == "missing-file": revision_path.unlink()
+                    write_json(marker_path, modified_marker)
+                    with self.assertRaisesRegex(ValueError, "scoring revision"):
+                        MODULE.promotion_inventory(state.resolve())
+
     def test_inventory_accepts_new_semantic_manifest_without_admitting_implementation_hash(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
             state = Path(temporary)

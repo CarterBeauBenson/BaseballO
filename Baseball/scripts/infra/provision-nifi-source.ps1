@@ -356,10 +356,12 @@ foreach ($acquisition in $acquisitions) {
     $key = [string]$acquisition.key
     $x = 640 + ($sequence * 640)
     $httpName = [string]$acquisition.processorName
+    $userAgent = 'BaseballO/1.0'
+    if ($acquisition.PSObject.Properties.Name -contains 'userAgent') { $userAgent = [string]$acquisition.userAgent }
     $httpId = Ensure-Processor -GroupId $groupId -Name $httpName -Type 'org.apache.nifi.processors.standard.InvokeHTTP' -X $x -Y 0 -AutoTerminate @('Original') -Properties @{
         'HTTP Method' = 'GET'; 'HTTP URL' = [string]$acquisition.url
         'HTTP/2 Disabled' = 'False'; 'Connection Timeout' = '15 secs'; 'Socket Read Timeout' = '60 secs'
-        'Socket Write Timeout' = '60 secs'; 'Request Body Enabled' = 'false'; 'Request User-Agent' = 'BaseballO/1.0'
+        'Socket Write Timeout' = '60 secs'; 'Request Body Enabled' = 'false'; 'Request User-Agent' = $userAgent
         'Response Body Ignored' = 'false'; 'Response Generation Required' = 'true'; 'Response Redirects Enabled' = 'True'
     }
     $acquisitionProcessors[$key] = $httpId
@@ -389,6 +391,35 @@ foreach ($acquisition in $acquisitions) {
     $current = $putId
     $currentRelationship = @('success')
     $sequence++
+}
+
+# Optional source-owned bounded requests reuse the same acquisition/stage chain.
+if ($contract.PSObject.Properties.Name -contains 'requestDispatcher') {
+    $dispatcher = $contract.requestDispatcher
+    $dispatcherScript = [System.IO.Path]::GetFullPath((Join-Path $moduleRoot ([string]$dispatcher.script)))
+    if (-not $dispatcherScript.StartsWith($moduleRoot + [System.IO.Path]::DirectorySeparatorChar, [System.StringComparison]::OrdinalIgnoreCase) -or -not (Test-Path -LiteralPath $dispatcherScript -PathType Leaf)) {
+        throw 'Request dispatcher must be an existing module-owned script.'
+    }
+    $requestDirectory = Join-Path $script:StateRoot "pipeline\requests\$moduleId"
+    [void](New-Item -ItemType Directory -Force -Path $requestDirectory)
+    $trigger = Ensure-Processor -GroupId $groupId -Name 'Bounded Request Timer' -Type 'org.apache.nifi.processors.standard.GenerateFlowFile' -X 0 -Y -880 -SchedulingPeriod ([string]$dispatcher.interval) -AutoTerminate @() -Properties @{
+        'File Size' = '0B'; 'Batch Size' = '1'; 'Data Format' = 'Text'; 'Unique FlowFiles' = 'false'; 'Custom Text' = '{}'
+    }
+    $dispatch = Ensure-Processor -GroupId $groupId -Name 'Prepare Bounded Source Requests' -Type 'org.apache.nifi.processors.standard.ExecuteStreamCommand' -X 320 -Y -880 -AutoTerminate @('original', 'output stream', 'nonzero status') -Properties @{
+        'Working Directory' = $repositoryRoot; 'Command Path' = $python; 'Command Arguments Strategy' = 'Command Arguments Property'
+        'Command Arguments' = "-B;$dispatcherScript;--state-root;$script:StateRoot;--dataset;$script:FusekiDatasetUri;--contract;$contractFile"
+        'Argument Delimiter' = ';'; 'Ignore STDIN' = 'true'; 'Output Destination Attribute' = 'dispatch.result'; 'Max Attribute Length' = '65536'
+    }
+    $inlet = Ensure-Processor -GroupId $groupId -Name 'Read Bounded Source Requests' -Type 'org.apache.nifi.processors.standard.GetFile' -X 0 -Y -660 -SchedulingPeriod '5 sec' -AutoTerminate @() -Properties @{
+        'Input Directory' = $requestDirectory; 'File Filter' = '[0-9]+\.json'; 'Recurse Subdirectories' = 'false'
+        'Keep Source File' = 'false'; 'Batch Size' = '1'; 'Ignore Hidden Files' = 'true'; 'Minimum File Age' = '0 sec'
+    }
+    $mode = Ensure-Processor -GroupId $groupId -Name 'Set Bounded Request Mode' -Type 'org.apache.nifi.processors.attributes.UpdateAttribute' -X 320 -Y -660 -AutoTerminate @() -Properties @{
+        'Delete Attributes Expression' = ''; 'Store State' = 'Do not store state'; 'Stateful Variables Initial Value' = ''; 'Cache Value Lookup Cache Size' = '100'; 'request.mode' = 'bulk'
+    }
+    Ensure-Connection -GroupId $groupId -Name 'bounded timer to dispatcher' -SourceId $trigger -DestinationId $dispatch -Relationships @('success') | Out-Null
+    Ensure-Connection -GroupId $groupId -Name 'bounded request to mode' -SourceId $inlet -DestinationId $mode -Relationships @('success') | Out-Null
+    Ensure-Connection -GroupId $groupId -Name 'bounded request to reader' -SourceId $mode -DestinationId $processors.read -Relationships @('success') | Out-Null
 }
 
 if ($hasBackfillRequest -and -not $hasPopulationDiscovery) {

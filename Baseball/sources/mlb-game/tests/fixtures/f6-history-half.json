@@ -1,0 +1,1757 @@
+{
+  "description": "Exact F6H half excerpt for the history selector unit test. Whole-source reconciliation is independently represented by its recorded consistent result; this fixture is not a new raw response or admission.",
+  "sourceSha256": "015a1ae3822340da1796a9fe41f4b4434e4e9d621b764574456cde71e431ac84",
+  "expectedHistoryKeys": [
+    "18f78befc09eb92b192829dfee89a93a3a7c9dcc364860857b410e0b370aa947",
+    "6e70893eb05bd5e1e7d7031e4d9b7b4c629a35d14caf61a275d24a569883d1d4",
+    "b65936f401c362a0965eb42a6361cc4674ff0e1061282b154c521748eb83c8bb"
+  ],
+  "document": {
+    "gamePk": 823172,
+    "gameData": {
+      "game": {
+        "pk": 823172,
+        "type": "R",
+        "doubleHeader": "N",
+        "id": "2026/09/09/slnmlb-sfnmlb-1",
+        "gamedayType": "P",
+        "tiebreaker": "N",
+        "gameNumber": 1,
+        "calendarEventID": "14-823172-2026-09-09",
+        "season": "2026",
+        "seasonDisplay": "2026"
+      },
+      "venue": {
+        "id": 2395,
+        "name": "Oracle Park",
+        "link": "/api/v1/venues/2395",
+        "location": {
+          "address1": "24 Willie Mays Plaza",
+          "city": "San Francisco",
+          "state": "California",
+          "stateAbbrev": "CA",
+          "postalCode": "94107",
+          "defaultCoordinates": {
+            "latitude": 37.778383,
+            "longitude": -122.389448
+          },
+          "azimuthAngle": 85.0,
+          "elevation": 0,
+          "country": "USA",
+          "phone": "(415) 972-2000"
+        },
+        "timeZone": {
+          "tz": "PDT",
+          "id": "America/Los_Angeles",
+          "offset": -7,
+          "offsetAtGameTime": -7
+        },
+        "fieldInfo": {
+          "capacity": 41311,
+          "turfType": "Grass",
+          "roofType": "Open",
+          "leftLine": 339,
+          "leftCenter": 399,
+          "center": 391,
+          "rightCenter": 415,
+          "rightLine": 309
+        },
+        "active": true,
+        "season": "2026"
+      },
+      "players": {
+        "ID694376": {
+          "id": 694376,
+          "fullName": "Shay Whitcomb"
+        },
+        "ID691023": {
+          "id": 691023,
+          "fullName": "Jordan Walker"
+        },
+        "ID702885": {
+          "id": 702885,
+          "fullName": "Cesar Perdomo"
+        },
+        "ID687363": {
+          "id": 687363,
+          "fullName": "Victor Scott II"
+        },
+        "ID701675": {
+          "id": 701675,
+          "fullName": "Nathan Church"
+        },
+        "ID683363": {
+          "id": 683363,
+          "fullName": "Matt Wilkinson"
+        },
+        "ID685464": {
+          "id": 685464,
+          "fullName": "Cade Winquest"
+        },
+        "ID668800": {
+          "id": 668800,
+          "fullName": "Andrew Knizner"
+        },
+        "ID700669": {
+          "id": 700669,
+          "fullName": "Gordon Graceffo"
+        },
+        "ID657277": {
+          "id": 657277,
+          "fullName": "Logan Webb"
+        },
+        "ID676475": {
+          "id": 676475,
+          "fullName": "Alec Burleson"
+        },
+        "ID693313": {
+          "id": 693313,
+          "fullName": "Carson Seymour"
+        },
+        "ID671345": {
+          "id": 671345,
+          "fullName": "Jason Foley"
+        },
+        "ID695336": {
+          "id": 695336,
+          "fullName": "Thomas Saggese"
+        },
+        "ID676617": {
+          "id": 676617,
+          "fullName": "Riley O'Brien"
+        },
+        "ID669467": {
+          "id": 669467,
+          "fullName": "Andre Pallante"
+        },
+        "ID805074": {
+          "id": 805074,
+          "fullName": "Yunior Marte"
+        },
+        "ID666277": {
+          "id": 666277,
+          "fullName": "George Soriano"
+        },
+        "ID808982": {
+          "id": 808982,
+          "fullName": "Jung Hoo Lee"
+        },
+        "ID687551": {
+          "id": 687551,
+          "fullName": "Drew Gilbert"
+        },
+        "ID687273": {
+          "id": 687273,
+          "fullName": "Quinn Mathews"
+        },
+        "ID669461": {
+          "id": 669461,
+          "fullName": "Matthew Liberatore"
+        },
+        "ID602104": {
+          "id": 602104,
+          "fullName": "Ramón Urías"
+        },
+        "ID686780": {
+          "id": 686780,
+          "fullName": "Pedro Pagés"
+        },
+        "ID646240": {
+          "id": 646240,
+          "fullName": "Rafael Devers"
+        },
+        "ID695491": {
+          "id": 695491,
+          "fullName": "Joshua Báez"
+        },
+        "ID665665": {
+          "id": 665665,
+          "fullName": "Reiver Sanmartin"
+        },
+        "ID703725": {
+          "id": 703725,
+          "fullName": "Luis Gastelum"
+        },
+        "ID687309": {
+          "id": 687309,
+          "fullName": "Cooper Hjerpe"
+        },
+        "ID694918": {
+          "id": 694918,
+          "fullName": "Blade Tidwell"
+        },
+        "ID802408": {
+          "id": 802408,
+          "fullName": "Brycen Mautz"
+        },
+        "ID683627": {
+          "id": 683627,
+          "fullName": "Anthony Molina"
+        },
+        "ID691769": {
+          "id": 691769,
+          "fullName": "Philip Abner"
+        },
+        "ID806367": {
+          "id": 806367,
+          "fullName": "Turner Hill"
+        },
+        "ID671056": {
+          "id": 671056,
+          "fullName": "Iván Herrera"
+        },
+        "ID700241": {
+          "id": 700241,
+          "fullName": "Michael McGreevy"
+        },
+        "ID669357": {
+          "id": 669357,
+          "fullName": "Nolan Gorman"
+        },
+        "ID813841": {
+          "id": 813841,
+          "fullName": "Jonah Cox"
+        },
+        "ID663494": {
+          "id": 663494,
+          "fullName": "Bryan Torres"
+        },
+        "ID681916": {
+          "id": 681916,
+          "fullName": "Dylan Smith"
+        },
+        "ID681517": {
+          "id": 681517,
+          "fullName": "Kyle Leahy"
+        },
+        "ID665877": {
+          "id": 665877,
+          "fullName": "José Fermín"
+        },
+        "ID701852": {
+          "id": 701852,
+          "fullName": "Drew Cavanaugh"
+        },
+        "ID801501": {
+          "id": 801501,
+          "fullName": "Nate Furman"
+        },
+        "ID677865": {
+          "id": 677865,
+          "fullName": "Justin Bruihl"
+        },
+        "ID805345": {
+          "id": 805345,
+          "fullName": "Trent Harris"
+        },
+        "ID669270": {
+          "id": 669270,
+          "fullName": "Joel Kuhnel"
+        },
+        "ID592773": {
+          "id": 592773,
+          "fullName": "Ryne Stanek"
+        },
+        "ID695391": {
+          "id": 695391,
+          "fullName": "Brett Harris"
+        },
+        "ID687529": {
+          "id": 687529,
+          "fullName": "Grant McCray"
+        },
+        "ID683766": {
+          "id": 683766,
+          "fullName": "Christian Koss"
+        },
+        "ID699024": {
+          "id": 699024,
+          "fullName": "Leo Bernal"
+        },
+        "ID694738": {
+          "id": 694738,
+          "fullName": "Landen Roupp"
+        },
+        "ID691026": {
+          "id": 691026,
+          "fullName": "Masyn Winn"
+        },
+        "ID805811": {
+          "id": 805811,
+          "fullName": "Bryce Eldridge"
+        },
+        "ID678545": {
+          "id": 678545,
+          "fullName": "Osleivis Basabe"
+        }
+      }
+    },
+    "liveData": {
+      "plays": {
+        "allPlays": [
+          {
+            "atBatIndex": 18,
+            "about": {
+              "atBatIndex": 18,
+              "halfInning": "top",
+              "isTopInning": true,
+              "inning": 3,
+              "startTime": "2026-09-09T20:25:02.020Z",
+              "endTime": "2026-09-09T20:26:43.959Z",
+              "isComplete": true,
+              "isScoringPlay": false,
+              "hasReview": false,
+              "hasOut": true,
+              "captivatingIndex": 0
+            },
+            "result": {
+              "type": "atBat",
+              "event": "Pop Out",
+              "eventType": "field_out",
+              "description": "Bryan Torres pops out to shortstop Christian Koss.",
+              "rbi": 0,
+              "awayScore": 1,
+              "homeScore": 1,
+              "isOut": true
+            },
+            "count": {
+              "balls": 1,
+              "strikes": 0,
+              "outs": 1
+            },
+            "matchup": {
+              "batter": {
+                "id": 663494,
+                "fullName": "Bryan Torres",
+                "link": "/api/v1/people/663494"
+              },
+              "batSide": {
+                "code": "L",
+                "description": "Left"
+              },
+              "pitcher": {
+                "id": 694918,
+                "fullName": "Blade Tidwell",
+                "link": "/api/v1/people/694918"
+              },
+              "pitchHand": {
+                "code": "R",
+                "description": "Right"
+              },
+              "batterHotColdZones": [],
+              "pitcherHotColdZones": [],
+              "splits": {
+                "batter": "vs_RHP",
+                "pitcher": "vs_LHB",
+                "menOnBase": "Empty"
+              }
+            },
+            "runners": [
+              {
+                "movement": {
+                  "originBase": null,
+                  "start": null,
+                  "end": null,
+                  "outBase": "1B",
+                  "isOut": true,
+                  "outNumber": 1
+                },
+                "details": {
+                  "event": "Pop Out",
+                  "eventType": "field_out",
+                  "movementReason": null,
+                  "runner": {
+                    "id": 663494,
+                    "fullName": "Bryan Torres",
+                    "link": "/api/v1/people/663494"
+                  },
+                  "responsiblePitcher": null,
+                  "isScoringEvent": false,
+                  "rbi": false,
+                  "earned": false,
+                  "teamUnearned": false,
+                  "playIndex": 1
+                },
+                "credits": [
+                  {
+                    "player": {
+                      "id": 683766,
+                      "link": "/api/v1/people/683766"
+                    },
+                    "position": {
+                      "code": "6",
+                      "name": "Shortstop",
+                      "type": "Infielder",
+                      "abbreviation": "SS"
+                    },
+                    "credit": "f_putout"
+                  }
+                ]
+              }
+            ],
+            "playEvents": [
+              {
+                "details": {
+                  "call": {
+                    "code": "B",
+                    "description": "Ball"
+                  },
+                  "description": "Ball",
+                  "code": "B",
+                  "ballColor": "rgba(39, 161, 39, 1.0)",
+                  "trailColor": "rgba(188, 0, 33, 1.0)",
+                  "isInPlay": false,
+                  "isStrike": false,
+                  "isBall": true,
+                  "type": {
+                    "code": "FF",
+                    "description": "Four-Seam Fastball"
+                  },
+                  "isOut": false,
+                  "hasReview": false
+                },
+                "count": {
+                  "balls": 1,
+                  "strikes": 0,
+                  "outs": 0
+                },
+                "index": 0,
+                "playId": "73852def-48f2-3221-978e-005d65f72f5c",
+                "pitchNumber": 1,
+                "startTime": "2026-09-09T20:26:19.465Z",
+                "endTime": "2026-09-09T20:26:23.767Z",
+                "isPitch": true,
+                "type": "pitch"
+              },
+              {
+                "details": {
+                  "call": {
+                    "code": "X",
+                    "description": "In play, out(s)"
+                  },
+                  "description": "In play, out(s)",
+                  "code": "X",
+                  "ballColor": "rgba(26, 86, 190, 1.0)",
+                  "trailColor": "rgba(188, 0, 33, 1.0)",
+                  "isInPlay": true,
+                  "isStrike": false,
+                  "isBall": false,
+                  "type": {
+                    "code": "FF",
+                    "description": "Four-Seam Fastball"
+                  },
+                  "isOut": true,
+                  "hasReview": false
+                },
+                "count": {
+                  "balls": 1,
+                  "strikes": 0,
+                  "outs": 0
+                },
+                "index": 1,
+                "playId": "f75e9afb-4fb4-3f4d-8206-684ae6b394fc",
+                "pitchNumber": 2,
+                "startTime": "2026-09-09T20:26:32.525Z",
+                "endTime": "2026-09-09T20:26:43.959Z",
+                "isPitch": true,
+                "type": "pitch"
+              }
+            ]
+          },
+          {
+            "atBatIndex": 19,
+            "about": {
+              "atBatIndex": 19,
+              "halfInning": "top",
+              "isTopInning": true,
+              "inning": 3,
+              "startTime": "2026-09-09T20:26:50.142Z",
+              "endTime": "2026-09-09T20:27:33.458Z",
+              "isComplete": true,
+              "isScoringPlay": false,
+              "hasReview": false,
+              "hasOut": false,
+              "captivatingIndex": 33
+            },
+            "result": {
+              "type": "atBat",
+              "event": "Single",
+              "eventType": "single",
+              "description": "Iván Herrera singles on a ground ball to right fielder Jung Hoo Lee.",
+              "rbi": 0,
+              "awayScore": 1,
+              "homeScore": 1,
+              "isOut": false
+            },
+            "count": {
+              "balls": 0,
+              "strikes": 1,
+              "outs": 1
+            },
+            "matchup": {
+              "batter": {
+                "id": 671056,
+                "fullName": "Iván Herrera",
+                "link": "/api/v1/people/671056"
+              },
+              "batSide": {
+                "code": "R",
+                "description": "Right"
+              },
+              "pitcher": {
+                "id": 694918,
+                "fullName": "Blade Tidwell",
+                "link": "/api/v1/people/694918"
+              },
+              "pitchHand": {
+                "code": "R",
+                "description": "Right"
+              },
+              "postOnFirst": {
+                "id": 671056,
+                "fullName": "Iván Herrera",
+                "link": "/api/v1/people/671056"
+              },
+              "batterHotColdZones": [],
+              "pitcherHotColdZones": [],
+              "splits": {
+                "batter": "vs_RHP",
+                "pitcher": "vs_RHB",
+                "menOnBase": "Men_On"
+              }
+            },
+            "runners": [
+              {
+                "movement": {
+                  "originBase": null,
+                  "start": null,
+                  "end": "1B",
+                  "outBase": null,
+                  "isOut": false,
+                  "outNumber": null
+                },
+                "details": {
+                  "event": "Single",
+                  "eventType": "single",
+                  "movementReason": null,
+                  "runner": {
+                    "id": 671056,
+                    "fullName": "Iván Herrera",
+                    "link": "/api/v1/people/671056"
+                  },
+                  "responsiblePitcher": null,
+                  "isScoringEvent": false,
+                  "rbi": false,
+                  "earned": false,
+                  "teamUnearned": false,
+                  "playIndex": 1
+                },
+                "credits": [
+                  {
+                    "player": {
+                      "id": 808982,
+                      "link": "/api/v1/people/808982"
+                    },
+                    "position": {
+                      "code": "9",
+                      "name": "Outfielder",
+                      "type": "Outfielder",
+                      "abbreviation": "RF"
+                    },
+                    "credit": "f_fielded_ball"
+                  }
+                ]
+              }
+            ],
+            "playEvents": [
+              {
+                "details": {
+                  "call": {
+                    "code": "T",
+                    "description": "Foul Tip"
+                  },
+                  "description": "Foul Tip",
+                  "code": "T",
+                  "ballColor": "rgba(170, 21, 11, 1.0)",
+                  "trailColor": "rgba(188, 0, 33, 1.0)",
+                  "isInPlay": false,
+                  "isStrike": true,
+                  "isBall": false,
+                  "type": {
+                    "code": "FF",
+                    "description": "Four-Seam Fastball"
+                  },
+                  "isOut": false,
+                  "hasReview": false
+                },
+                "count": {
+                  "balls": 0,
+                  "strikes": 1,
+                  "outs": 1
+                },
+                "index": 0,
+                "playId": "6af6add0-d0b9-34ac-bef9-95641edf8774",
+                "pitchNumber": 1,
+                "startTime": "2026-09-09T20:27:05.813Z",
+                "endTime": "2026-09-09T20:27:11.738Z",
+                "isPitch": true,
+                "type": "pitch"
+              },
+              {
+                "details": {
+                  "call": {
+                    "code": "D",
+                    "description": "In play, no out"
+                  },
+                  "description": "In play, no out",
+                  "code": "D",
+                  "ballColor": "rgba(26, 86, 190, 1.0)",
+                  "trailColor": "rgba(188, 0, 33, 1.0)",
+                  "isInPlay": true,
+                  "isStrike": false,
+                  "isBall": false,
+                  "type": {
+                    "code": "FF",
+                    "description": "Four-Seam Fastball"
+                  },
+                  "isOut": false,
+                  "hasReview": false
+                },
+                "count": {
+                  "balls": 0,
+                  "strikes": 1,
+                  "outs": 1
+                },
+                "index": 1,
+                "playId": "ec405655-39a5-369b-a7ca-5cddb038951a",
+                "pitchNumber": 2,
+                "startTime": "2026-09-09T20:27:22.422Z",
+                "endTime": "2026-09-09T20:27:33.458Z",
+                "isPitch": true,
+                "type": "pitch"
+              }
+            ]
+          },
+          {
+            "atBatIndex": 20,
+            "about": {
+              "atBatIndex": 20,
+              "halfInning": "top",
+              "isTopInning": true,
+              "inning": 3,
+              "startTime": "2026-09-09T20:27:35.277Z",
+              "endTime": "2026-09-09T20:30:53.983Z",
+              "isComplete": true,
+              "isScoringPlay": false,
+              "hasReview": false,
+              "hasOut": false,
+              "captivatingIndex": 0
+            },
+            "result": {
+              "type": "atBat",
+              "event": "Walk",
+              "eventType": "walk",
+              "description": "Alec Burleson walks.",
+              "rbi": 0,
+              "awayScore": 1,
+              "homeScore": 1,
+              "isOut": false
+            },
+            "count": {
+              "balls": 4,
+              "strikes": 2,
+              "outs": 1
+            },
+            "matchup": {
+              "batter": {
+                "id": 676475,
+                "fullName": "Alec Burleson",
+                "link": "/api/v1/people/676475"
+              },
+              "batSide": {
+                "code": "L",
+                "description": "Left"
+              },
+              "pitcher": {
+                "id": 694918,
+                "fullName": "Blade Tidwell",
+                "link": "/api/v1/people/694918"
+              },
+              "pitchHand": {
+                "code": "R",
+                "description": "Right"
+              },
+              "postOnFirst": {
+                "id": 676475,
+                "fullName": "Alec Burleson",
+                "link": "/api/v1/people/676475"
+              },
+              "postOnSecond": {
+                "id": 671056,
+                "fullName": "Iván Herrera",
+                "link": "/api/v1/people/671056"
+              },
+              "batterHotColdZones": [],
+              "pitcherHotColdZones": [],
+              "splits": {
+                "batter": "vs_RHP",
+                "pitcher": "vs_LHB",
+                "menOnBase": "RISP"
+              }
+            },
+            "runners": [
+              {
+                "movement": {
+                  "originBase": "1B",
+                  "start": "1B",
+                  "end": "2B",
+                  "outBase": null,
+                  "isOut": false,
+                  "outNumber": null
+                },
+                "details": {
+                  "event": "Error",
+                  "eventType": "error",
+                  "movementReason": "r_adv_play",
+                  "runner": {
+                    "id": 671056,
+                    "fullName": "Iván Herrera",
+                    "link": "/api/v1/people/671056"
+                  },
+                  "responsiblePitcher": null,
+                  "isScoringEvent": false,
+                  "rbi": false,
+                  "earned": false,
+                  "teamUnearned": false,
+                  "playIndex": 2
+                },
+                "credits": [
+                  {
+                    "player": {
+                      "id": 694918,
+                      "link": "/api/v1/people/694918"
+                    },
+                    "position": {
+                      "code": "1",
+                      "name": "Pitcher",
+                      "type": "Pitcher",
+                      "abbreviation": "P"
+                    },
+                    "credit": "f_assist"
+                  },
+                  {
+                    "player": {
+                      "id": 694918,
+                      "link": "/api/v1/people/694918"
+                    },
+                    "position": {
+                      "code": "1",
+                      "name": "Pitcher",
+                      "type": "Pitcher",
+                      "abbreviation": "P"
+                    },
+                    "credit": "f_interference"
+                  }
+                ]
+              },
+              {
+                "movement": {
+                  "originBase": null,
+                  "start": null,
+                  "end": "1B",
+                  "outBase": null,
+                  "isOut": false,
+                  "outNumber": null
+                },
+                "details": {
+                  "event": "Walk",
+                  "eventType": "walk",
+                  "movementReason": null,
+                  "runner": {
+                    "id": 676475,
+                    "fullName": "Alec Burleson",
+                    "link": "/api/v1/people/676475"
+                  },
+                  "responsiblePitcher": null,
+                  "isScoringEvent": false,
+                  "rbi": false,
+                  "earned": false,
+                  "teamUnearned": false,
+                  "playIndex": 7
+                },
+                "credits": []
+              }
+            ],
+            "playEvents": [
+              {
+                "details": {
+                  "call": {
+                    "code": "B",
+                    "description": "Ball"
+                  },
+                  "description": "Ball",
+                  "code": "B",
+                  "ballColor": "rgba(39, 161, 39, 1.0)",
+                  "trailColor": "rgba(0, 0, 254, 1.0)",
+                  "isInPlay": false,
+                  "isStrike": false,
+                  "isBall": true,
+                  "type": {
+                    "code": "SL",
+                    "description": "Slider"
+                  },
+                  "isOut": false,
+                  "hasReview": false
+                },
+                "count": {
+                  "balls": 1,
+                  "strikes": 0,
+                  "outs": 1
+                },
+                "index": 0,
+                "playId": "3730c70b-7bd8-3450-9a58-5dc06e02a6b0",
+                "pitchNumber": 1,
+                "startTime": "2026-09-09T20:28:03.013Z",
+                "endTime": "2026-09-09T20:28:07.412Z",
+                "isPitch": true,
+                "type": "pitch"
+              },
+              {
+                "details": {
+                  "code": "N",
+                  "isOut": false,
+                  "hasReview": false
+                },
+                "count": {
+                  "balls": 1,
+                  "strikes": 0,
+                  "outs": 1
+                },
+                "index": 1,
+                "playId": "7e00db1d-1fbc-414c-b8e3-757df7c384d5",
+                "startTime": "2026-09-09T20:28:18.971Z",
+                "endTime": "2026-09-09T20:28:28.835Z",
+                "isPitch": false,
+                "type": "no_pitch"
+              },
+              {
+                "details": {
+                  "description": "Interference error by pitcher Blade Tidwell.",
+                  "event": "Error",
+                  "eventType": "error",
+                  "awayScore": 1,
+                  "homeScore": 1,
+                  "isScoringPlay": false,
+                  "isOut": false,
+                  "hasReview": false
+                },
+                "count": {
+                  "balls": 1,
+                  "strikes": 0,
+                  "outs": 1
+                },
+                "index": 2,
+                "actionPlayId": "7e00db1d-1fbc-414c-b8e3-757df7c384d5",
+                "startTime": "2026-09-09T20:29:06.649Z",
+                "endTime": "2026-09-09T20:29:06.650Z",
+                "isPitch": false,
+                "isBaseRunningPlay": true,
+                "type": "action",
+                "player": {
+                  "id": 671056,
+                  "link": "/api/v1/people/671056"
+                }
+              },
+              {
+                "details": {
+                  "call": {
+                    "code": "B",
+                    "description": "Ball"
+                  },
+                  "description": "Ball",
+                  "code": "B",
+                  "ballColor": "rgba(39, 161, 39, 1.0)",
+                  "trailColor": "rgba(0, 0, 254, 1.0)",
+                  "isInPlay": false,
+                  "isStrike": false,
+                  "isBall": true,
+                  "type": {
+                    "code": "SL",
+                    "description": "Slider"
+                  },
+                  "isOut": false,
+                  "hasReview": false
+                },
+                "count": {
+                  "balls": 2,
+                  "strikes": 0,
+                  "outs": 1
+                },
+                "index": 3,
+                "playId": "f82f893c-35a9-35db-b8df-0a6d747cd149",
+                "pitchNumber": 2,
+                "startTime": "2026-09-09T20:29:06.651Z",
+                "endTime": "2026-09-09T20:29:09.657Z",
+                "isPitch": true,
+                "type": "pitch"
+              },
+              {
+                "details": {
+                  "call": {
+                    "code": "F",
+                    "description": "Foul"
+                  },
+                  "description": "Foul",
+                  "code": "F",
+                  "ballColor": "rgba(170, 21, 11, 1.0)",
+                  "trailColor": "rgba(50, 50, 50, 1.0)",
+                  "isInPlay": false,
+                  "isStrike": true,
+                  "isBall": false,
+                  "type": {
+                    "code": "ST",
+                    "description": "Sweeper"
+                  },
+                  "isOut": false,
+                  "hasReview": false
+                },
+                "count": {
+                  "balls": 2,
+                  "strikes": 1,
+                  "outs": 1
+                },
+                "index": 4,
+                "playId": "a6cd73aa-126a-3f42-a65b-04a2757a5d5b",
+                "pitchNumber": 3,
+                "startTime": "2026-09-09T20:29:27.309Z",
+                "endTime": "2026-09-09T20:29:36.637Z",
+                "isPitch": true,
+                "type": "pitch"
+              },
+              {
+                "details": {
+                  "call": {
+                    "code": "B",
+                    "description": "Ball"
+                  },
+                  "description": "Ball",
+                  "code": "B",
+                  "ballColor": "rgba(39, 161, 39, 1.0)",
+                  "trailColor": "rgba(188, 0, 33, 1.0)",
+                  "isInPlay": false,
+                  "isStrike": false,
+                  "isBall": true,
+                  "type": {
+                    "code": "FF",
+                    "description": "Four-Seam Fastball"
+                  },
+                  "isOut": false,
+                  "hasReview": false
+                },
+                "count": {
+                  "balls": 3,
+                  "strikes": 1,
+                  "outs": 1
+                },
+                "index": 5,
+                "playId": "c55a986e-c39a-3e3e-8e3e-1a78edf1999e",
+                "pitchNumber": 4,
+                "startTime": "2026-09-09T20:30:05.575Z",
+                "endTime": "2026-09-09T20:30:10.767Z",
+                "isPitch": true,
+                "type": "pitch"
+              },
+              {
+                "details": {
+                  "call": {
+                    "code": "F",
+                    "description": "Foul"
+                  },
+                  "description": "Foul",
+                  "code": "F",
+                  "ballColor": "rgba(170, 21, 11, 1.0)",
+                  "trailColor": "rgba(188, 0, 33, 1.0)",
+                  "isInPlay": false,
+                  "isStrike": true,
+                  "isBall": false,
+                  "type": {
+                    "code": "FF",
+                    "description": "Four-Seam Fastball"
+                  },
+                  "isOut": false,
+                  "hasReview": false
+                },
+                "count": {
+                  "balls": 3,
+                  "strikes": 2,
+                  "outs": 1
+                },
+                "index": 6,
+                "playId": "67aeb1a0-e793-3313-b02d-4132d7a338a5",
+                "pitchNumber": 5,
+                "startTime": "2026-09-09T20:30:21.397Z",
+                "endTime": "2026-09-09T20:30:25.348Z",
+                "isPitch": true,
+                "type": "pitch"
+              },
+              {
+                "details": {
+                  "call": {
+                    "code": "B",
+                    "description": "Ball"
+                  },
+                  "description": "Ball",
+                  "code": "B",
+                  "ballColor": "rgba(39, 161, 39, 1.0)",
+                  "trailColor": "rgba(0, 0, 254, 1.0)",
+                  "isInPlay": false,
+                  "isStrike": false,
+                  "isBall": true,
+                  "type": {
+                    "code": "SL",
+                    "description": "Slider"
+                  },
+                  "isOut": false,
+                  "hasReview": false
+                },
+                "count": {
+                  "balls": 4,
+                  "strikes": 2,
+                  "outs": 1
+                },
+                "index": 7,
+                "playId": "c35ddb58-beb2-39ad-befc-4431850fdeab",
+                "pitchNumber": 6,
+                "startTime": "2026-09-09T20:30:47.760Z",
+                "endTime": "2026-09-09T20:30:53.983Z",
+                "isPitch": true,
+                "type": "pitch"
+              }
+            ]
+          },
+          {
+            "atBatIndex": 21,
+            "about": {
+              "atBatIndex": 21,
+              "halfInning": "top",
+              "isTopInning": true,
+              "inning": 3,
+              "startTime": "2026-09-09T20:30:52.665Z",
+              "endTime": "2026-09-09T20:32:15.243Z",
+              "isComplete": true,
+              "isScoringPlay": true,
+              "hasReview": false,
+              "hasOut": false,
+              "captivatingIndex": 75
+            },
+            "result": {
+              "type": "atBat",
+              "event": "Home Run",
+              "eventType": "home_run",
+              "description": "Leo Bernal homers (2) on a fly ball to right field. Iván Herrera scores. Alec Burleson scores.",
+              "rbi": 3,
+              "awayScore": 4,
+              "homeScore": 1,
+              "isOut": false
+            },
+            "count": {
+              "balls": 1,
+              "strikes": 1,
+              "outs": 1
+            },
+            "matchup": {
+              "batter": {
+                "id": 699024,
+                "fullName": "Leo Bernal",
+                "link": "/api/v1/people/699024"
+              },
+              "batSide": {
+                "code": "L",
+                "description": "Left"
+              },
+              "pitcher": {
+                "id": 694918,
+                "fullName": "Blade Tidwell",
+                "link": "/api/v1/people/694918"
+              },
+              "pitchHand": {
+                "code": "R",
+                "description": "Right"
+              },
+              "batterHotColdZones": [],
+              "pitcherHotColdZones": [],
+              "splits": {
+                "batter": "vs_RHP",
+                "pitcher": "vs_LHB",
+                "menOnBase": "Empty"
+              }
+            },
+            "runners": [
+              {
+                "movement": {
+                  "originBase": null,
+                  "start": null,
+                  "end": "score",
+                  "outBase": null,
+                  "isOut": false,
+                  "outNumber": null
+                },
+                "details": {
+                  "event": "Home Run",
+                  "eventType": "home_run",
+                  "movementReason": null,
+                  "runner": {
+                    "id": 699024,
+                    "fullName": "Leo Bernal",
+                    "link": "/api/v1/people/699024"
+                  },
+                  "responsiblePitcher": {
+                    "id": 694918,
+                    "link": "/api/v1/people/694918"
+                  },
+                  "isScoringEvent": true,
+                  "rbi": true,
+                  "earned": true,
+                  "teamUnearned": false,
+                  "playIndex": 2
+                },
+                "credits": []
+              },
+              {
+                "movement": {
+                  "originBase": "2B",
+                  "start": "2B",
+                  "end": "score",
+                  "outBase": null,
+                  "isOut": false,
+                  "outNumber": null
+                },
+                "details": {
+                  "event": "Home Run",
+                  "eventType": "home_run",
+                  "movementReason": "r_adv_force",
+                  "runner": {
+                    "id": 671056,
+                    "fullName": "Iván Herrera",
+                    "link": "/api/v1/people/671056"
+                  },
+                  "responsiblePitcher": {
+                    "id": 694918,
+                    "link": "/api/v1/people/694918"
+                  },
+                  "isScoringEvent": true,
+                  "rbi": true,
+                  "earned": false,
+                  "teamUnearned": true,
+                  "playIndex": 2
+                },
+                "credits": []
+              },
+              {
+                "movement": {
+                  "originBase": "1B",
+                  "start": "1B",
+                  "end": "score",
+                  "outBase": null,
+                  "isOut": false,
+                  "outNumber": null
+                },
+                "details": {
+                  "event": "Home Run",
+                  "eventType": "home_run",
+                  "movementReason": "r_adv_force",
+                  "runner": {
+                    "id": 676475,
+                    "fullName": "Alec Burleson",
+                    "link": "/api/v1/people/676475"
+                  },
+                  "responsiblePitcher": {
+                    "id": 694918,
+                    "link": "/api/v1/people/694918"
+                  },
+                  "isScoringEvent": true,
+                  "rbi": true,
+                  "earned": true,
+                  "teamUnearned": false,
+                  "playIndex": 2
+                },
+                "credits": []
+              }
+            ],
+            "playEvents": [
+              {
+                "details": {
+                  "call": {
+                    "code": "B",
+                    "description": "Ball"
+                  },
+                  "description": "Ball",
+                  "code": "B",
+                  "ballColor": "rgba(39, 161, 39, 1.0)",
+                  "trailColor": "rgba(50, 0, 221, 1.0)",
+                  "isInPlay": false,
+                  "isStrike": false,
+                  "isBall": true,
+                  "type": {
+                    "code": "SI",
+                    "description": "Sinker"
+                  },
+                  "isOut": false,
+                  "hasReview": false
+                },
+                "count": {
+                  "balls": 1,
+                  "strikes": 0,
+                  "outs": 1
+                },
+                "index": 0,
+                "playId": "61277fe0-25f3-32ac-a6a5-f294d9e03155",
+                "pitchNumber": 1,
+                "startTime": "2026-09-09T20:31:14.969Z",
+                "endTime": "2026-09-09T20:31:18.367Z",
+                "isPitch": true,
+                "type": "pitch"
+              },
+              {
+                "details": {
+                  "call": {
+                    "code": "C",
+                    "description": "Called Strike"
+                  },
+                  "description": "Called Strike",
+                  "code": "C",
+                  "ballColor": "rgba(170, 21, 11, 1.0)",
+                  "trailColor": "rgba(188, 0, 33, 1.0)",
+                  "isInPlay": false,
+                  "isStrike": true,
+                  "isBall": false,
+                  "type": {
+                    "code": "FF",
+                    "description": "Four-Seam Fastball"
+                  },
+                  "isOut": false,
+                  "hasReview": false
+                },
+                "count": {
+                  "balls": 1,
+                  "strikes": 1,
+                  "outs": 1
+                },
+                "index": 1,
+                "playId": "8ceeccb3-2153-3ecf-aaf8-56510a38fa47",
+                "pitchNumber": 2,
+                "startTime": "2026-09-09T20:31:30.218Z",
+                "endTime": "2026-09-09T20:31:34.582Z",
+                "isPitch": true,
+                "type": "pitch"
+              },
+              {
+                "details": {
+                  "call": {
+                    "code": "E",
+                    "description": "In play, run(s)"
+                  },
+                  "description": "In play, run(s)",
+                  "code": "E",
+                  "ballColor": "rgba(26, 86, 190, 1.0)",
+                  "trailColor": "rgba(188, 0, 33, 1.0)",
+                  "isInPlay": true,
+                  "isStrike": false,
+                  "isBall": false,
+                  "type": {
+                    "code": "FF",
+                    "description": "Four-Seam Fastball"
+                  },
+                  "isOut": false,
+                  "hasReview": false
+                },
+                "count": {
+                  "balls": 1,
+                  "strikes": 1,
+                  "outs": 1
+                },
+                "index": 2,
+                "playId": "f7fca141-1130-3645-8652-c999908cce4c",
+                "pitchNumber": 3,
+                "startTime": "2026-09-09T20:31:46.118Z",
+                "endTime": "2026-09-09T20:32:15.243Z",
+                "isPitch": true,
+                "type": "pitch"
+              }
+            ]
+          },
+          {
+            "atBatIndex": 22,
+            "about": {
+              "atBatIndex": 22,
+              "halfInning": "top",
+              "isTopInning": true,
+              "inning": 3,
+              "startTime": "2026-09-09T20:32:12.231Z",
+              "endTime": "2026-09-09T20:33:00.478Z",
+              "isComplete": true,
+              "isScoringPlay": false,
+              "hasReview": false,
+              "hasOut": true,
+              "captivatingIndex": 0
+            },
+            "result": {
+              "type": "atBat",
+              "event": "Flyout",
+              "eventType": "field_out",
+              "description": "Joshua Báez flies out to shortstop Christian Koss.",
+              "rbi": 0,
+              "awayScore": 4,
+              "homeScore": 1,
+              "isOut": true
+            },
+            "count": {
+              "balls": 0,
+              "strikes": 1,
+              "outs": 2
+            },
+            "matchup": {
+              "batter": {
+                "id": 695491,
+                "fullName": "Joshua Báez",
+                "link": "/api/v1/people/695491"
+              },
+              "batSide": {
+                "code": "R",
+                "description": "Right"
+              },
+              "pitcher": {
+                "id": 694918,
+                "fullName": "Blade Tidwell",
+                "link": "/api/v1/people/694918"
+              },
+              "pitchHand": {
+                "code": "R",
+                "description": "Right"
+              },
+              "batterHotColdZones": [],
+              "pitcherHotColdZones": [],
+              "splits": {
+                "batter": "vs_RHP",
+                "pitcher": "vs_RHB",
+                "menOnBase": "Empty"
+              }
+            },
+            "runners": [
+              {
+                "movement": {
+                  "originBase": null,
+                  "start": null,
+                  "end": null,
+                  "outBase": "1B",
+                  "isOut": true,
+                  "outNumber": 2
+                },
+                "details": {
+                  "event": "Flyout",
+                  "eventType": "field_out",
+                  "movementReason": null,
+                  "runner": {
+                    "id": 695491,
+                    "fullName": "Joshua Báez",
+                    "link": "/api/v1/people/695491"
+                  },
+                  "responsiblePitcher": null,
+                  "isScoringEvent": false,
+                  "rbi": false,
+                  "earned": false,
+                  "teamUnearned": false,
+                  "playIndex": 1
+                },
+                "credits": [
+                  {
+                    "player": {
+                      "id": 683766,
+                      "link": "/api/v1/people/683766"
+                    },
+                    "position": {
+                      "code": "6",
+                      "name": "Shortstop",
+                      "type": "Infielder",
+                      "abbreviation": "SS"
+                    },
+                    "credit": "f_putout"
+                  }
+                ]
+              }
+            ],
+            "playEvents": [
+              {
+                "details": {
+                  "call": {
+                    "code": "T",
+                    "description": "Foul Tip"
+                  },
+                  "description": "Foul Tip",
+                  "code": "T",
+                  "ballColor": "rgba(170, 21, 11, 1.0)",
+                  "trailColor": "rgba(188, 0, 33, 1.0)",
+                  "isInPlay": false,
+                  "isStrike": true,
+                  "isBall": false,
+                  "type": {
+                    "code": "FF",
+                    "description": "Four-Seam Fastball"
+                  },
+                  "isOut": false,
+                  "hasReview": false
+                },
+                "count": {
+                  "balls": 0,
+                  "strikes": 1,
+                  "outs": 1
+                },
+                "index": 0,
+                "playId": "bf4483dd-ff5b-3319-9653-74fb42d4f8e8",
+                "pitchNumber": 1,
+                "startTime": "2026-09-09T20:32:37.394Z",
+                "endTime": "2026-09-09T20:32:40.842Z",
+                "isPitch": true,
+                "type": "pitch"
+              },
+              {
+                "details": {
+                  "call": {
+                    "code": "X",
+                    "description": "In play, out(s)"
+                  },
+                  "description": "In play, out(s)",
+                  "code": "X",
+                  "ballColor": "rgba(26, 86, 190, 1.0)",
+                  "trailColor": "rgba(50, 50, 50, 1.0)",
+                  "isInPlay": true,
+                  "isStrike": false,
+                  "isBall": false,
+                  "type": {
+                    "code": "ST",
+                    "description": "Sweeper"
+                  },
+                  "isOut": true,
+                  "hasReview": false
+                },
+                "count": {
+                  "balls": 0,
+                  "strikes": 1,
+                  "outs": 1
+                },
+                "index": 1,
+                "playId": "4f9beb11-60f8-3e31-99fd-da9ee180cf9b",
+                "pitchNumber": 2,
+                "startTime": "2026-09-09T20:32:50.736Z",
+                "endTime": "2026-09-09T20:33:00.478Z",
+                "isPitch": true,
+                "type": "pitch"
+              }
+            ]
+          },
+          {
+            "atBatIndex": 23,
+            "about": {
+              "atBatIndex": 23,
+              "halfInning": "top",
+              "isTopInning": true,
+              "inning": 3,
+              "startTime": "2026-09-09T20:33:01.699Z",
+              "endTime": "2026-09-09T20:35:04.649Z",
+              "isComplete": true,
+              "isScoringPlay": false,
+              "hasReview": false,
+              "hasOut": true,
+              "captivatingIndex": 0
+            },
+            "result": {
+              "type": "atBat",
+              "event": "Groundout",
+              "eventType": "field_out",
+              "description": "Nolan Gorman grounds out to first baseman Bryce Eldridge.",
+              "rbi": 0,
+              "awayScore": 4,
+              "homeScore": 1,
+              "isOut": true
+            },
+            "count": {
+              "balls": 3,
+              "strikes": 2,
+              "outs": 3
+            },
+            "matchup": {
+              "batter": {
+                "id": 669357,
+                "fullName": "Nolan Gorman",
+                "link": "/api/v1/people/669357"
+              },
+              "batSide": {
+                "code": "L",
+                "description": "Left"
+              },
+              "pitcher": {
+                "id": 694918,
+                "fullName": "Blade Tidwell",
+                "link": "/api/v1/people/694918"
+              },
+              "pitchHand": {
+                "code": "R",
+                "description": "Right"
+              },
+              "batterHotColdZones": [],
+              "pitcherHotColdZones": [],
+              "splits": {
+                "batter": "vs_RHP",
+                "pitcher": "vs_LHB",
+                "menOnBase": "Empty"
+              }
+            },
+            "runners": [
+              {
+                "movement": {
+                  "originBase": null,
+                  "start": null,
+                  "end": null,
+                  "outBase": "1B",
+                  "isOut": true,
+                  "outNumber": 3
+                },
+                "details": {
+                  "event": "Groundout",
+                  "eventType": "field_out",
+                  "movementReason": null,
+                  "runner": {
+                    "id": 669357,
+                    "fullName": "Nolan Gorman",
+                    "link": "/api/v1/people/669357"
+                  },
+                  "responsiblePitcher": null,
+                  "isScoringEvent": false,
+                  "rbi": false,
+                  "earned": false,
+                  "teamUnearned": false,
+                  "playIndex": 5
+                },
+                "credits": [
+                  {
+                    "player": {
+                      "id": 805811,
+                      "link": "/api/v1/people/805811"
+                    },
+                    "position": {
+                      "code": "3",
+                      "name": "First Base",
+                      "type": "Infielder",
+                      "abbreviation": "1B"
+                    },
+                    "credit": "f_putout"
+                  }
+                ]
+              }
+            ],
+            "playEvents": [
+              {
+                "details": {
+                  "call": {
+                    "code": "B",
+                    "description": "Ball"
+                  },
+                  "description": "Ball",
+                  "code": "B",
+                  "ballColor": "rgba(39, 161, 39, 1.0)",
+                  "trailColor": "rgba(50, 50, 50, 1.0)",
+                  "isInPlay": false,
+                  "isStrike": false,
+                  "isBall": true,
+                  "type": {
+                    "code": "ST",
+                    "description": "Sweeper"
+                  },
+                  "isOut": false,
+                  "hasReview": false
+                },
+                "count": {
+                  "balls": 1,
+                  "strikes": 0,
+                  "outs": 2
+                },
+                "index": 0,
+                "playId": "a4d47066-e9b6-3724-8c64-1e0f1e3948a8",
+                "pitchNumber": 1,
+                "startTime": "2026-09-09T20:33:24.766Z",
+                "endTime": "2026-09-09T20:33:29.318Z",
+                "isPitch": true,
+                "type": "pitch"
+              },
+              {
+                "details": {
+                  "call": {
+                    "code": "F",
+                    "description": "Foul"
+                  },
+                  "description": "Foul",
+                  "code": "F",
+                  "ballColor": "rgba(170, 21, 11, 1.0)",
+                  "trailColor": "rgba(188, 0, 33, 1.0)",
+                  "isInPlay": false,
+                  "isStrike": true,
+                  "isBall": false,
+                  "type": {
+                    "code": "FF",
+                    "description": "Four-Seam Fastball"
+                  },
+                  "isOut": false,
+                  "hasReview": false
+                },
+                "count": {
+                  "balls": 1,
+                  "strikes": 1,
+                  "outs": 2
+                },
+                "index": 1,
+                "playId": "acea0ecf-ba57-3341-8e32-0c4231a0379e",
+                "pitchNumber": 2,
+                "startTime": "2026-09-09T20:33:38.741Z",
+                "endTime": "2026-09-09T20:33:43.383Z",
+                "isPitch": true,
+                "type": "pitch"
+              },
+              {
+                "details": {
+                  "call": {
+                    "code": "B",
+                    "description": "Ball"
+                  },
+                  "description": "Ball",
+                  "code": "B",
+                  "ballColor": "rgba(39, 161, 39, 1.0)",
+                  "trailColor": "rgba(0, 34, 255, 1.0)",
+                  "isInPlay": false,
+                  "isStrike": false,
+                  "isBall": true,
+                  "type": {
+                    "code": "CU",
+                    "description": "Curveball"
+                  },
+                  "isOut": false,
+                  "hasReview": false
+                },
+                "count": {
+                  "balls": 2,
+                  "strikes": 1,
+                  "outs": 2
+                },
+                "index": 2,
+                "playId": "4d268078-afab-37f8-94bd-758e6e084f6c",
+                "pitchNumber": 3,
+                "startTime": "2026-09-09T20:33:55.705Z",
+                "endTime": "2026-09-09T20:33:59.997Z",
+                "isPitch": true,
+                "type": "pitch"
+              },
+              {
+                "details": {
+                  "call": {
+                    "code": "F",
+                    "description": "Foul"
+                  },
+                  "description": "Foul",
+                  "code": "F",
+                  "ballColor": "rgba(170, 21, 11, 1.0)",
+                  "trailColor": "rgba(188, 0, 33, 1.0)",
+                  "isInPlay": false,
+                  "isStrike": true,
+                  "isBall": false,
+                  "type": {
+                    "code": "FF",
+                    "description": "Four-Seam Fastball"
+                  },
+                  "isOut": false,
+                  "hasReview": false
+                },
+                "count": {
+                  "balls": 2,
+                  "strikes": 2,
+                  "outs": 2
+                },
+                "index": 3,
+                "playId": "1f44ba19-1850-3d62-8365-58b4b897b67b",
+                "pitchNumber": 4,
+                "startTime": "2026-09-09T20:34:12.780Z",
+                "endTime": "2026-09-09T20:34:17.623Z",
+                "isPitch": true,
+                "type": "pitch"
+              },
+              {
+                "details": {
+                  "call": {
+                    "code": "B",
+                    "description": "Ball"
+                  },
+                  "description": "Ball",
+                  "code": "B",
+                  "ballColor": "rgba(39, 161, 39, 1.0)",
+                  "trailColor": "rgba(0, 0, 254, 1.0)",
+                  "isInPlay": false,
+                  "isStrike": false,
+                  "isBall": true,
+                  "type": {
+                    "code": "SL",
+                    "description": "Slider"
+                  },
+                  "isOut": false,
+                  "hasReview": false
+                },
+                "count": {
+                  "balls": 3,
+                  "strikes": 2,
+                  "outs": 2
+                },
+                "index": 4,
+                "playId": "6afd7595-af57-3cf8-8959-f903d482db72",
+                "pitchNumber": 5,
+                "startTime": "2026-09-09T20:34:36.847Z",
+                "endTime": "2026-09-09T20:34:40.764Z",
+                "isPitch": true,
+                "type": "pitch"
+              },
+              {
+                "details": {
+                  "call": {
+                    "code": "X",
+                    "description": "In play, out(s)"
+                  },
+                  "description": "In play, out(s)",
+                  "code": "X",
+                  "ballColor": "rgba(26, 86, 190, 1.0)",
+                  "trailColor": "rgba(188, 0, 33, 1.0)",
+                  "isInPlay": true,
+                  "isStrike": false,
+                  "isBall": false,
+                  "type": {
+                    "code": "FF",
+                    "description": "Four-Seam Fastball"
+                  },
+                  "isOut": true,
+                  "hasReview": false
+                },
+                "count": {
+                  "balls": 3,
+                  "strikes": 2,
+                  "outs": 2
+                },
+                "index": 5,
+                "playId": "69923571-23fe-34be-aadf-11f00d59ccee",
+                "pitchNumber": 6,
+                "startTime": "2026-09-09T20:34:55.203Z",
+                "endTime": "2026-09-09T20:35:04.649Z",
+                "isPitch": true,
+                "type": "pitch"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

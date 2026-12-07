@@ -1,0 +1,10 @@
+{
+  "decision": "archive/design-records/mlb-game-revised-scoring-process/review.json",
+  "gamePk": "824785",
+  "atBatIndex": 47,
+  "originalBattingCensusSha256": "9a75f3ddf16ed9f21eb20f9a7ca7d10a2f88dbbcaa79cb731548abd270352cb3",
+  "sourcePath": "pipeline/quarantine/mlb-game/824785/targeted-offensive-witness-0dff4ae982d466b5d0b0/input.json",
+  "sourceSha256": "96807725c84fb108099e4da34d1b5026aa93caa11c61c18435d4325ba3b4e0cc",
+  "acquisitionPath": "pipeline/quarantine/mlb-game/824785/targeted-offensive-witness-0dff4ae982d466b5d0b0/acquisition.json",
+  "acquisitionSha256": "6e78f4624aefa733bd37449bca3a2e834c4192398edece0f2095d79bacc0c2b3"
+}

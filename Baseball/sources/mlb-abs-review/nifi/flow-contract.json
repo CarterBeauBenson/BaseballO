@@ -1,0 +1,31 @@
+{
+  "artifactType": "baseballo-nifi-source-flow-contract",
+  "contractVersion": 1,
+  "sourceModule": "mlb-abs-review",
+  "rootProcessGroup": "BaseballO",
+  "sourceProcessGroup": "MLB ABS Review",
+  "proofRequest": {"scopeKey": "822773"},
+  "requestAttributes": {"scope.key": "$.scopeKey"},
+  "derivedAttributes": {"request.scope": "https://baseballsavant.mlb.com/gf?game_pk=${scope.key}"},
+  "requestDispatcher": {"script": "pipeline/dispatch.py", "interval": "10 sec", "maximumOutstanding": 1},
+  "acquisitions": [{
+    "key": "gamefeed",
+    "processorName": "Acquire Savant ABS Gamefeed",
+    "url": "https://baseballsavant.mlb.com/gf?game_pk=${scope.key}",
+    "filename": "game-${scope.key}-${uuid}.json",
+    "userAgent": "Mozilla/5.0 BaseballO/1.0"
+  }],
+  "context": {
+    "builder": "mapping/prepare-context.py",
+    "contextName": "abs-review-context.json",
+    "arguments": ["{input.gamefeed}", "{context}", "--expected-game", "{scope.key}", "--manifest", "{prepare.manifest}", "--state-root", "{state.root}"]
+  },
+  "mapping": "mapping/mlb-abs-review.rml.ttl",
+  "shacl": "shacl/authoritative.ttl",
+  "retainSourceCensus": true,
+  "preserveAcceptedRevision": true,
+  "runtimeExecution": {"rmlMaxHeap": "384m", "sourceShacl": {"engine": "jena", "jenaMaxHeap": "384m"}},
+  "authoritativeGraphTemplate": "https://w3id.org/baseball/graph/event/mlb-abs-review/{scope.key}/{input.gamefeed.sha256}",
+  "promotedGraphEvents": {"contractVersion": 1, "emitter": "scripts/pipeline/emit-promoted-graph-event.py", "outbox": "pipeline/events/promoted-graphs", "delivery": "immutable-idempotent-before-transient-cleanup"},
+  "failurePolicy": {"maximumRetriesPerStage": 3, "quarantineIsSourceLocal": true}
+}

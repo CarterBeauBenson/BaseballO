@@ -488,6 +488,28 @@ def validated_promotion_record(
         raise ValueError("query-index manifest local artifact is missing or outside its contract")
     if sha256_file(retained_index) != index_rdf_sha256:
         raise ValueError("query-index local artifact hash mismatch")
+    scoring_revision = {}
+    if "scoringRevisionManifest" in marker or "scoringRevisionManifestSha256" in marker:
+        revision_sha = required_sha256(
+            marker.get("scoringRevisionManifestSha256"), "scoring revision manifest hash"
+        )
+        revision_path = Path(str(marker.get("scoringRevisionManifest", ""))).resolve()
+        revision_root = (state_root / "pipeline/evidence/mlb-game" / game_pk).resolve()
+        if not revision_path.is_relative_to(revision_root) or not revision_path.is_file():
+            raise ValueError("scoring revision manifest is missing or outside its game evidence")
+        if sha256_file(revision_path) != revision_sha:
+            raise ValueError("scoring revision manifest hash mismatch")
+        revision = json_object(revision_path)
+        if (revision.get("artifactType") != "baseballo-scoring-revision-inventory"
+                or revision.get("contractVersion") != 1 or str(revision.get("gamePk")) != game_pk):
+            raise ValueError("scoring revision manifest contract or game identity mismatch")
+        # Later additive promotions retain this original receipt. Its presence
+        # prevents reuse of a query that could not project corrected decisions;
+        # its original RDF hash must not be relabeled as the later graph hash.
+        scoring_revision = {
+            "scoringRevisionManifest": str(revision_path),
+            "scoringRevisionManifestSha256": revision_sha,
+        }
     return {
         "gamePk": game_pk,
         "gameIri": game_iri,
@@ -509,6 +531,7 @@ def validated_promotion_record(
         "rmlManifestAdmissionMode": rml_manifest_admission_mode,
         "rmlManifestSha256": marker_rml_sha256,
         "queryIndexManifestSha256": marker_index_sha256,
+        **scoring_revision,
         **({key: rml[key] for key in ('officialDate', 'gameType') if key in rml}
            if not pending_rml_replacement else {}),
     }

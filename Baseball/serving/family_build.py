@@ -173,16 +173,21 @@ def retained_rows(d, db, graph, promotion, dimension, query_sha, calculation, *,
     prior=saved[1]!=query_sha
     prior_empty_game=False
     if prior:
-        variants=[(empty,placement,review,overturn) for review,overturn in ((False,False),(False,True),(True,True))
+        variants=[(empty,placement,review,overturn,correction) for correction in (True,False) for review,overturn in ((False,False),(False,True),(True,True))
                   for empty,placement in ((False,False),(True,False),(False,True),(True,True))
-                  if empty or placement or review or overturn]
+                  if empty or placement or review or overturn or correction]
         # Placement anchors feed offense/combined only. The independent
         # families can retain their unchanged graph bindings under the exact
         # previous query, without claiming the new placement inventory exists.
-        matched=next(((empty,placement,review,overturn) for empty,placement,review,overturn in variants if saved[1]==d.digest(
+        matched=next(((empty,placement,review,overturn,correction) for empty,placement,review,overturn,correction in variants if saved[1]==d.digest(
             m.evidence_query([graph],prior_empty_game=empty,prior_placement=placement,
-                             prior_review_subject=review,prior_review_overturn=overturn))),None)
+                             prior_review_subject=review,prior_review_overturn=overturn,
+                             prior_scoring_correction=correction))),None)
         if matched is None:return None
+        # A correction is an additive promotion. Unchanged pre-correction RDF
+        # can reuse its exact prior bindings; never reuse those bindings after
+        # an SR1B promotion, including a later addition retaining its marker.
+        if matched[4] and promotion.get('scoringRevisionManifest'):return None
         # Review subject extraction affects only the review/other family. Keep
         # exact unchanged evidence for the other consumers and its original
         # query identity; the review owner must fetch the extended bindings.
@@ -364,7 +369,9 @@ def build(d, args, state, serving, work):
                     if family in {'defense','other'} and (not individual or individual.get('rosterComplete') is not True):
                         individual=d.ADMISSION_EVIDENCE.roster_admission(state,promotion)
                 players[graph]=individual
+                abs_source=m._reviews.source(state,promotion['gamePk']) if family=='other' else None
                 identity=d.digest([family,d.input_identity(promotion,values,admissions,calculation),individual])
+                if family=='other':identity=d.digest([identity,abs_source,m._reviews.fingerprint()])
                 expected[graph]=identity
                 query=m.evidence_query([graph]);query_sha=d.digest(query)
                 if saved.get(graph)!=identity:
@@ -391,6 +398,8 @@ def build(d, args, state, serving, work):
                         evidence_query_sha=query_sha if replace_evidence or retained is None else retained[0]
                         db.execute('INSERT OR REPLACE INTO dashboard_evidence_checkpoint VALUES (?,?,?,?)',
                             (graph,promotion['authoritativeRdfSha256'],evidence_query_sha,len(rows)))
+                        if family=='other':
+                            m._reviews.prepare_game(d,db,state,promotion,abs_source,endpoint=args.endpoint,timeout=args.timeout)
                         db.execute('INSERT OR REPLACE INTO dashboard_family_checkpoint VALUES (?,?,?)',(family,graph,identity))
                         if family=='offense':
                             db.execute('INSERT OR REPLACE INTO dashboard_checkpoint VALUES (?,?,?)',(graph,identity,m._json(proof)))

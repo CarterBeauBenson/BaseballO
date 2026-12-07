@@ -227,7 +227,8 @@ def query(m, products, db, request, scope, *, use_prepared=True, metric_ids=None
             if set(ids)<=metrics.keys():
                 result['dateScope']=dict(scope)
                 for metric in metrics.values():
-                    for person in metric.get('playerResults',[]):person['dateScope']=dict(scope)
+                    for group in [metric,*metric.get('byMechanism',{}).values()]:
+                        for person in group.get('playerResults',[]):person['dateScope']=dict(scope)
                 result.update({'metrics':[metrics[i] for i in ids]} if request.get('view')=='dashboard' else {'metric':metrics[ids[0]]})
                 return result
     graphs=[r[0] for r in db.execute('SELECT graph_iri FROM game_dimension WHERE game_set=? '
@@ -296,6 +297,11 @@ def query(m, products, db, request, scope, *, use_prepared=True, metric_ids=None
             result=reference_players(m,db,metric,scope,graphs)
             base['coverage']['populationComplete']=result['playerPopulationComplete']
             base.update(result);metrics.append(base);continue
+        if hasattr(m,'_reviews') and metric in m._reviews.METRICS:
+            if roster_graphs!=set(graphs):
+                metrics.append(dict(m.unavailable('COMPLETE_PARTICIPATION'),**base,
+                    playerSummaryGaps=['COMPLETE_PARTICIPATION']));continue
+            base.update(m._reviews.read(m,db,metric,scope,people,graphs));metrics.append(base);continue
         if metric not in products.PREPARED:
             gap='REVIEW_PLAYER_POPULATION' if 'review' in metric or metric=='adjudication-volatility' else 'ROLE_REALIZATION_POPULATION'
             metrics.append(dict(m.unavailable(gap),**base,playerSummaryGaps=[gap]));continue

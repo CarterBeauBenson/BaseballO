@@ -21,6 +21,7 @@
     "shacl/clock-admission.ttl",
     "shacl/intentional-walk-award-addition.ttl",
     "shacl/runner-pattern-addition.ttl",
-    "shacl/compound-result-addition.ttl"
+    "shacl/compound-result-addition.ttl",
+    "shacl/revised-scoring.ttl"
   ]
 }

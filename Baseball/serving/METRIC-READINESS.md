@@ -1,7 +1,9 @@
 # Nineteen public metrics: current readiness
 
-**The dashboard is not fully populated.** Seventeen public metrics have conditional
-player producers; the two review player integrations remain unfinished. Twenty-two
+**The dashboard is not fully populated.** Eighteen public metrics have conditional
+player producers, including the newly implemented ABS side of Review Overturns.
+Its source population is not yet published; Review Dependence still lacks its
+complete legal-eligibility population. Twenty-two
 calculation kernels exist, including the retained strict defensive products and
 backend-only Role Realization Breadth.
 
@@ -42,6 +44,22 @@ publication freshness. It does not change the measured counts below. NiFi's
 `serving/dashboard/progress-<family>.json` records each family's execution;
 `serving/dashboard-current.json` contains the independently published snapshots.
 The UI reads those prepared snapshots and labels retained results explicitly.
+
+The December 6 SR1B/RV2/H11/F6H implementation does not change the measured
+population below by itself. SR1B retains an explicit missing-witness hold for
+824785/47; no source bytes are reconstructed or reacquired. H11/F6H are bounded
+additive NiFi work. RV2 keeps both source hashes and canonical/source-local review
+identities in prepared SQL provenance. A conflicting later source observation
+withholds its affected game instead of silently serving the older complete
+account. Traditional replay and legal unreviewed-decision eligibility are not
+inferred from ABS flags or completed challenge counts.
+
+A later December 6 HTTP recheck, while this approved batch was still being
+implemented, reported Offensive Reach **491**, Hidden Help **525**, and Empty
+Game Damage **12** players. Empty Games remained **662**, complete; overall
+readiness remained **13 populated / 1 complete / 19 cards**. These changes
+belong to already-running NiFi work, not the not-yet-published SR1B/RV2/H11/F6H
+implementation. The table below retains its earlier build-specific snapshot.
 
 ## December 6: thirteen populated cards, one complete population
 
@@ -213,12 +231,13 @@ unsupported error event. They are not unexecuted mapping jobs. H6B's accepted
 clock-only isolation does not cover those different selection conditions.
 The [accepted H11 decision](../archive/design-records/mlb-game-completed-history-dependency-isolation/README.md)
 now specifies three supported earlier scoring lifetimes and records why the
-other eight games remain outside that proposed selection. H11 was accepted December 6; execution remains outstanding.
+other eight games remain outside that proposed selection. H11 was accepted December 6; its generic selector and exact retained inventory
+are implemented, with additive execution owned by NiFi.
 The separate [accepted F6H decision](../archive/design-records/mlb-game-f6-personal-history-reuse/README.md)
 identifies an existing accepted recognizer that can support three more scoring
 histories in 823172: its interference-error event already passes F6, but that
-recognizer is not used by the personal-history effect check. This new selection use was accepted December 6; execution remains outstanding
-and the other seven classified cases remain separate.
+recognizer is not used by the personal-history effect check. This new selection use was accepted December 6 and is implemented with its
+three-map retained inventory. The other seven classified cases remain separate.
 
 Opening-day 823244 likewise has its exact independently retained input
 (`6495b5be410bab4ca353b9f8df6b04b4487490971a8ef2e542d4bd52d2254cac`).

@@ -411,10 +411,49 @@ def participation_pattern(row):
     return pattern, members
 
 
+def scoring_revision_pattern(pa):
+    """SR1B's accepted correction, without changing the original PA account."""
+    original, judgment, decision = (iri(pa+s) for s in ('/result','/judgment/result','/decision/result'))
+    return f'''{original} a base:SingleProcess ; obo:BFO_0000132 {iri(pa)} .
+{judgment} a base:HitJudgmentAct ; obo:BFO_0000132 {original} ;
+    cco:ont00001986 {decision} ; cco:ont00001921 <{BASE}data/rule/hit> .
+{decision} a base:HitDecisionICE .
+{decision} (^cco:ont00001921/cco:ont00001986)+ ?correctedDecision .
+?correctedJudgment a base:ErrorJudgmentAct, base:ScoringJudgmentAct ;
+    cco:ont00001921 <{BASE}data/rule/error> ; cco:ont00001986 ?correctedDecision ;
+    obo:BFO_0000132 ?correctedResult .
+?correctedDecision a base:ErrorDecisionICE, base:BaseballDecisionICE ; cco:ont00001808 ?correctedResult .
+?correctedResult a base:ErrorProcess ; obo:BFO_0000117 ?correctedJudgment .
+?correctedRecord a base:BaseballEventRecord ;
+    cco:ont00001808 ?correctedResult, ?correctedJudgment, ?correctedDecision .
+FILTER NOT EXISTS {{ ?next a base:ScoringJudgmentAct ; cco:ont00001921 ?correctedDecision }}
+FILTER NOT EXISTS {{
+    {decision} (^cco:ont00001921/cco:ont00001986)* ?predecessor .
+    ?one a base:ScoringJudgmentAct ; cco:ont00001921 ?predecessor .
+    ?two a base:ScoringJudgmentAct ; cco:ont00001921 ?predecessor . FILTER(?one != ?two)
+}}
+FILTER NOT EXISTS {{
+    {decision} (^cco:ont00001921/cco:ont00001986)* ?cycle .
+    ?cycle (^cco:ont00001921/cco:ont00001986)+ ?cycle .
+}}
+FILTER NOT EXISTS {{
+    {decision} (^cco:ont00001921/cco:ont00001986)* ?previous .
+    ?edge cco:ont00001921 ?previous ; cco:ont00001986 ?following .
+    FILTER NOT EXISTS {{
+        ?edge a base:ErrorJudgmentAct, base:ScoringJudgmentAct ;
+            cco:ont00001921 <{BASE}data/rule/error> ; obo:BFO_0000132 ?edgeResult .
+        ?following a base:ErrorDecisionICE ; cco:ont00001808 ?edgeResult .
+        ?edgeResult a base:ErrorProcess ; obo:BFO_0000117 ?edge .
+        ?edgeRecord a base:BaseballEventRecord ; cco:ont00001808 ?edge, ?following, ?edgeResult .
+    }}
+}}'''
+
+
 def shape_text(source):
     """Bind expected source identities/counts into the owning SHACL profile."""
     game = source['game']
     missing, batters, results, roster, missing_roster, counts = [], [], [], [], [], []
+    corrected_results = []
     result_types = ', '.join(iri(BASE+t) for t in sorted(set(RESULTS.values())))
     for row in source['members']:
         pa, player = row['pa'], row['player']
@@ -423,10 +462,17 @@ def shape_text(source):
         batters.extend(expected)
         if row['resultType']:
             result, judgment, decision, record = (pa+s for s in ('/result','/judgment/result','/decision/result','/event-record/result'))
-            pattern += f'''\n{iri(result)} a base:BaseballInstitutionalProcess, {iri(row['resultType'])} ; obo:BFO_0000132 {iri(pa)} .
+            result_pattern = f'''\n{iri(result)} a base:BaseballInstitutionalProcess, {iri(row['resultType'])} ; obo:BFO_0000132 {iri(pa)} .
 {iri(judgment)} a base:BaseballAdjudicationAct ; obo:BFO_0000132 {iri(result)} ; cco:ont00001986 {iri(decision)} .
 {iri(decision)} a base:BaseballDecisionICE ; cco:ont00001808 {iri(result)} .
 {iri(record)} a base:BaseballEventRecord ; cco:ont00001808 {iri(result)}, {iri(judgment)}, {iri(decision)} .'''
+            if row['resultType'] == BASE+'ErrorProcess':
+                revision = scoring_revision_pattern(pa)
+                pattern += '\n{ { '+result_pattern+' } UNION { '+revision+' } }'
+                corrected_results.append('FILTER(?pa != '+iri(pa)+' || ?result != '+iri(result)+
+                    ' || ?type != base:SingleProcess || NOT EXISTS { '+revision+' })')
+            else:
+                pattern += result_pattern
             results.append('|'.join((pa, result, row['resultType'])))
             if row.get('compoundResultType'):
                 pattern += f"\n{iri(result)} a {iri(row['compoundResultType'])} ."
@@ -457,7 +503,8 @@ FILTER(?type IN (%s))
     substitutions = dict(GAME=game, PREFIXES=PREFIXES, MISSING_PA=' UNION '.join(missing),
         PAS=', '.join(iri(r['pa']) for r in source['members']), BATTERS=terms(batters),
         RESULT_TYPES=result_types, RESULTS=terms(results), MISSING_ROSTER=' UNION '.join(missing_roster),
-        ROSTER=terms(roster), PLAYER_COUNT_SHAPES='\n'.join(counts))
+        ROSTER=terms(roster), PLAYER_COUNT_SHAPES='\n'.join(counts),
+        CORRECTED_RESULTS='\n'.join(corrected_results))
     text = SHAPE.read_text(encoding='utf-8')
     text = text.replace('# __PLAYER_COUNT_SHAPES__', substitutions.pop('PLAYER_COUNT_SHAPES'))
     for key,value in substitutions.items():

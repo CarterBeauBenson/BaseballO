@@ -8,6 +8,7 @@ PREFIX obo: <http://purl.obolibrary.org/obo/>
 SELECT DISTINCT ?graph ?game ?kind ?entity ?player ?act ?roleType
                 ?playerTeamRole ?team ?teamRole
                 ?paResult ?paResultType ?paResultJudgment ?paResultDecision ?paResultRecord ?recognizedBattingResult ?batterProgressExcluded
+                ?paOriginalResult ?paOriginalJudgment ?paOriginalDecision ?paOriginalRecord
                 ?compoundOut ?compoundDescription
                 ?creditedPlayer ?creditJudgment ?creditDecision ?creditRecord
                 ?reviewRecord ?original ?operative ?disposition ?decision
@@ -42,14 +43,69 @@ WHERE {
       # Inventory the existing adjudicated result. These bindings do not by
       # themselves declare statistical PA eligibility or player qualification.
       OPTIONAL {
-        ?paResult a base:BaseballInstitutionalProcess, ?paResultType ; obo:BFO_0000132 ?entity .
+        # SR1B: original containment is historical evidence, not supersession.
+        {
+          ?paResult a base:BaseballInstitutionalProcess, ?paResultType ; obo:BFO_0000132 ?entity .
+          ?paResultJudgment a base:BaseballAdjudicationAct ; obo:BFO_0000132 ?paResult ;
+              cco:ont00001986 ?paResultDecision .
+          ?paResultDecision a base:BaseballDecisionICE ; cco:ont00001808 ?paResult .
+          ?paResultRecord a base:BaseballEventRecord ;
+              cco:ont00001808 ?paResult, ?paResultJudgment, ?paResultDecision .
+          FILTER NOT EXISTS {
+            ?correction a base:ScoringJudgmentAct ; cco:ont00001921 ?paResultDecision .
+          }
+          BIND(?paResult AS ?paOriginalResult)
+          BIND(?paResultJudgment AS ?paOriginalJudgment)
+          BIND(?paResultDecision AS ?paOriginalDecision)
+          BIND(?paResultRecord AS ?paOriginalRecord)
+        } UNION {
+        ?paOriginalResult a base:BaseballInstitutionalProcess ; obo:BFO_0000132 ?entity .
+        ?paOriginalJudgment a base:BaseballAdjudicationAct ; obo:BFO_0000132 ?paOriginalResult ;
+            cco:ont00001986 ?paOriginalDecision .
+        ?paOriginalDecision a base:BaseballDecisionICE ; cco:ont00001808 ?paOriginalResult .
+        ?paOriginalRecord a base:BaseballEventRecord ;
+            cco:ont00001808 ?paOriginalResult, ?paOriginalJudgment, ?paOriginalDecision .
+          # Only the accepted, rule-bound transition is operative. Preserve
+          # every historical judgment; never choose by IRI or source timestamp.
+          ?paOriginalResult a base:SingleProcess .
+          ?paOriginalJudgment a base:HitJudgmentAct ;
+              cco:ont00001921 <https://baseballontology.org/data/rule/hit> .
+          ?paOriginalDecision a base:HitDecisionICE .
+          ?paOriginalDecision (^cco:ont00001921/cco:ont00001986)+ ?paResultDecision .
+          ?paResultJudgment a base:ErrorJudgmentAct, base:ScoringJudgmentAct ;
+              cco:ont00001921 <https://baseballontology.org/data/rule/error> ;
+              cco:ont00001986 ?paResultDecision ; obo:BFO_0000132 ?paResult .
+          ?paResultDecision a base:ErrorDecisionICE, base:BaseballDecisionICE ; cco:ont00001808 ?paResult .
+          ?paResult a base:ErrorProcess ; obo:BFO_0000117 ?paResultJudgment .
+          BIND(base:ErrorProcess AS ?paResultType)
+          ?paResultRecord a base:BaseballEventRecord ;
+              cco:ont00001808 ?paResult, ?paResultJudgment, ?paResultDecision .
+          FILTER NOT EXISTS { ?successor a base:ScoringJudgmentAct ; cco:ont00001921 ?paResultDecision }
+          FILTER NOT EXISTS {
+            ?paOriginalDecision (^cco:ont00001921/cco:ont00001986)* ?cycle .
+            ?cycle (^cco:ont00001921/cco:ont00001986)+ ?cycle .
+          }
+          FILTER NOT EXISTS {
+            ?paOriginalDecision (^cco:ont00001921/cco:ont00001986)* ?predecessor .
+            ?first a base:ScoringJudgmentAct ; cco:ont00001921 ?predecessor .
+            ?second a base:ScoringJudgmentAct ; cco:ont00001921 ?predecessor .
+            FILTER(?first != ?second)
+          }
+          FILTER NOT EXISTS {
+            ?paOriginalDecision (^cco:ont00001921/cco:ont00001986)* ?predecessor .
+            ?edge cco:ont00001921 ?predecessor ; cco:ont00001986 ?next .
+            FILTER NOT EXISTS {
+              ?edge a base:ErrorJudgmentAct, base:ScoringJudgmentAct ;
+                  cco:ont00001921 <https://baseballontology.org/data/rule/error> ; obo:BFO_0000132 ?edgeResult .
+              ?next a base:ErrorDecisionICE ; cco:ont00001808 ?edgeResult .
+              ?edgeResult a base:ErrorProcess ; obo:BFO_0000117 ?edge .
+              ?edgeRecord a base:BaseballEventRecord ; cco:ont00001808 ?edge, ?next, ?edgeResult .
+            }
+          }
+        }
         # EG6: a sacrifice-fly double play is one batting result, with a compound out whole.
         FILTER(?paResultType != base:DoublePlayProcess || NOT EXISTS { ?paResult a base:SacrificeFlyProcess })
-        ?paResultJudgment a base:BaseballAdjudicationAct ; obo:BFO_0000132 ?paResult ;
-            cco:ont00001986 ?paResultDecision .
-        ?paResultDecision a base:BaseballDecisionICE ; cco:ont00001808 ?paResult .
-        ?paResultRecord a base:BaseballEventRecord ;
-            cco:ont00001808 ?paResult, ?paResultJudgment, ?paResultDecision .
+        # SR1B end.
         OPTIONAL {
           ?paResult a base:DoublePlayProcess ; cco:ont00001777 ?compoundOut .
           ?compoundOut a base:OutProcess ; obo:BFO_0000132 ?entity .

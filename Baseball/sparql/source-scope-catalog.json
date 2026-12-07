@@ -165,6 +165,21 @@
       "patterns": [
         "serving/metric-kernels/*.rq"
       ]
+    },
+    {
+      "id": "mlb-abs-review-correspondence",
+      "category": "multi-source",
+      "sources": [
+        "mlb-game",
+        "mlb-abs-review"
+      ],
+      "readsGraphLayers": [
+        "authoritative-rdf"
+      ],
+      "writesGraphLayers": [],
+      "patterns": [
+        "metrics/review-abs-evidence.rq"
+      ]
     }
   ]
 }

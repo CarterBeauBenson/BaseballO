@@ -1,0 +1,14 @@
+{
+  "game_date": "2026-08-25", "game_status": "F", "game_status_code": "F",
+  "team_home_id": 141, "team_away_id": 118, "hasAbs": true,
+  "team_home": [],
+  "team_away": [{
+    "type": "pitch", "game_pk": 822773, "play_id": "synthetic-pitch",
+    "batter": 695600, "pitcher": 111111, "catcher": 678218,
+    "team_batting_id": 118, "team_fielding_id": 141, "call": "S",
+    "is_abs_challenge": true,
+    "abs_challenge": {"is_batter": false, "is_in_progress": false,
+      "is_overturned": true, "challenge_team_id": 141,
+      "challenging_player_id": 678218, "challenging_player_type": "catcher"}
+  }]
+}

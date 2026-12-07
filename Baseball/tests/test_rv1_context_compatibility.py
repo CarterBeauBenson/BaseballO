@@ -56,6 +56,25 @@ def immutable_diagnostic(context_bytes=None):
 
 class ReviewContextCompatibility(unittest.TestCase):
     def test_rv1_preserves_unaffected_dependencies_and_original_receipts(self):
+        record=E.read(E.COMPATIBILITY_PATH);bridge=record['overturnedPitchReviewCompletion']
+        # Later accepted transitions must not turn this historical RV1 check
+        # into an assertion that RV1 remains the repository's current head.
+        successor=next((entry for entry in record.values() if isinstance(entry,dict)
+            and entry.get('previousContextSha256')==bridge['currentContextSha256']
+            and entry.get('baselineCommit')),None)
+        snapshots={}
+        if successor:
+            paths=[ROOT/record['contextPath'],E.HERE/'batting-admission.py',
+                   ROOT/'sources/mlb-game/shacl/batting-admission.ttl']
+            snapshots={p:subprocess.check_output(['git','-C',str(ROOT.parent),'show',
+                successor['baselineCommit']+':Baseball/'+p.relative_to(ROOT).as_posix()]) for p in paths}
+        original_bytes,original_text=Path.read_bytes,Path.read_text
+        with patch.object(Path,'read_bytes',lambda p:snapshots[p] if p in snapshots else original_bytes(p)), \
+                patch.object(Path,'read_text',lambda p,*a,**k:snapshots[p].decode(k.get('encoding') or 'utf-8')
+                    if p in snapshots else original_text(p,*a,**k)):
+            self.check_recorded_rv1_transition()
+
+    def check_recorded_rv1_transition(self):
         record = E.read(E.COMPATIBILITY_PATH)
         bridge = record['overturnedPitchReviewCompletion']
         context = ROOT / record['contextPath']

@@ -64,6 +64,13 @@ roadmap tracks execution, not this catalog.
 | [H11](../archive/design-records/mlb-game-completed-history-dependency-isolation/README.md) | Independently completed scoring histories before later unrelated anchor/review defects; three exact retained histories. |
 | [F6H](../archive/design-records/mlb-game-f6-personal-history-reuse/README.md) | Reuse the unchanged F6 error-advance recognizer in personal histories; three retained scoring histories in 823172. |
 
+[SR1R: scoring-revision source recovery](mlb-game-scoring-revision-recovery/README.md)
+is a separate draft request for one current response for 824785. The source
+needed by the accepted retained-only SR1B repair was already retired after D3;
+existing recovery approval explicitly forbids another fetch after success.
+SR1R would test the current response against the unchanged PA47 correction
+contract and preserve its actual source hash. It has not been accepted or run.
+
 The December 4 [H8R decision](../archive/design-records/mlb-game-h8-retrospective-history-inventory/README.md)
 is accepted and archived. It extends H8's retrospective inventory by four exact
 retained histories in games 823555 and 823897, using three unchanged maps for

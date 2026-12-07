@@ -222,7 +222,7 @@ def remove_game(connection, graph):
     # Keep the dimension until child-row triggers have invalidated its ranks.
     DISPLAY.remove(connection, graph)
     for table in ('dashboard_player_metric','dashboard_player_game','dashboard_player_admission','dashboard_player_partition',
-                  'dashboard_defensive_contact_coverage'):
+                  'dashboard_defensive_contact_coverage','dashboard_review_player','dashboard_review_game'):
         connection.execute(f'DELETE FROM {table} WHERE graph_iri=?',(graph,))
     for table in graph_tables(connection):
         connection.execute(f'DELETE FROM "{table}" WHERE graph_iri=?', (graph,))
@@ -681,6 +681,8 @@ def notification_key(state):
     source_paths = list((state/'pipeline/evidence/nifi/game-promotion').glob('*/*.json'))
     source_paths += list((state/'pipeline/control/mlb-game/schedule-coverage').glob('*.json'))
     paths = source_paths + list((state/'pipeline/control/mlb-game/batches').glob('*.json'))
+    paths += list((state/'pipeline/control/mlb-abs-review/promotions').glob('*.json'))
+    paths += list((state/'pipeline/control/mlb-abs-review/conflicts').glob('*.json'))
     paths += list((state/'pipeline/evidence/mlb-game').glob('*/admission-refresh/*/*.receipt.json'))
     source_paths=[p for p in source_paths if p.parent.name not in excluded]
     paths=[p for p in paths if p.parent.name not in excluded

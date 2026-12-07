@@ -7518,5 +7518,398 @@
       "Only exact producers recognized at baseline ef66e6a9 and their existing reuse kinds are retained. The intermediate list preserves B1-only dynamic dependency bridges after the unrelated global context digest changes; it does not accept unknown producers or enlarge any prior positive-only rule.",
       "Original proof status, producer, source, promotion, RDF, shape and report hashes remain unchanged. The existing independent-proof parent chain retains its original-admission restrictions; H10 duplicate runner identity checks remain in every applicable owner. No source refresh or RDF rebuild is requested."
     ]
+  },
+  "completedHistoryIsolation": {
+    "decision": "archive/design-records/mlb-game-completed-history-dependency-isolation/review.json",
+    "relatedDecisions": [
+      "archive/design-records/mlb-game-f6-personal-history-reuse/review.json",
+      "archive/design-records/mlb-game-revised-scoring-process/review.json"
+    ],
+    "baselineCommit": "1bf36cda",
+    "previousRepair": "overturnedPitchReviewCompletion",
+    "previousContextSha256": "6ab5a14bc279908d8fded9a09cd3264aee7ecc64accfe70feff5c8f690b13cf7",
+    "currentContextSha256": "efe924686d3af8d2c4d320816f0f11668fd010c4ed982e8c3f8121df419e1fbc",
+    "families": {
+      "batting": {
+        "previousImplementationSha256": "f46f67870227a3ea49a70bcdda7ef64ce303e32d9daa1cb99c86313d77a87987",
+        "reuseKind": "prior-stricter-history-selection",
+        "intermediateImplementations": {
+          "0e870f37a11210704d0a19096542d26cb9a7139b7bb56fe96ae3302aa15f306c": "prior-stricter-history-selection",
+          "149666c4ac0a293d15b51089e954831d83b41d01d9b0f3fe7bf98b8f683126e2": "prior-stricter-history-selection",
+          "192330c15506135a3bb4c4e4147cf9433364faf0ab022b0f5d3b7df8975c6101": "prior-stricter-history-selection",
+          "2d342254f317c486aca2125421b89b0973f030cc87358bbc9a4c7d82967cc27b": "prior-stricter-history-selection",
+          "42e5f5c4b7fd1b12d922703283511fe485df55800fe17b2fb627b32e367cf1f7": "prior-stricter-history-selection",
+          "47d54c3b5c896af99afca240022cfbefbd2f401a5f4de51817e39e285426afe0": "prior-stricter-history-selection",
+          "5342fa8028761256dd563ab8e3b6c0a5f5c207aa6660626a0f7537dfe49afc61": "prior-stricter-history-selection",
+          "5521c3970d48bb84cc488002d0decccf04e143f179b2954b77acbfe6572bdb22": "prior-stricter-history-selection",
+          "57d52c3ff9f18e819a84ec73ed6716c988367309e4cb0a80470b5a4db477ce61": "prior-stricter-history-selection",
+          "63a2ce31d144c12f7e5bf5aa51447b6ec03e2ddb266c86bd3543f36d0090df94": "prior-stricter-history-selection",
+          "676c43536dd4eca650cf8d3436bb97757b817db559af493d60a73a8d81b7b41c": "prior-stricter-history-selection",
+          "6ae32e4ff27a25f7f807f31678935e820ce31e2789430a5c4a7e643af8a95515": "prior-stricter-history-selection",
+          "8b3d9febb3dc0c41434cd7c699d252f2b07bde7dc6ba326dac5565770ef3132d": "prior-stricter-history-selection",
+          "9698a0dd9bbd495dfe36cfc937cd3280e30c88a3fa1e6f9bd50ad24eeeee1358": "prior-stricter-history-selection",
+          "ad36f571742481b049647b61e24d52c48e1a0760244e703c253eee32d36d0b7c": "prior-stricter-history-selection",
+          "b8ac6e1a8e024f52b5b8dc6715ddf24c99a5d59765458a4ab35759011a4731a4": "prior-stricter-history-selection",
+          "bb7ea31cc0629b43e7409569c311ee1ce7b1413ea7ca61ec089f442c912402bc": "prior-stricter-history-selection",
+          "be24f11aff1fc3f652bb7a8c4247508c81373920944a1e649a47af830bf4f4c9": "prior-stricter-history-selection",
+          "c6761aa52358a4a5e70deaf89dd2a3e60f6c6d6a02d4f3117ec2e73a8f4b5413": "prior-stricter-history-selection"
+        },
+        "currentImplementationSha256": "93fc077130736b8fb0d41839e942d9318ea006581a2faed8cd7b7bab0b002da4"
+      },
+      "scoring-run": {
+        "previousImplementationSha256": "5adccd9380e23a18567e5bb38cb048ea5366fb646910b39b737ba1a62218f818",
+        "reuseKind": "unchanged-proof-dependencies",
+        "intermediateImplementations": {
+          "03088132d1783d274a08f6a2d2a5ff9858ffd04f519b2a4bfcb9011e7ccf0f9d": "prior-stricter-history-selection",
+          "0f06e2f3b171641d3a076d3f0a71fce18bc058c9b636dc646f4595f7fb0fa2b2": "unchanged-proof-dependencies",
+          "182e6af12bfbebf7bc6659bc6c66ca74913e55fe158dabf211cb29128a452ca1": "unchanged-proof-dependencies",
+          "335359f9d3d8562012ccaa5e142c3ff0c72f7741cfec7c52286585190e9e15a9": "unchanged-proof-dependencies",
+          "5c0a201b89098cf59213f6b154e565fcc6b9c6b953d4f6a477bb133eec3ab99a": "unchanged-proof-dependencies",
+          "727b5e760bdfdf2a7189f979f9018279383ed058f9b43e57d4dcbe43db6b283e": "prior-stricter-history-selection",
+          "7aba12af139ace7eb548af9963227507b83244165df23ad4f49b269cac7d1227": "prior-stricter-history-selection",
+          "841a061141361056e3678ca84b14e835295a377d3821312d4fa6e1dd0aa3891a": "prior-stricter-history-selection",
+          "868c2ae00334aec598fb7a8c41d7065aaeabbfc39c1e8e8af54e25fa902e1fab": "prior-stricter-history-selection",
+          "a2a64557e7d0c2dd62b838581fd7e33365a6d9b0d3c90bb76dc8658018da0202": "unchanged-proof-dependencies",
+          "d290cbed0027459ad360f4f04c75bd6fce2d742be3ca492a0f24514dff4f4bcc": "prior-stricter-clock-check",
+          "f3fa5d1c48300eefaee09d07a792b16584094c7489257b333d048f47a9608a97": "unchanged-proof-dependencies"
+        },
+        "currentImplementationSha256": "702ef45b7056b408bcef6dacc806a733f9a843873c33fc44cfab5c9bd9b5f0d2"
+      },
+      "runner-resolution": {
+        "previousImplementationSha256": "612270269de99d7635be83e3646e688382b4b9f41c291109dae21778f377fc50",
+        "reuseKind": "unchanged-proof-dependencies",
+        "intermediateImplementations": {
+          "0d1a4ee289ca684e36d6702a06188a5e7db6831f4fea2d4470f0dd3f735413b0": "prior-stricter-history-selection",
+          "0df9bcd6a48b9cdb2aafa0493df880c9735535e8d31bd8fe0fda711b65f5768b": "prior-stricter-history-selection",
+          "0f2366eecd300e339d791dfcdcb4d31e20e36d7d9d512b2c27a1682358722bdb": "prior-stricter-history-selection",
+          "1810977f2699e2ca4a39def6dca2fd341c13bf89f178f8700859bbd7795eba24": "retained-resolution-census-before-d2",
+          "18cf17d9bad005d551c4d8ad23ab14396d88cc8a837f8bc5062b910ae75e4af4": "prior-stricter-history-selection",
+          "1ed3f8da947bdcd29d63c178c3441533266c45c1fecb7da24ac9da18a8adda2b": "unchanged-proof-dependencies",
+          "2173b5d1f49c2f80534dcd11d47dfdd9ff770ddb01394a76e6e3e3efea0e7bcb": "prior-stricter-scoring-selection",
+          "235f22e4ee02c04f4ae74ac9e01bff52f2584a0e3a8594f872aeca5b03bc1aee": "retained-resolution-census-before-d2",
+          "242481762b475aa93ea653c73b01d4785cb620202aa55c98209289e537538666": "prior-stricter-clock-check",
+          "314fbbb19d636e472cd45b14d2654b12e484739258fe0498ac5fd6a9594e2ca3": "prior-stricter-history-selection",
+          "36e75d99b5df3a599a78ee5b12c4d251f4785dd130c641ea2c11269cc4c21cda": "prior-stricter-scoring-selection",
+          "37ef265656c8984aee8de69a19b543f5bc1d6a68dbf4eface80b15681977f22f": "retained-resolution-census-before-d2",
+          "3bea2ab24cee2ae2c4bae5a47005a9a410542eb051d16477f8387f2f411114d0": "prior-stricter-history-selection",
+          "4d8641de2cb47d6674e87c5e58a0d2555738978d67ea64176453103f879361e7": "retained-resolution-census-before-d2",
+          "514cdb73f3fa454b86987a3edefd7383472dc4be20153b45a5b40c07a9d66cad": "prior-stricter-scoring-selection",
+          "59a3d9b736e63746852c2ceee8d54f5663053cd9e6902987f6eac0ff31cbc4dc": "retained-resolution-census-before-d2",
+          "658ba1c9cf75eb14e05bbe08b87e75d4d6195dbf2a9619c361080a636d57ae3a": "prior-stricter-history-selection",
+          "6a7d47ec9dffcb89fdd0883426515f55cb9a4b53d14c54c3ba7ebeeeca8deb10": "prior-stricter-history-selection",
+          "8b083bfc8f29fe31ab3747fbe40da24cd5660de97f3315b5beee194f8b291982": "unchanged-proof-dependencies",
+          "8f2a6e5bea6873ee60e9a78d5bfc8c0bde13e87fd3805ede51f175d14894ccd7": "prior-stricter-history-selection",
+          "930dcd1cc5724002fb68bee080475b899f180ceae4b82b7dce0eb63697e0f43e": "prior-stricter-history-selection",
+          "94daa790e5a02229e63805082f4093747b7fc1c52bb0ff2a95dc25c9870d8a6d": "unchanged-proof-dependencies",
+          "97f52b2e291d662a953c3933e3a6fbed3c0e094f2aad3c490f7fa898d328dbe9": "prior-stricter-history-selection",
+          "a6de12ee62eb669b644f7d57b04ef30d88145622f19df32f9bb3e515b62fbe9a": "prior-stricter-history-selection",
+          "b93100b767404452ec285ba8c9e528f529ed7ce5bc125ee7247c464ab903369c": "prior-stricter-history-selection",
+          "c52c8d736818536f6a6184f0ca088144f19b0ba36ee19153bd3b5262e4f287c0": "prior-stricter-history-selection",
+          "c64a13e6959a1ccd6b580692e82ffa443a7ae8272f6415ab1cd5bf14feed23aa": "prior-stricter-history-selection",
+          "cde002c6048b62918e59c4fe793dbc839d51f12a5763947dfccba120036a6ffa": "prior-stricter-history-selection",
+          "d34f52da2876c8e1dc664b846448a09e8f167660ca1ab0c5f5f56468c87f262c": "prior-stricter-scoring-selection",
+          "d5428864d2459bf69fa5a04b1a1a6ea6b2e2bf46cb82959b59e53e659662aa38": "prior-stricter-history-selection",
+          "d8d12fe76e49cffa26914b58effae430faaf810d163f26e0186e1dcbbba087f6": "prior-stricter-scoring-selection",
+          "e29b19c5f43fe0daa4a1d629bcaa84c343a301dde19bbc09e28307105005baf6": "prior-stricter-history-selection",
+          "e4a4c01ff29f73a9cd667249168c64aa6a85d18e96c24f700ba2e2983af40937": "prior-stricter-scoring-selection",
+          "ec5cfc714ac81b6b7e4f3d4977f7d3f0985324e3d87e849a174b7185c478b51a": "prior-stricter-history-selection",
+          "f7b9106cbad531ad0078077e06997ca0a466aff4db64488026ef201e5241ac0c": "prior-stricter-history-selection",
+          "fa67f04b368474fadd6540affc2337ad686ca4e97e5d18d60b507ab89ffe3769": "prior-stricter-history-selection",
+          "fc0de213e6c2f03f7f574f8d492aa2f3016e2558ec0dc46cd1d2fc582f7e699d": "prior-stricter-history-selection",
+          "fcf7c7245250f0481b9e0e7f4f46210bfeb980ecc81bdca08649cb42327b6b64": "prior-stricter-history-selection"
+        },
+        "currentImplementationSha256": "bbe6e6738766af94c91773ece5a2e2ca9eee04cc20e2f49b4ad5cdd0b9fc1d3d"
+      },
+      "pitch-count": {
+        "previousImplementationSha256": "a177329d584d8bb76035faa3deaec6ce4f74789a3e1d7752179b0bff912adacd",
+        "reuseKind": "prior-stricter-history-selection",
+        "intermediateImplementations": {
+          "0227ba7105fc492ffc9e863eaa87be88deee5e24b6351888c64d5a265c57a290": "prior-stricter-history-selection",
+          "03f5d91d7c5ecbc042a8f1c607e112d9548b2342e602c263c74cdba92458acf5": "prior-stricter-history-selection",
+          "065524c5c1f7d01a9836c58d4e855db28eefe90d335f3729e36a40eb1f21a29b": "prior-stricter-history-selection",
+          "07f03962daa123311dbdf72b96fa561dc69b1deb8abeac24fdd38fccb0badbf2": "prior-stricter-history-selection",
+          "0a616bc95fb047366b270363e386b88a9daab5c308542fb522a17aede409d814": "prior-stricter-history-selection",
+          "0f898ab84e42ebe92392df1f6eead461d0559acb1ff55b72af3bc641cf34f0ac": "prior-stricter-history-selection",
+          "1f7343c36edefe84422b828351093e776e879780b90cb8600a7ff357b15ab8da": "prior-stricter-history-selection",
+          "25afa61e87f7bb6192b01b51aad4db18e52ddf855bb2c05a99ad79f68d92bfb9": "prior-stricter-history-selection",
+          "26bf6f1905ca45e735165064d973eb330796a8f5aed3c51ebc8343747a6758ae": "prior-stricter-history-selection",
+          "2e918fc636b327689c1a2425326d54169b1b072190fb67af41cc0e6599eb8347": "prior-stricter-history-selection",
+          "30c9ea2e05e814683dba8ba2ace182c8727d6875ef9b094615d3ee84b809f523": "prior-stricter-history-selection",
+          "386caf8c7108aebed056c696591a25d788535f37eb8c88be9931b52f7c75cd1e": "prior-stricter-history-selection",
+          "3ea2f6379d73dbe7882217cace10acd4f50175262b8959ebae36134c96d28c99": "prior-stricter-history-selection",
+          "44fa9d70b333ffcf18a4be52d79089550d6165111853c2ab187471172dd0fb52": "prior-stricter-history-selection",
+          "4c9467460935e9f8636983692f4dc17c6d5cdbc752e1d956edce502189e9ee92": "prior-stricter-history-selection",
+          "5197519977059d79af6422abfb72a669d30134ec56dc0bc0bdd45a773b284c17": "prior-stricter-history-selection",
+          "51c788920e25ecac49b9fa37b8d167b02c56290bb0b034c64c3f26235b6310d1": "prior-stricter-history-selection",
+          "5270369129b7f52481cba198f06dd550b014b6ebd9a8539edd466677f3ff292e": "prior-stricter-history-selection",
+          "52a25222296181aea214e5c95173579b746033f030c7e97e93b96429b6ca1371": "prior-stricter-history-selection",
+          "576fa4b1c74cdca06f5b5882ea6f4b59b270f37d6f20263ea6cc60adae59f371": "prior-stricter-history-selection",
+          "5cd71de50821ee65f6fa702d2aa697354c86caa811ad097002da82412af87627": "prior-stricter-history-selection",
+          "5f4f323463e042308c364be105f4a6e93d6225515985b6667f70ce017cf587ae": "prior-stricter-history-selection",
+          "6cac3857d16cbe6713bdb9608451679389690216516b8e7f4807728f178fbce3": "prior-stricter-history-selection",
+          "6ddd6fe41de7ba717fce4f3a330f791e131c8b34b4c5ca22967f4c171a228a6d": "prior-stricter-history-selection",
+          "88d4165dddcc495c932b99bdfe7ad13d004849a6a1ccc58508666e945fc27e42": "prior-stricter-history-selection",
+          "8f72a8de57d7b342a8f5ce632513a73583c4d89c18666eedc32884e3e5c83e22": "prior-stricter-history-selection",
+          "962555c68e45707284091314b1fc8525b1935a090d9b32f1dc150553718dc405": "prior-stricter-history-selection",
+          "9a4acc643a6a4f4b03bf07e0c2eca63d5d204d934d5397ecde07550ce58a14ec": "prior-stricter-history-selection",
+          "9d80a5d643147b7dd897db331aa758862a6fca6f079ae185499527f2f1a2cdea": "prior-stricter-history-selection",
+          "ab0e9d1f45a34a958afad44e8e4285af2d66c972385d76b3f16600e790c6ebf8": "prior-stricter-history-selection",
+          "ab704fa73f6b4d873bd1f70d463e87ea3c765b788a6fc98c7ba244449bd86361": "prior-stricter-history-selection",
+          "ad6e906ea55cc67de7970e22f682c9e0dec8912a992d02934fef51fc74aea53b": "prior-stricter-history-selection",
+          "b1f8194969e29ef3909fb2b0a22963b752cf09fe9e0e374f141a9adb799147d3": "prior-stricter-history-selection",
+          "b34762f511e4050627ccd0ddea3ba8d0cc2fd1a3ab6a6f72236af51a211c269e": "prior-stricter-history-selection",
+          "b4120876b6abc883f1f1c7deae49bde330ef1413c702de319c02b2238da055e1": "prior-stricter-history-selection",
+          "b4f4fb27269f1e1ec8225ac1d227478180591bdf2bfb63db897d005f161d4eea": "prior-stricter-history-selection",
+          "b50316ae8e1649b3e3be69b0de1ff21e24bdb37cb37e78828cd237f16a6e1758": "prior-stricter-history-selection",
+          "b5cbaab9c302f81ac647b29fd23eec220cc089d65e08557ca108fe7e584a0a3b": "prior-stricter-history-selection",
+          "b8ec144677e24d654fac39600d2c1f78c3b15d0493d6c44038bcd8690a3a109a": "prior-stricter-history-selection",
+          "c0a18d381f5269fbaffb208c0de30ccc79ec02a7f0f4490cf67b653395b2b98e": "prior-stricter-history-selection",
+          "c4166591152ce3abd04c5f985c606fb23f1dbfc7c0cfdecbfa2d27c1f1908478": "prior-stricter-history-selection",
+          "cbbc502cb0066c527fb5a3c892f6b6f7c080da15f6d54a5f5f341adb29eb3111": "prior-stricter-history-selection",
+          "d4841482490672d0fb9d1a0fe59123849ce1202443b4fcba12ba1d2b82953490": "prior-stricter-history-selection",
+          "d8e14d6f5855a54cf14826ca376a1d4e0cf433385dac400e55ea08252c7f5423": "prior-stricter-history-selection",
+          "e88b1e35dafcedc6d168eb6093f144fcbab683dcecb0e97391bd4b3aa58b1314": "prior-stricter-history-selection",
+          "e92d0aa9d58c63918f514c0df01a45b7a7e56cddbe924cc6d700eabf2dfe4b6a": "prior-stricter-history-selection",
+          "e9f89050044c407ca29203d6ad5d00d1758e811cd7e40c634bf3285ea03b74d3": "prior-stricter-history-selection",
+          "ee67412b60310ac75b637c5fd1567474dceb10d6f04fcc81f3891408117a6f37": "prior-stricter-history-selection",
+          "f037559e1cb9ca4326914aef73c178597304d81b652395fd49fa498ac9090dfa": "prior-stricter-history-selection",
+          "f1a03524d6d14b9e266d83ae45a174eb1f9b2f6e249a4264e3fe29a2993a0e01": "prior-stricter-history-selection",
+          "f83d93716a53d16072207c2e62fee0c725ae6d2fd8bf408e84581625737f0245": "prior-stricter-history-selection"
+        },
+        "currentImplementationSha256": "4962b2fc08af5c3f387e8f3ebfa1f350cb006d34aa7bda6533fa26fef4186378"
+      },
+      "runner-boundary": {
+        "previousImplementationSha256": "7fa3e592fb4fee518447f4b9981110b3e82364ee5d0b8f30467f912801243460",
+        "reuseKind": "prior-stricter-history-selection",
+        "intermediateImplementations": {
+          "41d42cb12101d07ce85d835c53bfbc9dca5f8036af6eb9eead5c30173f2800eb": "prior-stricter-history-selection",
+          "8b272a918824ab0b68ae07064d5a068843914b3eec919d5c66480552ec2e4ddc": "prior-stricter-history-selection",
+          "9a00a15bc4ab89a8ffa0905c076cd189cca5989d3783941f69f3b9c8e8357364": "prior-stricter-history-selection"
+        },
+        "currentImplementationSha256": "7f80c8b78f4d3756341df5e33aaf58ac23cf7191ecf28046e8cf49eb707723b8"
+      },
+      "defensive": {
+        "previousImplementationSha256": "aabc957ff9b8504ca739de87883e97b97d997f07b854e7e68d27e4fa2e970154",
+        "reuseKind": "unchanged-proof-dependencies",
+        "intermediateImplementations": {
+          "1d7779419cdd903075543554129a2c966bd22f7a56caec7fcc077d5518a838fe": "unchanged-defensive-dependencies",
+          "39b914597566d3f94edd2000f967bc3d7b04e2bcc2e9af6dadd4fa7f81eec82b": "unchanged-proof-dependencies",
+          "c805b1b5e84061b3f04278fbb1ffe8770b4f1065d6ae9b871153c109dbf079aa": "unchanged-defensive-dependencies"
+        },
+        "currentImplementationSha256": "0738093e72036b5b12f425f774b5df3b17b522113c34b273421b367d3bfa8189"
+      }
+    },
+    "independentProofs": {
+      "batting": {
+        "previous": [
+          {
+            "previousImplementationSha256": "4546644a8b484b1f740e777cf5b76801b12a750d296e936b32e8bbc77c9518be",
+            "previousSourceProducerSha256": "f46f67870227a3ea49a70bcdda7ef64ce303e32d9daa1cb99c86313d77a87987",
+            "requiresOriginalAdmission": true
+          }
+        ],
+        "requiresOriginalAdmission": true,
+        "currentImplementationSha256": "7a9aa9fd4e70b2edca89a24daff22637619e60f68457b5f60ba440c12acecc35"
+      },
+      "scoring-run": {
+        "previous": [
+          {
+            "previousImplementationSha256": "a0616f4f9a44f5d500b35f0d0e31162f3fcb715944410e0f967f1f9877a784a3",
+            "previousSourceProducerSha256": "5adccd9380e23a18567e5bb38cb048ea5366fb646910b39b737ba1a62218f818",
+            "requiresOriginalAdmission": false
+          }
+        ],
+        "requiresOriginalAdmission": false,
+        "currentImplementationSha256": "0ea91d14c932f3c8e608ae88b432884a49bcc4173c5dbd18b3175fa4af9a4e84"
+      },
+      "runner-resolution": {
+        "previous": [
+          {
+            "previousImplementationSha256": "a622d799816e1d0662caedaa33c9c3e7c1cde8047f9d57063f2d9b721c229200",
+            "previousSourceProducerSha256": "612270269de99d7635be83e3646e688382b4b9f41c291109dae21778f377fc50",
+            "requiresOriginalAdmission": false
+          }
+        ],
+        "requiresOriginalAdmission": false,
+        "currentImplementationSha256": "757007b7d05ef8896df6495e116949d04c38b8743d63129f2c5503d7a9e12f0c"
+      },
+      "pitch-count": {
+        "previous": [
+          {
+            "previousImplementationSha256": "ecc7717d6293c57b2dd64c8a899325b128f28307e0f8a54aa8f27ae202dfdf11",
+            "previousSourceProducerSha256": "a177329d584d8bb76035faa3deaec6ce4f74789a3e1d7752179b0bff912adacd",
+            "requiresOriginalAdmission": true
+          }
+        ],
+        "requiresOriginalAdmission": true,
+        "currentImplementationSha256": "739de89279c09898d72eb8b4f828738bcc30c7f24775a10ca5d24ee393ac92f2"
+      },
+      "runner-boundary": {
+        "previous": [
+          {
+            "previousImplementationSha256": "0c9e8c22ba4eb148004e60ae492b93beb84a46c32dcac01982039dd1f1ef5258",
+            "previousSourceProducerSha256": "7fa3e592fb4fee518447f4b9981110b3e82364ee5d0b8f30467f912801243460",
+            "requiresOriginalAdmission": true
+          }
+        ],
+        "requiresOriginalAdmission": true,
+        "currentImplementationSha256": "0a70b63eeb28786bddcbbd9dfc366a5bfe94c70970fb7d69a4a8aaf4bd053d7a"
+      },
+      "defensive": {
+        "previous": [
+          {
+            "previousImplementationSha256": "bb8f45ed9b4f90a1d844e52b42e2ccf3a3b2732f5178d0a15cc2698448c03662",
+            "previousSourceProducerSha256": "aabc957ff9b8504ca739de87883e97b97d997f07b854e7e68d27e4fa2e970154",
+            "requiresOriginalAdmission": false
+          }
+        ],
+        "requiresOriginalAdmission": false,
+        "currentImplementationSha256": "a153f3daa20db5e2ddb3ac16a53c45e645c8555b4991e2e07687d8376da98fd4"
+      }
+    },
+    "retainedCensusProofs": {
+      "batting": {
+        "previous": [
+          {
+            "previousImplementationSha256": "01ee5f4d453bbd13ce1ccbd17571590c8561bd0d3a51a7832b102e564f48a6bc",
+            "previousSourceProducerSha256": "f46f67870227a3ea49a70bcdda7ef64ce303e32d9daa1cb99c86313d77a87987",
+            "requiresOriginalAdmission": true
+          },
+          {
+            "previousImplementationSha256": "033df0ebcf390ec5f701761b2744ec4ab6a4d51ccf9cb92bb94a82b87245dd8d",
+            "previousSourceProducerSha256": "bb7ea31cc0629b43e7409569c311ee1ce7b1413ea7ca61ec089f442c912402bc",
+            "requiresOriginalAdmission": true
+          },
+          {
+            "previousImplementationSha256": "11729a0180432c58f1589bebe30e2a2e9ee7be8e76125d14f4487d77a3acd168",
+            "previousSourceProducerSha256": "57d52c3ff9f18e819a84ec73ed6716c988367309e4cb0a80470b5a4db477ce61",
+            "requiresOriginalAdmission": true
+          }
+        ],
+        "requiresOriginalAdmission": true,
+        "currentImplementationSha256": "67fbfcdf359521db5581a83e41a30d803e2181981a24891df3cfb39bc949eeb3"
+      },
+      "scoring-run": {
+        "previous": [
+          {
+            "previousImplementationSha256": "1f4dea4f19e23910d0d1290353537b2a243e8b9678ce5f5cd2a2ded2055fd179",
+            "previousSourceProducerSha256": "5adccd9380e23a18567e5bb38cb048ea5366fb646910b39b737ba1a62218f818",
+            "requiresOriginalAdmission": false
+          },
+          {
+            "previousImplementationSha256": "c7cd1c1e563f6ab70ddb0e6fe41e698124d9045b0a62462787408b0b69cde558",
+            "previousSourceProducerSha256": "f3fa5d1c48300eefaee09d07a792b16584094c7489257b333d048f47a9608a97",
+            "requiresOriginalAdmission": false
+          }
+        ],
+        "requiresOriginalAdmission": false,
+        "currentImplementationSha256": "bdfc43958cb6d401fcd4f43a89a920f103c296e44c33e7b34780bcb4930f5eb7"
+      },
+      "runner-resolution": {
+        "previous": [
+          {
+            "previousImplementationSha256": "99c11a7b9ab44a811e2a2d08478a9e282bec6ec3b21b27e43f7603c9ac08bac5",
+            "previousSourceProducerSha256": "612270269de99d7635be83e3646e688382b4b9f41c291109dae21778f377fc50",
+            "requiresOriginalAdmission": false
+          },
+          {
+            "previousImplementationSha256": "dcf787665f38f2e11adb9111bb1bba3eac843485daaf27bbee22f8dc75ff1126",
+            "previousSourceProducerSha256": "94daa790e5a02229e63805082f4093747b7fc1c52bb0ff2a95dc25c9870d8a6d",
+            "requiresOriginalAdmission": false
+          },
+          {
+            "previousImplementationSha256": "9310a33102b1f6bd24d854063dbb1d54df2f3e483d776b016f791ef4d85547c5",
+            "previousSourceProducerSha256": "314fbbb19d636e472cd45b14d2654b12e484739258fe0498ac5fd6a9594e2ca3",
+            "requiresOriginalAdmission": true
+          }
+        ],
+        "requiresOriginalAdmission": false,
+        "currentImplementationSha256": "77b96407f81a95be848abdeeb4c88c346cdaf0198a8105e1a082d32068599897"
+      },
+      "pitch-count": {
+        "previous": [
+          {
+            "previousImplementationSha256": "cb512ab1a6566a876857209c3ef2d0f7614a748915d21bc7b6e910a78587ded6",
+            "previousSourceProducerSha256": "a177329d584d8bb76035faa3deaec6ce4f74789a3e1d7752179b0bff912adacd",
+            "requiresOriginalAdmission": true
+          },
+          {
+            "previousImplementationSha256": "8368b620fe7c50df23588e6a203c5c84202efe263c7206a4faa70c1db8fb8167",
+            "previousSourceProducerSha256": "ad6e906ea55cc67de7970e22f682c9e0dec8912a992d02934fef51fc74aea53b",
+            "requiresOriginalAdmission": true
+          },
+          {
+            "previousImplementationSha256": "10e69ad0867b9b6c22410f25f46aefa747173d78340350c38475fbaded472cb3",
+            "previousSourceProducerSha256": "4c9467460935e9f8636983692f4dc17c6d5cdbc752e1d956edce502189e9ee92",
+            "requiresOriginalAdmission": true
+          }
+        ],
+        "requiresOriginalAdmission": true,
+        "currentImplementationSha256": "761a0544133a8a0a3c2ef4ed9d4ac5e405c7a7fe95bcfc7f4f9cf65561890571"
+      },
+      "runner-boundary": {
+        "previous": [
+          {
+            "previousImplementationSha256": "976d07f668a157fb0eec6b78518879d4d2890b48816297c813073bda7cdb8038",
+            "previousSourceProducerSha256": "7fa3e592fb4fee518447f4b9981110b3e82364ee5d0b8f30467f912801243460",
+            "requiresOriginalAdmission": true
+          },
+          {
+            "previousImplementationSha256": "9e936fbea5622aa05bc05115aa9f002b445f104530c61b813fd3e64ecad8121a",
+            "previousSourceProducerSha256": "9a00a15bc4ab89a8ffa0905c076cd189cca5989d3783941f69f3b9c8e8357364",
+            "requiresOriginalAdmission": true
+          }
+        ],
+        "requiresOriginalAdmission": true,
+        "currentImplementationSha256": "70ba2e2adc935730da6b3ce78054128fb31ecb90d8c39ed58e73cc49ef106ed6"
+      },
+      "defensive": {
+        "previous": [
+          {
+            "previousImplementationSha256": "5cbe99419e1ff1455aae2826d6a30f5754e705c311a86a2119f66a98f9deadf8",
+            "previousSourceProducerSha256": "aabc957ff9b8504ca739de87883e97b97d997f07b854e7e68d27e4fa2e970154",
+            "requiresOriginalAdmission": false
+          },
+          {
+            "previousImplementationSha256": "39577966dcaa20f71e68bb9e8b4701ab5678c2b48599c313e00b7f202372a2b2",
+            "previousSourceProducerSha256": "39b914597566d3f94edd2000f967bc3d7b04e2bcc2e9af6dadd4fa7f81eec82b",
+            "requiresOriginalAdmission": false
+          }
+        ],
+        "requiresOriginalAdmission": false,
+        "currentImplementationSha256": "55f99d7861cf2a4a4add776da53a7a0dd9abaa537bd89587557592a4da40f3ad"
+      }
+    },
+    "notes": [
+      "H11/F6H select previously withheld personal histories only. Existing admitted boundary/count checks remain valid for the same source, promotion and RDF; old negative results in these history-dependent families require their owning refresh. Original producer and outcome identities are preserved.",
+      "H11/F6H history memberships are explicitly excluded from D2 reconciliation inputs. Neither their targeted three-map execution nor generic history completion expands defensive-indifference classification; runner-resolution expectations stay unchanged.",
+      "SR1B changes B1 graph conformance, not its source census. Only admitted earlier B1 checks are reused for unchanged source and graph hashes; any revised promotion requires its own operative-result proof.",
+      "Scoring-run and defensive owners do not call the changed history selection. Derived participation and per-PA receipts retain their original outcomes and hashes, and still require compatible source/parent proofs; changed graph promotions cannot reuse them. No changed history proof is relabeled current."
+    ],
+    "derivedProofs": {
+      "players": {
+        "previousImplementationSha256s": [
+          "0d8e4522c8a456b514050e8278f54d6cfa6c7ec82c542f6144ee3b5d93181cde",
+          "5d92ad30a690257c85bf4cea7a9463c28cf3c4d109a0dae1c928d33a1cdb8f38",
+          "9f58d035a0d434e5bfe76349175ab08d3a7fb0ecf6d0ac637303f509aee07fb3"
+        ],
+        "currentImplementationSha256": "730bbb613823df23fc1b2987245606527cffd4b75dd26da6adfe7f67caa1fc51"
+      },
+      "pa": {
+        "previousImplementationSha256s": [
+          "6701edc8d45ff4f2fbd9fc72c86b423c29f9ed46509ab57f674130a0264e09ee",
+          "0cf57967670ea5fdc31b8a268a9a3ff38ff726de626d682cd2702d0fcb8c8720",
+          "e7f06c09b92049d3cfd07414963cf70850d5885610d41ec9c6334462a9789f76"
+        ],
+        "currentImplementationSha256": "ab8667eb6b2a02119fc8e8ebc4193ab1072fe824c370c51d70ea0baa5029506a"
+      },
+      "c2pa": {
+        "previousImplementationSha256s": [
+          "2e68067af6614758c50ef9f59051f2971762081e1c8f869eec0dc86ead334657",
+          "2fd58fabe4746d67d5a71a30f03c90ad5ac4fccad28431528ae78be2b514ee0d"
+        ],
+        "currentImplementationSha256": "57b14ec671a7a032db724656701f0f7aa5fbda0a1e777619f434f3b59bb3f195"
+      }
+    }
   }
 }

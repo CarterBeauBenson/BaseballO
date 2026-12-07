@@ -161,9 +161,10 @@ required. A recorded regression reopens only the affected box/dependents.
   remaining history selections and player populations stay separate work.
 - [ ] **H11 execution:** the [accepted three-history package](archive/design-records/mlb-game-completed-history-dependency-isolation/README.md)
   isolates completed scores from later unrelated missing-anchor/review defects.
-  It was approved December 6. Its table records the other eight scoring-history
-  games' distinct unresolved causes. Implement the generic selector and bounded
-  additions after publishing the decision; preserve all unrelated RDF.
+  The generic selector and exact retained-input inventory are implemented.
+  Focused readback recovers the three approved keys without changing existing
+  histories; NiFi owns their additive execution and downstream publication.
+  Its table records other scoring-history games outside this scope.
 - [ ] **December 6 live reader handoff:** deploy the published request-reader
   improvements independently of pending source/calculation edits. The existing
   owner now builds an immutable reader-only copy with explicit base/reader
@@ -176,6 +177,20 @@ required. A recorded regression reopens only the affected box/dependents.
   history selector rejects its error effect. The December 6 approval covers three scoring histories and six existing
   episodes, retaining full C1/C3 reconciliation. Implement its new selection
   use and bounded execution after publishing that decision.
+
+- [ ] **SR1B retained-input execution:** the generic separate scoring account,
+  source SHACL, operative-result query and NiFi dispatch are implemented.
+  Original Single evidence survives; branch/cycle conflicts remain withheld.
+  Game 824785/47 is waiting for its exact revised source bytes, retired after
+  the earlier independent D3 promotion. The owner records that hold without
+  retries or acquisition. [SR1R](proposals/mlb-game-scoring-revision-recovery/README.md)
+  is the separate, unapproved one-response recovery request. Code completion
+  is not a repaired historical game.
+- [ ] **RV2 fixture and population:** the detachable source lane and prepared
+  ABS player/game products are implemented. NiFi first proves 822773's five
+  canonical correspondences, then dispatches bounded existing regular-season
+  games. The SQL reader pools complete player ranges separately by mechanism;
+  traditional review and Review Dependence's legal denominator remain open.
 
 **Finish line:** all nineteen public cards have complete applicable selected-range
 populations, with every supported player score included and zero unresolved
