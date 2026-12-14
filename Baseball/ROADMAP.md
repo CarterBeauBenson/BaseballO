@@ -20,8 +20,9 @@ they do not reinstate those thresholds or describe a new measured population.
 **December 14 delivery baseline.** Published SQL contains player results for
 13 of 19 cards across 2,429 regular-season games. Empty Games is complete at
 662 players. Plate Appearance Contribution lists four. Each recorded-defense
-card fell from 35 to 15. The full-season dashboard returned HTTP 503 on two
-requests. Restoring the page is the first task. [Publication and HTTP evidence](serving/METRIC-READINESS.md#december-14-published-sql-and-dashboard-availability)
+card fell from 35 to 15. The dashboard now returns HTTP 200, and the browser
+shows every published Empty Games result. First-load and warm performance
+remain open. [Publication and HTTP evidence](serving/METRIC-READINESS.md#december-14-published-sql-and-dashboard-availability)
 
 The remaining-card repair now keeps D4's checked recorded-act inventory
 independent of an absent inning run aggregate. It requires the existing Q6
@@ -109,18 +110,16 @@ affected item and its dependents if a later publication regresses.
 
 ### December 14 work order
 
-Start with the dashboard request. While an owning NiFi stage is waiting, take
+Resume at the first open item. While an owning NiFi stage is waiting, take
 the next independent item. The numbered tasks use the December 14 review and
 the existing [nineteen-card delivery criteria](#3-deliver-all-nineteen-public-metrics).
 
-1. [ ] **Restore the full-season dashboard.** Trace the default request from
-   `POST /api/metrics/dashboard` through the Node worker to the reader paired
-   with the published SQL. The direct reader succeeded in 13.2 seconds and the
-   second HTTP request failed after 31 seconds. Identify where the time or
-   error is introduced before changing a timeout. Close the outage when HTTP
-   returns 200, the page loads all 19 cards, and Empty Games detail agrees
-   with the same SQL publication. Record first-load and warm timings against
-   the existing five- and two-second targets. [Web route](web/server.mjs)
+1. [x] **Restore the full-season dashboard.** On December 14 the default page
+   rendered 19 cards and the dashboard and detail routes returned HTTP 200.
+   All 662 Empty Games rows matched offense SQL. The first and warm renders
+   took 10.915 and 4.363 seconds using the paired SQL reader. The new compact
+   overview awaits a Dashboard SQL publication turn and a live timing check.
+   [Serving repair 93fd2073](https://github.com/CarterBeauBenson/BaseballO/commit/93fd2073) · [Browser readback](serving/METRIC-READINESS.md#december-14-dashboard-recovery)
 2. [ ] **Release the offense and combined builds.** Start with the 41 games in
    `pendingParticipationGames` in the last `progress-offense.json` and
    `progress-combined.json`. Follow the first unresolved game through its
@@ -132,12 +131,18 @@ the existing [nineteen-card delivery criteria](#3-deliver-all-nineteen-public-me
    game/player pairs already promoted, read both Scoring History Length and
    Run Contributors in the new SQL. Record the score or the exact remaining
    exclusion for each product. [Admission queue](sources/mlb-game/pipeline/admission-evidence-queue.py)
+   The queue now selects the explicit participation requests ahead of the 232
+   unrelated runnable games that preceded the first blocker. Publication and
+   the six player readbacks remain open.
 3. [ ] **Explain and repair the defensive regression.** Compare the listed players
    in the 35-player and 15-player publications of Recorded Defensive Acts and
    Recorded Defenders Involved. Trace lost rows to their game-level exclusions
    and D1/Q6 evidence. Fix the first demonstrated defect in its owner. Check
    the resulting SQL and card counts, sample sizes and exclusions. A player
    returns to a ranking when the existing coverage rule is satisfied.
+   Retained evidence reproduced 16 of the 20 lost players' earlier scores on
+   both cards. Seven substantive game failures still affect four players.
+   Check the new defensive publication against those results.
 4. [ ] **Correct ABS review attribution, completeness and delivery.** In the
    cross-source query, require evidence for the batter at the reviewed pitch.
    Exercise a mid-PA substitution where two batters have acts in the same PA.
@@ -148,6 +153,9 @@ the existing [nineteen-card delivery criteria](#3-deliver-all-nineteen-public-me
    fixture to verify its five canonical matches before bounded season dispatch
    and publication of the supported Review Overturns rows. Traditional replay
    and Review Dependence's legal denominator remain open. [ABS query](sparql/metrics/review-abs-evidence.rq) · [Source owner](sources/mlb-abs-review/README.md)
+   The corrected query matched all five fixture reviews against promoted RDF.
+   The consumer withholds empty feeds, and staged request delivery can resume
+   after interruption. The source-census edit awaits the named review below.
 5. [ ] **Align Explorer with the accepted scoring correction.** On the existing
    824785/47 fixture, make the PA-result and hit indexes follow the operative
    scoring decision. The corrected play must yield an error and zero hits in
@@ -155,11 +163,15 @@ the existing [nineteen-card delivery criteria](#3-deliver-all-nineteen-public-me
    history. Isolate an absent or damaged scoring receipt to this candidate so
    the shared dispatcher can select unrelated repairs. Live promotion still
    needs the exact retained response. [PA index](sparql/query-index/components/20-plate-appearance-results.rq) · [Hit index](sparql/query-index/components/30-hits.rq) · [Pending recovery decision](proposals/mlb-game-scoring-revision-recovery/README.md)
+   Receipt failure isolation is implemented. The admitted index contract
+   change awaits review.
 6. [ ] **Keep ambiguous pickoffs local to the affected history.** In history
    selection, require an explicit review target before comparing play IDs.
    Exercise the 823814 case with both identifiers missing. The affected
    history stays withheld and the remainder of the game finishes context
    preparation. [Context builder](scripts/pipeline/prepare-rml-context.py)
+   The source builder is frozen. The pickoff change, ABS source census and
+   scoring index contract are pending in the [December 14 repair proposal](proposals/source-and-query-index-repairs-2026-12-14/README.md).
 
 ### Continuing repair work and delivery criteria
 

@@ -97,6 +97,32 @@ pending at review. Machine-local evidence is under `serving/dashboard-current.js
 `serving/dashboard/progress-<family>.json` and `pipeline/control/` in the
 configured state root. [Next work](../ROADMAP.md#december-14-work-order)
 
+### December 14 dashboard recovery
+
+The Explorer supervisor had launched Node and its SQL worker at below-normal
+priority. The verified Explorer now runs at normal priority. A headless Chrome
+check opened the default season and rendered all 19 cards, with 13 populated
+and one complete across 2,429 games. Empty Games displayed five leaders.
+Opening the detail returned HTTP 200 in 2.385 seconds. Every one of the 662
+displayed names, scores and eligible-game counts matched offense SQL build
+`20261206T214630Z-dashboard-offense-9fe73503`, including 14 supported zeros.
+Myles Straw led with 53 in 128 eligible games.
+
+The first render took **10.915 seconds** and a warm reload took **4.363
+seconds**. Both used the existing paired SQL reader. The new full-season
+overview uses the same ranking code and binds its SQL row to the active family
+publications and presentation. Its initial handoff deferred because the shared
+worker lease was occupied. The five- and two-second targets remain open.
+
+The defense repair reproduced the prior sums and sample sizes for 16 of the
+20 missing players on both cards from retained inputs. Tyler Locklear's
+reconstructed results were 130 recorded acts and 90 recorded defenders across
+50 participating plays. Seven games with failed defensive conformance still
+exclude four players. The live publication at this check listed 15 on each
+card. For ABS fixture 822773 the corrected query matched all five accepted
+pitch and review identities in promoted RDF, three overturned and two affirmed.
+Season review coverage still awaits the NiFi fixture release and bounded work.
+
 ## December 6: thirteen populated cards, one complete population
 
 The next contribution calculation fixes an EG3 dependency error: a supported
