@@ -173,7 +173,7 @@ export function dashboardReadiness(metrics, expectedIds) {
     const board = metric?.leaderboard;
     const groups = board?.groups ?? [board];
     const populationComplete = groups.length > 0 && groups.every(group =>
-      ['available', 'empty'].includes(group?.status) && group.populationComplete !== false);
+      ['available', 'empty'].includes(group?.status) && group.populationComplete === true);
     const qualifiedRows = board?.status === 'available' ? board.qualifiedRows ?? board.rows?.length ?? 0 : 0;
     return {metricId, status:qualifiedRows ? 'populated' : populationComplete ? 'no-qualifiers' : 'unavailable',
       populationComplete, qualifiedRows,
@@ -187,7 +187,7 @@ export function dashboardReadiness(metrics, expectedIds) {
   return {expectedLeaderboards:expectedIds.length, populatedLeaderboards, completePopulations,
     emptyLeaderboards:cards.filter(card => card.status === 'no-qualifiers').length,
     unavailableLeaderboards:cards.filter(card => card.status === 'unavailable').length,
-    ready:expectedIds.length > 0 && populatedLeaderboards === expectedIds.length && completePopulations === expectedIds.length,
+    ready:expectedIds.length > 0 && completePopulations === expectedIds.length,
     cards};
 }
 
@@ -329,4 +329,28 @@ export async function compileMetricEvidenceQuery(graphs) {
     + '\n} BIND("runner_movement" AS ?kind) BIND(?resolution AS ?entity) }'
     + '\nUNION { {\n' + sources[2] + '\n} BIND("pitch_count" AS ?kind) }'
     + '\nUNION { {\n' + sources[3] + '\n} BIND("runner_location" AS ?kind) BIND(?stasis AS ?entity) }\n}';
+}
+
+export async function metricDisplay(result) {
+  const definitions = new Map((await metricCatalog({includeStrictDefense:!result.metrics})).metrics.map(metric => [metric.id, metric]));
+  const display = result.display ?? {source:'identifier-fallback',labels:[]};
+  const labels = metricLabelIndex(display.labels);
+  const ranked = metric => {
+    const named = labelMetricPlayers(metric, labels);
+    return definitions.has(metric.metricId) ? {...publicMetricResult(named),
+      leaderboard:playerLeaderboard(named, definitions.get(metric.metricId), result.dateScope)} : named;
+  };
+  if (result.metrics) {
+    const available = result.metrics.filter(metric => definitions.has(metric.metricId));
+    // An older immutable publication may predate a new public product.
+    // Keep its supported results; missing products have no implied score.
+    for (const metricId of definitions.keys()) if (!available.some(metric => metric.metricId === metricId))
+      available.push({metricId,status:'unavailable',value:null,playerPopulationComplete:false,
+        playerSummaryGaps:['FAMILY_PUBLICATION_PENDING'],gaps:['FAMILY_PUBLICATION_PENDING'],
+        coverage:{games:result.graphCount,populationComplete:false}});
+    const metrics = available.map(ranked).map(dashboardMetricResult);
+    const {labels:unusedLabels, ...displaySource} = display;
+    return {...result, metrics, display:displaySource, dashboardReadiness:dashboardReadiness(metrics, [...definitions.keys()])};
+  }
+  return {...result, metric:ranked(result.metric), display};
 }

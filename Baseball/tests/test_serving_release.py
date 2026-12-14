@@ -119,6 +119,31 @@ class ServingRelease(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError,'file changed'):
                     R.verify_release(self.state,release)
 
+    def test_warm_receipt_detects_same_size_timestamp_preserving_file_replacement(self):
+        descriptor=self.capture()
+        root=R.verify_release(self.state,descriptor)
+        path=root/'serving/value.txt'
+        original=path.stat()
+        replacement=self.state/'replacement'
+        replacement.write_bytes(b'x'*original.st_size)
+        os.utime(replacement,ns=(original.st_atime_ns,original.st_mtime_ns))
+        replacement.replace(path)
+        with self.assertRaisesRegex(ValueError,'file changed'):
+            R.verify_release(self.state,descriptor)
+
+    def test_release_directory_link_cannot_redirect_a_verified_tree(self):
+        descriptor=self.capture()
+        root=R.verify_release(self.state,descriptor)
+        external=self.state/'moved-tree'
+        root.rename(external)
+        if os.name=='nt':
+            import _winapi
+            _winapi.CreateJunction(str(external),str(root))
+        else:
+            root.symlink_to(external,target_is_directory=True)
+        with self.assertRaisesRegex(ValueError,'escaped'):
+            R.verify_release(self.state,descriptor)
+
     def test_reader_deploy_keeps_database_and_pending_input_signal(self):
         builder='''from contextlib import contextmanager
 from types import SimpleNamespace

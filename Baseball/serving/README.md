@@ -78,6 +78,13 @@ that selection; it cannot silently shorten the requested range. Shared-snapshot
 publications remain readable during the migration. The working database is never
 served. `--max-games` uses an isolated development workspace and cannot publish.
 
+The Dashboard SQL owner also prepares the default full-season card response in
+`serving/dashboard/season-overview.sqlite` from the published family databases.
+The HTTP reader uses it when the family pointer, database file identities and
+presentation version match. A publication change or damaged overview falls back
+to the existing paired SQL reader. Details and custom ranges use that reader
+directly. The owner refreshes the overview under its existing resource lease.
+
 All metrics now have no leaderboard appearance minimums under the
 [December 5 decision](../archive/design-records/all-player-leaderboards-2026-12-05/README.md).
 Ranking consumes prepared scores and their observation counts; it does not need

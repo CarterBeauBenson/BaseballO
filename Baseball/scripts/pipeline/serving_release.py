@@ -70,6 +70,43 @@ def safe_relative(value):
     return p
 
 
+def release_stat(path):
+    metadata = os.stat(path, follow_symlinks=False)
+    # Windows junctions and symlinks both carry the name-surrogate bit.
+    if stat.S_ISLNK(metadata.st_mode) or getattr(metadata, 'st_reparse_tag', 0) & 0x20000000:
+        raise ValueError('Serving release path escaped its directory: '+str(path))
+    return metadata
+
+
+def file_identity(metadata):
+    return [metadata.st_dev, metadata.st_ino, metadata.st_size,
+            metadata.st_mtime_ns, metadata.st_ctime_ns]
+
+
+def release_inventory(root):
+    files = {}
+    directories = {root: file_identity(release_stat(root))}
+    pending = [(root, '')]
+    while pending:
+        directory, prefix = pending.pop()
+        with os.scandir(directory) as entries:
+            for entry in entries:
+                name = prefix + entry.name
+                # DirEntry.stat() returns zero device/inode on Windows. Keep
+                # the path-based identity used by the existing hash receipts.
+                metadata = release_stat(entry.path)
+                if stat.S_ISDIR(metadata.st_mode):
+                    child = Path(entry.path)
+                    directories[child] = file_identity(metadata)
+                    pending.append((child, name + '/'))
+                elif stat.S_ISREG(metadata.st_mode):
+                    safe_relative(name)
+                    files[name] = file_identity(metadata)
+                else:
+                    raise ValueError('Unexpected serving release entry: '+name)
+    return files, directories
+
+
 def verify_release(state, descriptor):
     if not isinstance(descriptor, dict): raise ValueError('Invalid serving release descriptor')
     release_id=descriptor.get('releaseId', '')
@@ -77,45 +114,45 @@ def verify_release(state, descriptor):
         raise ValueError('Invalid serving release identity')
     releases=(Path(state)/'serving/releases').resolve()
     directory=releases/release_id
-    if directory.is_symlink() or directory.resolve().parent != releases: raise ValueError('Serving release escaped its directory')
+    directory_identity=file_identity(release_stat(directory))
     manifest=directory/'release.json'
+    release_stat(manifest)
     raw=manifest.read_bytes()
-    if sha(raw)!=descriptor.get('manifestSha256'): raise ValueError('Serving release manifest changed')
+    manifest_sha=sha(raw)
+    if manifest_sha!=descriptor.get('manifestSha256'): raise ValueError('Serving release manifest changed')
     record=json.loads(raw)
     if (record.get('artifactType')!='baseballo-serving-runtime-release' or record.get('contractVersion')!=1
             or sha(encoded(record))!=release_id or record.get('sourceCommit')!=descriptor.get('sourceCommit')):
         raise ValueError('Serving release identity does not match manifest')
     root=directory/'Baseball'
-    resolved_root=root.resolve()
     expected=record['files']
     if not isinstance(expected, dict) or not expected: raise ValueError('Serving release is empty')
-    actual={p.relative_to(root).as_posix() for p in root.rglob('*') if p.is_file()}
-    if actual!=set(expected): raise ValueError('Serving release file inventory changed')
-    identities={}
-    for name in expected:
-        p=root.joinpath(*safe_relative(name).parts)
-        if p.is_symlink() or not p.resolve().is_relative_to(resolved_root):
-            raise ValueError('Serving release file escaped its directory: '+name)
-        st=p.stat()
-        identities[name]=[st.st_dev,st.st_ino,st.st_size,st.st_mtime_ns,st.st_ctime_ns]
+    identities, directories=release_inventory(root)
+    directories[directory]=directory_identity
+    if identities.keys()!=expected.keys(): raise ValueError('Serving release file inventory changed')
     # Windows file identities differ between Python 3.10 and 3.13 (notably
     # st_dev). NiFi and the web reader must not evict each other's verified
     # identities and rehash the entire immutable release on every handoff.
     receipt=Path(state)/'serving/release-verification'/(release_id+'.'+sys.implementation.cache_tag+'.json')
-    identity=dict(manifestSha256=sha(raw),files=identities)
+    identity=dict(manifestSha256=manifest_sha,files=identities)
     try:
-        if read(receipt)==identity: return root
-    except (OSError,ValueError): pass
-    for name, digest in expected.items():
-        p=root.joinpath(*safe_relative(name).parts)
-        if p.is_symlink() or not p.resolve().is_relative_to(resolved_root) or sha(p.read_bytes())!=digest:
-            raise ValueError('Serving release file changed: '+name)
-    # Same local-file receipt policy as immutable serving databases. Replaced,
-    # edited, added or removed files still invalidate the prior verification.
-    for name, before in identities.items():
-        st=(root/name).stat()
-        if [st.st_dev,st.st_ino,st.st_size,st.st_mtime_ns,st.st_ctime_ns]!=before:
-            raise ValueError('Serving release changed while verifying: '+name)
+        cached=read(receipt)==identity
+    except (OSError,ValueError):
+        cached=False
+    if not cached:
+        for name, digest in expected.items():
+            path=root/name
+            if not path.resolve().is_relative_to(root) or sha(path.read_bytes())!=digest:
+                raise ValueError('Serving release file changed: '+name)
+        for name, before in identities.items():
+            if file_identity(release_stat(root/name))!=before:
+                raise ValueError('Serving release changed while verifying: '+name)
+    # Check the enumerated directories again to detect tree replacement or
+    # an inventory change during the scan, including on receipt hits.
+    for path, before in directories.items():
+        if file_identity(release_stat(path))!=before:
+            raise ValueError('Serving release directory changed while verifying: '+str(path))
+    if cached: return root
     try: atomic(receipt,identity)
     except OSError: pass  # Read-only installations remain correct, just slower.
     return root

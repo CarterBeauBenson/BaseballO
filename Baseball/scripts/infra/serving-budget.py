@@ -128,18 +128,65 @@ def reserve(state,kind,*,wait_seconds=0):
         yield None
 
 
+def overview_publication_time(state):
+    try:
+        return (state/'serving/dashboard-current.json').stat().st_mtime_ns
+    except OSError:
+        return None
+
+
+def prepare_overview(state, *, report_result=False):
+    """Prepare the current publication while the dashboard owner holds its lease."""
+    try:
+        if not (state/'serving/dashboard-current.json').is_file():
+            if report_result:
+                print(json.dumps(dict(status='waiting-for-publication')))
+            return 0
+        runtimes = subprocess.run(
+            ['powershell.exe','-NoProfile','-NonInteractive','-ExecutionPolicy','Bypass',
+             '-File',str(ROOT/'scripts/infra/explorer-runtime-paths.ps1')],
+            stdin=subprocess.DEVNULL,capture_output=True,text=True,check=True,timeout=15)
+        paths = json.loads(runtimes.stdout)
+        result = subprocess.run(
+            [paths['node'],str(ROOT/'web/prepare-season-dashboard.mjs'),'--state-root',str(state)],
+            env=dict(os.environ,BASEBALLO_PYTHON=paths['python'],BASEBALLO_PYTHON_VERSION=paths['pythonVersion']),
+            stdin=subprocess.DEVNULL,capture_output=True,text=True,timeout=180)
+        if result.returncode:
+            raise RuntimeError(result.stderr.strip()[-2000:] or f'Node exited with status {result.returncode}')
+        if report_result:
+            print(result.stdout.strip())
+        return 0
+    except (OSError,ValueError,KeyError,RuntimeError,subprocess.SubprocessError) as error:
+        print(json.dumps(dict(status='overview-preparation-failed',error=str(error))),file=sys.stderr)
+        return 1
+
+
 def main(argv=None):
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--state-root',type=Path,default=Path(os.environ.get('BASEBALLO_STATE_ROOT') or Path(os.environ.get('LOCALAPPDATA','.'))/'BaseballO/state'))
     parser.add_argument('--kind',choices=('dashboard','report'),required=True)
+    parser.add_argument('--overview-only',action='store_true',help='Prepare the published dashboard overview and exit')
     args,remaining=parser.parse_known_args(argv)
+    if args.overview_only and (args.kind!='dashboard' or remaining):
+        parser.error('--overview-only requires the dashboard owner without family build options')
     with reserve(args.state_root,args.kind,wait_seconds=45) as reason:
         if reason:
             print(json.dumps(dict(status='deferred',reason=reason)));return 0
-        script='materialize-dashboard.py' if args.kind=='dashboard' else 'materialize-serving-layer.py'
-        return subprocess.run([sys.executable,'-B',str(ROOT/'scripts/pipeline'/script),
+        if args.overview_only:
+            return prepare_overview(args.state_root,report_result=True)
+        dashboard=args.kind=='dashboard'
+        publish_overview=dashboard and not any(
+            option.split('=',1)[0] in {'--no-promote','--max-games'} for option in remaining)
+        if publish_overview:
+            previous_publication=overview_publication_time(args.state_root)
+            prepare_overview(args.state_root)
+        script='materialize-dashboard.py' if dashboard else 'materialize-serving-layer.py'
+        result=subprocess.run([sys.executable,'-B',str(ROOT/'scripts/pipeline'/script),
             '--state-root',str(args.state_root),*remaining],stdin=subprocess.DEVNULL,
             env=dict(os.environ,BASEBALLO_SERVING_BUDGET_HELD='1')).returncode
+        if publish_overview and result==0 and overview_publication_time(args.state_root)!=previous_publication:
+            prepare_overview(args.state_root)
+        return result
 
 
 if __name__=='__main__':raise SystemExit(main())

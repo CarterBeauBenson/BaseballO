@@ -70,6 +70,7 @@ function Get-StringSha256 {
 function Get-ExplorerSourceFingerprint {
     $paths = @(
         (Join-Path $webRoot 'server.mjs'),
+        (Join-Path $webRoot 'prepare-season-dashboard.mjs'),
         (Join-Path $webRoot 'runtime-safety.mjs'),
         (Join-Path $webRoot 'query-builder\analytics-query-builder.js'),
         (Join-Path $webRoot 'query-builder\derived-metric-query-builder.js'),
@@ -103,6 +104,25 @@ function Get-ExplorerListenerProcessId {
         }
     }
     throw 'Could not identify the process listening on Explorer port 4173.'
+}
+
+function Set-ExplorerProcessPriority {
+    param(
+        [Parameter(Mandatory = $true)][Diagnostics.Process] $ExplorerProcess,
+        [Parameter(Mandatory = $true)][string] $NodePath,
+        [switch] $Reused
+    )
+
+    if ($ExplorerProcess.ProcessName -ne 'node' -or $ExplorerProcess.Path -ne $NodePath) {
+        throw 'Explorer process does not match the pinned Node executable.'
+    }
+    # Scheduled supervision can start the interactive listener below normal.
+    # Set its class before it spawns query workers. Preserve an operator's
+    # higher priority when reusing an already running Explorer.
+    if ($ExplorerProcess.PriorityClass -in @('BelowNormal', 'Idle') -or
+        (-not $Reused -and $ExplorerProcess.PriorityClass -ne 'Normal')) {
+        $ExplorerProcess.PriorityClass = [Diagnostics.ProcessPriorityClass]::Normal
+    }
 }
 
 function Stop-StaleExplorer {
@@ -184,6 +204,12 @@ try {
             $runtimeProperty.Value -eq ('v' + $script:Versions.Node.Version) -and
             $serviceProperty.Value -eq 'baseballo-explorer' -and
             $fingerprintProperty.Value -eq $expectedFingerprint) {
+            $processIdProperty = $status.PSObject.Properties['processId']
+            $listenerPid = Get-ExplorerListenerProcessId
+            if ($null -eq $processIdProperty -or [int]$processIdProperty.Value -ne $listenerPid) {
+                throw 'Explorer health identity differs from the process listening on port 4173.'
+            }
+            Set-ExplorerProcessPriority -ExplorerProcess (Get-Process -Id $listenerPid) -NodePath $node -Reused
             Write-Host "BaseballO Explorer is already current at $explorerUri"
         }
         else {
@@ -206,6 +232,7 @@ try {
                 -RedirectStandardError (Join-Path $logDirectory 'stderr.log') `
                 -PassThru `
                 -WindowStyle Hidden
+            Set-ExplorerProcessPriority -ExplorerProcess $startedExplorerProcess -NodePath $node
         }
         finally {
             $env:BASEBALLO_PYTHON = $priorPython

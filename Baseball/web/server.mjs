@@ -1,3 +1,4 @@
+import { readPreparedDashboard } from './prepare-season-dashboard.mjs';
 import { createServer } from "node:http";
 import { createHash } from "node:crypto";
 import { HttpFailure, boundedRequestHandler, runJsonCommand, requestSignal, boundedResponseJson } from './runtime-safety.mjs';
@@ -9,7 +10,7 @@ import {
   ANALYTICS_QUERY_FAMILIES,
   compileAnalyticsQuery,
 } from "./query-builder/analytics-query-builder.js";
-import { metricCatalog, validateMetricRequest, validateDashboardRequest, metricLabelIndex, labelMetricPlayers, playerLeaderboard, publicMetricResult, dashboardMetricResult, dashboardReadiness } from './query-builder/metric-suite-query-builder.js';
+import { metricCatalog, validateMetricRequest, validateDashboardRequest, metricDisplay, publicMetricResult, playerLeaderboard, dashboardReadiness } from './query-builder/metric-suite-query-builder.js';
 import {
   buildPublicDerivedMetricCatalog,
   compileDerivedMetricQuery,
@@ -53,6 +54,7 @@ const DATE_SCOPE_PRESETS = new Set(["one_day", "seven_days", "thirty_days", "sea
 const GAME_SETS = new Set(["regular_season", "all_star"]);
 const EXPLORER_RUNTIME_SOURCE_PATHS = [
   resolve(WEB_ROOT, "server.mjs"),
+  resolve(WEB_ROOT, "prepare-season-dashboard.mjs"),
   resolve(WEB_ROOT, "runtime-safety.mjs"),
   resolve(QUERY_BUILDER_ROOT, "analytics-query-builder.js"),
   resolve(QUERY_BUILDER_ROOT, "derived-metric-query-builder.js"),
@@ -826,30 +828,6 @@ export function createBaseballServer({
   let cachedBytes = 0;
   let gameDateIndexCache;
 
-  async function metricDisplay(result) {
-    const definitions = new Map((await metricCatalog({includeStrictDefense:!result.metrics})).metrics.map(metric => [metric.id, metric]));
-    const display = result.display ?? {source:'identifier-fallback',labels:[]};
-    const labels = metricLabelIndex(display.labels);
-    const ranked = metric => {
-      const named = labelMetricPlayers(metric, labels);
-      return definitions.has(metric.metricId) ? {...publicMetricResult(named),
-        leaderboard:playerLeaderboard(named, definitions.get(metric.metricId), result.dateScope)} : named;
-    };
-    if (result.metrics) {
-      const available = result.metrics.filter(metric => definitions.has(metric.metricId));
-      // An older immutable publication may predate a new public product.
-      // Keep its supported results; missing products have no implied score.
-      for (const metricId of definitions.keys()) if (!available.some(metric => metric.metricId === metricId))
-        available.push({metricId,status:'unavailable',value:null,playerPopulationComplete:false,
-          playerSummaryGaps:['FAMILY_PUBLICATION_PENDING'],gaps:['FAMILY_PUBLICATION_PENDING'],
-          coverage:{games:result.graphCount,populationComplete:false}});
-      const metrics = available.map(ranked).map(dashboardMetricResult);
-      const {labels:unusedLabels, ...displaySource} = display;
-      return {...result, metrics, display:displaySource, dashboardReadiness:dashboardReadiness(metrics, [...definitions.keys()])};
-    }
-    return {...result, metric:ranked(result.metric), display};
-  }
-
   async function gameDateSnapshot() {
     if (gameDateIndexCache?.expiresAt > Date.now()) return gameDateIndexCache;
     const { payload } = await executeSparql(compileGameDateIndexQuery(), { fetchImpl, queryEndpoint });
@@ -950,6 +928,12 @@ export function createBaseballServer({
       if (request.method === 'POST' && ['/api/metrics/query', '/api/metrics/dashboard'].includes(requestUrl.pathname)) {
         const validate = requestUrl.pathname.endsWith('/dashboard') ? validateDashboardRequest : validateMetricRequest;
         const input = validate(await readJsonBody(request), await metricCatalog({includeStrictDefense:requestUrl.pathname.endsWith('/query')}));
+        if (servingExecutor === executeServingQuery && input.view === 'dashboard' &&
+            input.gameSet === 'regular_season' && input.dateScope.preset === 'season_to_date' &&
+            request.headers[FORCE_AUTHORITATIVE_HEADER] !== 'true' && request.headers[USE_CANDIDATE_SQL_HEADER] !== 'true') {
+          const prepared = await readPreparedDashboard(LOCAL_STATE_ROOT);
+          if (prepared) { sendJson(response, 200, prepared); return; }
+        }
         let result;
         try {
           result = await executeRouteServing(request, servingExecutor, candidateServingExecutor, equivalenceToken, input);

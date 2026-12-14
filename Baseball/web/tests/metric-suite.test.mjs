@@ -118,6 +118,9 @@ test('dashboard readiness counts qualified player cards, separating empty popula
   assert.equal(dashboardReadiness([ranked(result)], ['tfs']).ready, true);
   const below = dashboardReadiness([ranked({...result,playerResults:[playerScore(1,2,{plateAppearances:1})]})], ['tfs']);
   assert.equal(below.ready,true); assert.equal(below.completePopulations,1); assert.equal(below.populatedLeaderboards,1);
+  const empty = dashboardReadiness([ranked({...result,playerResults:[]})], ['tfs']);
+  assert.equal(empty.ready,true); assert.equal(empty.emptyLeaderboards,1); assert.equal(empty.populatedLeaderboards,0);
+  assert.equal(dashboardReadiness([{metricId:'tfs',leaderboard:{status:'empty',rows:[]}}], ['tfs']).ready,false);
   const missing = dashboardReadiness([ranked({...result,playerPopulationComplete:false,playerSummaryGaps:['CURRENT_PROOF_REQUIRED']})], ['tfs','paq-2']);
   assert.equal(missing.populatedLeaderboards,0); assert.equal(missing.unavailableLeaderboards,2);
   assert.ok(missing.cards[0].gaps.includes('CURRENT_PROOF_REQUIRED'));

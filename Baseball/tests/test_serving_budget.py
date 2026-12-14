@@ -18,6 +18,43 @@ B=importlib.util.module_from_spec(spec);spec.loader.exec_module(B)
 
 
 class ServingBudget(unittest.TestCase):
+    def test_overview_uses_pinned_reader_and_isolated_family_publication(self):
+        with tempfile.TemporaryDirectory() as directory:
+            state=Path(directory)
+            pointer=state/'serving/dashboard-current.json'
+            pointer.parent.mkdir()
+            pointer.write_text('{}')
+            baseline=pointer.stat().st_mtime_ns
+            calls=[]
+            def run(command,**options):
+                if command[0]=='powershell.exe':
+                    return subprocess.CompletedProcess(command,0,json.dumps(dict(
+                        node='pinned-node',python='pinned-python',pythonVersion='pinned-version')))
+                if command[0]=='pinned-node':
+                    calls.append('overview')
+                    self.assertEqual(command[-2:],['--state-root',str(state)])
+                    self.assertEqual(options['env']['BASEBALLO_PYTHON'],'pinned-python')
+                    self.assertGreater(options['timeout'],0)
+                    code=1 if calls==['overview'] else 0
+                    return subprocess.CompletedProcess(command,code,'{}','failed first preparation' if code else '')
+                self.assertIn('materialize-dashboard.py',command[2])
+                calls.append('family')
+                os.utime(pointer,ns=(baseline,baseline+1000000000))
+                return subprocess.CompletedProcess(command,0)
+            with patch.object(B.PROCESS,'available_memory',return_value=2*1024**3), \
+                    patch.object(B.subprocess,'run',side_effect=run),patch('builtins.print') as output:
+                args=['--kind','dashboard','--state-root',str(state)]
+                self.assertEqual(B.main(args),0)
+                self.assertEqual(calls,['overview','family','overview'])
+                self.assertIn('overview-preparation-failed',output.call_args_list[0].args[0])
+                self.assertEqual(B.main(args+['--overview-only']),0)
+                self.assertEqual(calls,['overview','family','overview','overview'])
+                self.assertEqual(output.call_args.args,('{}',))
+                calls.clear()
+                for option in ('--no-promote','--max-games=1'):
+                    self.assertEqual(B.main(args+[option]),0)
+                self.assertEqual(calls,['family','family'])
+
     def test_participation_wait_hands_off_without_an_active_rdf_repair_request(self):
         with tempfile.TemporaryDirectory() as temp:
             state=Path(temp);progress=state/'serving/dashboard/progress.json'
