@@ -23,6 +23,13 @@ to continue, lack of objection, or implementation speed. Accepted proposals
 move to `archive/design-records/`; rejected proposals remain archived with
 their rejection rationale so they cannot be accidentally revived.
 
+## December 14 source and query-index repairs
+
+The draft requests a missing-target guard for pickoff reviews, observed-pitch
+evidence for ABS census completeness, and operative scoring results in the PA
+and hit query indexes. Each change has a separate fixture and decision scope.
+[Review package](source-and-query-index-repairs-2026-12-14/README.md)
+
 ## Remaining-card decisions accepted December 5
 
 PQA1 and RV1 were explicitly accepted December 5 and moved to the design-record

@@ -1,0 +1,36 @@
+{
+  "$schema": "../../governance/proposal-review.schema.json",
+  "artifactType": "baseballo-semantic-proposal-review",
+  "schemaVersion": 1,
+  "proposalId": "source-and-query-index-repairs-2026-12-14",
+  "title": "December 14 source and query-index repairs",
+  "status": "draft",
+  "proposedIris": [],
+  "artifacts": {
+    "competencyQuestions": [
+      {
+        "path": "README.md",
+        "sha256": "0901554f0ce0bafd431ad53890f7b43824a674d7a24938ccbda5499a7fb0ef28"
+      }
+    ],
+    "sourceEvidence": [
+      {
+        "path": "README.md",
+        "sha256": "0901554f0ce0bafd431ad53890f7b43824a674d7a24938ccbda5499a7fb0ef28"
+      }
+    ],
+    "fieldSelectionInventory": [
+      {
+        "path": "README.md",
+        "sha256": "0901554f0ce0bafd431ad53890f7b43824a674d7a24938ccbda5499a7fb0ef28"
+      }
+    ],
+    "sourceIndependentMermaid": [
+      {
+        "path": "README.md",
+        "sha256": "0901554f0ce0bafd431ad53890f7b43824a674d7a24938ccbda5499a7fb0ef28"
+      }
+    ]
+  },
+  "ontologistDecision": null
+}
