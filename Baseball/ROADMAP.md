@@ -1,7 +1,7 @@
 # BaseballO roadmap
 
 This is the ordered continuation plan. Start with the
-[active execution checklist](#december-4-active-execution-checklist), using the
+[active execution checklist](#active-execution-checklist), using the
 [requirements inventory](#nineteen-card-accountability) for each metric's inputs,
 formula, qualification and dated population baseline. Publication evidence belongs
 in [metric readiness](serving/METRIC-READINESS.md); runtime queues and build progress
@@ -17,13 +17,11 @@ denominators, selected-range completeness and unknown-value handling are unchang
 Dated counts and references to former thresholds below remain historical evidence;
 they do not reinstate those thresholds or describe a new measured population.
 
-**December 6 measured delivery:** thirteen of nineteen cards contain players;
-Empty Games has a complete 662-player population with zero unresolved
-exclusions. Both recorded-defense cards list 35 players. Several offensive
-populations regressed, including Contribution from 47 to 4; diagnosing and
-repairing that regression takes priority over declaring another partial
-publication successful. [The measured counts](serving/METRIC-READINESS.md#december-6-thirteen-populated-cards-one-complete-population)
-identify the published builds and remaining gaps. No appearance minimums apply.
+**December 14 delivery baseline.** Published SQL contains player results for
+13 of 19 cards across 2,429 regular-season games. Empty Games is complete at
+662 players. Plate Appearance Contribution lists four. Each recorded-defense
+card fell from 35 to 15. The full-season dashboard returned HTTP 503 on two
+requests. Restoring the page is the first task. [Publication and HTTP evidence](serving/METRIC-READINESS.md#december-14-published-sql-and-dashboard-availability)
 
 The remaining-card repair now keeps D4's checked recorded-act inventory
 independent of an absent inning run aggregate. It requires the existing Q6
@@ -73,11 +71,65 @@ retained scoring histories through the existing history owner. No approval
 changes metric definitions, grants arbitrary source expansion or authorizes a
 rebuild. Completion still means published complete player populations.
 
-## December 4 active execution checklist
+<a id="december-4-active-execution-checklist"></a>
 
-This is the current work queue. It takes precedence over priority wording in
-the dated December 3 narrative below. Keep this checklist current instead of
-creating another plan. The detailed inventory remains the requirements reference.
+## Active execution checklist
+
+### December 14 work order
+
+Start with the dashboard request. While an owning NiFi stage is waiting, take
+the next independent item. The numbered tasks use the December 14 review and
+the existing [nineteen-card delivery criteria](#3-deliver-all-nineteen-public-metrics).
+
+1. [ ] **Restore the full-season dashboard.** Trace the default request from
+   `POST /api/metrics/dashboard` through the Node worker to the reader paired
+   with the published SQL. The direct reader succeeded in 13.2 seconds and the
+   second HTTP request failed after 31 seconds. Identify where the time or
+   error is introduced before changing a timeout. Close the outage when HTTP
+   returns 200, the page loads all 19 cards, and Empty Games detail agrees
+   with the same SQL publication. Record first-load and warm timings against
+   the existing five- and two-second targets. [Web route](web/server.mjs)
+2. [ ] **Release the offense and combined builds.** Start with the 41 games in
+   `pendingParticipationGames` in the last `progress-offense.json` and
+   `progress-combined.json`. Follow the first unresolved game through its
+   promotion and participation receipt. Use the existing admission queue to
+   distinguish pending work from a failed handoff, then let the owning stage
+   complete or retry it. Dashboard SQL can publish each ready family independently.
+   Compare the new Contribution population to four players and check Empty
+   Games for complete coverage and supported zeros. For the six H11/F6H
+   game/player pairs already promoted, read both Scoring History Length and
+   Run Contributors in the new SQL. Record the score or the exact remaining
+   exclusion for each product. [Admission queue](sources/mlb-game/pipeline/admission-evidence-queue.py)
+3. [ ] **Explain and repair the defensive regression.** Compare the listed players
+   in the 35-player and 15-player publications of Recorded Defensive Acts and
+   Recorded Defenders Involved. Trace lost rows to their game-level exclusions
+   and D1/Q6 evidence. Fix the first demonstrated defect in its owner. Check
+   the resulting SQL and card counts, sample sizes and exclusions. A player
+   returns to a ranking when the existing coverage rule is satisfied.
+4. [ ] **Correct ABS review attribution, completeness and delivery.** In the
+   cross-source query, require evidence for the batter at the reviewed pitch.
+   Exercise a mid-PA substitution where two batters have acts in the same PA.
+   In the source census, withhold completeness for empty event arrays and
+   preserve a supported zero across observed pitches. In the dispatcher,
+   recover an interruption between recording a queued game and delivering its
+   request, keeping one outstanding acquisition. Use the promoted 822773
+   fixture to verify its five canonical matches before bounded season dispatch
+   and publication of the supported Review Overturns rows. Traditional replay
+   and Review Dependence's legal denominator remain open. [ABS query](sparql/metrics/review-abs-evidence.rq) · [Source owner](sources/mlb-abs-review/README.md)
+5. [ ] **Align Explorer with the accepted scoring correction.** On the existing
+   824785/47 fixture, make the PA-result and hit indexes follow the operative
+   scoring decision. The corrected play must yield an error and zero hits in
+   Explorer and the metric reader, with the original single still queryable as
+   history. Isolate an absent or damaged scoring receipt to this candidate so
+   the shared dispatcher can select unrelated repairs. Live promotion still
+   needs the exact retained response. [PA index](sparql/query-index/components/20-plate-appearance-results.rq) · [Hit index](sparql/query-index/components/30-hits.rq) · [Pending recovery decision](proposals/mlb-game-scoring-revision-recovery/README.md)
+6. [ ] **Keep ambiguous pickoffs local to the affected history.** In history
+   selection, require an explicit review target before comparing play IDs.
+   Exercise the 823814 case with both identifiers missing. The affected
+   history stays withheld and the remainder of the game finishes context
+   preparation. [Context builder](scripts/pipeline/prepare-rml-context.py)
+
+### Continuing repair work and delivery criteria
 
 **Current user priority:** full population of all nineteen metrics. Consume the
 approved targeted source repairs, preserve the complete Empty Games population,
@@ -86,9 +138,10 @@ independent supported families while one family awaits source execution or a
 specific modeling decision. Code or a partial leaderboard does not close a
 full-population delivery box.
 
-Use the first actionable unchecked repair below. Read the existing published
-exclusions and the owning stage's terminal evidence for that task; do not repeat
-a full audit at every continuation. If a task is waiting on NiFi or a genuinely
+Follow the [December 14 work order](#december-14-work-order) first. Use the
+remaining checklist for independent work when a higher-priority item is
+waiting. Read the published exclusions and the owning stage's terminal
+evidence for the selected repair. If a task is waiting on NiFi or a genuinely
 new semantic decision, leave its box open, record the exact dependency beside it,
 and continue an independent task. Do not poll healthy runs or reopen accepted
 definitions. Existing named repair approvals retain their scope.
@@ -159,12 +212,9 @@ required. A recorded regression reopens only the affected box/dependents.
   execution and proof artifacts retain their actual code hashes. Four focused
   checks pass. Verify NiFi's next ordinary handoff preserves completed requests;
   remaining history selections and player populations stay separate work.
-- [ ] **H11 execution:** the [accepted three-history package](archive/design-records/mlb-game-completed-history-dependency-isolation/README.md)
-  isolates completed scores from later unrelated missing-anchor/review defects.
-  The generic selector and exact retained-input inventory are implemented.
-  Focused readback recovers the three approved keys without changing existing
-  histories; NiFi owns their additive execution and downstream publication.
-  Its table records other scoring-history games outside this scope.
+- [x] **H11 graph promotion.** On December 7 the history owner added one
+  approved scoring history in each of games 823144, 822842 and 823814.
+  Their SQL readback is open in item 2. [Accepted H11 scope](archive/design-records/mlb-game-completed-history-dependency-isolation/README.md)
 - [ ] **December 6 live reader handoff:** deploy the published request-reader
   improvements independently of pending source/calculation edits. The existing
   owner now builds an immutable reader-only copy with explicit base/reader
@@ -172,11 +222,9 @@ required. A recorded regression reopens only the affected box/dependents.
   checks pass. The bounded handoff of `0e84cbd5` deferred to an active writer;
   data/family pointers are unchanged. The existing NiFi launcher retries on its
   next launch. Confirm the live pointer and HTTP result after that handoff.
-- [ ] **F6H execution:** [reuse the accepted F6 recognizer in histories](archive/design-records/mlb-game-f6-personal-history-reuse/README.md).
-  Game 823172/20 already passes the unchanged event recognizer, but the personal
-  history selector rejects its error effect. The December 6 approval covers three scoring histories and six existing
-  episodes, retaining full C1/C3 reconciliation. Implement its new selection
-  use and bounded execution after publishing that decision.
+- [x] **F6H graph promotion.** On December 7 the history owner added all three
+  approved scoring histories in game 823172. Their SQL readback is open in
+  item 2. [Accepted F6H scope](archive/design-records/mlb-game-f6-personal-history-reuse/README.md)
 
 - [ ] **SR1B retained-input execution:** the generic separate scoring account,
   source SHACL, operative-result query and NiFi dispatch are implemented.
@@ -186,11 +234,10 @@ required. A recorded regression reopens only the affected box/dependents.
   retries or acquisition. [SR1R](proposals/mlb-game-scoring-revision-recovery/README.md)
   is the separate, unapproved one-response recovery request. Code completion
   is not a repaired historical game.
-- [ ] **RV2 fixture and population:** the detachable source lane and prepared
-  ABS player/game products are implemented. NiFi first proves 822773's five
-  canonical correspondences, then dispatches bounded existing regular-season
-  games. The SQL reader pools complete player ranges separately by mechanism;
-  traditional review and Review Dependence's legal denominator remain open.
+- [ ] **RV2 fixture correspondence and population.** Game 822773 has a promoted
+  source census with five reviews from 324 observations. The last dispatcher
+  record reports a memory wait. Canonical correspondence, season dispatch and
+  published player coverage remain open in item 4.
 
 **Finish line:** all nineteen public cards have complete applicable selected-range
 populations, with every supported player score included and zero unresolved
@@ -233,8 +280,15 @@ or additional completion artifact is introduced by this definition.
 - [ ] **Bulk RML repair, December 4:** let the existing NiFi owners complete the approved matching attribution, compound and history additions; retry the five retained games that never reached their first promotion. Consume resulting source evidence and publish affected metric products. The implementation/submission record below is intermediate progress, not closure of source or metric populations.
 - [x] **Historical Empty Game Damage qualification repair:** `cf9bd40d` isolated unknown participation to affected rows under the then-current 40% rule. December 5 live dashboard and detail APIs both returned ten ranked players from offense build `20261205T124821Z-dashboard-offense-9ac7bb9c`; one unknown qualification row no longer suppressed the board. The later December 5 decision removes that appearance rule. The full metric population remains open.
 - [x] **Empty Games classification:** December 6 offense build `20261206T140948Z-dashboard-offense-21f916b7` publishes all 662 applicable players with zero unresolved exclusions. The live card and detail API agree, including zero counts and no appearance minimum. [Measured delivery](serving/METRIC-READINESS.md#december-6-thirteen-populated-cards-one-complete-population). Range/performance work remains tracked separately below.
-- [ ] **Review inputs and prepared integration:** first complete M7's mechanism and affected-player census for resolved reviews, and the separate eligible-decision population for dependence. The current mapped-review diagnostics do not supply either complete population; SQL wiring alone cannot populate these cards. Then connect the existing reducers to player/game/mechanism SQL and range readers, replacing `REVIEW_PLAYER_POPULATION` only for supported products. Owners: the existing MLB review contract/query, `serving/player_ranges.py`, `serving/player_range_query.py` and family build.
-- [ ] **Combined publication handoff:** resolve the recorded "PA boundary admission changed" failure in its owning evidence/build handoff and publish the supported combined product through bounded retry. Preserve the retained snapshot while pending. Full PAQ tie-breaker population remains open below.
+- [ ] **Review inputs and prepared integration.** Publish supported ABS
+  Review Overturns rows through the existing player/game/mechanism producer
+  and range reader. Track traditional review coverage and Review Dependence's
+  eligible decisions separately under M7. See item 4 for the fixture and
+  correspondence work.
+- [ ] **Combined publication handoff.** Resume from the participation checks
+  in item 2. An earlier build reported a changed PA boundary admission. If
+  that failure recurs, use its recorded game and receipt to repair the owning
+  handoff. Full PAQ tie-breaker population remains open below.
 
 #### Bulk RML repair implementation, December 4
 
@@ -705,10 +759,10 @@ existing owner; one substantive defect gets the smallest useful developer check.
 
 ### 3. Deliver all nineteen public metrics
 
-Every box is currently open under the recorded December 4 baseline. Each uses
-the full requirements in its [inventory row](#all-nineteen-public-metrics) and
-the delivery rule above. This is the authoritative completion checklist; repair
-boxes above do not substitute for it. M9 publication is part of every delivery.
+Empty Games has a complete published population. The other eighteen metric
+boxes remain open. Each uses its [inventory row](#all-nineteen-public-metrics)
+and the delivery criteria above. The December 14 work order tracks restoration
+of HTTP access to the published results.
 
 - [x] **Empty Games** - December 6 full-season card/detail: 662 applicable players, zero unresolved exclusions, supported zeros included and no appearance minimum. Build `20261206T140948Z-dashboard-offense-21f916b7`; [delivery evidence](serving/METRIC-READINESS.md#december-6-thirteen-populated-cards-one-complete-population). Dependencies: M1/M2.
 - [ ] **Offensive Reach** - complete average distinct positively helped histories per PA. Dependencies: M1/M2.
@@ -1520,7 +1574,7 @@ from the [metric catalog](sparql/metrics/metric-catalog.json),
 | Counted-run histories (M4) | Every counted Run, complete personal history, exact state-changing members and their contributors where required | Counted-run/history owners; both run-construction player producers are populated. | Account for every applicable run. A missing contributor must not suppress a supported history length. |
 | Pitch/count histories (M5) | Delivered pitches; adjudicated count changes; operative foul/review/substitution effects; first two-strike state; nonterminal extensions and terminal event | Existing count/foul/award mappings, admission and recovery reducer | Complete applicable count histories and their consumer. Automatic awards are count changes, not delivered pitches. |
 | Defensive observations (M6) | Complete applicable batted-play inventory; distinct field/throw/catch/tag acts, actual agents, realized roles and play membership | D1/Q6 patterns, defensive owner and numerical reducers exist. | Reconcile source, admitted population and consumer failures. Missing published values do not prove missing provider facts. Distinct counts need no strict act ordering. |
-| Review observations (M7) | Resolved review census and all review-eligible decision census; affected player; mechanism; original/operative result; decision-time availability; actual outcome dependence | Review RDF/query patterns and player reducers exist. | Complete both different populations and wire prepared player/game/mechanism SQL. Neither review card is in the prepared-player producer set yet. |
+| Review observations (M7) | Resolved reviews for overturns, legally eligible decisions for dependence, affected player, mechanism, original and operative result, decision-time availability and outcome dependence | RV2 implements a conditional prepared player/game producer for the ABS side of Review Overturns. | Verify canonical pitch and batter correspondence and publish supported ABS results. Complete the traditional review population and the separate eligible-decision population for dependence. |
 | Four reference populations (M8) | Complete accepted season/cutoff observations for PAQ, situational PAQ, two-strike rank and PAQ tie-breakers; exact ties and applicability | Reference-product code exists. | Populate each reference from its own complete inputs before display filtering. Do not rank only passing PAs/games or the displayed leaders. |
 | Prepared results and publication (M9) | Player/game sums, numerators, denominators, channel counts, applicability, qualification counts and localized exclusions; compatible immutable family publications | Incremental SQL builds, range readers and family publication are implemented. | Finish missing review integration; fix qualification propagation/isolation; refresh only affected derived products. Combined family has a recorded boundary-admission failure, not a demonstrated need to remap RDF. |
 | Presentation (M9) | Automatic full-season top five; selected-range averages/rates, Empty Games count, pooled Contribution Mix; all supported names on expansion; descending values/ties, units and observation counts | Nineteen cards, automatic range loading and full ranking/detail routes exist. | Populate every applicable player without appearance minimums; preserve supported zero values and distinguish unknown and inapplicable. No live SPARQL, source recovery or season scoring on UI requests. |

@@ -28,7 +28,7 @@ unfinished consumers, including a reproduced Empty Games error-credit defect.
 Its original serving baseline predates EG6 publication; the measured follow-through
 below distinguishes that baseline from subsequent publications.
 
-The [active delivery roadmap](../ROADMAP.md#december-4-active-execution-checklist)
+The [active delivery roadmap](../ROADMAP.md#active-execution-checklist)
 orders the current bulk source repair and all nineteen cards through their
 query, prepared SQL and UI work. Its accountability table tracks delivery; the dated records
 below describe measured publications rather than the current repair queue.
@@ -70,6 +70,32 @@ Game Damage **12** players. Empty Games remained **662**, complete; overall
 readiness remained **13 populated / 1 complete / 19 cards**. These changes
 belong to already-running NiFi work, not the not-yet-published SR1B/RV2/H11/F6H
 implementation. The table below retains its earlier build-specific snapshot.
+
+## December 14 published SQL and dashboard availability
+
+The published family databases contained player results for **13 of 19 public
+cards** across 2,429 regular-season games. **Empty Games** was the sole complete
+population, with 662 ranked players and zero unresolved exclusions. Myles Straw
+led with 53 Empty Games in 128 eligible games. Plate Appearance Contribution
+listed four players. The offense build was
+`20261206T214630Z-dashboard-offense-9fe73503`. Defense build
+`20261209T031256Z-dashboard-defense-d7388b43` listed 15 players on each
+recorded-defense card, down from 35 in the December 6 comparison below.
+
+Two default full-season HTTP requests returned 503. The second failed after
+31 seconds. The SQL reader completed the same full-season request directly in
+13.2 seconds. The card and detail views still need an end-to-end check after
+the serving repair.
+
+The December 7 history promotions added all six approved histories across four
+games. The published offense database predates them and still records
+`COMPLETE_SCORING_HISTORIES` exclusions on both run-construction metrics for
+all six game/player pairs. The later offense and combined build records list
+41 pending participation checks. The ABS fixture's source census recorded five
+reviews from 324 observations. Its cross-source correspondence report was still
+pending at review. Machine-local evidence is under `serving/dashboard-current.json`,
+`serving/dashboard/progress-<family>.json` and `pipeline/control/` in the
+configured state root. [Next work](../ROADMAP.md#december-14-work-order)
 
 ## December 6: thirteen populated cards, one complete population
 
