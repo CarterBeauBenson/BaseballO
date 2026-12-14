@@ -61,7 +61,9 @@ WHERE {
         FILTER(?otherDecision != ?operative || ?otherCallClass != ?callClass)
       }
       FILTER NOT EXISTS {
-        ?otherAct a base:BatterAct ; obo:BFO_0000132 ?pa ; obo:BFO_0000057 ?sourceBatter .
+        # The canonical graph identifies the batter on a taken pitch through
+        # the PA only when the PA has a single batting stint.
+        ?otherAct a base:BatterAct ; obo:BFO_0000132 ?pa .
         FILTER(?otherAct != ?reviewBatterAct)
       }
       FILTER NOT EXISTS {

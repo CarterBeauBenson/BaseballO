@@ -99,8 +99,16 @@ class DeferredEvidenceQueue(unittest.TestCase):
             priority=set()
             self.assertEqual(Q.missing_player_games(state,empty_game_priority=priority),{'823082','824295','823511'})
             self.assertEqual(priority,{'823082','824295'})
+            build='20261206T120000Z-dashboard-offense-1234abcd'
+            game='822874'
+            waiting=dict(artifactType='baseballo-dashboard-build-progress',family='offense',
+                buildId=build,status='waiting-for-source',sourceSnapshotPolicy='captured-promotions-with-game-read-locks',
+                pendingParticipationGames=['https://w3id.org/baseball/graph/game/'+game])
+            Q.E.atomic(state/'serving/dashboard/progress-offense.json',waiting)
+            Q.E.atomic(state/'serving/evidence'/(build+'.json'),waiting)
             control=state/'pipeline/control/mlb-game/admission-evidence'
-            for game,when in [('823511','2026-12-01'),('824295','2026-12-04'),('823082','2026-12-05')]:
+            for game,when in [('823511','2026-12-01'),('824295','2026-12-04'),('823082','2026-12-05'),
+                              ('822874','2026-12-06')]:
                 Q.E.atomic(state/f'pipeline/evidence/nifi/game-promotion/{game}/latest.json',
                     dict(gamePk=game,promotedAtUtc='2026-12-05T00:00:00Z'))
                 Q.E.atomic(control/(game+'.json'),dict(status='waiting-for-memory',checkedAtUtc=when))
@@ -114,9 +122,9 @@ class DeferredEvidenceQueue(unittest.TestCase):
                     patch.object(Q.E,'preserve_interrupted_refresh',return_value=[]),\
                     patch.object(Q.E,'refresh_game',return_value=dict(status='current',refreshed=[])) as refresh,\
                     patch.object(Q.E,'tick',return_value={'status':'sweep'}) as sweep:
-                self.assertEqual(Q.tick(state,None,None)['resumedGames'],['824295','823082','823511'])
+                self.assertEqual(Q.tick(state,None,None)['resumedGames'],['822874','824295','823082','823511'])
                 self.assertEqual(Q.tick(state,None,None)['status'],'sweep')
-                self.assertEqual(refresh.call_count,3);sweep.assert_called_once()
+                self.assertEqual(refresh.call_count,4);sweep.assert_called_once()
 
     def test_waiting_candidate_participation_is_visible_before_publication(self):
         with tempfile.TemporaryDirectory() as directory:

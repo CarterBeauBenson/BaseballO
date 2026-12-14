@@ -72,7 +72,9 @@ def project(census, bindings, graph, abs_graph):
             raise ValueError('ABS correspondence escaped its promoted population')
         identity=tuple(row.get(k) for k in ('review','original','operative','disposition','decision','affectedPlayer'))
         observed[row['absReview']].add(identity)
-    complete=(census.get('populationComplete') is True and census.get('selectedReviewCount')==len(expected))
+    observed_pitches = bool(expected) or census.get('explicitNonAbsPitchCount', 0) > 0
+    complete=(census.get('populationComplete') is True and census.get('selectedReviewCount')==len(expected)
+              and observed_pitches)
     reason=None if complete else 'ABS_SOURCE_POPULATION'
     if set(observed)!=expected or any(len(rows)!=1 or not all(next(iter(rows))) for rows in observed.values()):
         complete=False; reason='ABS_CANONICAL_REVIEW_CORRESPONDENCE'

@@ -99,6 +99,28 @@ class SourceTests(unittest.TestCase):
             D.atomic(evidence/'822775/run/cleanup.json', dict(retainedInputs=[dict(path='source-local-quarantine')]))
             self.assertEqual(D.terminal(state, '822775'), 'quarantined')
 
+    def test_interrupted_delivery_recovers_once_even_after_getfile_claims_request(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            state = Path(temporary)
+            control = state/'pipeline/control/mlb-abs-review'
+            inbox = state/'pipeline/requests/mlb-abs-review'
+            D.atomic(control/'population.json', dict(games=['822774','822775']))
+            contract = MODULE/'nifi/flow-contract.json'
+            with patch.object(D, 'fixture_release', return_value=(True, 'released')), \
+                    patch.object(D, 'available_memory', return_value=2*1024**3):
+                with patch.object(D, 'deliver_staged_request', side_effect=OSError('interrupted')):
+                    with self.assertRaises(OSError):
+                        D.tick(state, 'unused', contract)
+                self.assertEqual(D.read(control/'dispatch.json')['games']['822774']['status'], 'queued')
+                self.assertEqual(D.tick(state, 'unused', contract)['gamePk'], '822774')
+                request = inbox/'822774.json'
+                self.assertEqual(D.read(request), dict(scopeKey='822774'))
+                request.unlink()
+                self.assertEqual(D.tick(state, 'unused', contract)['status'], 'waiting')
+                self.assertEqual(list(inbox.iterdir()), [])
+                D.atomic(state/'pipeline/evidence/mlb-abs-review/822774/run/cleanup.json', {})
+                self.assertEqual(D.tick(state, 'unused', contract)['gamePk'], '822775')
+
 
 if __name__ == '__main__':
     unittest.main()

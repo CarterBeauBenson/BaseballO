@@ -22,6 +22,57 @@ def binding(**extra):
 
 
 class AbsReviewProductsTest(unittest.TestCase):
+    def test_review_in_a_substituted_pa_requires_unique_canonical_batter(self):
+        from rdflib import Dataset, URIRef
+
+        data = Dataset()
+        game = 'https://baseballontology.org/data/game/1'
+        pitch = game + '/pitch/1'
+        prefixes = """
+            @prefix b: <https://baseballontology.org/> .
+            @prefix c: <https://www.commoncoreontologies.org/> .
+            @prefix o: <http://purl.obolibrary.org/obo/> .
+            @prefix x: <urn:fixture:> .
+        """
+        canonical = data.graph(URIRef(G))
+        canonical.parse(data=prefixes + f"""
+            <{game}> a b:BaseballGame; o:BFO_0000132 x:season .
+            x:season a b:BaseballRegularSeasonPhase .
+            x:record a b:BaseballReplayReviewEventRecord;
+                c:ont00001808 x:review, <{pitch}>, x:original, x:operative, x:disposition .
+            x:review a b:BaseballReplayReviewAct; c:ont00001921 x:original; c:ont00001986 x:operative .
+            x:original a b:ReviewedOnFieldBaseballDecisionICE .
+            x:operative a b:BaseballReplayDecisionICE, b:BallDecisionICE .
+            x:disposition a b:AffirmingBaseballReplayReviewDispositionICE;
+                c:ont00001816 x:review; c:ont00001808 x:original, x:operative .
+            <{pitch}> a b:PitchAct; o:BFO_0000132 x:pa .
+            x:pa a b:PlateAppearance; o:BFO_0000132 x:half .
+            x:half o:BFO_0000132 x:inning . x:inning o:BFO_0000132 <{game}> .
+            x:batting a b:BatterAct; o:BFO_0000132 x:pa; o:BFO_0000057 <{P}>; o:BFO_0000055 x:role .
+            x:role a b:BatterRole; o:BFO_0000197 <{P}> .
+        """, format='turtle')
+        data.graph(URIRef(A)).parse(data=prefixes + f"""
+            x:absRecord a b:BaseballReplayReviewEventRecord;
+                c:ont00001808 x:absReview, <{pitch}>, <{game}>, <{P}>, x:challenge, x:new, x:result .
+            <{P}> a c:ont00001262 .
+            x:challenge a b:PlayerChallengeAct; c:ont00001833 x:catcher; o:BFO_0000063 x:absReview .
+            x:absReview a b:BaseballReplayReviewAct; c:ont00001986 x:new, x:result;
+                c:ont00001920 <https://baseballontology.org/data/source/mlb-abs-review/rule/2026-mlb-abs-challenge-regulation> .
+            x:new a b:BallDecisionICE .
+            x:result a b:AffirmingBaseballReplayReviewDispositionICE; c:ont00001816 x:absReview .
+        """, format='turtle')
+        query = R.query(A, G, game)
+        row, = data.query(query)
+        self.assertEqual(str(row.affectedPlayer), P)
+        canonical.parse(data=prefixes + """
+            x:replacement a b:BatterAct; o:BFO_0000132 x:pa;
+                o:BFO_0000057 x:substitute; o:BFO_0000055 x:substituteRole .
+            x:substituteRole a b:BatterRole; o:BFO_0000197 x:substitute .
+        """, format='turtle')
+        row, = data.query(query)
+        self.assertEqual(str(row.absReview), 'urn:fixture:absReview')
+        self.assertIsNone(row.affectedPlayer)
+
     def test_only_graph_disposition_scores_and_duplicates_collapse(self):
         census=dict(populationComplete=True,selectedReviewCount=1,reviews=[dict(reviewIri='abs1',reversed=False)])
         result=R.project(census,[binding(),binding()],G,A)
@@ -67,8 +118,15 @@ class AbsReviewProductsTest(unittest.TestCase):
             self.assertEqual(db.execute('SELECT complete,reason FROM dashboard_review_game').fetchone(),(0,'ABS_SOURCE_REVISION_CONFLICT'))
             self.assertEqual(db.execute('SELECT COUNT(*) FROM dashboard_review_player').fetchone(),(0,))
 
-    def test_empty_complete_review_census_is_zero_opportunities_not_missing(self):
-        result=R.project(dict(populationComplete=True,selectedReviewCount=0,reviews=[]),[],G,A)
-        self.assertTrue(result['complete']);self.assertEqual(result['players'],{})
+    def test_zero_reviews_require_observed_pitches(self):
+        census = dict(populationComplete=True, selectedReviewCount=0, reviews=[],
+                      observedEventCount=0, explicitNonAbsPitchCount=0)
+        result = R.project(census, [], G, A)
+        self.assertFalse(result['complete'])
+        self.assertEqual(result['reason'], 'ABS_SOURCE_POPULATION')
+        census.update(observedEventCount=1, explicitNonAbsPitchCount=1)
+        result = R.project(census, [], G, A)
+        self.assertTrue(result['complete'])
+        self.assertEqual(result['players'], {})
 
 if __name__=='__main__':unittest.main()

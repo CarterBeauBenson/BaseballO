@@ -21,7 +21,7 @@ E = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(E)
 
 
-def missing_player_games(state, *, empty_game_priority=None):
+def missing_player_games(state, *, empty_game_priority=None, waiting_participation=None):
     """Published exclusions select work; the source owner still decides it."""
     # A candidate can be waiting on a repaired game's new promotion while
     # the retained publication still contains its old, complete player proof.
@@ -50,6 +50,8 @@ def missing_player_games(state, *, empty_game_priority=None):
         prefix = 'https://w3id.org/baseball/graph/game/'
         missing.update(graph[len(prefix):] for graph in candidate.get('pendingParticipationGames', [])
                        if isinstance(graph, str) and re.fullmatch(re.escape(prefix)+r'[0-9]+',graph))
+    if waiting_participation is not None:
+        waiting_participation.update(missing)
     pointer = Path(state)/'serving/dashboard-current.json'
     if not pointer.is_file():
         return missing
@@ -109,7 +111,9 @@ def tick(state, java, classpath, endpoint='http://127.0.0.1:3031/baseball-dev/qu
     # A direct repair handoff belongs to its named games. An older SQL
     # exclusion must not take that slot and leave the new graph unchecked.
     empty_game_priority = set()
-    published_missing = set() if games else missing_player_games(state,empty_game_priority=empty_game_priority) - set(excluded)
+    waiting_participation = set()
+    published_missing = set() if games else missing_player_games(
+        state, empty_game_priority=empty_game_priority, waiting_participation=waiting_participation) - set(excluded)
     missing = published_missing | submitted
     pending = {}
     for path in control.glob('*.json'):
@@ -129,6 +133,7 @@ def tick(state, java, classpath, endpoint='http://127.0.0.1:3031/baseball-dev/qu
         inventory = E.module(E.ROOT/'scripts/pipeline/game_promotion_inventory.py', 'queued_inventory')
         outcomes = []; started = time.monotonic()
         for _, destination, previous in sorted(pending.values(), key=lambda row:(
+                row[1].stem not in waiting_participation,
                 row[1].stem not in empty_game_priority,
                 row[1].stem not in published_missing, row[1].stem not in submitted,
                 row[1].stem not in missing, row[0], row[1])):

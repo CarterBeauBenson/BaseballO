@@ -16,6 +16,10 @@ CONTROL='pipeline/control/mlb-game/scoring-revision'
 SUCCESS={'complete','already-complete','already-present'}
 
 
+class AcquisitionReceiptError(ValueError):
+    """This scoring candidate is missing its pinned acquisition evidence."""
+
+
 def fingerprint():
     paths=[Path(__file__),Path(S.__file__),CONFIG,S.SHAPE,W.A.MAPPING,
         HERE/'batting-admission.py',HERE/'runner-resolution-admission.py',HERE/'defensive-admission.py']
@@ -47,17 +51,27 @@ def predecessor(state,marker,case):
 
 def retained_witness(state,case):
     acquisition=state/case['acquisitionPath']
-    if not acquisition.is_file() or W.sha(acquisition)!=case['acquisitionSha256']:
-        raise ValueError('SR1B original acquisition receipt is absent or changed')
-    receipt=W.read(acquisition)
-    if receipt.get('gamePk')!=case['gamePk'] or receipt.get('sha256')!=case['sourceSha256']:
-        raise ValueError('SR1B acquisition belongs to another source')
+    try:
+        receipt_bytes=acquisition.read_bytes()
+    except FileNotFoundError as error:
+        raise AcquisitionReceiptError('SR1B original acquisition receipt is missing') from error
+    except OSError as error:
+        raise AcquisitionReceiptError(f'SR1B acquisition receipt is unreadable: {error}') from error
+    receipt_sha=hashlib.sha256(receipt_bytes).hexdigest()
+    if receipt_sha!=case['acquisitionSha256']:
+        raise AcquisitionReceiptError('SR1B original acquisition receipt hash differs')
+    try:
+        receipt=json.loads(receipt_bytes)
+    except ValueError as error:
+        raise AcquisitionReceiptError('SR1B acquisition receipt is not valid JSON') from error
+    if not isinstance(receipt,dict) or receipt.get('gamePk')!=case['gamePk'] or receipt.get('sha256')!=case['sourceSha256']:
+        raise AcquisitionReceiptError('SR1B acquisition receipt belongs to another source')
     paths=[state/case['sourcePath'],*sorted(
         (state/'pipeline/quarantine/mlb-game'/case['gamePk']).glob('*/input.json'))]
     for path in dict.fromkeys(paths):
         if path.is_file() and W.sha(path)==case['sourceSha256']:
             return dict(gamePk=case['gamePk'],kind='retained-source-response',path=str(path),
-                sha256=case['sourceSha256'],acquisitionPath=str(acquisition),acquisitionSha256=W.sha(acquisition))
+                sha256=case['sourceSha256'],acquisitionPath=str(acquisition),acquisitionSha256=receipt_sha)
     return None
 
 
@@ -116,7 +130,14 @@ def next_game(state):
     if prior.get('status') in SUCCESS:return None
     version=fingerprint()
     if prior.get('implementationSha256')==version and prior.get('attempts',0)>=2:return None
-    witness=retained_witness(state,case)
+    try:
+        witness=retained_witness(state,case)
+    except AcquisitionReceiptError as error:
+        waiting=dict(gamePk=pk,status='waiting-for-acquisition-receipt',implementationSha256=version,
+            expectedSourceSha256=case['sourceSha256'],acquisitionPath=case['acquisitionPath'],
+            acquisitionSha256=case['acquisitionSha256'],reason=str(error),attempts=0)
+        if prior!=waiting:W.atomic(control,waiting)
+        return None
     if witness is None:
         waiting=dict(gamePk=pk,status='waiting-for-retained-source',implementationSha256=version,
             expectedSourceSha256=case['sourceSha256'],acquisitionSha256=case['acquisitionSha256'],attempts=0)

@@ -86,6 +86,7 @@ def fixture_release(state, dataset, contract_path):
     inventory = load_module('abs_game_inventory', ROOT/'scripts/pipeline/game_promotion_inventory.py')
     promotion = current_game(state, scope, inventory)
     identity = dict(absPromotionSha256=selected['pointerSha256'], querySha256=sha(products.QUERY),
+        projectionSha256=products.fingerprint(),
         gamePromotionSha256=promotion['promotionManifestSha256'], gameSourceSha256=promotion['rawSha256'],
         gameRdfSha256=promotion['authoritativeRdfSha256'])
     report = state/'pipeline/control'/MODULE/'fixture-correspondence.json'
@@ -129,6 +130,13 @@ def terminal(state, pk):
     return None
 
 
+def deliver_staged_request(staged, inbox):
+    # The rename removes the staging file and presents the request to GetFile
+    # in one operation. A consumed request therefore cannot be replayed.
+    inbox.parent.mkdir(parents=True, exist_ok=True)
+    staged.rename(inbox)
+
+
 def tick(state, dataset, contract_path):
     memory = available_memory()
     if memory is None or memory < 1024**3:
@@ -149,14 +157,19 @@ def tick(state, dataset, contract_path):
     population = read(population_path)
     dispatch_path = control/'dispatch.json'
     dispatch = read(dispatch_path) if dispatch_path.is_file() else dict(games={})
+    inbox = state/'pipeline/requests'/MODULE
+    staged_requests = control/'staged-requests'
+    queued = None
     for pk, item in dispatch['games'].items():
         if item['status'] == 'queued':
             outcome = terminal(state, pk)
             if outcome:
                 item['status'] = outcome
+            elif (staged_requests/f'{pk}.json').is_file():
+                deliver_staged_request(staged_requests/f'{pk}.json', inbox/f'{pk}.json')
+                queued = pk
     pending = sum(item['status'] == 'queued' for item in dispatch['games'].values())
     limit = int(read(contract_path)['requestDispatcher']['maximumOutstanding'])
-    queued = None
     if pending < limit:
         for pk in population['games']:
             if pk in dispatch['games']:
@@ -166,11 +179,12 @@ def tick(state, dataset, contract_path):
                 dispatch['games'][pk] = dict(status=outcome)
                 continue
             request = dict(scopeKey=pk)
-            # Receipt precedes delivery; retries never create a second acquisition.
             atomic(control/'requests'/f'{pk}.json', request)
+            staged = staged_requests/f'{pk}.json'
+            atomic(staged, request)
             dispatch['games'][pk] = dict(status='queued', queuedAtUtc=datetime.now(timezone.utc).isoformat())
             atomic(dispatch_path, dispatch)
-            atomic(state/'pipeline/requests'/MODULE/f'{pk}.json', request)
+            deliver_staged_request(staged, inbox/f'{pk}.json')
             queued = pk
             break
     atomic(dispatch_path, dispatch)

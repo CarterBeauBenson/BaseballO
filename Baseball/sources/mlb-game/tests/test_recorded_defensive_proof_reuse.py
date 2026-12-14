@@ -23,13 +23,14 @@ class RecordedDefensiveProofReuse(unittest.TestCase):
                 implementationSha256='original-selection',status='withheld',sourceReconciled=True,graphConforms=True,
                 populationComplete=False,engine='jena',selectedActCount=1,contactPlayCount=1,
                 issues=[dict(code='INCOMPLETE_DEFENSIVE_POPULATION')])
-            def persist():
+            def persist(**marker_fields):
                 E.atomic(path.with_suffix('.source.json'),source)
                 path.with_suffix('.shapes.ttl').write_bytes(adapter.shape_text(source).encode('utf-8'))
                 path.with_suffix('.report.ttl').write_text('original Jena report',encoding='utf-8')
                 for suffix,key in (('.source.json','sourceCensusSha256'),('.shapes.ttl','shapeSha256'),('.report.ttl','reportSha256')):
                     proof[key]=E.sha(path.with_suffix(suffix))
-                E.atomic(path,proof);E.atomic(marker,dict(defensiveAdmission=str(path),defensiveAdmissionSha256=E.sha(path)))
+                E.atomic(path,proof);E.atomic(marker,dict(gamePk='1',rawSha256='source',
+                    defensiveAdmission=str(path),defensiveAdmissionSha256=E.sha(path),**marker_fields))
                 return dict(gamePk='1',rawSha256='source',authoritativeRdfSha256='rdf',authoritativeGraph=proof['graph'],
                     promotionManifest=str(marker),promotionManifestSha256=E.sha(marker))
             promotion=persist();before=path.read_bytes()
@@ -51,12 +52,42 @@ class RecordedDefensiveProofReuse(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,'artifact changed'):
                 E.recorded_defensive_proof(adapter,state,promotion)
 
+            # A review addition rechecks D1 against its resulting RDF and
+            # carries the defensive owner's receipt for a different response.
+            decision='archive/design-records/mlb-game-defensive-acts/review.json'
+            binding=dict(decision=decision,mode='current-defensive-source-census',
+                         promotionSourceSha256='source',originalProofSha256='prior-proof')
+            proof.update(sourceSha256='defense-source',sourceRevalidation=binding,
+                         graphRevalidation=dict(mode='unchanged-source-census'))
+            source['sourceSha256']='defense-source'
+            promotion=persist()
+            reused=E.recorded_defensive_proof(adapter,state,promotion)
+            self.assertEqual({k:reused[k] for k in proof},proof)
+            self.assertEqual(reused['status'],'withheld')
+            for key in ('decision','mode','promotionSourceSha256'):
+                with self.subTest(key=key):
+                    proof['sourceRevalidation']=dict(binding,**{key:'unrelated'})
+                    self.assertIsNone(E.recorded_defensive_proof(adapter,state,persist()))
+            proof['sourceRevalidation']=binding
+            source['sourceSha256']='different-census'
+            self.assertIsNone(E.recorded_defensive_proof(adapter,state,persist()))
+
+            source['sourceSha256']='defense-source'
+            del proof['sourceRevalidation']
+            proof['graphRevalidation']=dict(binding,originalProofSha256=None)
+            self.assertIsNone(E.recorded_defensive_proof(adapter,state,persist()))
+            first=dict(decision=decision,sourceWitness=dict(gamePk='1',sha256='defense-source'))
+            self.assertIsNotNone(E.recorded_defensive_proof(adapter,state,persist(targetedAddition=first)))
+
     def test_exact_current_selection_reuses_retained_conformance_without_claiming_actual_completeness(self):
         adapter=E.module(E.HERE/'defensive-admission.py','d4_retained_d1')
         producer='c805b1b5e84061b3f04278fbb1ffe8770b4f1065d6ae9b871153c109dbf079aa'
-        self.assertIn(producer,E.unchanged_defensive_producers(adapter))
-        self.assertEqual(E.code_equivalence('defensive',producer,adapter.fingerprint())['kind'],
-                         'unchanged-defensive-dependencies')
+        # The December 6 history decision carries this same producer through
+        # the pinned context bridge. Exercise the lookup the receipt owner uses.
+        reuse=E.code_equivalence('defensive',producer,adapter.fingerprint())
+        self.assertEqual(reuse['previousImplementationSha256'],producer)
+        self.assertEqual(reuse['currentImplementationSha256'],adapter.fingerprint())
+        self.assertEqual(reuse['kind'],'unchanged-defensive-dependencies')
         # This earlier selector is not equivalent merely because its selected
         # acts conformed: it can have omitted subsequently selected records.
         self.assertIsNone(E.code_equivalence('defensive',

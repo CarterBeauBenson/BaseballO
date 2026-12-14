@@ -526,18 +526,37 @@ def recorded_defensive_proof(adapter,state,promotion):
         raise ValueError('Recorded defensive proof changed')
     proof=read(path)
     expected=dict(artifactType='baseballo-defensive-admission',contractVersion=1,
-        gamePk=promotion['gamePk'],graph=promotion['authoritativeGraph'],sourceSha256=promotion['rawSha256'],
+        gamePk=promotion['gamePk'],graph=promotion['authoritativeGraph'],
         authoritativeRdfSha256=promotion['authoritativeRdfSha256'],status='withheld',
         sourceReconciled=True,graphConforms=True,populationComplete=False,engine='jena')
     if any(proof.get(k)!=v for k,v in expected.items()):return None
     if proof.get('issues')!=[dict(code='INCOMPLETE_DEFENSIVE_POPULATION')]:return None
+    source_sha=proof.get('sourceSha256')
+    if not source_sha:return None
+    if source_sha!=promotion['rawSha256']:
+        # D1 binds its independently selected response to the original ingest.
+        # A later additive promotion keeps that binding separately when it
+        # refreshes graphRevalidation against its own resulting RDF.
+        decision='archive/design-records/mlb-game-defensive-acts/review.json'
+        binding=proof.get('sourceRevalidation',proof.get('graphRevalidation',{}))
+        if (binding.get('decision')!=decision or binding.get('mode')!='current-defensive-source-census'
+                or binding.get('promotionSourceSha256')!=promotion['rawSha256']
+                or marker.get('rawSha256')!=promotion['rawSha256']
+                or marker.get('gamePk')!=promotion['gamePk']):return None
+        if not binding.get('originalProofSha256'):
+            # A first D1 proof can predate any D1 predecessor. Its original
+            # targeted promotion must identify this exact response and game.
+            addition=marker.get('targetedAddition',{})
+            witness=addition.get('sourceWitness',{})
+            if (addition.get('decision')!=decision or witness.get('sha256')!=source_sha
+                    or witness.get('gamePk')!=promotion['gamePk']):return None
     for suffix,key in (('.source.json','sourceCensusSha256'),('.shapes.ttl','shapeSha256'),('.report.ttl','reportSha256')):
         artifact=path.with_suffix(suffix)
         if not artifact.is_file() or sha(artifact)!=proof.get(key):
             raise ValueError('Recorded defensive validation artifact changed')
     source=read(path.with_suffix('.source.json'))
     if (source.get('gamePk')!=promotion['gamePk'] or source.get('game')!=adapter.B.BASE+'data/game/'+promotion['gamePk']
-            or source.get('sourceSha256')!=promotion['rawSha256'] or source.get('status')!='reconciled'
+            or source.get('sourceSha256')!=source_sha or source.get('status')!='reconciled'
             or source.get('issues')!=[] or source.get('populationComplete') is not False):return None
     if (type(proof.get('selectedActCount')) is not int or type(proof.get('contactPlayCount')) is not int
             or proof['selectedActCount']!=len(source['acts']) or proof['contactPlayCount']!=len(source['plays'])):return None

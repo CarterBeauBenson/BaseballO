@@ -126,6 +126,7 @@ class RevisedScoring(unittest.TestCase):
             state=Path(temporary);raw=b'original retained bytes';source=state/'quarantine/input.json'
             acquisition=state/'quarantine/acquisition.json'
             T.W.atomic(acquisition,dict(gamePk='42',sha256=hashlib.sha256(raw).hexdigest()))
+            original_receipt=acquisition.read_bytes()
             config=state/'case.json';case=dict(gamePk='42',atBatIndex=7,sourcePath='quarantine/input.json',
                 sourceSha256=hashlib.sha256(raw).hexdigest(),acquisitionPath='quarantine/acquisition.json',
                 acquisitionSha256=T.W.sha(acquisition))
@@ -142,7 +143,18 @@ class RevisedScoring(unittest.TestCase):
                 self.assertEqual(T.next_game(state)['sha256'],case['sourceSha256'])
                 source.write_bytes(b'different capture');self.assertIsNone(T.next_game(state))
                 acquisition.write_text('{}')
-                with self.assertRaisesRegex(ValueError,'receipt'):T.next_game(state)
+                self.assertIsNone(T.next_game(state))
+                waiting=T.W.read(control)
+                self.assertEqual(waiting['status'],'waiting-for-acquisition-receipt')
+                self.assertIn('hash differs',waiting['reason'])
+                acquisition.unlink()
+                self.assertIsNone(T.next_game(state))
+                waiting=T.W.read(control)
+                self.assertEqual(waiting['attempts'],0)
+                self.assertIn('missing',waiting['reason'])
+                source.write_bytes(raw)
+                acquisition.write_bytes(original_receipt)
+                self.assertEqual(T.next_game(state)['sha256'],case['sourceSha256'])
 
     def test_promotion_inventory_retains_original_proof_and_source_provenance(self):
         _,_,_,selected=fixture();selected['predecessorEvidence']={'batting':{'proofSha256':'original-proof'}}
