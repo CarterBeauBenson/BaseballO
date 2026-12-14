@@ -75,6 +75,38 @@ rebuild. Completion still means published complete player populations.
 
 ## Active execution checklist
 
+### Definition of done
+
+**A repair is done when the original failing case produces the expected
+result in the layer it affected.** For the dashboard outage, the default
+full-season request must return HTTP 200, the page must render all 19 cards,
+and Empty Games detail must match the active SQL publication. For a graph
+repair, the promotion receipt closes the graph work. Any dependent metric
+stays open until its published results meet the criteria below.
+
+**A metric is done when its published results account for every applicable
+player and observation in the selected games.** Use the accepted formula,
+denominator and reference population. Include every supported player score,
+even zero, with its observation count and without an appearance minimum.
+There must be zero unresolved exclusions or cases of unknown applicability.
+A verified empty population is a valid result. Explain an undefined
+denominator or an inapplicable score in the displayed result. For the same
+range and publication, SQL, API, card, detail and export must agree on player
+names, values, denominators and observation counts.
+
+**The dashboard is done when all 19 public metrics meet that standard through
+`/metrics`.** The default full season loads automatically. Supported date
+ranges, including custom ranges, show up to five leaders in descending order
+and open the full rankings. On this workstation, the live dashboard must
+load in **at most five seconds on first load and two seconds when warm**.
+Requests read prepared SQL, and NiFi keeps those results current through its
+incremental publication flow.
+
+Link the observed outcome when closing a repair. For metric or dashboard
+delivery, record the dated build, selected range, population and observed
+live result in [metric readiness](serving/METRIC-READINESS.md). Reopen the
+affected item and its dependents if a later publication regresses.
+
 ### December 14 work order
 
 Start with the dashboard request. While an owning NiFi stage is waiting, take
@@ -145,18 +177,6 @@ evidence for the selected repair. If a task is waiting on NiFi or a genuinely
 new semantic decision, leave its box open, record the exact dependency beside it,
 and continue an independent task. Do not poll healthy runs or reopen accepted
 definitions. Existing named repair approvals retain their scope.
-
-Check a repair box when its stated result is delivered. Code, a focused test or
-a submitted NiFi job may be recorded beneath an open box but does not close it.
-For a metric delivery box, require every applicable observation/player to be
-accounted for, zero unresolved applicable exclusions, the accepted calculation
-and denominator, and supported published SQL results agreeing with API/card/detail
-for the selected range. Preserve supported zero values and metric applicability.
-A complete population with no applicable scored observations is a valid result;
-unknown applicability is not.
-Record a short dated completion note with the commit/build, population and link
-to existing evidence. No additional report, validation gate or proof package is
-required. A recorded regression reopens only the affected box/dependents.
 
 - [ ] **December 6 offensive regression:** finish the existing per-PA boundary
   check when its exact B2 census arrives after player participation. The owner
@@ -238,18 +258,6 @@ required. A recorded regression reopens only the affected box/dependents.
   source census with five reviews from 324 observations. The last dispatcher
   record reports a memory wait. Canonical correspondence, season dispatch and
   published player coverage remain open in item 4.
-
-**Finish line:** all nineteen public cards have complete applicable selected-range
-populations, with every supported player score included and zero unresolved
-applicable exclusions. Default full-season and custom-range cards, details and
-exports agree on names, values, denominators and observation counts. The page
-loads automatically, shows descending top fives and opens the full rankings.
-Supported zero values remain visible; an undefined denominator or genuinely
-inapplicable metric is explained instead of assigned zero. Prepared SQL serves
-the requests within the existing five-second first-load/two-second warm targets.
-NiFi keeps those products current through the existing incremental pipeline,
-without manual repair loops or unrelated RDF rebuilds. No new validation gate
-or additional completion artifact is introduced by this definition.
 
 ### 1. Fix the known delivery defects
 
@@ -761,8 +769,8 @@ existing owner; one substantive defect gets the smallest useful developer check.
 
 Empty Games has a complete published population. The other eighteen metric
 boxes remain open. Each uses its [inventory row](#all-nineteen-public-metrics)
-and the delivery criteria above. The December 14 work order tracks restoration
-of HTTP access to the published results.
+and the [definition of done](#definition-of-done). The December 14 work order
+tracks restoration of HTTP access to the published results.
 
 - [x] **Empty Games** - December 6 full-season card/detail: 662 applicable players, zero unresolved exclusions, supported zeros included and no appearance minimum. Build `20261206T140948Z-dashboard-offense-21f916b7`; [delivery evidence](serving/METRIC-READINESS.md#december-6-thirteen-populated-cards-one-complete-population). Dependencies: M1/M2.
 - [ ] **Offensive Reach** - complete average distinct positively helped histories per PA. Dependencies: M1/M2.
